@@ -66,7 +66,7 @@ test("Vimshottari, Yogini and Ashtottari: same lords, same dates", () => {
     const m = r.rasi[2][1][0] * 30 + r.rasi[2][1][1], c: Chart = { ...charts[i], settings: { ...charts[i].settings, yearDays: 365.2425 }, p: { ...charts[i].p, Mo: { ...charts[i].p.Mo, lon: m } } };
     const tz = r.birth[7], at = (t: any) => Date.UTC(t[0], t[1] - 1, t[2]) + (t[3] - tz) * 3600e3;
     const v = vimshottari(c);
-    v.forEach((p, k) => {
+    v.slice(0, 9).forEach((p, k) => { // ours adds the first lord again at the end, to fill 120 years of life
       if (GRAHAS.indexOf(p.lord) !== r.vim[k][0]) bad.push(`birth ${i} vimshottari ${k}`);
       worst.vim = Math.max(worst.vim, Math.abs(jdFromMs(p.start) + tz / 24 - r.vim[k][1]));
     });

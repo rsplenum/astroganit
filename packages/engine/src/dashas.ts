@@ -17,11 +17,11 @@ export function subPeriods(p: Period): Period[] {
     return out;
   });
 }
-/** Vimshottari: the 120-year cycle from the Moon's nakshatra. The first period began before birth. */
+/** Vimshottari: the 120-year cycle from the Moon's nakshatra. The first period began before birth, so its lord comes round again at the end to fill 120 years of life. */
 export function vimshottari(c: Chart, moonLon = c.p.Mo.lon): Period[] {
   const { lord, part } = nakOf(moonLon), year = c.settings.yearDays * DAY_MS, i0 = VIM_ORDER.indexOf(lord);
   let t = c.ms - part * VIM_YEARS[lord] * year;
-  return VIM_ORDER.map((_, k) => {
+  return [...VIM_ORDER, lord].map((_, k) => {
     const g = VIM_ORDER[(i0 + k) % 9], start = t;
     t += VIM_YEARS[g] * year;
     return { lord: g, start, end: t, level: 1 };

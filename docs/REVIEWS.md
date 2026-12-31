@@ -66,3 +66,18 @@ Three new readers, who had not seen round 1: an investor, a visitor who also rea
 | **A weak planet was counted as a strength.** Saturn, fallen and lost in the Sun's light in the house of marriage, gave “stronger than 99 of 100” | A weak planet never adds. That chart now reads “steady”, and Mangal dosha counts against it, as he would expect |
 | **Two people were told “it passes” when one birth hour was missing**, though the count could be 10 or 23½ | The range is the headline, with the score for each part of the day |
 | **Mangal dosha was called absent** when only a birth time could tell | “Not settled without a birth time” |
+| **Gandhi's chart came out with the wrong ascendant.** In 1869 we used Calcutta's clock for Porbandar | Before standard time each town now keeps its own. He has Libra rising, as his published charts do |
+| **With no birth time, some reasons still rested on a guessed ascendant** | Only a reason true at every hour of the day is given |
+| **A fallen Mars or Jupiter was always excused,** because the Moon was allowed to vouch for itself | The Moon no longer counts from its own place |
+| **On a slow line, the page could show one person's chart under another's address** | Only the latest one asked for is shown |
+| **“Forget these details” left them behind** | They are gone, and a check in the browser proves it |
+| **Our method page claimed more agreement with other software than our own tests show** | The exceptions are named |
+
+The engineer's smaller finds are fixed as well: a missing message when the planet tables fail to load, “Skip to content” closing the reading, 458 town names altered in shared links, 18 towns that could not be found, a part of life judged with no reason given, period dates out “by 3,643 days”, a strength below zero, and no present period for some people over 100.
+
+What held up: every clock change in 371 time zones, 5,000 days of panchang, and every attempt to put a stranger's words or code on our pages.
+
+### Left as it is, on purpose
+- **The words of the reading.** They are a draft until he has marked ten charts. More polish before that is guesswork.
+- **His disputed rules.** Two more questions went on [his sheet](JYOTISHI.md#2-choices-where-good-schools-differ): births before 1906, and war between planets.
+- **Hindi, booking, payment and the paid report.** They wait for the ten readings, as the [plan](PLAN.md) says.

@@ -11,7 +11,9 @@ const type = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css
 const headers = Object.fromEntries((await readFile(join(root, "_headers"), "utf8")).split("\n/_astro")[0].split("\n").filter((l) => /^ {2}/.test(l)).map((l) => [l.slice(2, l.indexOf(":")), l.slice(l.indexOf(":") + 2)]));
 const server = createServer(async (q, r) => {
   const p = decodeURIComponent(new URL(q.url, "http://x").pathname);
-  for (const f of [p, join(p, "index.html"), p + ".html"]) {
+  // As Cloudflare serves static files: one address for each page, and a redirect from the others.
+  const one = p.replace(/(\/index)?(\.html|\/)$/, "") || "/"; if (one !== p) { r.writeHead(307, { location: one }); return r.end(); }
+  for (const f of [p === "/" ? "index.html" : p, p + ".html"]) {
     if (!extname(f)) continue;
     try { const b = await readFile(join(root, f)); r.writeHead(200, { "content-type": type[extname(f)] ?? "text/plain", ...headers }); return r.end(b); } catch {}
   }
@@ -31,6 +33,7 @@ async function person(name, options, run, allowed = null) {
   page.on("pageerror", (e) => bad.push(`${name}: script error: ${e.message}`));
   page.on("console", (m) => { if (m.type() === "error" && !allowed?.test(m.text())) bad.push(`${name}: console: ${m.text()}`); });
   page.on("request", (r) => asked.push(r.url()));
+  page.on("response", (r) => { if (r.status() >= 400 && !allowed) bad.push(`${name}: ${r.status()} ${r.url()}`); });
   try { await run(page, asked); } catch (e) { bad.push(`${name}: ${e.message.split("\n").slice(0, 3).join(" ")}`); if (shots) await page.screenshot({ path: `${shots}/fail-${name}.png` }); }
   await ctx.close();
 }
@@ -99,6 +102,20 @@ await Promise.all([
     const got = await page.locator("#result h3 + p").allInnerTexts(), sum = got.map((x) => parseFloat(x)).reduce((x, y) => x + y, 0); ok("match: eight tests", got.length === 8); ok("match: total is not the sum", sum === parseFloat(await page.innerText("[data-testid=total]"))); await page.reload(); await page.waitForSelector("[data-testid=total]"); ok("match: lost on reload", sum === parseFloat(await page.innerText("[data-testid=total]")));
     await birth(page, "a", { d: "8", m: "1", y: "1990", t: "04:20", p: "lucknow" }); await birth(page, "b", { d: "3", m: "5", y: "1992", t: "", p: "varanasi" }); await page.click("#pair button.btn"); await page.waitForFunction(() => / to /.test(document.querySelector("[data-testid=total]")?.innerText ?? "")); const said = await page.innerText("#result"); ok("match: a missing hour that decides the result is not said first", /It depends on the missing birth hour/.test(said) && !/It passes/.test(said)); ok("match: Mars settled without a birth time", /Do not settle this question/.test(said)); await shot(page, "match-unknown"); await fits(page, "match unknown");
   }),
+  person("shared-link", desk, async (page) => {
+    const one = "#d=1985-08-15&t=06:45&p=Varanasi, Uttar Pradesh, India&la=25.317&lo=83.013&z=Asia/Kolkata", two = one.replace("1985-08-15", "1950-02-03"), born = () => page.innerText("#out h1 ~ p:has(a[href='#'])");
+    // The first birth's planet file comes last: the page must still show the birth in the address.
+    let hold; const held = new Promise((go) => (hold = go)); await page.route("**/eph/13.bin", async (r) => { await held; await r.continue(); });
+    await page.goto(base + "/kundli" + one); await page.evaluate((h) => { location.hash = h; }, two); await page.waitForSelector("#out h1"); hold(); await page.waitForTimeout(500);
+    ok("a slow chart replaces the one asked for after it", /3 February 1950/.test(await born()) && /1950/.test(await page.title()));
+    await page.locator("a[href='#main']").focus(); await page.keyboard.press("Enter"); await page.waitForTimeout(200); ok("skipping to the content loses the reading", (await page.isVisible("#out h1")) && /d=1950-02-03/.test(page.url()));
+    await page.click("a[href='#']"); await page.waitForSelector("#me-day"); ok("Change loses a birth opened from a link", (await page.inputValue("#me-year")) === "1950");
+    await page.goto(base + "/kundli" + two); await page.waitForSelector("#out h1"); await page.click("#forget"); await page.waitForSelector("#me-day"); ok("Forget leaves the birth behind", !(await page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }]))).includes("1950"));
+    await page.goto(base + "/kundli#d=1869-10-02&t=07:12&p=Porbandar, Gujarat, India&la=21.642&lo=69.609&z=Asia/Kolkata"); await page.waitForSelector("#out h1"); ok("a birth before standard time does not use its town's own clock", /Libra rising/.test(await page.innerText("#out h1")) && /4:38 ahead of Greenwich/.test(await page.innerText("#out")));
+  }),
+  person("tables-missing", desk, async (page) => {
+    await page.route("**/eph/**", (r) => r.abort()); await page.goto(base + "/kundli#d=1985-08-15&t=06:45&p=Call+555+now&la=25.317&lo=83.013&z=Asia/Kolkata"); await page.waitForFunction(() => /did not load/.test(document.getElementById("me-error").textContent)); ok("words from a link reach the page", !(await page.inputValue("#me-place")).includes("555"));
+  }, /ERR_FAILED/),
   person("panchang", phone, async (page) => {
     await page.goto(base + "/panchang"); await page.waitForSelector("#day h2"); await fits(page, "panchang"); await shot(page, "panchang-phone");
     await page.fill("#p-date", "2026-11-08"); await page.waitForFunction(() => /Amavasya/.test(document.getElementById("day").innerText));

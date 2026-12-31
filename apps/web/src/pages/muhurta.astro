@@ -38,7 +38,7 @@ const purposes = [["begin", "Start work or open a business"], ["marriage", "Marr
     const who = nak === null ? undefined : { nak, sign: nak === own && sign !== null ? sign : Math.floor(((nak + 0.5) * 360) / 27 / 30) };
     let all: GoodDay[];
     try { all = await goodDays(eph, PURPOSES.find((p) => p.id === purpose.value)!, { year, month, day }, SPAN, place.lat, place.lon, place.zone, who); }
-    catch (e) { out.innerHTML = `<p class="error" role="alert">${e instanceof Error ? esc(e.message) : "The days could not be worked out. Try again."}</p>`; return; }
+    catch (e) { if (mine === turn) out.innerHTML = `<p class="error" role="alert">${e instanceof Error ? esc(e.message) : "The days could not be worked out. Try again."}</p>`; return; }
     if (mine !== turn) return;
     const good = all.filter((d) => d.best.length), t = new Intl.DateTimeFormat("en", { timeZone: place.zone, hour: "numeric", minute: "2-digit" }), rng = (s: Span) => `${t.format(s.start)} to ${t.format(s.end)}`;
     const name = (d: GoodDay, long = false) => new Date(Date.UTC(d.date.year, d.date.month - 1, d.date.day)).toLocaleDateString("en-GB", { weekday: long ? "long" : "short", day: "numeric", month: long ? "long" : "short", year: d.date.year !== year || long ? "numeric" : undefined, timeZone: "UTC" });

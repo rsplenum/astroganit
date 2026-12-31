@@ -27,7 +27,7 @@ const beside = (c: Chart, g: Graha[], good: string, hard: string) => {
 /** Why a debilitated planet is held to recover (Phaladeepika 7), and the planets that lift it; null when nothing does. */
 export function lifted(c: Chart, g: Graha): { why: string; by: Graha[] } | null {
   if (c.p[g].dignity !== "debilitated") return null;
-  const sign = c.signs[g], host = LORDS[sign], high = LORDS[EXALT[g][0]], up = SEVEN.find((x) => EXALT[x][0] === sign), corner = (x: Graha) => (x === g ? "" : timed(c) && KENDRA.includes(c.p[x].house) ? "in an angle" : KENDRA.includes(fromMoon(c, x)) ? "in an angle from the Moon" : "");
+  const sign = c.signs[g], host = LORDS[sign], high = LORDS[EXALT[g][0]], up = SEVEN.find((x) => EXALT[x][0] === sign), corner = (x: Graha) => (x === g ? "" : timed(c) && KENDRA.includes(c.p[x].house) ? "in an angle" : x !== "Mo" && KENDRA.includes(fromMoon(c, x)) ? "in an angle from the Moon" : ""); // the Moon is always first from itself, which proves nothing
   if (corner(host)) return { why: `the lord of ${SIGNS[sign].en}, ${n(host)}, is ${corner(host)}`, by: [host] };
   if (corner(high)) return { why: `the lord of its exaltation sign, ${n(high)}, is ${corner(high)}`, by: [high] };
   if (up && corner(up)) return { why: `${n(up)}, exalted in ${SIGNS[sign].en}, is ${corner(up)}`, by: [up] };
@@ -183,8 +183,14 @@ const SANKHYA = ["gola", "yuga", "shula", "kedara", "pasha", "dama", "veena"], S
 /** All combinations present, strongest first. Without a birth time, only those that would hold whichever sign was rising. */
 export function yogas(c: Chart): Yoga[] {
   if (!timed(c)) {
-    const turns = Array.from({ length: 12 }, (_, s) => yogas(turned(c, s))), plain = (y: Yoga) => y.because.filter((x) => !/ascendant|house \d+$/.test(x));
-    return turns[0].flatMap((y) => { const all = turns.map((t) => t.find((x) => x.id === y.id)); return all.every(Boolean) ? [{ ...y, because: all.map((x) => plain(x!)).sort((a, b) => b.length - a.length)[0] }] : []; });
+    const turns = Array.from({ length: 12 }, (_, s) => yogas(turned(c, s))), order = ["strong", "moderate", "light"] as const;
+    return turns[0].flatMap((y) => {
+      const all = turns.map((t) => t.find((x) => x.id === y.id)).filter((x) => !!x);
+      if (all.length < 12) return [];
+      // Only a reason true for every rising sign may be given, and only the least strength.
+      const because = y.because.filter((x) => !/house \d+$/.test(x) && all.every((o) => o.because.includes(x)));
+      return [{ ...y, because: because.length ? because : ["It holds whatever the hour, each time through different planets"], planets: y.planets.filter((g) => all.every((o) => o.planets.includes(g))), strength: order[Math.max(...all.map((o) => order.indexOf(o.strength)))] }];
+    });
   }
   const rank = { strong: 0, moderate: 1, light: 2 }, hits = RULES.flatMap((r) => { const hit = r.test(c); return hit ? [{ r, hit }] : []; });
   const shaped = hits.some((x) => SHAPES.includes(x.r.id));

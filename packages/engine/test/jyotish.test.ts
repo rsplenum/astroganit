@@ -17,7 +17,7 @@ test("birth times: zones, summer time, wartime India", () => {
   expect(off(1990, 1, 1, 6, "Asia/Kolkata")).toEqual([19800, "ok"]);
   expect(off(1943, 6, 1, 6, "Asia/Kolkata")).toEqual([23400, "india-war-time"]);
   expect(off(1950, 6, 1, 6, "Asia/Kolkata")).toEqual([19800, "india-before-1955-city-time"]);
-  expect(off(1880, 6, 1, 6, "Asia/Kolkata")).toEqual([19270, "local-mean-time"]);
+  expect(off(1880, 6, 1, 6, "Asia/Kolkata")).toEqual([19270, "unusual-offset"]);
   expect(off(1985, 7, 1, 6, "America/New_York")).toEqual([-14400, "ok"]);
   expect(off(1985, 4, 28, 2, "America/New_York")[1]).toBe("skipped-hour");
   expect(off(1985, 10, 27, 1, "America/New_York")[1]).toBe("repeated-hour");

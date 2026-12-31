@@ -4,9 +4,9 @@ import display from "@fontsource/eczar/files/eczar-latin-700-normal.woff2?url";
 import body from "@fontsource/mukta/files/mukta-latin-400-normal.woff2?url";
 interface Props { title: string; description: string; index?: boolean }
 const { title, description, index = true } = Astro.props;
-const here = Astro.url.pathname.replace(/\/$/, "") || "/";
+const here = Astro.url.pathname.replace(/(\.html|\/)$/, "") || "/";
 const nav = [["/kundli", "Chart"], ["/match", "Match"], ["/panchang", "Panchang"], ["/muhurta", "Good days"], ["/method", "Method"]];
-const canonical = new URL(Astro.url.pathname, Astro.site);
+const canonical = new URL(here, Astro.site);
 ---
 <!doctype html>
 <html lang="en">

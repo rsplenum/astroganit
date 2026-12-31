@@ -15,12 +15,12 @@ import { compound, EXALT, GRAHAS, isOdd, LORDS, modality, nakOf, SEVEN, type Dig
 /** The Jyotish day (sunrise to sunrise) that holds a birth. `offsetSeconds` is the clock's offset from Greenwich, used only for the weekday. */
 export function dayFacts(eph: Ephemeris, c: Chart, offsetSeconds: number): DayFacts | null {
   const jd = c.jdUT, up = (t: number) => riseSet(eph, "sun", t, c.lat, c.lon, "rise", c.settings.sunrise);
-  let sunrise = up(jd - 1.02);
-  if (sunrise === null) return null;
-  const later = up(sunrise + 0.3);
-  if (later !== null && later <= jd) sunrise = later;
+  // Near the Arctic Circle one sunrise can come much more than a day after the last, so look back further and step forward.
+  let sunrise = up(jd - 1.25);
+  if (sunrise === null || sunrise > jd) return null;
+  for (let later = up(sunrise + 0.3); later !== null && later <= jd; later = up(later + 0.3)) sunrise = later;
   const sunset = riseSet(eph, "sun", sunrise + 0.01, c.lat, c.lon, "set", c.settings.sunrise), nextSunrise = up(sunrise + 0.3);
-  if (sunset === null || nextSunrise === null || nextSunrise - sunrise > 1.2 || jd - sunrise > 1.05) return null;
+  if (sunset === null || nextSunrise === null || nextSunrise - sunrise > 1.2 || jd >= nextSunrise) return null;
   const previousSunset = riseSet(eph, "sun", sunrise - 0.95, c.lat, c.lon, "set", c.settings.sunrise) ?? sunset - 1;
   return { sunrise, sunset, nextSunrise, previousSunset, weekday: new Date((sunrise - 2440587.5) * DAY_MS + offsetSeconds * 1000).getUTCDay() };
 }

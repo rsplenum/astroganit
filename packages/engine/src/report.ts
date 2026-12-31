@@ -56,22 +56,23 @@ function weigh(c: Chart, a: Topic, av: Ashtakavarga): { ev: Evidence[]; actors: 
     else if (weakDignity(p.dignity)) { const up = lifted(c, l); add(up ? -1 : -2, `${cap(label)} is ${DWORD[p.dignity]}${up ? `, though this is eased: ${up.why}` : ""}`); }
     if ([6, 8, 12].includes(p.house) && p.house !== h) add(-1, `${cap(label)} sits in the ${ord(p.house)}, a demanding house`);
     else if ([1, 4, 5, 7, 9, 10, 11].includes(p.house)) add(1, `${cap(label)} sits in the ${ord(p.house)}, a helpful house`);
+    else add(0, `${cap(label)} sits in the ${ord(p.house)}, which neither helps nor hinders`);
     if (p.combust) add(-1, `${cap(label)} is hidden in the Sun's light`);
     for (const g of inHouse(c, h)) {
       actors.set(g, `sits in your ${ord(h)} house`);
       if (g === l) continue;
       // What a planet is by nature, then what it is for this ascendant, then how strong it stands.
-      const soft = benefic(c, g), role = lordship(c, g), sits = `is in the ${ord(h)}`, up = SIGNS[c.ascSign].en;
+      const soft = benefic(c, g), role = lordship(c, g), sits = `is in the ${ord(h)}`, up = timed(c) ? `${SIGNS[c.ascSign].en} rising` : `a${/^A/.test(SIGNS[c.ascSign].en) ? "n" : ""} ${SIGNS[c.ascSign].en} Moon`;
       const p = c.p[g], fallen = p.dignity === "debilitated", ease = fallen ? lifted(c, g) : null;
       if (fallen || p.combust) {
         // A weak planet is never a support where it sits, unless its weakness is lifted; a hard planet that is weak is a burden.
         const how = [p.combust ? "hidden in the Sun's light" : "", fallen ? `in its weakest sign${ease ? `, though this is eased: ${ease.why}` : ""}` : ""].filter(Boolean).join(" and "), saved = ease && !p.combust;
         add(soft ? (saved ? 1 : 0) : saved && (role === "yoga" || role === "good") ? 0 : -1, `${n(g)} ${sits} but weak there: ${how}`);
       }
-      else if (role === "yoga") add(2, `${n(g)}, the best planet for ${up} rising, ${sits}`);
+      else if (role === "yoga") add(2, `${n(g)}, the best planet for ${up}, ${sits}`);
       else if (strongDignity(c.p[g].dignity)) add(1, `${n(g)} ${sits}, ${DWORD[c.p[g].dignity]}`);
-      else if (role === "good") add(1, `${n(g)}, which rules good houses for ${up} rising, ${sits}`);
-      else if (soft && role === "bad") add(0, `${n(g)} ${sits}: gentle by nature, but it rules hard houses for ${up} rising`);
+      else if (role === "good") add(1, `${n(g)}, which rules good houses for ${up}, ${sits}`);
+      else if (soft && role === "bad") add(0, `${n(g)} ${sits}: gentle by nature, but it rules hard houses for ${up}`);
       else if (soft) add(1, `${n(g)}, a gentle planet, ${sits}`);
       else if ([3, 6, 10, 11].includes(h)) add(1, `${n(g)} ${sits}, where hard planets do good work`);
       else add(-1, `${n(g)}, a testing planet, ${sits}`);
@@ -168,11 +169,13 @@ export function read(c: Chart, at: number): Reading {
 }
 export { houseFrom, LORDS };
 
+const begins = (c: Chart, p: Period) => vimshottari(c).filter((x) => x.lord === p.lord).map((x) => x.start).sort((x, y) => Math.abs(x - p.start) - Math.abs(y - p.start))[0];
 /** How much a chart changes if the clock was wrong by a few minutes: the honest limit on what can be read. */
 export function sensitivity(make: (ms: number) => Chart, ms: number, minutes = 4) {
-  const a = make(ms - minutes * 60_000), b = make(ms), c = make(ms + minutes * 60_000), same = (f: (x: Chart) => unknown) => f(a) === f(b) && f(b) === f(c);
+  const a = make(ms - minutes * 60_000), b = make(ms), c = make(ms + minutes * 60_000), late = vimshottari(b)[4], same = (f: (x: Chart) => unknown) => f(a) === f(b) && f(b) === f(c);
   return {
     minutes, ascendant: same((x) => x.ascSign), navamsaAscendant: same((x) => vargaSign(9, x.asc)), dasamsaAscendant: same((x) => vargaSign(10, x.asc)), shashtiamsaAscendant: same((x) => vargaSign(60, x.asc)),
-    moonNakshatra: same((x) => x.p.Mo.nak), dashaShiftDays: Math.abs(vimshottari(c)[1].start - vimshottari(a)[1].start) / 2 / DAY_MS,
+    // One and the same period is followed, since the list itself begins elsewhere if the Moon changes star.
+    moonNakshatra: same((x) => x.p.Mo.nak), dashaShiftDays: Math.abs(begins(c, late) - begins(a, late)) / 2 / DAY_MS,
   };
 }

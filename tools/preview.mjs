@@ -19,7 +19,7 @@ const shim = `<script>{const real=fetch.bind(self),got={},file=(f)=>got[f]??=rea
 self.fetch=async(u,o)=>{u=String(u);if(!/^\\/(geo|eph)\\//.test(u))return real(u,o);const k=(await file("where.json"))[u];if(!k)return new Response("",{status:404});
 const v=(await file(k+".json"))[u];return u.startsWith("/eph/")?new Response(Uint8Array.from(atob(v),(c)=>c.charCodeAt(0))):new Response(JSON.stringify(v))}}</script><style>#print,#copy{display:none}</style>`;
 const page = (p) => (p === "/" ? "home.html" : p.slice(1) + ".html"), local = (s) => s.replaceAll("/_astro/", "a/").replace(/(["'`])\/(kundli|match|panchang|muhurta|method)(?=[#"'`])/g, "$1$2.html").replaceAll('href="/icon.svg"', 'href="icon.svg"').replaceAll('href="/"', 'href="home.html"');
-for (const p of ["/", "/kundli", "/match", "/panchang", "/muhurta", "/method"]) await put(page(p), local(await get(p === "/" ? "index.html" : p.slice(1) + "/index.html")).replace(/<meta http-equiv="content-security-policy"[^>]*>/, "").replace(/<head>/, "<head>" + shim));
+for (const p of ["/", "/kundli", "/match", "/panchang", "/muhurta", "/method"]) await put(page(p), local(await get(p === "/" ? "index.html" : p.slice(1) + ".html")).replace(/<meta http-equiv="content-security-policy"[^>]*>/, "").replace(/<head>/, "<head>" + shim));
 for (const f of await readdir(new URL("_astro/", dist))) {
   if (/greek|\.woff$/.test(f)) continue;
   if (/\.(js|css)$/.test(f)) await put("a/" + f, local(await get("_astro/" + f)).replaceAll("url(a/", "url("));

@@ -6,7 +6,7 @@ const checks = [
   ["Lahiri ayanamsa", "0.14 arcseconds", "the same"],
   ["Ascendant, up to 2050", "0.15 arcseconds", "the same"],
   ["Sunrise and sunset", "9 seconds", "the same"],
-  ["Divisional charts, eight-fold points, period lords, sahams", "No difference in 12 charts", "PyJHora, an independent program"],
+  ["Divisional charts, eight-fold points, period lords, sahams", "No difference in 12 charts", "PyJHora, an independent program, wherever both follow the same rule. We differ by choice in D2, in the eight-fold points of the Moon and Venus, and in two of the 22 sahams for some night births"],
 ];
 ---
 <Base title="How the chart is worked out, and its limits | AstroGanit" description="Where the planet positions come from, how closely they agree with other software, which school each calculation follows, and what a chart cannot tell you.">
@@ -14,7 +14,7 @@ const checks = [
     <header><h1 class="text-4xl!">How it is worked out</h1><p class="mt-4 text-lg">The same birth always gives the same chart and the same words. No artificial intelligence writes or changes any of it.</p></header>
     <section><h2>From birth to reading</h2>
       <ol class="mt-5 grid gap-5 max-w-3xl">
-        {[["The moment", "Your clock time becomes one exact instant, using the time-zone history of the place: summer time, wartime clocks, and local time before standard zones."],
+        {[["The moment", "Your clock time becomes one exact instant, using the time-zone history of the place: summer time and wartime clocks. Before standard time began (1906 in India), it is the town's own time, from its longitude."],
           ["The sky", "Planets are placed from NASA's own tables, the ones used to fly spacecraft, seen from the centre of the Earth."],
           ["The zodiac", "Jyotish measures from the fixed stars, so the ayanamsa is subtracted. We use Lahiri, India's official standard, unless you choose another."],
           ["The chart", "Houses are whole signs counted from the one rising. From these come the divisional charts, periods, strengths and yogas, each by its written rule."],

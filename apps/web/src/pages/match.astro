@@ -25,13 +25,16 @@ import BirthForm from "../components/BirthForm.astro";
   const mars = (d: { strength: keyof typeof MARS; open?: string }) => (d.open ? (d.strength === "none" ? "Not known" : `${MARS[d.strength]} from the Moon or Venus`) : MARS[d.strength]);
   /** With no birth time the Moon may have changed star that day, so every star it held is tried. */
   const every = async (x: Birth): Promise<Chart[]> => { const one = await cast(x); return one.moon ? Promise.all(one.moon.stays.map(async (_, i) => (await cast({ ...x, part: i })).chart)) : [one.chart]; };
+  let turn = 0; // only the latest pair asked for may be shown
   async function run(x: Birth, y: Birth, move: boolean) {
+    const mine = ++turn;
     out.innerHTML = `<p class="text-xl" role="status">Working out the match…</p>`;
     try {
-      const [p, q, ps, qs] = await Promise.all([cast(x), cast(y), every(x), every(y)]), m = match(p.chart, q.chart), all = ps.flatMap((u) => qs.map((v) => match(u, v).total)), split = Math.min(...all) < 18 && Math.max(...all) >= 18, low = Math.min(...all), high = Math.max(...all);
+      const [p, q, ps, qs] = await Promise.all([cast(x), cast(y), every(x), every(y)]); if (mine !== turn) return;
+      const m = match(p.chart, q.chart), all = ps.flatMap((u) => qs.map((v) => match(u, v).total)), split = Math.min(...all) < 18 && Math.max(...all) >= 18, low = Math.min(...all), high = Math.max(...all);
       const star = (c: Chart, t: Birth) => `Moon in ${SIGNS[c.p.Mo.sign].en}, ${NAKSHATRAS[c.p.Mo.nak].en}${t.unknown ? "" : ` quarter ${c.p.Mo.pada}`}`, eased = m.kootas.filter((k) => k.relief);
       /** One line for each star the Moon held that day, when just one time is missing. */
-      const hours = (t: Birth, moon: NonNullable<typeof p.moon>, score: (i: number) => number) => `<ul class="mt-3 grid gap-1">${moon.stays.map((s, i) => `<li>Born ${i === 0 ? `before ${clockAt(s.end, t.zone)}` : `after ${clockAt(s.start, t.zone)}`}${i > 0 && i < moon.stays.length - 1 ? ` and before ${clockAt(s.end, t.zone)}` : ""}: <strong>${score(i)}</strong></li>`).join("")}</ul>`;
+      const hours = (t: Birth, moon: NonNullable<typeof p.moon>, score: (i: number) => number) => `<ul class="mt-3 grid gap-1">${moon.stays.map((s, i) => `<li>Born ${i === 0 ? `before ${clockAt(s.end, t)}` : `after ${clockAt(s.start, t)}`}${i > 0 && i < moon.stays.length - 1 ? ` and before ${clockAt(s.end, t)}` : ""}: <strong>${score(i)}</strong></li>`).join("")}</ul>`;
       const each = !split ? "" : x.unknown && !y.unknown && p.moon ? hours(x, p.moon, (i) => match(ps[i], q.chart).total) : y.unknown && !x.unknown && q.moon ? hours(y, q.moon, (i) => match(p.chart, qs[i]).total) : "";
       const unsure = split ? "" : x.unknown || y.unknown ? (low === high ? "A birth time is missing, but the count is the same at any hour of that day." : `A birth time is missing. Depending on the hour, the count runs from ${low} to ${high}. The one shown takes the star the Moon held longest that day.`) : "";
       out.innerHTML = `
@@ -44,7 +47,7 @@ import BirthForm from "../components/BirthForm.astro";
         <p class="mt-6 text-soft">The count looks only at the two Moons${eased.length ? ` and does not add points back for the ${eased.length === 1 ? "exception" : "exceptions"} above` : ""}. Elders and astrologers also weigh the seventh houses, the periods ahead, and the two people.</p>`;
       try { sessionStorage.setItem(KEY, toHash(x) + "|" + toHash(y)); } catch {}
       if (move) { out.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); out.focus({ preventScroll: true }); }
-    } catch (e) { out.innerHTML = `<p class="error" role="alert">${e instanceof Error ? esc(e.message) : "The match could not be worked out. Try again."}</p>`; }
+    } catch (e) { if (mine !== turn) return; out.innerHTML = `<p class="error" role="alert">${e instanceof Error ? esc(e.message) : "The match could not be worked out. Try again."}</p>`; }
   }
   document.getElementById("pair")!.addEventListener("submit", async (e) => {
     e.preventDefault();

@@ -48,12 +48,39 @@ export interface ResolvedTime {
   ms: number;
   offsetSeconds: number;
   /** "ok", or why the clock time needs a second look. */
-  note: "ok" | "repeated-hour" | "skipped-hour" | "local-mean-time" | "india-war-time" | "india-before-1955-city-time";
+  note: "ok" | "repeated-hour" | "skipped-hour" | "local-mean-time" | "unusual-offset" | "india-war-time" | "india-before-1955-city-time";
 }
 
-/** Civil birth time to an instant. Daylight-saving gaps and repeats are reported, never hidden; `later` takes the second of a repeated hour. */
-export function resolveCivil(c: Civil, zone: string, later = false): ResolvedTime {
+const since = new Map<string, { at: number; own: number }>();
+/** When a zone first kept one standard clock, and the zone's own offset before that. Until then every town went by its own Sun. */
+function standard(zone: string) {
+  let s = since.get(zone);
+  if (!s) {
+    // India's zone file follows Calcutta and then the railways' Madras time until 1906, but births were noted by the town's own time.
+    const india = zone === "Asia/Kolkata" || zone === "Asia/Calcutta", own = offsetSeconds(Date.UTC(1800, 0, 1), zone), before = (ms: number) => { const o = offsetSeconds(ms, zone); return india ? o !== 19800 : o === own; };
+    let y = 1800;
+    while (y < 1980 && before(Date.UTC(y + 1, 0, 1))) y++;
+    let lo = Date.UTC(y, 0, 1), hi = Date.UTC(y + 1, 0, 1);
+    while (hi - lo > 1000) { const mid = Math.floor((lo + hi) / 2000) * 1000; if (before(mid)) lo = mid; else hi = mid; }
+    since.set(zone, (s = { at: own % 900 === 0 || y === 1980 ? -Infinity : hi, own }));
+  }
+  return s;
+}
+/** Seconds east of UTC by the clock of a town: its zone's, or before standard time its own, from its longitude (240 seconds a degree). */
+export function townOffset(ms: number, zone: string, lon: number): number {
+  const { at, own } = standard(zone), o = Math.round(lon * 240);
+  // Alaska and the Philippines once kept the other side's date.
+  return ms < at ? o + Math.round((own - o) / 86400) * 86400 : offsetSeconds(ms, zone);
+}
+
+/** Civil birth time to an instant. Daylight-saving gaps and repeats are reported, never hidden; `later` takes the second of a repeated hour. With `lon`, births before standard time use the town's own. */
+export function resolveCivil(c: Civil, zone: string, later = false, lon?: number): ResolvedTime {
   const wall = utcMs(c);
+  const { at } = standard(zone);
+  if (lon !== undefined && at > -Infinity) {
+    const o = townOffset(at - 1, zone, lon), ms = wall - o * 1000;
+    if (ms < at) return { ms, offsetSeconds: o, note: "local-mean-time" };
+  }
   const offs = [...new Set([-36, 0, 36].map((h) => offsetSeconds(wall + h * 3_600_000, zone)))];
   const hits = offs.map((o) => wall - o * 1000).filter((ms) => offsetSeconds(ms, zone) * 1000 === wall - ms);
   const list = [...new Set(hits)].sort((a, b) => a - b);
@@ -67,7 +94,7 @@ export function resolveCivil(c: Civil, zone: string, later = false): ResolvedTim
   else if (zone === "Asia/Kolkata" || zone === "Asia/Calcutta") {
     if (o === 23400) note = "india-war-time";
     else if (o === 19800 && c.year < 1955) note = "india-before-1955-city-time";
-    else if (o !== 19800) note = "local-mean-time";
-  } else if (o % 900 !== 0) note = "local-mean-time";
+    else if (o !== 19800) note = "unusual-offset";
+  } else if (o % 900 !== 0) note = "unusual-offset";
   return { ms, offsetSeconds: o, note };
 }

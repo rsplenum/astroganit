@@ -30,7 +30,7 @@ import Base from "../layouts/Base.astro";
     if (!date.value || !date.validity.valid) { if (!date.validity.valid) say("The panchang can be worked out for dates from 1851 to 2148."); return; }
     const mine = ++turn, at = place, [year, month, day] = date.value.split("-").map(Number);
     let p: Awaited<ReturnType<typeof panchang>>;
-    try { p = await panchang(eph, { year, month, day }, at.lat, at.lon, at.zone); } catch (e) { say(e instanceof Error ? esc(e.message) : "The day could not be worked out. Try again."); return; }
+    try { p = await panchang(eph, { year, month, day }, at.lat, at.lon, at.zone); } catch (e) { if (mine === turn) say(e instanceof Error ? esc(e.message) : "The day could not be worked out. Try again."); return; }
     if (mine !== turn) return;
     if (!p) { say("The Sun does not rise and set here on this date, so the day cannot be divided. Choose a town further from the pole."); return; }
     const now = Date.now(), day0 = new Intl.DateTimeFormat("en-CA", { timeZone: at.zone }), f = new Intl.DateTimeFormat("en", { timeZone: at.zone, hour: "numeric", minute: "2-digit" }), wd = new Intl.DateTimeFormat("en", { timeZone: at.zone, weekday: "short" });

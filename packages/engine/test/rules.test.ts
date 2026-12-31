@@ -50,10 +50,11 @@ test("the best planet for each ascendant is the one that rules an angle and a tr
 test("with no birth time nothing rests on the ascendant", async () => {
   let births = 0;
   for (let i = 0; i < 40; i++) {
-    const c = await cast(1950 + i, 1 + (i % 12), 1 + (i % 28), 12, 0, { lagna: "moon" }), r = E.read(c, Date.UTC(2027, 0, 1)), text = JSON.stringify([r.headline, r.nature, r.planets, r.now, r.yogas, r.doshas.map((d) => ({ ...d, open: "" }))]);
+    const c = await cast(1950 + i, 1 + (i % 12), 1 + (i % 28), 12, 0, { lagna: "moon" }), r = E.read(c, Date.UTC(2027, 0, 1)), text = JSON.stringify([r.headline, r.nature, r.planets, r.now, r.yogas, r.doshas.map((d) => ({ ...d, open: "" })), r.areas]);
     expect(text).not.toMatch(/ascendant|rising|lagna/i); expect(r.now.chain).toEqual([]); expect(r.areas.every((a) => a.windows.length === 0)).toBe(true);
     // What it does say must hold at every hour the Moon keeps its star: compare with the same sky and each sign rising.
     for (const y of r.yogas) for (let s = 0; s < 12; s++) expect(E.yogas(E.turned(c, s)).some((x) => x.id === y.id), `${y.id} ${s}`).toBe(true);
+    for (const y of r.yogas) { expect(y.because.length, y.id).toBeGreaterThan(0); for (const x of y.because) if (!/whatever the hour/.test(x)) for (let s = 0; s < 12; s++) expect(E.yogas(E.turned(c, s)).find((o) => o.id === y.id)!.because, `${y.id} ${s}`).toContain(x); }
     // Mars from the ascendant cannot be ruled out, so it is never simply "absent".
     expect(r.doshas.find((d) => d.id === "mangal")!.open).toMatch(/birth time/); expect(JSON.stringify(r.planets.find((p) => p.graha === "Mo")!.because)).not.toMatch(/°|quarter/);
     births++;
@@ -98,4 +99,36 @@ test("a planetary war moves strength from the loser to the winner, and nothing i
     for (const g of E.SEVEN) expect(s[g].sthana + s[g].dig + s[g].kala + s[g].cheshta + s[g].naisargika + s[g].drik).toBeCloseTo(s[g].total, 6);
   }
   expect(seen).toBe(5);
+});
+
+test("before standard time a birth uses its own town's clock", async () => {
+  // Gandhi, Porbandar, 2 October 1869, 7:12 in the morning: Libra rising by the town's own time, Virgo by Calcutta's.
+  const lon = 69.61, t = E.resolveCivil({ year: 1869, month: 10, day: 2, hour: 7, minute: 12 }, "Asia/Kolkata", false, lon);
+  expect([t.offsetSeconds, t.note]).toEqual([Math.round(lon * 240), "local-mean-time"]);
+  const jd = E.jdFromMs(t.ms); await eph.cover(jd - 3, jd + 3); expect(E.makeChart(eph, t.ms, 21.64, lon).ascSign).toBe(6);
+  const off = (y: number, m: number, zone: string, at: number) => { const r = E.resolveCivil({ year: y, month: m, day: 1, hour: 12, minute: 0 }, zone, false, at); return [r.offsetSeconds, r.note]; };
+  expect(off(1880, 5, "America/New_York", -84.39)).toEqual([-20254, "local-mean-time"]); expect(off(1890, 5, "America/New_York", -84.39)).toEqual([-18000, "ok"]);
+  expect(off(1905, 12, "Asia/Kolkata", 77.21)[1]).toBe("local-mean-time"); expect(off(1906, 1, "Asia/Kolkata", 77.21)).toEqual([19800, "india-before-1955-city-time"]);
+  expect(off(1990, 5, "Asia/Kolkata", 77.21)).toEqual([19800, "ok"]); expect(off(1990, 5, "UTC", 40)).toEqual([0, "ok"]);
+  // Alaska kept Asia's date until 1867.
+  expect(off(1860, 5, "America/Juneau", -134.4)[0]).toBe(-32256 + 86400);
+});
+test("what the third reader found stays fixed", async () => {
+  const lifted: Record<string, [number, number]> = {}, bare: string[] = [], weak: string[] = [], lost: string[] = [], far: string[] = [], late: string[] = [];
+  for (let i = 0; i < 1500; i++) {
+    const c = await cast(1926 + (i % 90), 1 + (i % 12), 1 + (i % 28), i % 24, (i * 7) % 60), tag = String(i);
+    for (const g of E.SEVEN) if (c.p[g].dignity === "debilitated") { const l = (lifted[g] ??= [0, 0]); l[0]++; if (E.lifted(c, g)) l[1]++; }
+    const d = E.dayFacts(eph, c, 19800);
+    if (d) { if (d.sunrise > c.jdUT || d.nextSunrise <= c.jdUT) late.push(tag); for (const x of Object.values(E.shadbala(c, d))) if (x.total < 0 || x.kala < 0) weak.push(tag); }
+    if (i % 5) continue;
+    for (const a of E.read(c, Date.UTC(2027, 0, 1)).areas) if (!a.evidence.length) bare.push(`${tag} ${a.id}`);
+    if (!E.running(E.vimshottari(c), c.ms + 119.9 * 365.25 * E.DAY_MS, 1).length) lost.push(tag);
+    if (E.sensitivity((ms) => E.makeChart(eph, ms, c.lat, c.lon), c.ms).dashaShiftDays > 25) far.push(tag);
+  }
+  // A fallen planet is often lifted, never always: the Moon does not vouch for itself.
+  for (const [g, [n, up]] of Object.entries(lifted)) expect(up, g).toBeLessThan(n);
+  expect({ bare, weak, lost, far, late }).toEqual({ bare: [], weak: [], lost: [], far: [], late: [] });
+  const one = await cast(2001, 1, 13, 5, 33); expect(E.sensitivity((ms) => E.makeChart(eph, ms, one.lat, one.lon), one.ms).dashaShiftDays).toBeLessThan(12);
+  // Murmansk, days after the Sun comes back: sunrise moves by more than half an hour a day.
+  const ms = Date.UTC(1985, 0, 11, 4, 15), jd = E.jdFromMs(ms); await eph.cover(jd - 3, jd + 3); const far69 = E.makeChart(eph, ms, 68.97, 33.09), d = E.dayFacts(eph, far69, 10800); if (d) { expect(d.sunrise).toBeLessThanOrEqual(jd); expect(d.nextSunrise).toBeGreaterThan(jd); }
 });

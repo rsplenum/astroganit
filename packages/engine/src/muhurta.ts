@@ -25,7 +25,7 @@ export interface GoodDay { date: { year: number; month: number; day: number }; w
 /** Birth star and sign of the person, when known. */
 export interface Person { nak: number; sign: number }
 
-const TARA = ["your own star, neutral", "wealth", "obstacle", "well-being", "opposition", "achievement", "danger", "friend", "great friend"];
+const TARA = ["a star of the same planet as yours, neutral", "wealth", "obstacle", "well-being", "opposition", "achievement", "danger", "friend", "great friend"];
 const cut = (free: Span[], bad: { start: number; end: number }[]) => bad.reduce((list, b) => list.flatMap((s) => (b.end <= s.start || b.start >= s.end ? [s] : [{ ...s, end: Math.max(s.start, b.start) }, { ...s, start: Math.min(s.end, b.end) }].filter((x) => x.end - x.start > 0))), free);
 
 /** Marriage and housewarming are not held in an extra month, while the Sun is in Sagittarius or Pisces, in the four months of Vishnu's sleep, or while Jupiter or Venus is lost in the Sun's light. */
@@ -71,7 +71,7 @@ export async function goodDays(eph: Ephemeris, purpose: Purpose, from: { year: n
       const at = best[0] ?? day, jd = jdFromMs(at.start + 60_000), moon = grahaLon(eph, "Mo", jd), nak = Math.floor((moon * 27) / 360) % 27, tara = (nak - who.nak + 27) % 9, house = ((signOf(moon) - who.sign + 12) % 12) + 1;
       const badTara = [2, 4, 6].includes(tara), badMoon = [4, 8, 12].includes(house);
       personal = badTara || badMoon ? "against" : tara === 0 ? "neutral" : "supports";
-      (personal === "against" ? against : why).push(`From your birth star the day's star means ${TARA[tara]}, and the Moon is ${house === 1 ? "in your own sign" : `${house}${house === 2 ? "nd" : house === 3 ? "rd" : "th"} from your Moon`}`);
+      (personal === "against" ? against : why).push(`From your birth star the day's star means ${nak === who.nak ? "your own star, neutral" : TARA[tara]}, and the Moon is ${house === 1 ? "in your own sign" : `${house}${house === 2 ? "nd" : house === 3 ? "rd" : "th"} from your Moon`}`);
     }
     // Kharmas bars weddings and moves above. For other beginnings customs differ, so it is said and left to the family.
     const sun = signOf(grahaLon(eph, "Su", jdFromMs(p.sunrise))), caution = ["begin", "buy", "name"].includes(purpose.id) && [8, 11].includes(sun) ? `It falls in Kharmas, when many families in the north wait for the Sun to change sign in mid-${sun === 8 ? "January" : "April"}.` : null;

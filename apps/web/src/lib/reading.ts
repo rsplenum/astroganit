@@ -3,7 +3,7 @@ import {
   sensitivity, SEVEN, shadbala, significators, signOfHouse, SIGNS, specialAscendants, subPeriods, sunPoints, TEXT_STATUS, transits, VARGAS, vargaSign, vimshottari, vimsopaka, wars, arudhas, yearChart, yogini,
   type Area, type Ayanamsa, type Chart, type DayFacts, type Graha, type Period, type Reading, type Settings,
 } from "@astroganit/engine";
-import { cast, clock, clockAt, eph, esc, forget, fromHash, placeName, recall, save, toHash, when, wire, type Birth, type Cast } from "./birth.ts";
+import { cast, clock, clockAt, eph, esc, forget, fromHash, placeName, recall, safePlace, save, toHash, when, wire, type Birth, type Cast } from "./birth.ts";
 import { kundli, type Style } from "./draw.ts";
 
 const n = (g: Graha) => GRAHA_NAMES[g].en, ord = (h: number) => h + (h === 1 ? "st" : h === 2 ? "nd" : h === 3 ? "rd" : "th");
@@ -27,16 +27,21 @@ const keep = () => { try { localStorage.setItem("ag.prefs", JSON.stringify(prefs
 const place = () => ({ hash: location.hash, y: scrollY, open: [...document.querySelectorAll("#out details[open] > summary")].map((x) => x.textContent) });
 const back = (p: { y: number; open: (string | null)[] }) => { document.querySelectorAll<HTMLDetailsElement>("#out details").forEach((d) => { if (p.open.includes(d.querySelector("summary")!.textContent)) d.open = true; }); scrollTo(0, p.y); };
 
+/** Counts requests for a page. A slow answer that is no longer the latest is dropped, so the address and the reading always name the same birth. */
+let turn = 0;
 export function start() {
   const input = wire("me"), title = document.title, ask = document.querySelector("[data-birth=me]")!;
   let shown: Birth | null = null, first = true;
   const go = () => {
-    const b = fromHash(location.hash), damaged = !b && /(^#|&)d=/.test(location.hash);
+    const b = fromHash(location.hash), damaged = !b && /(^#|&)d=/.test(location.hash), spot = location.hash.slice(1);
+    // "Skip to content" and the like point at a part of the page, not at a birth: stay on the reading and put its address back.
+    if (!first && !b && spot && document.getElementById(spot)) { if (shown && !$("out").hidden) history.replaceState(null, "", "#" + toHash(shown)); return; }
     let left: ReturnType<typeof place> | null = null;
     // A reload, or Back from another page, returns to the same line of the same reading.
     if (first) try { const kind = (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type, p = JSON.parse(sessionStorage.getItem("ag.at") ?? "null"); if (kind !== "navigate" && p?.hash === location.hash) left = p; } catch {}
     first = false;
-    if (b) { shown = b; void show(b, left).then((name) => input.fill({ ...b, place: name ?? b.place })); return; }
+    if (b) { shown = b; input.fill({ ...b, place: safePlace(b) }); void show(b, left).then((name) => { if (name) input.fill((shown = { ...b, place: name })); }); return; }
+    turn++;
     document.title = title; $("out").hidden = true; $("out").innerHTML = ""; $("ask").hidden = false;
     const last = shown ?? recall("me");
     if (last && !damaged) input.fill(last);
@@ -49,12 +54,14 @@ export function start() {
 }
 
 async function show(b: Birth, left: { y: number; open: (string | null)[] } | null = null, said = ""): Promise<string | undefined> {
-  const out = $("out");
-  if (out.hidden) { $("ask").hidden = true; out.innerHTML = `<p class="wrap pt-14 text-xl" role="status">Working out the chart…</p>`; out.hidden = false; }
+  const out = $("out"), mine = ++turn, wait = () => { if (mine !== turn) return; $("ask").hidden = true; out.innerHTML = `<p class="wrap pt-14 text-xl" role="status">Working out the chart…</p>`; out.hidden = false; };
+  // Another birth replaces the reading on the screen; if that takes a moment, say so rather than leave the old one up.
+  const slow = out.hidden ? (wait(), 0) : window.setTimeout(wait, 300);
   try {
     const at = Date.now(), [made, name] = await Promise.all([cast(b, { ayanamsa: prefs.ayanamsa, node: prefs.node }), placeName(b), eph.cover(jdFromMs(at)), eph.coverSlow()]), c = made.chart;
     const r = read(c, at), age = Math.floor((at - c.ms) / (365.256363 * DAY_MS)), year = !b.unknown && age >= 0 && age < 120 ? await yearChart(eph, c, age) : null;
     const d = b.unknown ? null : dayFacts(eph, c, made.time.offsetSeconds);
+    if (mine !== turn) return;
     zone = b.zone;
     out.innerHTML = page({ ...b, place: name }, made, r, d, year, at);
     document.title = `Birth chart, ${when(b)} | AstroGanit`;
@@ -63,11 +70,14 @@ async function show(b: Birth, left: { y: number; open: (string | null)[] } | nul
     if (said) $("said").textContent = said;
     return name;
   } catch (e) {
+    if (mine !== turn) return;
     $("ask").hidden = false; out.hidden = true; out.innerHTML = "";
     $("me-error").textContent = e instanceof Error ? e.message : "The chart could not be made. Try again.";
-  }
+  } finally { clearTimeout(slow); }
 }
 
+/** "4:38 ahead of". */
+const gap = (s: number) => `${Math.floor(Math.abs(s) / 3600)}:${String(Math.floor((Math.abs(s) % 3600) / 60)).padStart(2, "0")} ${s < 0 ? "behind" : "ahead of"}`;
 /** Clock times that need a second look, said beside the birth they belong to. */
 function clockNote({ time }: Cast, b: Birth): string {
   if (b.unknown) return "";
@@ -75,9 +85,10 @@ function clockNote({ time }: Cast, b: Birth): string {
   switch (time.note) {
     case "india-war-time": return "India's clocks ran an hour ahead during the Second World War, and we have allowed for it. If the time was written down in “old time”, cast the chart again one hour later.";
     case "india-before-1955-city-time": return near(19.02, 72.86) || near(22.56, 88.36) ? "This city kept its own time alongside Indian Standard Time into the 1950s. We used Standard Time. If the family used city time, the ascendant may move." : "";
-    case "local-mean-time": return "This place kept its own local time then. We used the historical offset recorded for it; early records are patchy.";
-    case "repeated-hour": return `The clocks went back that night, so ${clock(b)} came twice. We used the ${b.later ? "second" : "first"}. <a class="font-semibold no-print" href="/kundli#${toHash({ ...b, later: !b.later })}">Use the ${b.later ? "first" : "second"}</a>`;
-    case "skipped-hour": return `The clocks went forward that night and never showed ${clock(b)}. We used ${clockAt(time.ms, b.zone)}. Check the time if you can.`;
+    case "local-mean-time": { const rail = Math.round((19270 - time.offsetSeconds) / 60); return `In ${b.year} each town kept its own clock by the Sun. We used this town's, ${gap(time.offsetSeconds)} Greenwich, worked out from its longitude.${/Kolkata|Calcutta/.test(b.zone) && b.year >= 1870 && rail ? ` Railway clocks kept Madras time. If the time came from one of those, ${rail > 0 ? "take off" : "add"} ${Math.abs(rail)} minutes first.` : ""}`; }
+    case "unusual-offset": return `Clocks here stood ${gap(time.offsetSeconds)} Greenwich then, an unusual setting, and we used it. Early records are patchy.`;
+    case "repeated-hour": return `The clocks went back that night, so ${clock(b)} came twice. We used the ${b.later ? "second" : "first"}. <a class="font-semibold no-print" href="#${toHash({ ...b, later: !b.later })}">Use the ${b.later ? "first" : "second"}</a>`;
+    case "skipped-hour": return `The clocks went forward that night and never showed ${clock(b)}. We used ${clockAt(time.ms, b)}. Check the time if you can.`;
     default: return "";
   }
 }
@@ -85,11 +96,11 @@ function clockNote({ time }: Cast, b: Birth): string {
 function moonNote({ moon }: Cast, b: Birth): string {
   if (!moon) return "";
   const name = (i: number) => { const x = moon.stays[i], y = moon.stays[moon.at]; return x.nak === y.nak && i !== moon.at ? SIGNS[x.sign].en : NAKSHATRAS[x.nak].en + (x.sign !== y.sign && i !== moon.at ? ` in ${SIGNS[x.sign].en}` : ""); };
-  const part = (i: number) => (i === 0 ? `before ${clockAt(moon.stays[0].end, b.zone)}` : i === moon.stays.length - 1 ? `after ${clockAt(moon.stays[i].start, b.zone)}` : `from ${clockAt(moon.stays[i].start, b.zone)} to ${clockAt(moon.stays[i].end, b.zone)}`);
+  const part = (i: number) => (i === 0 ? `before ${clockAt(moon.stays[0].end, b)}` : i === moon.stays.length - 1 ? `after ${clockAt(moon.stays[i].start, b)}` : `from ${clockAt(moon.stays[i].start, b)} to ${clockAt(moon.stays[i].end, b)}`);
   const others = moon.stays.map((_, i) => i).filter((i) => i !== moon.at);
   return `<div class="mt-4 border-2 border-current p-4"><p class="font-semibold">No birth time, so this is a shorter reading.</p>
     <p class="mt-1">${others.length ? `The Moon moved on that day. This reading is for a birth ${part(moon.at)}.` : "The Moon kept one star all that day, so its star and sign are certain."} Houses are counted from the Moon, as custom allows. The ascendant and the dates of your periods need a time, so they are left out.</p>
-    ${others.length ? `<p class="mt-2 no-print flex flex-wrap gap-2">${others.map((i) => `<a class="btn-quiet" href="/kundli#${toHash({ ...b, part: i })}">Born ${part(i)}: ${name(i)}</a>`).join("")}</p>` : ""}</div>`;
+    ${others.length ? `<p class="mt-2 no-print flex flex-wrap gap-2">${others.map((i) => `<a class="btn-quiet" href="#${toHash({ ...b, part: i })}">Born ${part(i)}: ${name(i)}</a>`).join("")}</p>` : ""}</div>`;
 }
 
 type Strength = ReturnType<typeof shadbala> | null;
@@ -103,7 +114,7 @@ function page(b: Birth, made: Cast, r: Reading, d: DayFacts | null, year: Year, 
     <div class="lg:col-start-2">
       <h1 tabindex="-1" class="text-[clamp(1.9rem,5.5vw,3.1rem)]! outline-none!">${head}</h1>
       <p class="mt-3 text-lg">${rest.join(". ")}</p>
-      <p class="mt-4">Born ${when(b)}, ${clock(b)}, ${esc(b.place)}. <a class="no-print font-semibold" href="/kundli#">Change</a></p>
+      <p class="mt-4">Born ${when(b)}, ${clock(b)}, ${esc(b.place)}. <a class="no-print font-semibold" href="#">Change</a></p>
       ${moonNote(made, b)}
       ${isChild(c, at) ? `<p class="mt-3">This is a child's chart. Read “you” as the child, and work, money and marriage as leanings for much later.</p>` : ""}
       ${note ? `<p class="mt-3">${note}</p>` : ""}
@@ -127,7 +138,7 @@ function page(b: Birth, made: Cast, r: Reading, d: DayFacts | null, year: Year, 
   ${block("practice", "What tradition suggests", "Customs, not cures. None of them costs anything.", `<ul class="grid gap-4">${r.practice.map((p) => `<li><strong>${n(p.graha)}.</strong> ${p.text} <span class="text-soft">${p.why}.</span></li>`).join("") || "<li>No planet here asks for special attention.</li>"}</ul>`)}
   ${block("charts", "Divisional charts", "Each one (a varga) divides the signs more finely, to look closer at one part of life.", `<div class="grid gap-8 md:grid-cols-2"><div><label class="label" for="varga">Choose a chart</label><select class="field" id="varga">${VARGAS.map(vOption).join("")}<optgroup label="Used by some schools">${MORE_VARGAS.map(vOption).join("")}</optgroup></select><p id="varga-note" class="mt-3 text-soft"></p></div><div id="varga-chart" class="max-w-sm"></div></div>`)}
   ${block("working", "The working", "", working(c, r, d ? shadbala(c, d) : null, d, year, b.unknown, at))}
-  ${block("sure", "How sure is this?", "", sure(b, c, made.time.offsetSeconds))}
+  ${block("sure", "How sure is this?", "", sure(b, c, made.time))}
   <div class="wrap mt-14 no-print grid gap-4 max-w-2xl! mx-auto lg:mx-[max(1.25rem,calc((100%-72rem)/2))]">
     <div class="flex flex-wrap items-end gap-3"><div class="grow basis-56 min-w-0"><label class="label" for="who">Name to print on it, if you like</label><input class="field" id="who" maxlength="60" autocomplete="off" /></div><button class="btn" id="print">Print or save as PDF</button></div>
     <div class="flex flex-wrap gap-3"><button class="btn-quiet" id="copy">Copy link (it holds the birth details)</button><button class="btn-quiet" id="forget">Forget these details</button></div>
@@ -184,7 +195,7 @@ function now(c: Chart, r: Reading, at: number, timed: boolean): string {
 }
 
 function timeline(c: Chart, at: number): string {
-  const all = vimshottari(c), end = c.ms + 100 * 365.25 * DAY_MS, sat = saturnPhases(eph, c.signs.Mo, c.ms, Math.min(end, Date.UTC(2148, 0, 1))).filter((p) => p.kind === "sade-sati"), age = (ms: number) => Math.floor((ms - c.ms) / (365.25 * DAY_MS)), ages = (a: number, b: number) => (age(a) === age(b) ? `age ${age(a)}` : `age ${age(a)} to ${age(b)}`);
+  const all = vimshottari(c).filter((p, i) => i < 9 || p.start <= at), end = c.ms + 100 * 365.25 * DAY_MS, sat = saturnPhases(eph, c.signs.Mo, c.ms, Math.min(end, Date.UTC(2148, 0, 1))).filter((p) => p.kind === "sade-sati"), age = (ms: number) => Math.floor((ms - c.ms) / (365.25 * DAY_MS)), ages = (a: number, b: number) => (age(a) === age(b) ? `age ${age(a)}` : `age ${age(a)} to ${age(b)}`);
   const runs: { start: number; end: number }[] = [];
   for (const p of sat) { const l = runs[runs.length - 1]; if (l && p.start - l.end < 400 * DAY_MS) l.end = p.end; else runs.push({ start: p.start, end: p.end }); }
   const row = (p: Period) => { const here = at >= p.start && at < p.end, s = Math.max(p.start, c.ms); return `<details class="row plain" ${here ? "open data-now" : ""}><summary><h3>${n(p.lord)} ${GRAHA_NAMES[p.lord].sa === n(p.lord) ? "" : `<span class="font-body text-base font-normal text-soft">${GRAHA_NAMES[p.lord].sa}</span>`}${here ? ` <span class="font-body text-base bg-haldi text-neel px-2 ml-1">now</span>` : ""}</h3><p class="col-span-2 tabular-nums">${day(s)} to ${day(p.end)}, ${ages(s, p.end)}</p></summary><table class="why w-full max-w-md mb-4"><caption class="sr-only">Sub-periods of ${n(p.lord)}</caption><tbody>${subPeriods(p).filter((x) => x.end > c.ms).map((x) => `<tr class="${at >= x.start && at < x.end ? "bg-haldi text-neel font-semibold" : ""}"><th scope="row" class="text-left font-normal py-1 px-2">${n(p.lord)}, ${n(x.lord)}</th><td class="text-right px-2">from ${day(Math.max(x.start, c.ms))}</td></tr>`).join("")}</tbody></table></details>`; };
@@ -228,13 +239,12 @@ function working(c: Chart, r: Reading, s: Strength, d: DayFacts | null, year: Ye
   return `<details class="row plain"><summary><h3>The full tables</h3><p class="col-span-2">For astrologers and for checking against another program.</p></summary><div class="why grid gap-10 pt-2">${parts.join("")}</div></details>`;
 }
 
-function sure(b: Birth, c: Chart, offset: number): string {
-  const h = Math.floor(Math.abs(offset) / 3600), m = Math.floor((Math.abs(offset) % 3600) / 60), sg = offset < 0 ? "-" : "+";
+function sure(b: Birth, c: Chart, time: Cast["time"]): string {
   const s = b.unknown ? null : sensitivity((ms) => makeChart(eph, ms, c.lat, c.lon, c.settings), c.ms, 4);
   const say = (ok: boolean, what: string) => `<li class="${ok ? "up" : "down"}">${what} ${ok ? "holds" : "would change"}</li>`;
   return `<div class="grid gap-5"><p>The planets are placed to within a fraction of an arcsecond. The birth time is the weak link: it is seldom known to the minute.</p>
     ${s ? `<div class="why"><p class="mb-2">If the clock was ${s.minutes} minutes out either way:</p><ul class="grid gap-1">${say(s.ascendant, "The rising sign")}${say(s.moonNakshatra, "The Moon's star")}${say(s.navamsaAscendant, "The navamsa (D9) ascendant")}${say(s.dasamsaAscendant, "The dasamsa (D10) ascendant")}${say(s.shashtiamsaAscendant, "The D60 ascendant")}<li>Period dates would move by about ${Math.max(1, Math.round(s.dashaShiftDays))} days</li></ul></div>` : ""}
-    <p>Clock used: ${sg}${h}:${String(m).padStart(2, "0")} from Greenwich (${esc(b.zone)}).</p>
+    <p>Clock used: ${gap(time.offsetSeconds)} Greenwich (${time.note === "local-mean-time" ? "the town's own time" : esc(b.zone)}).</p>
     <div class="grid gap-4 sm:grid-cols-2 no-print max-w-xl">
       <div><label class="label" for="ayan">Ayanamsa, where the zodiac starts</label><select class="field" id="ayan">${Object.entries(AYAN).map(([v, t]) => `<option value="${v}"${v === c.settings.ayanamsa ? " selected" : ""}>${t}</option>`).join("")}</select></div>
       <div><label class="label" for="node">Rahu and Ketu</label><select class="field" id="node"><option value="mean"${c.settings.node === "mean" ? " selected" : ""}>Mean node</option><option value="true"${c.settings.node === "true" ? " selected" : ""}>True node</option></select></div>
@@ -277,5 +287,6 @@ function bind(b: Birth, c: Chart, r: Reading) {
     print();
   });
   $("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Copied. Whoever has the link sees the birth details."; } catch { $("copy").textContent = "Copy it from the address bar."; } });
-  $("forget").addEventListener("click", () => { forget(); location.replace("/kundli"); });
+  $("forget").addEventListener("click", () => { $("out").hidden = true; forget(); // hidden first: leaving the page would otherwise note the place again
+    location.replace("/kundli"); });
 }

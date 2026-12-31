@@ -42,6 +42,8 @@ Good schools differ on each. The program needs one answer. The first is what it 
 | Mars dosha in Leo and Aquarius | Counted, as in any sign | Not counted there | |
 | Vikram year begins | In spring (Chaitra), as in the north | After Diwali, as in Gujarat | |
 | Kharmas (Sun in Sagittarius or Pisces) | No weddings or moves; a business, purchase or naming is offered with a warning | Nothing new is begun; or it is ignored | |
+| Birth before 1906 in India | The town's own time, from its longitude. Gandhi then comes out with Libra rising | Madras (railway) time from 1870 | |
+| War between two planets | The winner takes the gap in strength, but never more than the loser has | Raman's way, divided by the difference in their size | |
 | Travel days | Star, tithi and weekday; the barred direction of the day (Disha Shool) is not counted | Counted | |
 | Shashtihayani dasha | Left out: our books differ on how the first period is measured | | |
 
