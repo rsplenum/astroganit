@@ -3,7 +3,7 @@ import "../styles/global.css";
 interface Props { title: string; description: string; index?: boolean }
 const { title, description, index = true } = Astro.props;
 const here = Astro.url.pathname.replace(/\/$/, "") || "/";
-const nav = [["/kundli", "Birth chart"], ["/match", "Matching"], ["/panchang", "Panchang"], ["/method", "Method"]];
+const nav = [["/kundli", "Birth chart"], ["/match", "Matching"], ["/panchang", "Panchang"], ["/muhurta", "Good days"], ["/method", "Method"]];
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 <!doctype html>

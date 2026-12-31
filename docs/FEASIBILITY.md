@@ -1,191 +1,227 @@
-# Is it worth building? Feasibility report
+# Is it worth building?
 
-31 December 2026. Draft 1.
+Feasibility report, 31 December 2026. Third draft, after two rounds of criticism ([what changed and why](REVIEWS.md)).
 
 ## The answer
 
-**Yes, as a small, trusted practice built around one named Jyotishi. No, as another astrology app or an advertising site.**
+**Yes, if you treat it first as one man's practice, tested by hand before more is built. No, if the plan is another astrology app, or a site that lives on advertisements.**
 
-Three facts decide it.
+- **How to earn:** charge people for his readings, and later for written reports. Leave AdSense for much later, if ever.
+- **First test, almost free:** sell ten readings by phone and a payment link in the next three weeks. If ten people you can reach will not pay him, a website will not change that.
+- <!-- money:risk -->
+**What you can lose:** about ₹2.5 lakh if you stop at day 90, and ₹4.9 lakh if you go the whole year and nobody buys. Your own time is on top.
+<!-- /money -->
+- **What a fair first year looks like:** about 150 readings, and a few lakh rupees kept. It is a good small business with a clear ceiling, which is his hours. It becomes a bigger one only if his way of reading can be put into the engine and into other people.
 
-1. **People pay for a person, not for a chart.** 91% of Astrotalk's ₹1,823 crore came from consultations ([Entrackr](https://entrackr.com/fintrackr/astrotalks-profit-jumps-10x-to-rs-222-cr-in-fy26-overseas-biz-grows-26x-12761666)). Charts are free everywhere, and a 250-page printed report sells for ₹599 ([AstroSage](https://buy.astrosage.com/service/astrosage-brihat-horoscope)).
-2. **The same reading earns about six times more abroad.** A 60 to 90 minute Vedic reading sells for $216 to $345 to Western clients and ₹2,000 to ₹7,500 on Indian booking pages.
-3. **You cannot outspend the leaders, but you can out-trust them.** Astrotalk spent ₹823 crore on advertising in a year. In the same months its app was found checking phones for 787 other apps ([Internet Freedom Foundation](https://internetfreedom.in/astrotalk-checks-your-phone-for-787-other-apps-we-read-the-code-to-find-out-how/)) and it left Apple's store.
-
-So the engine is not what you sell. It is how strangers come to trust you, and what lets one man's thirty years reach more people than his hours allow.
-
-**How to earn: charge people. Leave AdSense for much later, if ever.** Section 4 has the sums.
+**Three things for you to decide this week:** Is he willing, and is he good on a video call in English? What does he earn now? Will you ask a payment gateway for written approval?
 
 ## 1. The market
 
-| | What we found | How sure |
+| | What we found | When | How sure |
+|---|---|---|---|
+| Astrotalk | ₹1,823 crore, up 55%; profit ₹222 crore; 91% from consultations; 34% from abroad | Year to March 2026 | Press, from [audited accounts](https://entrackr.com/fintrackr/astrotalks-profit-jumps-10x-to-rs-222-cr-in-fy26-overseas-biz-grows-26x-12761666) |
+| AstroSage | About ₹178 crore, of which **AI astrologers ₹91 crore**, up from ₹11 crore | January to November 2026 | [Company's claim](https://www.outlookindia.com/national/astrosage-ai-rahasya-veda-ai-astrologer-1-million-followers-rs-60-crore-revenue-astrology-app-india) |
+| InstaAstro | ₹111 crore; raised $12 million | Year to March 2026 | Company's claim |
+| Belief in India | 44% believe in astrology; 83% fix important dates by auspicious times | 2019–20 | Pew, 29,999 people |
+| Interest in the US | 30% consult astrology, tarot or a fortune teller in a year; 1% rely on it a lot | October 2024 | Pew, 9,593 people |
+| Indians abroad | 3.73 crore, about half still Indian citizens; 61 lakh in the US, 32 lakh in Canada | January 2026 | Ministry of External Affairs |
+
+Forecasts of the whole market disagree so much that we use none of them.
+
+Two things are true at once. **Most money still goes to people. The fastest growth is in machine answers.** So why not build an AI astrologer? Because everybody is: it needs heavy advertising to be noticed, it wastes the one rare thing you have, which is him, and its answers are only as good as the rules behind it. Get his rules first. AI can speak them later.
+
+## 2. Who would pay
+
+Judgement, not research. The first ten readings will test it.
+
+| Who | What they want | Their other choice today |
 |---|---|---|
-| Astrotalk, year to March 2026 | ₹1,823 crore, up 55%; profit ₹222 crore | Press, from audited accounts |
-| Astrotalk outside India | ₹621 crore, 2.6 times the year before; 34% of the total | Press, from audited accounts |
-| AstroSage, January to November 2026 | About ₹178 crore, of which its AI astrologers about ₹91 crore | The company's own claim |
-| InstaAstro, year to March 2026 | ₹111 crore; raised $12 million | The company's own claim |
-| India's online market | $165 million now, $1.26 billion by 2030 | One consultancy's forecast. Others differ widely, and Astrotalk alone already exceeds the first figure |
-| Belief in India | 44% believe; 83% fix important dates by auspicious times | Pew, about 30,000 people |
-| Interest in the US | 30% consult astrology, tarot or a fortune teller in a year; only 1% rely on it a lot | Pew, 9,593 people |
-| Indians abroad | 3.73 crore, of whom 61 lakh are in the US and 32 lakh in Canada | Ministry of External Affairs |
+| **Indians abroad with a family decision.** Start here | An elder who listens, at a fixed price, in their own evening | The family pandit in India, by WhatsApp; or a per-minute app |
+| Western students of yoga and Jyotish | Meaning and learning | A few known teachers at $216 to $345 |
+| Families in India arranging a marriage | Is the match sound? Is the dosha real? | The local astrologer; free matching sites |
 
-The market is real, growing and crowded. Its growth abroad is the opening: the audience is large, pays more, and is served mostly by minute-metered apps or by a few well-known individuals.
-
-## 2. Who would pay, and for what
-
-| Who | What worries them | What they would buy |
-|---|---|---|
-| Indians abroad, 28 to 50 | Marriage, children's names, a move, parents far away | A booked reading with a named elder, in English or Hindi, at a fixed price |
-| Western students of yoga and Jyotish | Meaning, timing, learning | A reading, then a deep written report |
-| Families in India arranging a marriage | Is the match sound? Is the dosha real? | A checked matching report and a short call |
-| Other astrologers | Reliable tables without old desktop software | Later: the working tables, as a paid tool |
-
-Start with the first. They know what a kundli is, they pay in dollars, and you can reach them through people you already know.
+The real rival is the family pandit, who is trusted and nearly free. The site has to win on what he often cannot offer: a proper hour, reasons, a written summary, privacy from the family, and a time that suits New Jersey.
 
 ## 3. The rivals, and the gap
 
-- **Consultation apps** (Astrotalk, InstaAstro, Astroyogi) sell minutes. The longer you worry, the more they earn. An average order is about ₹210.
-- **Free tools** (Drik Panchang 1.27 crore visits a month, Prokerala 1.4 crore, AstroSage 90 lakh) own the searches for “kundli” and “panchang”. They rank on twenty years of pages, so you will not pass them soon.
-- **Deep software** (Jagannatha Hora, free) is the gold standard for calculation. It knows 184 yogas and dozens of dashas, but it speaks only to astrologers.
-- **AI astrologers** are the fastest-growing part. They are cheap and always awake, and they are now common. “We have AI” is no longer a difference.
+- **Consultation apps** sell minutes, so worry pays them. Astrotalk spent ₹823 crore on advertising in that year, 45 paise of every rupee it earned. You cannot outbid it.
+- **Their trust is thin.** In November 2026 a digital-rights group found Astrotalk's app checking phones for [787 other apps](https://internetfreedom.in/astrotalk-checks-your-phone-for-787-other-apps-we-read-the-code-to-find-out-how/) (the company says this is for security), and Apple delisted it that month for reasons not made public.
+- **Free tools** own the searches for “kundli” and “panchang”: Prokerala about 1.4 crore visits a month, Drik Panchang 1.3 crore, AstroSage 90 lakh (Semrush estimates, November 2026).
+- **Booked readings already sell.** On Topmate the middle price is ₹1,890, most calls run 20 minutes, and one astrologer took about 7 in 10 of 5,852 orders. **The person with the audience takes nearly everything.** This is the closest evidence there is to your business, and it says his being known matters more than the site.
 
-Nobody we found does all four of these: a named elder, a fixed price, reasons shown for every statement, and birth details that never leave your phone. That is the gap.
+The gap we see: a named elder, a fixed price, a reason for every statement, and a chart that never leaves the visitor's phone unless they book. We have not found anyone doing all four, though we did not search every site.
 
-What we should not claim is “the most comprehensive ever”. Jagannatha Hora still computes more kinds of table than we do ([the comparison](PLAN.md#what-the-engine-covers)). What we can honestly claim is that ours explains itself.
+Do not claim “the most comprehensive ever”. Jagannatha Hora, which is free, still makes more kinds of table ([comparison](PLAN.md#appendix-what-the-engine-covers)). Claim what is true: ours explains itself, and says how sure it is.
 
 ## 4. How to earn
+
+### Charge people, or run advertisements?
+
+<!-- money:ads -->
+| What 1,000 visits leave the business | Visitors abroad | Visitors in India |
+|---|---:|---:|
+| Advertisements | ₹1,860 to ₹4,185 | ₹100 to ₹698 |
+| Readings and reports, careful case | ₹4,450 | ₹682 |
+| Readings and reports, middle case | ₹10,061 | ₹1,705 |
+| Readings and reports, strong case | ₹17,993 | ₹2,500 |
+<!-- /money -->
+
+At the careful rates, charging is about level with the very best advertising rates. At any better rate it is well ahead. (The advertising rates are for lifestyle and news sites. Nobody publishes one for astrology.)
+
+Three things settle it. A new site has few visitors, so advertisements would pay a few hundred to a few thousand rupees a month. Google, not you, chooses the banner, and it may be “black magic removal” beside a marriage question. And ads pay for more visits, while readings pay for better trust, which pull the site in opposite directions.
+
+**The order**
+
+1. **Booked readings, first.** 60 minutes and a written summary. Test $59, $99 and $149 abroad; ₹2,999 in India. The one price we found aimed at Indians abroad is ₹4,999, about $54. The $216 to $345 readings are sold by teachers with a Western following he does not have yet.
+2. **Written reports, from the fourth month.** $15 or ₹499. AstroSage sells a 250-page one for about $9, so ours must be worth more: shorter, in plain words, every rule approved by him, and honest about doubt.
+3. **A paid desk for other astrologers, or a second astrologer** trained on his rules, once his diary is full.
+4. **A membership only if people ask.** In phone apps of this kind about 1 in 4 yearly members renew, and 1 in 9 monthly members are still there after six months.
+5. **Advertisements last,** on panchang pages only, never near a reading.
+
+**Do not sell gemstones, rituals or remedies.** That is where much of the harm, the legal risk and the lost trust comes from.
 
 ### What one sale leaves
 
 <!-- money:one -->
-| | Visitor abroad | Visitor in India |
+| | Client abroad | Client in India |
 |---|---:|---:|
-| What the customer pays for a reading | $149 (₹13,857) | ₹2,999, GST included |
-| Left after GST, gateway fee and refunds | ₹12,812 | ₹2,275 |
-| His half | ₹6,406 | ₹1,138 |
-| The business's half | ₹6,406 | ₹1,138 |
-| The business's part of a written report ($19 / ₹499) | ₹1,470 | ₹341 |
+| Price of a reading, to test | $99 (₹9,207) | ₹2,999, GST included |
+| Left after GST, gateway fee and refunds | ₹8,513 | ₹2,275 |
+| His half | ₹4,256 | ₹1,138 |
+| The business's half | ₹4,256 | ₹1,138 |
+| The business's part of a written report ($15 / ₹499) | ₹1,161 | ₹341 |
 <!-- /money -->
-
-His half is my proposal. It is at the top of what the apps say they pay (20% to 55%).
-
-### Charge, or run advertisements?
-
-<!-- money:ads -->
-| From 1,000 visits | Visitors abroad | Visitors in India |
-|---|---:|---:|
-| Advertisements | ₹1,860 to ₹4,185 | ₹100 to ₹413 |
-| One booked reading | ₹6,406 | ₹1,138 |
-| Five written reports | ₹7,352 | ₹1,703 |
-| Readings win once one visitor books in every | 1,531 | 2,758 |
-<!-- /money -->
-
-One booking is worth more than the advertisements shown to a thousand visitors. If nobody books, advertisements will not save the business either: they would pay a few hundred rupees a month at the traffic a new site gets.
-
-Advertisements also cost you the thing you are selling. A stranger deciding whether to trust an elder with their marriage question should not see a “black magic removal” banner beside him. Google chooses the banner, not you.
-
-**The order to do it in**
-
-1. **Booked readings, from the first month.** $149 abroad, ₹2,999 in India, for 60 minutes and a written summary. Raise the price when he is booked three weeks ahead.
-2. **Written reports, from the third month.** $19 or ₹499. The engine writes them, he has approved every sentence in them, and each says so. Better ones: a matching report, a year ahead, a birth-time check.
-3. **A yearly membership, only after people ask for it.** In this kind of app only about 1 in 4 yearly members renew and about 1 in 9 monthly members last six months, so do not build the business on it.
-4. **A paid tool for astrologers, in the second year.**
-5. **Advertisements last,** only on panchang pages, only if traffic passes about a lakh visits a month, and never next to a reading.
-
-**Never sell gemstones, rituals or remedies.** They are where the complaints, the law and the lost trust all come from.
 
 ### The first year
 
-These are not forecasts. Prices and fees come from sources. The visits and the share who buy are my guesses, and the first 90 days exist to replace them.
+Not a forecast. **The visits, the share who buy, the word of mouth, the marketing cost and his 40 readings a month are my guesses.** So are our prices, set between the sellers' prices we found. The exchange rate, the gateway's fee and tax come from sources. Refunds are borrowed from phone apps.
 
 <!-- money:year -->
-| First twelve months | Careful | Middle | Strong |
-|---|---:|---:|---:|
-| Visits in month twelve | 6,000 | 25,000 | 60,000 |
-| Readings in the year (most in one month) | 34 (4) | 156 (25) | 409 (71) |
-| Written reports sold | 37 | 418 | 1,828 |
-| Customers pay | ₹3.8 lakh | ₹19.0 lakh | ₹59.8 lakh |
-| He earns | ₹3.1 lakh | ₹8.4 lakh | ₹20.8 lakh |
-| The business keeps, before your time and income tax | −₹1.8 lakh | ₹6.4 lakh | ₹30.7 lakh |
-| The same visits on advertisements alone | ₹0.2 lakh to ₹0.5 lakh | ₹0.8 lakh to ₹2.0 lakh | ₹1.9 lakh to ₹4.7 lakh |
+| First twelve months | Nobody buys | Careful | Middle | Strong |
+|---|---:|---:|---:|---:|
+| Visits in month twelve | 0 | 6,000 | 25,000 | 60,000 |
+| Readings a month from people you or he know | 0 | 2 | 6 | 12 |
+| Readings in the year (in month twelve) | 0 (0) | 34 (4) | 156 (25) | 339 (40) |
+| Written reports sold | 0 | 36 | 409 | 1,789 |
+| Clients pay | ₹0.0 lakh | ₹2.7 lakh | ₹14.0 lakh | ₹40.0 lakh |
+| He earns in the year | ₹1.5 lakh | ₹2.6 lakh | ₹6.4 lakh | ₹13.2 lakh |
+| He earns in month twelve | ₹0 | ₹13,131 | ₹75,747 | ₹1,50,276 |
+| **The business keeps,** before your time and income tax | **−₹4.9 lakh** | **−₹3.6 lakh** | **₹2.6 lakh** | **₹19.0 lakh** |
+| The same visits on advertisements alone, before any costs | nothing | ₹0.2 lakh to ₹0.5 lakh | ₹0.8 lakh to ₹2.2 lakh | ₹1.9 lakh to ₹5.2 lakh |
 <!-- /money -->
 
 <!-- money:lines -->
-- Running costs of ₹8,000 a month are covered by **2 readings abroad** or 8 in India.
-- 15 readings abroad a month pay him ₹90,000, the middle of what Astrotalk said its top astrologers averaged (₹80,000 to ₹1,00,000, in 2022).
-- His ceiling at 80 readings a month, seven in ten abroad, is ₹3.9 lakh a month for him and the same for the business. Growth past that needs reports, members or a second astrologer.
+- The monthly bills (₹18,000 with marketing) are covered by **5 readings abroad** or 16 in India.
+- A client abroad leaves the business ₹4,256. That is the most you can spend to win one, unless they come back.
+- He would need 22 readings abroad a month to earn ₹90,000, the middle of what Astrotalk said in 2022 its top astrologers averaged. **Ask what he earns now before you offer him this.**
+- At 40 readings a month, seven in ten abroad, his diary is full. That is about ₹1.3 lakh a month for him and the same for the business. In the strong case 70 people are turned away in the first year.
 <!-- /money -->
 
-In the careful case you lose a small amount and learn the answer. That is the size of the bet.
+What moves the result most:
+
+<!-- money:what -->
+| The middle case, if… | The business keeps in year one |
+|---|---:|
+| As it stands | ₹2.6 lakh |
+| Indians abroad will pay only ₹4,999 | ₹0.9 lakh |
+| They will pay $149 | ₹4.6 lakh |
+| No word of mouth at all | ₹0.2 lakh |
+| Half as many visitors buy | ₹0.1 lakh |
+| Marketing costs ₹50,000 a month | −₹2.2 lakh |
+| He asks for 60% of each reading | ₹1.7 lakh |
+<!-- /money -->
+
+The lesson: **price abroad and word of mouth matter more than the website, and buying customers with advertising does not work at this size.**
 
 ## 5. The Jyotishi
 
-He is the business, so the agreement matters more than the code.
+He is the business. Everything else can be rebuilt.
 
-- **Engage him for services; do not employ him at first.** Pay half of what is left of each reading, a tenth of each report, and ₹25,000 a month for six months while he checks the rules and the wording.
-- **Four readings a day at most.** Tired readings are bad readings. This also sets the ceiling on the business.
-- **Put the rights in writing.** Under Indian copyright law an assignment that does not say otherwise lasts five years, covers India only, and can lapse after one year unused. The agreement must say: worldwide, full term, no lapse. He keeps the right to be named as author.
-- **Get written consent** to use his name, face and voice, and agree what happens to them if he leaves.
-- **Agree the limits.** No predictions of death or disease, no court results or share prices, no guarantees, no remedies for sale, no clients taken off the platform.
-- **Test before you sign.** Ask him for ten sample readings, blind, on charts whose owners you know. You are checking kindness, clarity and punctuality, not prophecy.
+**Find out first**
+- Can he hold an hour in English, or in the client's language, on video? Watch him do it.
+- Do people come back to him? Speak to five past clients.
+- What does he earn now, and is he tied to any app or site?
+- Will his health and his household allow US evenings, which are early mornings in India?
+- What does he do when a client is frightened? That answer matters more than any prediction.
 
-If he is unwell, the income stops. So the second job from day one is to record how he reasons, rule by rule, in the engine ([his worksheet](JYOTISHI.md)). It is also the one asset a rival cannot copy.
+**Then agree**
+- **A contract for services, not a job, to begin with.** Half of what is left of each reading, a tenth of each report, and ₹25,000 a month for six months for checking the rules. Apps say they pass on 20% to 55%. Per hour of work in India his share is thin, so expect him to ask for more there.
+- **Two readings a day.** With preparation and a written summary each takes 2 to 2½ hours.
+- **Rights in writing.** Unless the paper says otherwise, an assignment of copyright in India lasts five years, covers only India, and can lapse after a year unused. Say: worldwide, full term, no lapse. He keeps the right to be named.
+- **Consent** to use his name, face and voice, and what happens to them if he leaves.
+- **Limits.** Nothing on death, disease, court results or prices. No guarantees, no remedies for sale, no taking clients away.
+
+If he falls ill, income stops. So from the first day, record how he reasons, rule by rule ([his worksheet](JYOTISHI.md)). Two honest warnings: rules in the free reading can be copied by anyone who looks, so keep his best ones for the paid report, made on our server. And his name and his clients' trust are what a rival truly cannot copy.
 
 ## 6. Law and payments
 
-This is a map, not legal advice. Have a lawyer and a chartered accountant confirm it before you take money.
+A map, not legal advice. A lawyer and a chartered accountant must confirm it.
 
-- **Giving astrological advice is lawful in India.** Maharashtra's and Karnataka's superstition laws both exempt it by name. No rule is specific to astrology websites.
-- **Misleading advertising is not.** It can bring up to two years in jail and a ₹10 lakh fine (Consumer Protection Act 2019, section 89). So: no accuracy claims, no guarantees.
-- **Payments are the weakest link.** Paddle and Polar restrict horoscopes, Stripe is by invitation in India, and PayU bans “psychic consultations”. Razorpay names no ban but may refuse at its discretion. **Get written approval from Razorpay or Cashfree before building checkout.**
-- **Children.** From about 13 May 2027, data about anyone under 18 needs a parent's verified consent. Fines go up to ₹200 crore. Our design helps: birth details stay on the device. A booking form will still need care.
-- **Tax.** GST is 18% in India once turnover passes ₹20 lakh; readings sold abroad can be zero-rated with the right filing. Written reports sold to Europeans owe VAT from the first sale, so do not sell them there until it is worth the paperwork.
-- **New York** treats paid fortune-telling as a crime unless it is entertainment. Do not take New York bookings until a lawyer has looked.
+- **Advice by astrologers is lawful.** Maharashtra's and Karnataka's superstition laws both exempt it by name. We found no rule written for astrology websites.
+- **Misleading advertising is a crime:** up to two years in jail and ₹10 lakh (Consumer Protection Act 2019, section 89). No accuracy claims, no guarantees.
+- **Payment is the weakest link.** Paddle and Polar restrict horoscopes. Stripe in India is by invitation. PayU bans “psychic consultations” yet also lists astrology as a category. Razorpay names no ban but may refuse. **Get written approval before building checkout.**
+- **Children.** From about 13 May 2027, perhaps sooner, data on anyone under 18 needs a parent's verified consent, with fines up to ₹200 crore. Do not take bookings for or about children until that is built.
+- **Privacy.** The free chart stays on the phone. A booking does not: he must see the chart and the question. Say so, keep recordings only if both agree, and delete them after a fixed time.
+- **GST.** 18% on sales in India. Registration is needed above ₹20 lakh a year (₹10 lakh in some states), sales abroad count towards that, and advisers disagree on whether exporters must register from the start. Sales abroad can carry no GST if the right form is filed.
+- **His fees.** Tax of 10% is held back from what you pay him once it passes ₹50,000 in the year.
+- **Europe.** Tax may be due from the first sale to a European. Do not sell there until an accountant has looked.
+- **New York** treats paid fortune-telling as an offence unless it is entertainment. Do not take bookings from there until a lawyer has looked.
 - **If any founder is salaried,** check the employer's rules on outside business first.
 
 ## 7. Does astrology work?
 
-You should be able to answer this before a customer or a journalist asks.
+Have an answer before a client or a journalist asks.
 
-Controlled tests have not found that it predicts. In India, 27 astrologers matched charts to children's ability slightly worse than chance (Narlikar, 2009). A double-blind test in *Nature* found the same (Carlson, 1985), though its analysis has been disputed.
+Controlled tests have not shown that it predicts. In India 27 astrologers judged children's ability from their charts and did slightly worse than chance (Narlikar, 2009). In a test in *Nature*, Western astrologers could not match charts to personalities (Carlson, 1985; the analysis has been disputed).
 
-So the site says plainly that this is a tradition of interpretation. It uses “favours” and “asks for care”, never “will happen”. That is honest, it is what the law wants, and it sets you apart from everyone promising certainty. People still value what a wise listener with a thirty-year-old craft gives them.
+So the site calls it a tradition of interpretation. It says “favours” and “asks for care”, never “will happen”. People still value an hour with a wise listener who has spent thirty years on a careful craft. Sell that, and nothing more.
 
 ## 8. What it runs on
 
 | Choice | Pick | Why |
 |---|---|---|
-| Site | Astro, Tailwind, TypeScript, as you suggested | Plain fast pages; only the tools load code |
-| Host | Cloudflare Workers, not Vercel | Static pages are free with no limit. Vercel's free plan forbids commercial use; its paid plan starts at $20 a month |
-| Where charts are worked out | On the visitor's own device | Private by design, instant, and costs nothing however many come |
-| Planet positions | Our own tables, made from NASA's DE440 | The usual library, Swiss Ephemeris, needs a paid licence (CHF 700 for six years) or opening all our code. Ours is free of both, and agrees with it to under a fifth of an arcsecond |
-| AI | Optional, later | It may explain what the engine found. It may never work out or add a fact |
+| Site | Astro, Tailwind, TypeScript, as you suggested | Fast plain pages; only the tools load code |
+| Host | Cloudflare Workers, not Vercel | Pages are free without limit. Vercel's free plan forbids commercial use; its paid plan starts at $20 a month |
+| Where a chart is worked out | On the visitor's own device | Private, instant, no cost however many come |
+| Planet positions | Our own tables, made from NASA's | The usual library needs a paid licence (CHF 700 for six years) or opening all our code. Ours needs neither, and agrees with it closely ([figures](PLAN.md#how-we-keep-it-right)) |
+| AI | Optional, later | It may explain what the engine found, never work out or add a fact |
 
 ## 9. What could sink it
 
 | Risk | How likely | What we do |
 |---|---|---|
-| Nobody finds the site | High | Do not wait for Google. First 20 clients come from your circle, his old clients and diaspora groups |
-| Payment gateway refuses or freezes | Medium | Approval in writing first; a second gateway ready |
-| He leaves, falls ill or is not good on camera | Medium | Sample readings first; rights in writing; rules recorded from day one |
-| A frightening or harmful reading | Low, but fatal | Written limits, recorded sessions with consent, full refund, helpline text |
-| A big app copies the look | High | They cannot copy him, or give up metering by the minute |
-| Rules change on children's data or advertising | Medium | We hold almost no data and claim almost nothing |
+| Nobody finds it | High | Do not wait for Google. First clients come from people you know, his past clients and diaspora groups; then his short films |
+| He is not good with strangers on video | Unknown | Find out in the ten-reading test, before spending |
+| The payment gateway refuses or freezes | Medium | Written approval first; a second gateway ready |
+| He leaves or falls ill | Medium | Rights in writing; rules recorded from day one |
+| A reading that frightens or harms | Low, but fatal | Written limits, full refund, helpline text |
+| You run out of time | Medium | Expect about 8 hours a week from you. If you cannot give it, stop at the ten readings |
 
 ## 10. When to stop
 
-| By | Go on if | Otherwise |
+The model says this is how many readings each case brings. The clock starts when booking opens.
+
+<!-- money:gates -->
+| Paid readings since booking opened | Careful | Middle | Strong |
+|---|---:|---:|---:|
+| By day 90 (of these, found you through the site) | 6 (0) | 20 (2) | 42 (6) |
+| By day 180 | 13 (1) | 48 (12) | 109 (37) |
+| By day 365 | 34 (10) | 156 (84) | 339 (209) |
+<!-- /money -->
+
+| When | Go on if | Otherwise |
 |---|---|---|
-| Day 30 | He has signed, and one gateway has said yes in writing | Stop. Nothing has been spent on marketing |
-| Day 90 | 20 paid readings, 8 of them from people neither of you knew, and refunds under 1 in 10 | Change the price or the audience once, then stop at day 150 |
-| Day 180 | 15 readings a month, and 1 in 5 clients returns or sends someone | Keep it as his practice; build no more |
-| Day 365 | Booked three weeks ahead | Raise the price, or bring in a second astrologer trained on the same rules |
+| Before booking opens | Ten readings sold by hand, six clients would pay again, he has signed, one gateway has approved in writing | Stop. Little has been spent |
+| Day 90 | 12 paid readings, 2 from strangers, refunds under 1 in 10 | Change the price or the audience once; look again in 60 days |
+| Day 180 | 30 paid readings, 8 from strangers, 1 in 5 clients returns or sends someone | Keep it as his practice. Build no more |
+| Day 365 | 100 paid readings, half from strangers | The same. If his diary is full for three weeks ahead, raise the price or bring in a second astrologer |
 
 ## What I could not confirm
 
-- What the traffic and the buying rates will be. No published figure fits a one-astrologer site.
-- Cashfree's list of banned businesses, and PayPal's rules, which would not open.
-- The GST and tax rules at their official source. I read them on advisers' pages.
-- Astrotalk's reason for leaving Apple's store.
+- How many will visit and buy. No published figure fits a one-astrologer site.
+- What Indians abroad will pay a new name. Only a test will tell.
+- Cashfree's list of banned businesses and PayPal's rules, which would not open.
+- GST and tax rules at their official source; I read advisers' pages.
+- That the name is free to use. A web search found nobody using “AstroGanit”; a trademark search has not been done.
 
-Sources, with dates and how far to trust each: [India](research/india-market.md), [the world and money](research/global-demand-and-money.md), [law and payments](research/law-payments-platforms.md), [technology](research/technology-and-licences.md). The sums: [`tools/money.mjs`](../tools/money.mjs), worked two ways and compared on every check.
+Sources, with dates and how far to trust each: [India](research/india-market.md), [the world and money](research/global-demand-and-money.md), [law and payments](research/law-payments-platforms.md), [technology](research/technology-and-licences.md). The sums are in [`tools/money.mjs`](../tools/money.mjs), worked two ways and compared on every check.

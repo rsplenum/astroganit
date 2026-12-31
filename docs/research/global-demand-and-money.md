@@ -78,3 +78,8 @@ Marks: PRIMARY, PRESS, REPORT-MILL (vendor or third-party estimates), BLOG (incl
 5. Trust and billing practice are a real risk and a possible edge: the FTC moved against Nebula's parent network over alleged subscription traps. Clear pricing, easy cancellation and no dark patterns are needed from day one.
 
 One caution: the U.S. is already the second-largest audience for Drik Panchang and AstroSage, so there is demand but also strong free incumbents.
+
+**8. Added while building the money model (31 December 2026)**
+- Rupees per dollar: 93.650 on 30 Dec 2026 (RBI reference rate as listed by CEIC, seen in search results, not opened [S]). https://www.ceicdata.com/en/india/foreign-exchange-rate-reserve-bank-of-india/foreign-exchange-rate-rbi-reference-rate-us-dollars
+- Razorpay: 2% plus GST on most domestic payments, 3% plus GST on international cards, from its own blog as summarised by a search [S]; confirm on the merchant agreement. https://razorpay.com/blog/razorpay-payment-gateway-pricing-explained/
+- The name: a web search for "Astroganit" and "Astro Ganit" returned no site or app of that name. Not a trademark search.

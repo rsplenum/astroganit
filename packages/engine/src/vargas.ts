@@ -10,7 +10,10 @@ const trimshamsa: Rule = (s, d) => {
   return (isOdd(s) ? odd : even).find(([to]) => d < to)![1];
 };
 
-export interface Varga { n: number; name: string; about: string; rule: Rule }
+const again = (n: number, m: number): Rule => (s, d) => { const k = part(d, n), rest = Math.min(29.999999999, d * n - 30 * k); return byN.get(m)!.rule(byN.get(n)!.rule(s, d), rest); };
+export interface Varga { n: number; name: string; about: string; rule: Rule;
+  /** Not among Parashara's sixteen; used by some schools. */
+  extra?: boolean }
 export const VARGAS: Varga[] = [
   { n: 1, name: "Rasi", about: "the body and the whole life", rule: (s) => s },
   { n: 2, name: "Hora", about: "wealth", rule: (s, d) => (isOdd(s) === d < 15 ? 4 : 3) },
@@ -29,7 +32,17 @@ export const VARGAS: Varga[] = [
   { n: 45, name: "Akshavedamsa", about: "the father's line", rule: from((s) => [0, 4, 8][modality(s)], 45) },
   { n: 60, name: "Shashtiamsa", about: "the finest grain, carried from the past", rule: from((s) => s, 60) },
 ];
-const byN = new Map(VARGAS.map((v) => [v.n, v]));
+/** Seven more that some astrologers use. They are not part of Parashara's sixteen and take no part in the reading. */
+export const MORE_VARGAS: Varga[] = [
+  { n: 5, name: "Panchamsa", about: "fame and authority", extra: true, rule: (s, d) => (isOdd(s) ? [0, 10, 8, 2, 6] : [1, 5, 11, 9, 7])[part(d, 5)] },
+  { n: 6, name: "Shashthamsa", about: "health habits and rivals", extra: true, rule: from((s) => (isOdd(s) ? 0 : 6), 6) },
+  { n: 8, name: "Ashtamsa", about: "sudden turns", extra: true, rule: from((s) => [0, 8, 4][modality(s)], 8) },
+  { n: 11, name: "Rudramsa", about: "gains and struggle", extra: true, rule: from((s) => (12 - s) % 12, 11) },
+  { n: 81, name: "Navanavamsa", about: "the navamsa of the navamsa", extra: true, rule: again(9, 9) },
+  { n: 108, name: "Ashtottaramsa", about: "the twelfth part of the navamsa", extra: true, rule: again(9, 12) },
+  { n: 144, name: "Dwadas-dwadasamsa", about: "the twelfth part of the twelfth", extra: true, rule: again(12, 12) },
+];
+const byN = new Map([...VARGAS, ...MORE_VARGAS].map((v) => [v.n, v] as const));
 export function vargaSign(n: number, lon: number): number {
   const v = byN.get(n);
   if (!v) throw new Error("No divisional chart D" + n);

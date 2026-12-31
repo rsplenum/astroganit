@@ -18,3 +18,5 @@ export { yearChart, type YearChart } from "./varshaphal.ts";
 export { RULES, yogas, type Yoga, type YogaGroup } from "./yogas.ts";
 export { read, sensitivity, type Area, type Evidence, type Reading, type Statement, type Verdict, type Window } from "./report.ts";
 export { HOUSES, TEXT_STATUS, NAK_TEXT, GRAHA_THEME } from "./texts.ts";
+export { avasthas, conditional, dayFacts, gulikaMandi, sahams, specialAscendants, sunPoints, SYSTEMS, vimsopaka, type Point, type VargaSet } from "./depth.ts";
+export { goodDays, PURPOSES, type GoodDay, type Person, type Purpose } from "./muhurta.ts";

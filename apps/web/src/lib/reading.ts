@@ -1,7 +1,7 @@
 import {
-  charaKarakas, DAY_MS, dms, GRAHA_NAMES, GRAHAS, HOUSES, inHouse, jdFromMs, KARAKAS, kpLords, lordOf, makeChart, NAKSHATRAS, offsetSeconds, read, riseSet, saturnPhases, sensitivity, SEVEN, shadbala, significators,
+  avasthas, charaKarakas, conditional, DAY_MS, dayFacts, dms, grahaLon, gulikaMandi, MORE_VARGAS, sahams, specialAscendants, sunPoints, vimsopaka, GRAHA_NAMES, GRAHAS, HOUSES, inHouse, jdFromMs, KARAKAS, kpLords, lordOf, makeChart, NAKSHATRAS, read, saturnPhases, sensitivity, SEVEN, shadbala, significators,
   signOfHouse, SIGNS, subPeriods, TEXT_STATUS, transits, VARGAS, vargaSign, vimshottari, arudhas, yearChart, yogini, minutesPerPart,
-  type Area, type Ayanamsa, type Chart, type Graha, type Period, type Reading, type Settings,
+  type Area, type Ayanamsa, type Chart, type DayFacts, type Graha, type Period, type Reading, type Settings,
 } from "@astroganit/engine";
 import { cast, clock, eph, esc, fromHash, recall, save, toHash, when, wire, type Birth } from "./birth.ts";
 import { kundli, type Style } from "./draw.ts";
@@ -38,8 +38,8 @@ async function show(b: Birth) {
     const { chart: c, time } = await cast(b, { ayanamsa: prefs.ayanamsa, node: prefs.node }), at = Date.now();
     await Promise.all([eph.cover(jdFromMs(at)), eph.coverSlow()]);
     const r = read(c, at), age = Math.floor((at - c.ms) / (365.256363 * DAY_MS)), year = age >= 0 && age < 120 ? await yearChart(eph, c, age) : null;
-    const strength = b.unknown ? null : shadbala(c, await dayFacts(b, c));
-    out.innerHTML = page(b, c, r, time.note, time.offsetSeconds, strength, year, at);
+    const day = b.unknown ? null : dayFacts(eph, c, time.offsetSeconds), strength = day ? shadbala(c, day) : null;
+    out.innerHTML = page(b, c, r, time.note, time.offsetSeconds, strength, day, year, at);
     $("ask").hidden = true; out.hidden = false;
     document.title = `Birth chart, ${when(b)} | AstroGanit`;
     bind(b, c, r);
@@ -48,17 +48,6 @@ async function show(b: Birth) {
     $("ask").hidden = false; out.hidden = true;
     $("me-error").textContent = e instanceof Error ? e.message : "The chart could not be made. Try again.";
   }
-}
-
-/** Sunrise to sunrise around the birth: before dawn still belongs to the day before. */
-async function dayFacts(b: Birth, c: Chart) {
-  const jd = c.jdUT;
-  let sunrise = riseSet(eph, "sun", jd - 1.02, c.lat, c.lon, "rise") ?? jd - 0.25;
-  const later = riseSet(eph, "sun", sunrise + 0.3, c.lat, c.lon, "rise") ?? sunrise + 1;
-  if (later <= jd) sunrise = later;
-  const sunset = riseSet(eph, "sun", sunrise + 0.01, c.lat, c.lon, "set") ?? sunrise + 0.5, nextSunrise = riseSet(eph, "sun", sunrise + 0.3, c.lat, c.lon, "rise") ?? sunrise + 1;
-  const riseMs = (sunrise - 2440587.5) * DAY_MS;
-  return { sunrise, sunset, nextSunrise, previousSunset: sunset - 1, weekday: new Date(riseMs + offsetSeconds(riseMs, b.zone) * 1000).getUTCDay() };
 }
 
 const NOTES: Record<string, string> = {
@@ -70,7 +59,7 @@ const NOTES: Record<string, string> = {
 };
 
 type Strength = ReturnType<typeof shadbala> | null;
-function page(b: Birth, c: Chart, r: Reading, note: string, offset: number, strength: Strength, year: Awaited<ReturnType<typeof yearChart>> | null, at: number): string {
+function page(b: Birth, c: Chart, r: Reading, note: string, offset: number, strength: Strength, day: DayFacts | null, year: Awaited<ReturnType<typeof yearChart>> | null, at: number): string {
   const of = <T,>(f: (g: Graha) => T) => Object.fromEntries(GRAHAS.map((g) => [g, f(g)])) as Record<Graha, T>;
   const main = kundli({ asc: c.ascSign, signs: c.signs, deg: of((g) => c.p[g].deg), retro: of((g) => c.p[g].retro && g !== "Ra" && g !== "Ke") }, prefs.style, "Birth chart", { press: true, draw: true });
   return `
@@ -97,8 +86,8 @@ function page(b: Birth, c: Chart, r: Reading, note: string, offset: number, stre
   ${block("feared", "The feared ones, checked", `<div>${r.doshas.map((d) => why(d.name, d.strength === "none" ? "Not in this chart." : d.note, d.because.length ? [...d.because, ...d.relief.map((x) => `Eased: ${x}`)] : ["None of its conditions is met."], { none: "Absent", cancelled: "Cancelled", mild: "Mild", full: "Present" }[d.strength])).join("")}</div>`)}
   ${block("time", "Your timeline", timeline(c, at))}
   ${block("practice", "What tradition suggests", `<ul class="grid gap-4">${r.practice.map((p) => `<li><strong>${n(p.graha)}.</strong> ${p.text} <span class="text-soft">${p.why}.</span></li>`).join("")}</ul>`)}
-  ${block("charts", "Divisional charts", `<div class="grid gap-8 md:grid-cols-2"><div><label class="label" for="varga">Choose a chart</label><select class="field" id="varga">${VARGAS.map((v) => `<option value="${v.n}"${v.n === prefs.varga ? " selected" : ""}>D${v.n} ${v.name}: ${v.about}</option>`).join("")}</select><p id="varga-note" class="mt-3 text-soft"></p></div><div id="varga-chart" class="max-w-sm"></div></div>`)}
-  ${block("working", "The working", working(c, r, strength, b.unknown))}
+  ${block("charts", "Divisional charts", `<div class="grid gap-8 md:grid-cols-2"><div><label class="label" for="varga">Choose a chart</label><select class="field" id="varga">${VARGAS.map((v) => `<option value="${v.n}"${v.n === prefs.varga ? " selected" : ""}>D${v.n} ${v.name}: ${v.about}</option>`).join("")}<optgroup label="Used by some schools">${MORE_VARGAS.map((v) => `<option value="${v.n}"${v.n === prefs.varga ? " selected" : ""}>D${v.n} ${v.name}: ${v.about}</option>`).join("")}</optgroup></select><p id="varga-note" class="mt-3 text-soft"></p></div><div id="varga-chart" class="max-w-sm"></div></div>`)}
+  ${block("working", "The working", working(c, r, strength, day, b.unknown, at))}
   ${block("sure", "How sure is this?", sure(b, c, offset))}
   <div class="wrap mt-12 no-print flex flex-wrap gap-3"><button class="btn" id="print">Save as PDF or print</button><button class="btn-quiet" id="copy">Copy a private link</button></div>
   ${TEXT_STATUS === "draft" ? `<div class="wrap"><p class="mt-6 text-soft">The wording of this reading is a first draft, waiting for our Jyotishi's review.</p></div>` : ""}`;
@@ -146,7 +135,7 @@ function timeline(c: Chart, at: number): string {
 const cells = (x: (string | number)[], head = false) => x.map((v, i) => (head ? `<th scope="col" class="px-2 py-1 font-semibold ${i ? "text-right" : "text-left"}">${v}</th>` : i ? `<td class="px-2 py-1 text-right">${v}</td>` : `<th scope="row" class="px-2 py-1 text-left font-normal">${v}</th>`)).join("");
 const table = (cap: string, head: string[], rows: (string | number)[][]) => `<div class="overflow-x-auto" tabindex="0" role="region" aria-label="${cap}"><table class="w-full whitespace-nowrap"><caption class="text-left font-display text-xl font-semibold pb-2">${cap}</caption><thead class="border-b-2 border-ink"><tr>${cells(head, true)}</tr></thead><tbody>${rows.map((r) => `<tr class="border-b border-line">${cells(r)}</tr>`).join("")}</tbody></table></div>`;
 
-function working(c: Chart, r: Reading, s: Strength, unknown: boolean): string {
+function working(c: Chart, r: Reading, s: Strength, d: DayFacts | null, unknown: boolean, at: number): string {
   const av = r.ashtakavarga, house = Array.from({ length: 12 }, (_, i) => i + 1), sig = significators(c), kar = charaKarakas(c), ar = arudhas(c);
   const parts = [table("Places of the planets", ["", "Sign", "Degree", "House", "Star", "Quarter", "Star lord", "State"], [
     ...(unknown ? [] : [["Ascendant", SIGNS[c.ascSign].en, dms(c.asc % 30), 1, NAKSHATRAS[Math.floor((c.asc / 360) * 27)].en, Math.floor(((c.asc / 360) * 108) % 4) + 1, n(kpLords(c.asc).star), ""]]),
@@ -157,6 +146,15 @@ function working(c: Chart, r: Reading, s: Strength, unknown: boolean): string {
   if (s) parts.push(table("Six-fold strength, in rupas", ["", "Place", "Direction", "Time", "Motion", "Nature", "Aspect", "Total", "Needed"], SEVEN.map((g) => { const x = s[g], f = (v: number) => (v / 60).toFixed(2); return [n(g), f(x.sthana), f(x.dig), f(x.kala), f(x.cheshta), f(x.naisargika), f(x.drik), `<strong>${x.rupas.toFixed(2)}</strong>`, x.required.toFixed(1)]; })));
   parts.push(table("Jaimini significators", ["", "Planet", "Stands for"], KARAKAS.map(([name], i) => [name, n(kar[i].graha), kar[i].about])));
   if (!unknown) parts.push(table("Arudha of each house", ["House", ...house.map(String)], [["Falls in", ...ar.map((x) => SIGNS[x].en.slice(0, 3))]]));
+  const vs = vimsopaka(c), av2 = avasthas(c), where = (x: { name: string; lon: number; about: string }) => [x.name, x.about, SIGNS[Math.floor(x.lon / 30)].en, dms(x.lon % 30), ord(((Math.floor(x.lon / 30) - c.ascSign + 12) % 12) + 1)];
+  parts.push(table("Standing across sixteen charts, and states", ["", "Of 20", "Own or exalted in", "Age", "Waking", "Mood"], GRAHAS.map((g) => [n(g), vs[g].points.toFixed(1), `${vs[g].good} of 16`, av2[g]?.age ?? "", av2[g]?.awake ?? "", av2[g]?.mood ?? ""])));
+  if (d) {
+    const byDay = c.jdUT < d.sunset, sunAtRise = grahaLon(eph, "Su", d.sunrise, c.settings);
+    parts.push(table("Special ascendants", ["", "For", "Sign", "Degree", "House"], specialAscendants(eph, c, d, sunAtRise).map(where)));
+    parts.push(table("Shadow points", ["", "", "Sign", "Degree", "House"], [...gulikaMandi(c, d), ...sunPoints(c)].map(where)));
+    parts.push(table("Sahams", ["", "For", "Sign", "Degree", "House"], sahams(c, byDay).map(where)));
+    parts.push(table("Conditional period systems", ["", "Meant for this birth?", "Its condition", "Now running", "Until"], conditional(c, byDay).map((x) => { const len = x.periods[x.periods.length - 1].end - x.periods[0].start, t = x.periods[0].start + ((((at - x.periods[0].start) % len) + len) % len), p = x.periods.find((q) => t < q.end)!; return [x.name, x.applies ? "<strong>Yes</strong>" : "No", x.when, n(p.lord), month(p.end + at - t)]; })));
+  }
   if (sig && c.placidus) parts.push(table("KP: cusps and significators", ["House", "Cusp", "Sign lord", "Star lord", "Sub lord", "Strongest planets for it"], sig.map(({ house: h, grades }) => { const x = c.placidus![h - 1], k = kpLords(x); return [h, `${SIGNS[Math.floor(x / 30)].en.slice(0, 3)} ${dms(x % 30)}`, k.sign, k.star, k.sub, [...new Set(grades.flat())].join(" ")]; })));
   return `<details class="row"><summary><h3>Show the tables</h3><p class="col-span-2">For astrologers and for checking against another program.</p></summary><div class="why grid gap-10 pt-2">${parts.join("")}</div></details>`;
 }

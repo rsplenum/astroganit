@@ -34,7 +34,9 @@ export const clock = (b: Birth) => (b.unknown ? "time not known" : new Date(Date
 type Row = [string, string, string, number, number, number, number, string?];
 const files = new Map<string, Promise<Row[]>>();
 let zones: Promise<string[]> | undefined;
-const fold = (s: string) => s.normalize("NFKD").replace(/[^\p{L}\p{N} ]/gu, "").toLowerCase().trim();
+/** Letters that do not come apart into a plain letter and a mark, so that "tromso" finds Tromsø and "lodz" finds Łódź. */
+const PLAIN: Record<string, string> = { ø: "o", ł: "l", đ: "d", ð: "d", ħ: "h", ı: "i", ß: "ss", æ: "ae", œ: "oe", þ: "th", ŋ: "n", ə: "a", ɖ: "d", ƙ: "k", ɓ: "b", ɗ: "d" };
+export const fold = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^\p{ASCII}]/gu, (c) => PLAIN[c] ?? "").replace(/[^a-z0-9 ]/g, "").trim();
 async function search(q: string): Promise<Row[]> {
   const k = fold(q);
   if (!/^[a-z0-9]{2}/.test(k)) return [];

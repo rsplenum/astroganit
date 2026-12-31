@@ -83,6 +83,12 @@ await Promise.all([
     ok("panchang: 16 choghadiya and 24 hora", (await page.locator("#day li").count()) >= 40);
     await page.fill("#p-place", ""); await page.locator("#p-place").pressSequentially("toronto"); await page.locator("#p-list [role=option]").first().click(); await page.waitForFunction(() => /Toronto/.test(document.getElementById("p-place").value));
   }),
+  person("muhurta", phone, async (page) => {
+    await page.goto(base + "/muhurta"); await page.waitForSelector("[data-testid=first] h2"); await fits(page, "muhurta"); ok("muhurta: more than purpose and town asked", (await page.locator("#ask input, #ask select").count()) === 2);
+    await page.selectOption("#purpose", "marriage"); await page.waitForFunction(() => /right sign rising/.test(document.getElementById("days").innerText)); await page.locator("#days details").evaluateAll((all) => all.forEach((d) => (d.open = true))); await fits(page, "muhurta open"); await shot(page, "muhurta-phone");
+    ok("muhurta: stray value on the page", !/undefined|NaN|Invalid/.test(await page.innerText("#days")));
+    await page.fill("#m-place", ""); await page.locator("#m-place").pressSequentially("tromso"); await page.locator("#m-list [role=option]").first().click(); await page.waitForFunction(() => /Troms/.test(document.getElementById("days").innerText) || /pole/.test(document.getElementById("days").innerText));
+  }),
   person("method", { ...desk, colorScheme: "light" }, async (page) => { await page.goto(base + "/method"); await shot(page, "method-desk"); await page.goto(base); await page.waitForSelector("#now svg"); await shot(page, "home-desk"); await page.click("#theme"); await page.click("#theme"); await page.reload(); ok("theme forgotten", /dark/.test(await page.innerText("#theme"))); }),
   person("links", desk, async (page) => {
     const seen = new Set(), todo = ["/"];
