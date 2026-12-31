@@ -56,7 +56,7 @@ export function match(groom: Chart, bride: Chart): Match {
   const wa = vashyaOf(a.sign, a.deg), wb = vashyaOf(b.sign, b.deg);
   add("Vashya", "mutual pull", 2, VASHYA[wa][wb], `${VASHYAS[wa]} and ${VASHYAS[wb]}`);
   const t1 = mod(a.nak - b.nak, 27) % 9 + 1, t2 = mod(b.nak - a.nak, 27) % 9 + 1, ok = (t: number) => ![3, 5, 7].includes(t);
-  add("Tara", "health and fortune together", 3, (ok(t1) ? 1.5 : 0) + (ok(t2) ? 1.5 : 0), `counts of ${t1} and ${t2}`);
+  add("Tara", "health and fortune together", 3, (ok(t1) ? 1.5 : 0) + (ok(t2) ? 1.5 : 0), ok(t1) && ok(t2) ? "each star falls well when counted from the other" : ok(t1) || ok(t2) ? "one star falls well when counted from the other, and one does not" : "neither star falls well when counted from the other");
   const ya = NAK_YONI[a.nak], yb = NAK_YONI[b.nak];
   add("Yoni", "physical ease", 4, YONI[ya][yb], `${YONIS[ya]} and ${YONIS[yb]}`);
   const r = [natural(la, lb), natural(lb, la)].sort((x, y) => y - x);

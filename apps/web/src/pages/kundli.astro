@@ -7,7 +7,7 @@ import BirthForm from "../components/BirthForm.astro";
     <h1 class="text-4xl! mb-6">Cast a birth chart</h1>
     <BirthForm id="me" button="Read my chart" />
   </section>
-  <div id="out" hidden aria-live="polite"></div>
+  <div id="out" hidden></div>
 </Base>
 <script>
   import { start } from "../lib/reading.ts";

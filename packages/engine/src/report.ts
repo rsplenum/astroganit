@@ -15,6 +15,8 @@ import { dignity, GRAHA_NAMES, GRAHAS, houseFrom, LORDS, NAKSHATRAS, SIGNS, type
 import { DAY_MS } from "./time.ts";
 
 const n = (g: Graha) => GRAHA_NAMES[g].en;
+/** Inside a sentence: "the Sun", "the Moon", and the rest by name. */
+export const named = (g: Graha) => (g === "Su" || g === "Mo" ? "the " : "") + n(g);
 const ord = (h: number) => h + (["th", "st", "nd", "rd"][h % 100 > 10 && h % 100 < 14 ? 0 : h % 10] ?? "th");
 export interface Statement { title: string; text: string; because: string[] }
 export interface Evidence { text: string; weight: number }
@@ -129,14 +131,14 @@ export function read(c: Chart, at: number): Reading {
   const nature: Statement[] = [
     { title: `${SIGNS[c.ascSign].en} rising`, text: ASC[c.ascSign], because: [`The ascendant is ${Math.floor(c.asc % 30)}° ${SIGNS[c.ascSign].en}`] },
     { title: `Moon in ${SIGNS[moon.sign].en}`, text: MOON[moon.sign], because: [known ? `The Moon is ${Math.floor(moon.deg)}° ${SIGNS[moon.sign].en}, ${ord(moon.house)} house` : `The Moon was in ${SIGNS[moon.sign].en}`] },
-    { title: `Born under ${NAKSHATRAS[moon.nak].en}`, text: `The birth star, the ${nk[0]}, belongs to ${nk[1]}. You are ${nk[2]}.`, because: [`Moon in ${NAKSHATRAS[moon.nak].en}, ${known ? `quarter ${moon.pada}, ` : ""}ruled by ${n(moon.nakLord)}`] },
-    { title: known ? `Your ruling planet is ${n(l1)}` : `Your Moon's lord is ${n(l1)}`, text: `${n(l1)} steers the chart from the ${ord(p1.house)} house${known ? "" : ", counted from the Moon"}, so much of your direction comes through ${HOUSES[p1.house - 1].area}.`, because: [`${n(l1)} rules ${SIGNS[c.ascSign].en} and is ${DWORD[p1.dignity]} in ${SIGNS[p1.sign].en}`] },
+    { title: `Born under ${NAKSHATRAS[moon.nak].en}`, text: `The birth star, the ${nk[0]}, belongs to ${nk[1]}. You are ${nk[2]}.`, because: [`Moon in ${NAKSHATRAS[moon.nak].en}, ${known ? `quarter ${moon.pada}, ` : ""}ruled by ${named(moon.nakLord)}`] },
+    { title: known ? `Your ruling planet is ${named(l1)}` : `Your Moon's lord is ${named(l1)}`, text: `${cap(named(l1))} steers the chart from the ${ord(p1.house)} house${known ? "" : ", counted from the Moon"}, so much of your direction comes through ${HOUSES[p1.house - 1].area}.`, because: [`${n(l1)} rules ${SIGNS[c.ascSign].en} and is ${DWORD[p1.dignity]} in ${SIGNS[p1.sign].en}`] },
   ];
   const text = chain.map((p, i) => {
     const g = c.p[p.lord], rules = housesRuled(c, p.lord), touch = [...new Set([g.house, ...rules])].map((h) => HOUSES[h - 1].area).join("; ");
-    return i === 0 ? `You are in the ${n(p.lord)} period, ${DASHA[p.lord]}. In your chart it touches ${touch}.`
+    return i === 0 ? `You are in the ${n(p.lord)} period (${GRAHA_NAMES[p.lord].sa} mahadasha), ${DASHA[p.lord]}. In your chart it touches ${touch}.`
       : i === 1 && p.lord === chain[0].lord ? `This is ${n(p.lord)}'s own opening stretch, so the theme is at its plainest.`
-      : i === 1 ? `Within it runs ${n(p.lord)}, which colours these months with ${GRAHA_THEME[p.lord]} and touches ${touch}.` : p.lord === chain[1].lord ? `${n(p.lord)} also holds the shortest period now, so its colours are at their brightest.` : `The shortest period now belongs to ${n(p.lord)}: ${GRAHA_THEME[p.lord]}.`;
+      : i === 1 ? `Within it runs ${n(p.lord)} (the antardasha), which colours these months with ${GRAHA_THEME[p.lord]} and touches ${touch}.` : p.lord === chain[1].lord ? `${n(p.lord)} also holds the shortest period now, so its colours are at their brightest.` : `The shortest period now belongs to ${named(p.lord)}: ${GRAHA_THEME[p.lord]}.`;
   });
   const maha = chain[0], next = maha ? periods[periods.indexOf(maha) + 1] ?? null : null;
   const areas = AREAS.map((a) => area(c, a, av, periods, at));

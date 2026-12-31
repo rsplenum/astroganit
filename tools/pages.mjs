@@ -7,11 +7,13 @@ import { extname, join } from "node:path";
 
 const root = new URL("../apps/web/dist/", import.meta.url).pathname, shots = process.env.SHOTS;
 const type = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".bin": "application/octet-stream", ".woff2": "font/woff2", ".woff": "font/woff" };
+// The headers every page gets in production, read from the file Cloudflare reads.
+const headers = Object.fromEntries((await readFile(join(root, "_headers"), "utf8")).split("\n/_astro")[0].split("\n").filter((l) => /^ {2}/.test(l)).map((l) => [l.slice(2, l.indexOf(":")), l.slice(l.indexOf(":") + 2)]));
 const server = createServer(async (q, r) => {
   const p = decodeURIComponent(new URL(q.url, "http://x").pathname);
   for (const f of [p, join(p, "index.html"), p + ".html"]) {
     if (!extname(f)) continue;
-    try { const b = await readFile(join(root, f)); r.writeHead(200, { "content-type": type[extname(f)] ?? "text/plain" }); return r.end(b); } catch {}
+    try { const b = await readFile(join(root, f)); r.writeHead(200, { "content-type": type[extname(f)] ?? "text/plain", ...headers }); return r.end(b); } catch {}
   }
   r.writeHead(404, { "content-type": "text/html" }); r.end(await readFile(join(root, "404.html")));
 });
@@ -24,10 +26,10 @@ try { playwright = req("playwright"); } catch { playwright = req(join(execSync("
 const browser = await playwright.chromium.launch(), bad = [];
 const ok = (name, value) => { if (!value) bad.push(name); };
 
-async function person(name, options, run) {
+async function person(name, options, run, allowed = null) {
   const ctx = await browser.newContext(options), page = await ctx.newPage(), asked = [];
   page.on("pageerror", (e) => bad.push(`${name}: script error: ${e.message}`));
-  page.on("console", (m) => { if (m.type() === "error") bad.push(`${name}: console: ${m.text()}`); });
+  page.on("console", (m) => { if (m.type() === "error" && !allowed?.test(m.text())) bad.push(`${name}: console: ${m.text()}`); });
   page.on("request", (r) => asked.push(r.url()));
   try { await run(page, asked); } catch (e) { bad.push(`${name}: ${e.message.split("\n").slice(0, 3).join(" ")}`); if (shots) await page.screenshot({ path: `${shots}/fail-${name}.png` }); }
   await ctx.close();
@@ -40,7 +42,7 @@ async function birth(page, id, b) {
   await page.locator(`#${id}-place`).pressSequentially(b.p); await page.locator(`#${id}-list [role=option]`).first().waitFor(); await page.keyboard.press("ArrowDown"); await page.keyboard.press("Enter");
   await page.waitForFunction((i) => document.getElementById(i).value.includes(","), `${id}-place`);
 }
-const A = { d: "15", m: "8", y: "1985", t: "06:45", p: "varana" }, B = { d: "2", m: "11", y: "1988", t: "21:10", p: "new york" };
+const A = { d: "15", m: "8", y: "1985", t: "06:45", p: "varanasi" }, B = { d: "2", m: "11", y: "1988", t: "21:10", p: "new york" };
 const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" }, desk = { viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" };
 
 await Promise.all([
@@ -51,13 +53,15 @@ await Promise.all([
     await birth(page, "me", A); await page.click("form button[type=submit]"); await page.waitForSelector("#out h1");
     const text = await page.innerText("#out"); await fits(page, "reading"); await shot(page, "reading-phone");
     ok("reading: ascendant or Moon wrong for the known birth", /Cancer|Leo/.test(await page.innerText("#out h1")));
+    ok("reading: does not take focus to its heading", await page.evaluate(() => document.activeElement?.tagName === "H1"));
     ok("reading: eight life areas", (await page.locator("[data-area]").count()) === 8);
     ok("reading: current period marked", (await page.locator("[data-now]").count()) === 1);
     ok("reading: stray value on the page", !/undefined|NaN|null|\[object/.test(text));
     ok("reading: speaks of death or disease", !/\b(death|die|disease|cancerous|divorce|suicide)\b/i.test(text));
     await page.locator("#main-chart .cell").nth(6).click(); ok("tapping a house says nothing", /House 7/.test(await page.innerText("#house")));
-    const before = await page.innerHTML("#varga-chart"); await page.selectOption("#varga", "10"); ok("divisional chart does not change", before !== (await page.innerHTML("#varga-chart")));
-    const lahiri = await page.innerText("#sure"); await page.selectOption("#ayan", "raman"); await page.waitForFunction((x) => document.getElementById("sure").innerText !== x, lahiri);
+    ok("the tapped house is not in view", await page.evaluate(() => { const r = document.getElementById("house").getBoundingClientRect(); return r.top < innerHeight - 40 && r.bottom > 0; }));
+    const drawn = new Set(); for (const v of await page.locator("#varga option").evaluateAll((all) => all.map((o) => o.value))) { await page.selectOption("#varga", v); const s = await page.innerHTML("#varga-chart svg"); ok(`D${v} has no planets`, (s.match(/class="graha"/g) ?? []).length === 9); drawn.add(s); } ok(`only ${drawn.size} different divisional charts`, drawn.size >= 21);
+    const lahiri = await page.innerText("#sure"); const at = await page.evaluate(() => { document.getElementById("ayan").scrollIntoView(); return scrollY; }); await page.selectOption("#ayan", "raman"); await page.waitForFunction(() => /Raman/.test(document.getElementById("said").textContent)); ok("changing the ayanamsa loses the reader's place", Math.abs((await page.evaluate(() => scrollY)) - at) < 400 && at > 1000); ok("ayanamsa did not change", lahiri !== (await page.innerText("#sure")));
     await page.locator("details.row").evaluateAll((all) => all.forEach((d) => (d.open = true))); await fits(page, "reading, all open"); await shot(page, "reading-phone-open");
     const small = await page.evaluate(() => [...document.querySelectorAll("input,select")].filter((x) => parseFloat(getComputedStyle(x).fontSize) < 16).length); ok("an input is under 16px", small === 0);
     ok(`birth details left the device: ${asked.find((u) => /1985|Varanasi/i.test(u))}`, !asked.some((u) => /1985|Varanasi/i.test(u.split("#")[0])));
@@ -71,11 +75,28 @@ await Promise.all([
   }),
   person("unknown-time", desk, async (page) => {
     await page.goto(base + "/kundli"); await birth(page, "me", { ...A, t: "" }); await page.click("form button[type=submit]"); await page.waitForSelector("#out h1");
-    const text = await page.innerText("#out"); ok("no-time reading: does not say so", /Without a birth time/.test(text)); ok("no-time reading: names a rising sign", !/is rising|Ascendant\b.*\d°/i.test(text)); await shot(page, "unknown-desk");
+    const text = await page.innerText("#out"); ok("no-time reading: does not say so", /No birth time/.test(text)); ok("no-time reading: names a rising sign", !/is rising|\w rising \(|Ascendant\b.*\d°/i.test(text)); ok("no-time reading: gives period dates", (await page.locator("#time").count()) === 0 && !/You are in the \w+ period/.test(text)); ok("no-time reading: stray value", !/undefined|NaN|\[object/.test(text)); await shot(page, "unknown-desk");
+    const other = page.locator('a.btn-quiet[href*="m="]').first(), was = await page.innerText("#out h1 + p"); await other.click(); await page.waitForFunction((x) => document.querySelector("#out h1 + p")?.innerText !== x || document.querySelector("#out h1")?.innerText, was); ok("the other part of the day reads the same", was !== (await page.innerText("#out h1 + p")));
+  }),
+  person("links-opened", phone, async (page) => {
+    const good = "#d=1985-08-15&t=06:45&p=Varanasi, India&la=25.32&lo=83.01&z=Asia/Kolkata", form = async () => { await page.waitForSelector("#ask:not([hidden])"); return page.innerText("#me-error"); };
+    for (const [what, h] of [["no longitude", good.replace("&lo=83.01", "")], ["letters for latitude", good.replace("25.32", "NaN")], ["a zone that is not one", good.replace("Asia/Kolkata", "<img src=x onerror=alert(1)>")], ["a year out of range", good.replace("1985", "1500")]]) { await page.goto(base + "/kundli" + h); await page.reload(); ok(`link with ${what}: not refused`, /damaged/.test(await form())); }
+    await page.goto(base + "/kundli" + good.replace("Varanasi, India", "<b>Call 98765 43210</b> to lift the curse, https://bad.example " + "x".repeat(200))); await page.reload(); await page.waitForSelector("#out h1"); const t = await page.innerText("#out"); ok("a link can put a phone number or an address on our page", !/98765|bad\.example|https|curse/.test(t) && /25\.32° N, 83\.01° E/.test(t)); await fits(page, "link with a long place");
+    await page.goto(base + "/kundli#d=2024-11-03&t=01:30&p=New York, USA&la=40.71&lo=-74.01&z=America/New_York"); await page.reload(); await page.waitForSelector("#out h1"); const one = await page.innerText("#sure"); await page.click("text=Use the second"); await page.waitForFunction(() => /We used the second/.test(document.getElementById("out").innerText)); ok("the second of a repeated hour changes nothing", one !== (await page.innerText("#sure")));
+    await page.click("text=Change"); await form(); ok("Change does not bring back the birth shown", (await page.inputValue("#me-year")) === "2024");
+  }),
+  person("offline", { ...desk }, async (page) => {
+    await page.goto(base + "/match"); await page.route("**/geo/*.json", (r) => r.abort()); await page.locator("#a-place").pressSequentially("delhi"); await page.waitForFunction(() => /did not load/.test(document.getElementById("a-list").innerText)); await page.unroute("**/geo/*.json");
+    await page.locator("#a-place").pressSequentially(" "); await page.locator("#a-list [role=option]").first().waitFor(); ok("towns stay missing once the network is back", /Delhi/.test(await page.innerText("#a-list")));
+  }, /ERR_FAILED/),
+  person("towns", desk, async (page) => {
+    await page.goto(base + "/kundli");
+    for (const [typed, want] of [["london", /^London, England/], ["bombay", /^Mumbai/], ["rampur, uttar", /^Rampur, Uttar Pradesh/], ["वाराणसी", /^Varanasi/], ["calcutta", /^Kolkata/], ["paris, texas", /^Paris, Texas/]]) { await page.fill("#me-place", ""); await page.locator("#me-place").pressSequentially(typed); await page.waitForTimeout(150); await page.locator("#me-list [role=option]").first().waitFor(); const first = await page.locator("#me-list [role=option]").first().innerText(); ok(`town "${typed}" gives "${first}"`, want.test(first)); }
+    await page.fill("#me-place", ""); await page.locator("#me-place").pressSequentially("salem"); await page.locator("#me-list [role=option]").first().waitFor(); await page.keyboard.press("Enter"); ok("Enter picks a town that was only a guess", !(await page.inputValue("#me-place")).includes(","));
   }),
   person("match", phone, async (page) => {
     await page.goto(base + "/match"); await birth(page, "a", A); await birth(page, "b", B); await page.click("#pair button.btn"); await page.waitForSelector("[data-testid=total]"); await fits(page, "match"); await shot(page, "match-phone");
-    const got = await page.locator("#result h3 + p").allInnerTexts(), sum = got.map((x) => parseFloat(x)).reduce((x, y) => x + y, 0); ok("match: eight tests", got.length === 8); ok("match: total is not the sum", sum === parseFloat(await page.innerText("[data-testid=total]")));
+    const got = await page.locator("#result h3 + p").allInnerTexts(), sum = got.map((x) => parseFloat(x)).reduce((x, y) => x + y, 0); ok("match: eight tests", got.length === 8); ok("match: total is not the sum", sum === parseFloat(await page.innerText("[data-testid=total]"))); await page.reload(); await page.waitForSelector("[data-testid=total]"); ok("match: lost on reload", sum === parseFloat(await page.innerText("[data-testid=total]")));
   }),
   person("panchang", phone, async (page) => {
     await page.goto(base + "/panchang"); await page.waitForSelector("#day h2"); await fits(page, "panchang"); await shot(page, "panchang-phone");

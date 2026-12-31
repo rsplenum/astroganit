@@ -8,13 +8,13 @@ const Tag = button ? "form" : "div";
   {legend && <h2 class="text-2xl!">{legend}</h2>}
   <fieldset>
     <legend class="label">Date of birth</legend>
-    <div class="grid grid-cols-[4.2rem_1fr_5.6rem] gap-2">
-      <input class="field" id={`${id}-day`} inputmode="numeric" maxlength="2" placeholder="Day" aria-label="Day" autocomplete="bday-day" />
-      <select class="field" id={`${id}-month`} aria-label="Month" autocomplete="bday-month">
+    <div class="flex flex-wrap gap-2">
+      <input class="field w-[4.2rem]!" id={`${id}-day`} inputmode="numeric" maxlength="2" placeholder="Day" aria-label="Day" autocomplete="bday-day" />
+      <select class="field w-auto! grow basis-32" id={`${id}-month`} aria-label="Month" autocomplete="bday-month">
         <option value="">Month</option>
         {months.map((m, i) => <option value={i + 1}>{m}</option>)}
       </select>
-      <input class="field" id={`${id}-year`} inputmode="numeric" maxlength="4" placeholder="Year" aria-label="Year" autocomplete="bday-year" />
+      <input class="field w-[5.6rem]!" id={`${id}-year`} inputmode="numeric" maxlength="4" placeholder="Year" aria-label="Year" autocomplete="bday-year" />
     </div>
   </fieldset>
   <div>
@@ -26,9 +26,9 @@ const Tag = button ? "form" : "div";
   </div>
   <div class="relative">
     <label class="label" for={`${id}-place`}>Place of birth</label>
-    <input class="field" id={`${id}-place`} role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls={`${id}-list`} placeholder="Start typing a town" autocomplete="off" autocapitalize="words" spellcheck="false" />
+    <input class="field" id={`${id}-place`} role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls={`${id}-list`} placeholder="Town or city" autocomplete="off" autocapitalize="words" spellcheck="false" />
     <div class="list" id={`${id}-list`} role="listbox" aria-label="Places" hidden></div>
   </div>
-  <p class="font-semibold text-care empty:hidden" id={`${id}-error`} role="alert"></p>
+  <p class="error" id={`${id}-error`} role="alert"></p>
   {button && <button class="btn w-full sm:w-auto sm:justify-self-start" type="submit">{button}</button>}
 </Tag>

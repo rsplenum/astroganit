@@ -12,16 +12,16 @@ const purposes = [["begin", "Start work or open a business"], ["marriage", "Marr
     <details class="mt-4 max-w-3xl"><summary class="font-semibold py-2 cursor-pointer w-fit">Another starting date, or your birth star</summary>
       <div class="grid gap-4 sm:grid-cols-2 mt-2"><div><label class="label" for="m-date">Look from</label><input class="field" id="m-date" type="date" min="1851-01-01" max="2148-08-31" /></div>
       <div><label class="label" for="m-star">Birth star of the person</label><select class="field" id="m-star"><option value="">Leave out</option></select></div></div></details>
-    <div id="days" class="mt-8" aria-live="polite"></div>
+    <div id="days" class="mt-8"></div>
   </section>
 </Base>
 <script>
   import { goodDays, NAKSHATRAS, PURPOSES, type GoodDay, type Span } from "@astroganit/engine";
-  import { cast, eph, recall, wirePlace, type Place } from "../lib/birth.ts";
+  import { cast, eph, esc, recall, wirePlace, type Place } from "../lib/birth.ts";
   const $ = (id: string) => document.getElementById(id)!, out = $("days"), purpose = $("purpose") as HTMLSelectElement, date = $("m-date") as HTMLInputElement, star = $("m-star") as HTMLSelectElement, SPAN = 120;
   let place: Place = { place: "Ujjain, Madhya Pradesh, India", lat: 23.182, lon: 75.777, zone: "Asia/Kolkata" }, sign: number | null = null, own = -1, turn = 0;
   try { place = JSON.parse(localStorage.getItem("ag.town") ?? "null") ?? place; } catch {}
-  const town = wirePlace("m", (p) => { place = p; try { localStorage.setItem("ag.town", JSON.stringify(p)); } catch {} void draw(); });
+  const town = wirePlace("m", (p) => { place = p; try { localStorage.setItem("ag.town", JSON.stringify(p)); } catch {} void draw(); }, () => place);
   town.fill(place);
   star.append(...NAKSHATRAS.map((n, i) => new Option(n.en, String(i))));
   date.value = new Intl.DateTimeFormat("en-CA", { timeZone: place.zone }).format(Date.now());
@@ -31,12 +31,13 @@ const purposes = [["begin", "Start work or open a business"], ["marriage", "Marr
   const list = (d: GoodDay, f: (s: Span) => string) => { const m: Span[] = []; for (const s of d.best) { const l = m[m.length - 1]; if (l && s.start - l.end < 60_000) l.end = s.end; else m.push({ ...s }); } return m.map(f).join(m.length > 2 ? ", " : " and "); };
   async function draw() {
     if (!date.value) return;
+    if (!date.validity.valid) { out.innerHTML = `<p class="error" role="alert">Good days can be worked out from 1851 to August 2148.</p>`; return; }
     const mine = ++turn, [year, month, day] = date.value.split("-").map(Number), nak = star.value === "" ? null : +star.value;
     // A star may straddle two signs. The exact sign is known only for the person's own saved chart; otherwise take the sign holding the star's middle.
     const who = nak === null ? undefined : { nak, sign: nak === own && sign !== null ? sign : Math.floor(((nak + 0.5) * 360) / 27 / 30) };
     let all: GoodDay[];
     try { all = await goodDays(eph, PURPOSES.find((p) => p.id === purpose.value)!, { year, month, day }, SPAN, place.lat, place.lon, place.zone, who); }
-    catch (e) { out.innerHTML = `<p class="text-lg">${e instanceof Error ? e.message : "The days could not be worked out. Try again."}</p>`; return; }
+    catch (e) { out.innerHTML = `<p class="error" role="alert">${e instanceof Error ? esc(e.message) : "The days could not be worked out. Try again."}</p>`; return; }
     if (mine !== turn) return;
     const good = all.filter((d) => d.best.length), t = new Intl.DateTimeFormat("en", { timeZone: place.zone, hour: "numeric", minute: "2-digit" }), rng = (s: Span) => `${t.format(s.start)} to ${t.format(s.end)}`;
     const name = (d: GoodDay, long = false) => new Date(Date.UTC(d.date.year, d.date.month - 1, d.date.day)).toLocaleDateString("en-GB", { weekday: long ? "long" : "short", day: "numeric", month: long ? "long" : "short", year: d.date.year !== year || long ? "numeric" : undefined, timeZone: "UTC" });

@@ -6,5 +6,7 @@ import sitemap from "@astrojs/sitemap";
 export default defineConfig({
   site: process.env.SITE_URL ?? "https://astroganit.example",
   integrations: [sitemap()],
+  // Only our own files may run or load. Framing is refused in public/_headers, which a page cannot do for itself.
+  security: { csp: { directives: ["default-src 'self'", "img-src 'self' data:", "font-src 'self'", "connect-src 'self'", "object-src 'none'", "base-uri 'none'", "form-action 'self'"] } },
   vite: { plugins: [tailwindcss()] },
 });

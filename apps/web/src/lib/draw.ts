@@ -3,7 +3,7 @@ import { GRAHA_NAMES, GRAHAS, SIGNS, type Graha } from "@astroganit/engine";
 
 export type Style = "north" | "south";
 /** Signs for the ascendant and nine planets; `deg` and `retro` only for the main chart. */
-export interface Drawing { asc: number; signs: Record<Graha, number>; deg?: Record<Graha, number>; retro?: Partial<Record<Graha, boolean>> }
+export interface Drawing { asc: number; signs: Record<Graha, number>; deg?: Partial<Record<Graha, number>>; retro?: Partial<Record<Graha, boolean>> }
 
 const N_CELL = ["200,0 300,100 200,200 100,100", "0,0 200,0 100,100", "0,0 100,100 0,200", "100,100 200,200 100,300 0,200", "0,200 100,300 0,400", "0,400 100,300 200,400", "200,200 300,300 200,400 100,300", "200,400 300,300 400,400", "400,200 400,400 300,300", "300,100 400,200 300,300 200,200", "400,0 400,200 300,100", "200,0 400,0 300,100"];
 const N_MID = [[200, 92], [100, 34], [34, 102], [100, 192], [34, 302], [100, 372], [200, 292], [300, 372], [366, 302], [300, 192], [366, 102], [300, 34]];
@@ -13,7 +13,7 @@ const S_AT = [[0, 1], [0, 2], [0, 3], [1, 3], [2, 3], [3, 3], [3, 2], [3, 1], [3
 
 export function kundli(d: Drawing, style: Style, title: string, opts: { press?: boolean; draw?: boolean } = {}): string {
   const inHouse = (h: number) => GRAHAS.filter((g) => d.signs[g] === (d.asc + h) % 12);
-  const tag = (g: Graha) => g + (d.deg ? ` ${Math.floor(d.deg[g])}°` : "") + (d.retro?.[g] ? "<tspan font-size=\"70%\"> R</tspan>" : "");
+  const tag = (g: Graha) => g + (d.deg?.[g] === undefined ? "" : ` ${Math.floor(d.deg[g]!)}°`) + (d.retro?.[g] ? "<tspan font-size=\"70%\"> R</tspan>" : "");
   const names = (h: number) => inHouse(h).map((g) => GRAHA_NAMES[g].en).join(", ") || "empty";
   const cell = (h: number, shape: string) => (opts.press ? `<${shape} class="cell" data-house="${h + 1}" role="button" tabindex="0" aria-pressed="false" aria-label="House ${h + 1}, ${SIGNS[(d.asc + h) % 12].en}: ${names(h)}"/>` : "");
   /**
@@ -26,7 +26,7 @@ export function kundli(d: Drawing, style: Style, title: string, opts: { press?: 
     const top = shape === "down" && two ? 10 + size / 2 + (k === 2 ? 8 : 0) : shape === "up" && two ? 390 - size / 2 - (k === 2 ? 8 : 0) - (rows - 1) * step : y - ((rows - 1) * step) / 2;
     return list.map((g, i) => {
       const at = odd && shape === "up" ? i + 1 : i, alone = odd && (shape === "up" ? i === 0 : i === k - 1), row = two ? Math.floor(at / 2) : i, edge = one && k > 1;
-      return `<text class="graha" font-size="${size.toFixed(1)}" x="${(edge ? (shape === "left" ? 8 : 392) : two && !alone ? x + (at % 2 ? gap : -gap) : x).toFixed(1)}" y="${(top + row * step + size * 0.32).toFixed(1)}"${edge ? ` style="text-anchor:${shape === "left" ? "start" : "end"}"` : ""}>${tag(g)}</text>`;
+      return `<text class="graha" font-size="${size.toFixed(1)}" x="${(edge ? (shape === "left" ? 8 : 392) : two && !alone ? x + (at % 2 ? gap : -gap) : x).toFixed(1)}" y="${(top + row * step + size * 0.32).toFixed(1)}"${edge ? ` data-side="${shape}"` : ""}>${tag(g)}</text>`;
     }).join("");
   };
   let body = "";

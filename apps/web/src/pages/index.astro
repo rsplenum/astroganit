@@ -43,7 +43,7 @@ const pct = (x: number) => Math.round(x * 100);
         {[["Raja yoga", rarity.share.rajayoga], ["Mars counted against marriage from some point", rarity.dosha.mangal.raised], ["Gaja Kesari yoga", rarity.share.gajakesari], ["Hamsa yoga", rarity.share.hamsa], ["Kaal Sarp", rarity.dosha.kaalsarp.raised]].map(([name, v]) => (
           <div class="grid grid-cols-[1fr_auto] gap-x-4">
             <dt>{name}</dt><dd class="tabular-nums font-semibold">{pct(v as number)} in 100</dd>
-            <div class="col-span-2 h-3 border-2 border-ink" aria-hidden="true"><div class="h-full bg-haldi" style={`width:${pct(v as number)}%`}></div></div>
+            <svg class="col-span-2 h-3 w-full border-2 border-ink" viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden="true"><rect width={pct(v as number)} height="1" class="fill-haldi" /></svg>
           </div>
         ))}
       </dl>
@@ -65,9 +65,9 @@ const pct = (x: number) => Math.round(x * 100);
 
   const input = wire("me"), last = recall("me");
   if (last) input.fill(last);
-  document.querySelector("[data-birth=me]")!.addEventListener("submit", (e) => {
+  document.querySelector("[data-birth=me]")!.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const b = input.read();
+    const b = await input.read();
     if (b) { save("me", b); location.href = "/kundli#" + toHash(b); }
   });
 

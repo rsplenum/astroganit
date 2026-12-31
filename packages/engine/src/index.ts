@@ -16,7 +16,7 @@ export { match, GANAS, NADIS, VARNAS, VASHYAS, YONIS, type Koota, type Match } f
 export * from "./transits.ts";
 export { yearChart, type YearChart } from "./varshaphal.ts";
 export { lifted, RULES, yogas, type Yoga, type YogaGroup } from "./yogas.ts";
-export { areaScores, rankOf, read, sensitivity, type Area, type Evidence, type Reading, type Statement, type Verdict, type Window } from "./report.ts";
+export { areaScores, named, rankOf, read, sensitivity, type Area, type Evidence, type Reading, type Statement, type Verdict, type Window } from "./report.ts";
 export { HOUSES, TEXT_STATUS, NAK_TEXT, GRAHA_THEME } from "./texts.ts";
 export { avasthas, conditional, dayFacts, gulikaMandi, sahams, specialAscendants, sunPoints, SYSTEMS, vimsopaka, type Point, type VargaSet } from "./depth.ts";
 export { goodDays, PURPOSES, type GoodDay, type Person, type Purpose } from "./muhurta.ts";

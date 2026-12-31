@@ -137,7 +137,7 @@ export const RULES: Rule[] = [
     test: (c) => { const a = inHouse(c, 2), b = inHouse(c, 12); return a.length && b.length && [...a, ...b].every((g) => benefic(c, g)) ? yes([...a, ...b], "Benefics on both sides of the ascendant") : null; } },
   { id: "papakartari", name: "Papa Kartari yoga", group: "trial", source: "Phaladeepika 6", meaning: "Feels hemmed in at times; boundaries and patience are the remedy.",
     test: (c) => { const a = inHouse(c, 2), b = inHouse(c, 12); return a.length && b.length && [...a, ...b].every((g) => !benefic(c, g)) ? yes([...a, ...b], "Malefics on both sides of the ascendant") : null; } },
-  { id: "daridra", name: "Daridra yoga", group: "trial", source: "Phaladeepika 6", meaning: "Money needs planning: gains leak unless they are given a purpose.",
+  { id: "daridra", name: "Daridra yoga", group: "trial", source: "Phaladeepika 6", meaning: "The old name means poverty, which it does not foretell. Gains leak unless they are given a purpose, so plan them.",
     test: (c) => { const g = lordOf(c, 11); return DUSTHANA.includes(c.p[g].house) && !strongDignity(c.p[g].dignity) ? yes([g], `The lord of gains, ${n(g)}, sits in house ${c.p[g].house}`) : null; } },
   { id: "shakata", name: "Shakata yoga", group: "trial", source: "Phaladeepika 6", meaning: "Fortune that rises and falls like a wheel; savings smooth the ride.",
     test: (c) => { const h = houseFrom(c.signs.Mo, c.signs.Ju); return [6, 8, 12].includes(h) && !KENDRA.includes(c.p.Mo.house) ? yes(["Mo", "Ju"], `The Moon is in house ${h} from Jupiter and not in an angle`) : null; } },

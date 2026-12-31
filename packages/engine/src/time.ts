@@ -51,8 +51,8 @@ export interface ResolvedTime {
   note: "ok" | "repeated-hour" | "skipped-hour" | "local-mean-time" | "india-war-time" | "india-before-1955-city-time";
 }
 
-/** Civil birth time to an instant. Daylight-saving gaps and repeats are reported, never hidden. */
-export function resolveCivil(c: Civil, zone: string): ResolvedTime {
+/** Civil birth time to an instant. Daylight-saving gaps and repeats are reported, never hidden; `later` takes the second of a repeated hour. */
+export function resolveCivil(c: Civil, zone: string, later = false): ResolvedTime {
   const wall = utcMs(c);
   const offs = [...new Set([-36, 0, 36].map((h) => offsetSeconds(wall + h * 3_600_000, zone)))];
   const hits = offs.map((o) => wall - o * 1000).filter((ms) => offsetSeconds(ms, zone) * 1000 === wall - ms);
@@ -61,7 +61,7 @@ export function resolveCivil(c: Civil, zone: string): ResolvedTime {
     const o = offsetSeconds(wall - 36 * 3_600_000, zone);
     return { ms: wall - o * 1000, offsetSeconds: o, note: "skipped-hour" };
   }
-  const ms = list[0], o = offsetSeconds(ms, zone);
+  const ms = list[later ? list.length - 1 : 0], o = offsetSeconds(ms, zone);
   let note: ResolvedTime["note"] = "ok";
   if (list.length > 1) note = "repeated-hour";
   else if (zone === "Asia/Kolkata" || zone === "Asia/Calcutta") {

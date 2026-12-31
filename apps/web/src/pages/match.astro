@@ -5,36 +5,50 @@ import BirthForm from "../components/BirthForm.astro";
 <Base title="Kundli matching: 36 points with the exceptions | AstroGanit" description="Free Ashtakoota gun milan for two births. See all eight tests, the exceptions tradition allows, and Mars in both charts, in plain words.">
   <section class="wrap pt-10">
     <h1 class="text-4xl!">Match two charts</h1>
-    <p class="mt-3">The old eight-fold test of two Moons, with the exceptions that most calculators leave out.</p>
+    <p class="mt-3">The old eight-fold test of two Moons (gun milan), with the exceptions most calculators leave out.</p>
     <form id="pair" class="mt-8 grid gap-10 md:grid-cols-2" novalidate>
       <BirthForm id="a" legend="Groom, or first person" />
       <BirthForm id="b" legend="Bride, or second person" />
       <div class="md:col-span-2"><button class="btn w-full sm:w-auto">Match these charts</button></div>
     </form>
-    <div id="result" class="mt-12" aria-live="polite"></div>
+    <div id="result" class="mt-12 outline-none!" tabindex="-1"></div>
   </section>
 </Base>
 <script>
-  import { match, SIGNS, NAKSHATRAS, GRAHA_NAMES } from "@astroganit/engine";
-  import { cast, recall, save, wire } from "../lib/birth.ts";
-  const a = wire("a"), b = wire("b"), la = recall("a"), lb = recall("b"), out = document.getElementById("result")!;
+  import { match, SIGNS, NAKSHATRAS, GRAHA_NAMES, type Chart } from "@astroganit/engine";
+  import { cast, esc, recall, save, toHash, wire, type Birth } from "../lib/birth.ts";
+  const a = wire("a"), b = wire("b"), la = recall("a"), lb = recall("b"), out = document.getElementById("result")!, KEY = "ag.matched";
   if (la) a.fill(la);
   if (lb) b.fill(lb);
   const full = (s: string) => s.replace(/\b(Su|Mo|Ma|Me|Ju|Ve|Sa)\b/g, (g) => GRAHA_NAMES[g as "Su"].en);
+  const MARS = { none: "Absent", cancelled: "Cancelled", mild: "Mild", full: "Present" };
+  /** With no birth time the Moon may have changed star that day, so every star it held is tried. */
+  const every = async (x: Birth): Promise<Chart[]> => { const one = await cast(x); return one.moon ? Promise.all(one.moon.stays.map(async (_, i) => (await cast({ ...x, part: i })).chart)) : [one.chart]; };
+  async function run(x: Birth, y: Birth, move: boolean) {
+    out.innerHTML = `<p class="text-xl" role="status">Working out the match…</p>`;
+    try {
+      const [p, q, ps, qs] = await Promise.all([cast(x), cast(y), every(x), every(y)]), m = match(p.chart, q.chart), all = ps.flatMap((u) => qs.map((v) => match(u, v).total)), low = Math.min(...all), high = Math.max(...all);
+      const star = (c: Chart, t: Birth) => `Moon in ${SIGNS[c.p.Mo.sign].en}, ${NAKSHATRAS[c.p.Mo.nak].en}${t.unknown ? "" : ` quarter ${c.p.Mo.pada}`}`, eased = m.kootas.filter((k) => k.relief);
+      const unsure = x.unknown || y.unknown ? (low === high ? "A birth time is missing, but the count is the same at any hour of that day." : `A birth time is missing. Depending on the hour, the count runs from ${low} to ${high}. The one shown takes the star the Moon held longest that day.`) : "";
+      out.innerHTML = `
+        <div class="slab p-6 sm:p-8"><h2 class="font-display text-6xl! tabular-nums" data-testid="total">${m.total}<span class="text-3xl"> of 36</span></h2>
+          <p class="mt-2 text-xl">${{ "below the usual line": "Below the usual line of 18.", passes: "It passes: 18 is the usual line.", good: "A good match by the count.", "very good": "A very good match by the count." }[m.band]} ${m.flags.length ? m.flags.join(" ") : "No serious objection stands."}</p>
+          <p class="mt-3">Groom: ${star(p.chart, x)}. Bride: ${star(q.chart, y)}.</p>${unsure ? `<p class="mt-3 font-semibold">${unsure}</p>` : ""}</div>
+        <div class="mt-8">${m.kootas.map((k) => `<div class="border-t-[1.5px] border-line py-3 grid grid-cols-[1fr_auto] gap-x-4"><h3>${k.name}</h3><p class="font-semibold tabular-nums">${k.got} of ${k.max}</p><p class="col-span-2">For ${k.about}: ${full(k.why)}.${k.relief ? ` <strong class="text-good">${k.relief}</strong>` : ""}</p></div>`).join("")}</div>
+        <h2 class="mt-10">Mars in both charts</h2><p class="mt-1 text-soft">Mangal dosha: Mars in houses held to strain a marriage. Like is matched with like.</p>
+        <p class="mt-2">Groom: <strong>${MARS[m.mangal.a.strength]}</strong>. Bride: <strong>${MARS[m.mangal.b.strength]}</strong>. ${m.mangal.balanced ? "It weighs the same in both, which tradition accepts." : m.flags.some((f) => /Mars/.test(f)) ? "An astrologer would look at how strong it is before objecting." : "The difference is small and is not usually held against a match."}</p>
+        <p class="mt-6 text-soft">The count looks only at the two Moons${eased.length ? ` and does not add points back for the ${eased.length === 1 ? "exception" : "exceptions"} above` : ""}. Elders and astrologers also weigh the seventh houses, the periods ahead, and the two people.</p>`;
+      try { sessionStorage.setItem(KEY, toHash(x) + "|" + toHash(y)); } catch {}
+      if (move) { out.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); out.focus({ preventScroll: true }); }
+    } catch (e) { out.innerHTML = `<p class="error" role="alert">${e instanceof Error ? esc(e.message) : "The match could not be worked out. Try again."}</p>`; }
+  }
   document.getElementById("pair")!.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const x = a.read(); if (!x) return;
-    const y = b.read(); if (!y) return;
+    const x = await a.read(); if (!x) return;
+    const y = await b.read(); if (!y) return;
     save("a", x); save("b", y);
-    const [p, q] = await Promise.all([cast(x), cast(y)]), m = match(p.chart, q.chart), star = (c: typeof p.chart) => `Moon in ${SIGNS[c.p.Mo.sign].en}, ${NAKSHATRAS[c.p.Mo.nak].en} quarter ${c.p.Mo.pada}`;
-    const eased = m.kootas.filter((k) => k.relief);
-    out.innerHTML = `
-      <div class="slab p-6 sm:p-8"><p class="font-display text-6xl font-bold tabular-nums" data-testid="total">${m.total}<span class="text-3xl"> of 36</span></p>
-        <p class="mt-2 text-xl">${{ "below the usual line": "Below the usual line of 18.", passes: "Passes. 18 is the usual line.", good: "A good match by the count.", "very good": "A very good match by the count." }[m.band]} ${m.flags.length ? m.flags.join(" ") : "No serious objection stands."}</p>
-        <p class="mt-3">Groom: ${star(p.chart)}. Bride: ${star(q.chart)}.</p>${x.unknown || y.unknown ? `<p class="mt-3 font-semibold">A birth time is missing. The Moon can change star within a day, so treat this as provisional.</p>` : ""}</div>
-      <div class="mt-8">${m.kootas.map((k) => `<div class="border-t-[1.5px] border-line py-3 grid grid-cols-[1fr_auto] gap-x-4"><h3>${k.name}</h3><p class="font-semibold tabular-nums">${k.got} of ${k.max}</p><p class="col-span-2">For ${k.about}: ${full(k.why)}.${k.relief ? ` <strong class="text-good">${k.relief}</strong>` : ""}</p></div>`).join("")}</div>
-      <h2 class="mt-10">Mars in both charts</h2><p class="mt-2">${m.mangal.balanced ? "Mars weighs the same way in both charts, which tradition accepts." : "Mars counts in one chart and not in the other. An astrologer would look at how strong it is before objecting."} Groom: ${m.mangal.a.strength}. Bride: ${m.mangal.b.strength}.</p>
-      <p class="mt-6 text-soft">The count looks only at the two Moons${eased.length ? ` and does not add points back for the ${eased.length === 1 ? "exception" : "exceptions"} above` : ""}. Elders and astrologers also weigh the seventh houses, the periods ahead, and the two people.</p>`;
-    out.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    await run(x, y, true);
   });
+  // Coming back to this page in the same visit shows the match that was here.
+  try { if (la && lb && sessionStorage.getItem(KEY) === toHash(la) + "|" + toHash(lb)) void run(la, lb, false); } catch {}
 </script>

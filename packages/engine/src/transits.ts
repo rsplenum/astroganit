@@ -5,7 +5,7 @@ import type { Ephemeris } from "./ephemeris.ts";
 import { ayanamsa, root } from "./sky.ts";
 import { jdFromMs, msFromJd, ttFromUt } from "./time.ts";
 import { ashtakavarga } from "./ashtakavarga.ts";
-import { GRAHAS, houseFrom, signOf, SEVEN, type Graha } from "./zodiac.ts";
+import { GRAHAS, houseFrom, nakOf, signOf, SEVEN, type Graha } from "./zodiac.ts";
 
 export interface Stay { sign: number; start: number; end: number }
 /** Every stay of Jupiter or Saturn in a sign between two instants, retrograde returns included. */
@@ -32,6 +32,22 @@ export function ripe(eph: Ephemeris, sign: number, fromMs: number, toMs: number,
   for (const a of touch("Sa")) for (const b of ju) { const start = Math.max(a.start, b.start), end = Math.min(a.end, b.end); if (end - start > 7 * 86_400_000) out.push({ start, end }); }
   out.sort((a, b) => a.start - b.start);
   return out.reduce<typeof out>((l, x) => { const p = l[l.length - 1]; if (p && x.start - p.end < 86_400_000) p.end = Math.max(p.end, x.end); else l.push({ ...x }); return l; }, []);
+}
+
+export interface MoonStay { start: number; end: number; sign: number; nak: number }
+/** The Moon's star and sign through a stretch of time, cut wherever either changes: what is certain when only the date of birth is known. */
+export function moonStays(eph: Ephemeris, fromMs: number, toMs: number, s: Settings = DEFAULTS): MoonStay[] {
+  const lon = (ms: number) => grahaLon(eph, "Mo", jdFromMs(ms), s), out: MoonStay[] = [], at = (ms: number) => { const x = lon(ms); return { sign: signOf(x), nak: nakOf(x).index }; };
+  let start = fromMs, here = at(fromMs);
+  for (let t = fromMs; t < toMs; t += 600_000) {
+    const t2 = Math.min(toMs, t + 600_000), next = at(t2);
+    if (next.sign === here.sign && next.nak === here.nak) continue;
+    let a = t, b = t2;
+    while (b - a > 1000) { const m = (a + b) / 2, x = at(m); if (x.sign === here.sign && x.nak === here.nak) a = m; else b = m; }
+    out.push({ start, end: b, ...here }); start = b; here = at(b + 1000);
+  }
+  out.push({ start, end: toMs, ...here });
+  return out;
 }
 
 export interface SaturnPhase { kind: "sade-sati" | "dhaiya"; part: "rising" | "peak" | "setting" | "fourth" | "eighth"; sign: number; start: number; end: number }
