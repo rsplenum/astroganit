@@ -18,10 +18,11 @@ export async function yearChart(eph: Ephemeris, c: Chart, age: number, lat = c.l
   // Mudda dasha: Vimshottari squeezed into the year, starting star counted from the birth star plus the age.
   const i0 = mod(nakOf(c.p.Mo.lon).index + 1 + age - 2 - 1 + 0, 9), first = (i0 + 2) % 9, year = msFromJd(next) - msFromJd(at);
   let t = chart.ms - nakOf(chart.p.Mo.lon).part * ((VIM_YEARS[VIM_ORDER[mod(first, 9)]] / 120) * year);
-  const mudda = VIM_ORDER.map((_, k) => {
+  // The first lord comes round again at the end: its first turn began before the year did.
+  const mudda = [...VIM_ORDER, VIM_ORDER[0]].map((_, k) => {
     const lord = VIM_ORDER[mod(first + k, 9)], start = t;
     t += (VIM_YEARS[lord] / 120) * year;
-    return { lord, start, end: t, level: 1 };
+    return { lord, start, end: Math.min(t, msFromJd(next)), level: 1 };
   });
   return { age, start: chart.ms, end: msFromJd(next), chart, munthaSign, munthaHouse: mod(munthaSign - chart.ascSign, 12) + 1, munthaLord: LORDS[munthaSign], mudda };
 }

@@ -1,6 +1,6 @@
 /** The sky now against the birth chart: Saturn's seven and a half years, sign changes, and house results from the Moon. */
 import { mod } from "./angle.ts";
-import { DEFAULTS, grahaLon, type Chart, type Settings } from "./chart.ts";
+import { aspects, DEFAULTS, grahaLon, type Chart, type Settings } from "./chart.ts";
 import type { Ephemeris } from "./ephemeris.ts";
 import { ayanamsa, root } from "./sky.ts";
 import { jdFromMs, msFromJd, ttFromUt } from "./time.ts";
@@ -26,6 +26,14 @@ export function stays(eph: Ephemeris, g: "Ju" | "Sa", fromMs: number, toMs: numb
   return out;
 }
 
+/** Stretches when Jupiter and Saturn both sit in or look at a sign: the old test of whether a promised event is ripe. Uses the slow table, so any year is at hand. */
+export function ripe(eph: Ephemeris, sign: number, fromMs: number, toMs: number, s: Settings = DEFAULTS): { start: number; end: number }[] {
+  const touch = (g: "Ju" | "Sa") => stays(eph, g, fromMs, toMs, s).filter((x) => [1, ...aspects(g)].includes(houseFrom(sign, x.sign))), ju = touch("Ju"), out: { start: number; end: number }[] = [];
+  for (const a of touch("Sa")) for (const b of ju) { const start = Math.max(a.start, b.start), end = Math.min(a.end, b.end); if (end - start > 7 * 86_400_000) out.push({ start, end }); }
+  out.sort((a, b) => a.start - b.start);
+  return out.reduce<typeof out>((l, x) => { const p = l[l.length - 1]; if (p && x.start - p.end < 86_400_000) p.end = Math.max(p.end, x.end); else l.push({ ...x }); return l; }, []);
+}
+
 export interface SaturnPhase { kind: "sade-sati" | "dhaiya"; part: "rising" | "peak" | "setting" | "fourth" | "eighth"; sign: number; start: number; end: number }
 /** Sade sati (Saturn 12th, 1st, 2nd from the Moon) and the two dhaiyas (4th, 8th) over a span. */
 export function saturnPhases(eph: Ephemeris, moonSign: number, fromMs: number, toMs: number, s: Settings = DEFAULTS): SaturnPhase[] {
@@ -36,11 +44,11 @@ export function saturnPhases(eph: Ephemeris, moonSign: number, fromMs: number, t
   });
 }
 
-/** Houses from the Moon where a passing planet is held to give good results, and the house that blocks each (vedha). */
+/** Houses from the Moon where a passing planet is held to give good results, and the house that blocks each (vedha); -1 where none is named. */
 const GOCHAR: Record<Graha, Record<number, number>> = {
   Su: { 3: 9, 6: 12, 10: 4, 11: 5 }, Mo: { 1: 5, 3: 9, 6: 12, 7: 2, 10: 4, 11: 8 }, Ma: { 3: 12, 6: 9, 11: 5 },
   Me: { 2: 5, 4: 3, 6: 9, 8: 1, 10: 8, 11: 12 }, Ju: { 2: 12, 5: 4, 7: 3, 9: 10, 11: 8 },
-  Ve: { 1: 8, 2: 7, 3: 1, 4: 10, 5: 9, 8: 5, 9: 11, 11: 6, 12: 3 }, Sa: { 3: 12, 6: 9, 11: 5 }, Ra: { 3: 12, 6: 9, 11: 5 }, Ke: { 3: 12, 6: 9, 11: 5 },
+  Ve: { 1: 8, 2: 7, 3: 1, 4: 10, 5: 9, 8: 5, 9: 11, 11: 6, 12: 3 }, Sa: { 3: 12, 6: 9, 11: 5 }, Ra: { 3: 12, 6: 9, 10: -1, 11: 5 }, Ke: { 3: 12, 6: 9, 11: 5 },
 };
 export interface Transit { graha: Graha; lon: number; sign: number; fromMoon: number; fromAsc: number; good: boolean; blockedBy: Graha | null; points: number | null }
 /** Where each planet is now, judged from the birth Moon, with ashtakavarga points for the seven. */

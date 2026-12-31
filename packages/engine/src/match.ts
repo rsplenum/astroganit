@@ -72,10 +72,10 @@ export function match(groom: Chart, bride: Chart): Match {
     : a.sign === b.sign && a.nak !== b.nak ? "Same Moon sign but different stars, a recognised exception." : undefined;
   add("Nadi", "constitution and children", 8, same ? 0 : 8, `${NADIS[na]} and ${NADIS[nb]}`, relief);
   const total = kootas.reduce((s, k) => s + k.got, 0);
-  const ma = mangalDosha(groom), mb = mangalDosha(bride), balanced = ma.present === mb.present;
+  const ma = mangalDosha(groom), mb = mangalDosha(bride), weigh = (d: typeof ma) => ({ none: 0, cancelled: 0, mild: 1, full: 2 })[d.strength], gapM = Math.abs(weigh(ma) - weigh(mb)), balanced = gapM === 0;
   if (same && !relief) flags.push("Nadi is the same and no exception applies.");
   if (bad && !friendly) flags.push(`Bhakoot is ${d === 2 || d === 12 ? "2/12" : d === 5 || d === 9 ? "5/9" : "6/8"} and no exception applies.`);
-  if (!balanced) flags.push("Mars counts in one chart and not in the other.");
+  if (gapM === 2) flags.push("Mars weighs fully in one chart and not at all in the other.");
   return { kootas, total, mangal: { a: ma, b: mb, balanced }, band: total < 18 ? "below the usual line" : total < 25 ? "passes" : total < 33 ? "good" : "very good", flags };
 }
 export type { Graha };

@@ -92,6 +92,15 @@ export function linked(c: Chart, a: Graha, b: Graha): "together" | "facing" | "e
   if (LORDS[c.signs[a]] === b && LORDS[c.signs[b]] === a) return "exchange";
   return null;
 }
+/** Was the ascendant really worked out, or do houses count from the Moon because the time is not known? */
+export const timed = (c: Chart) => c.settings.lagna === "ascendant";
+/** The Sun above the horizon at birth: it stands in the half of the zodiac that has already risen. */
+export const byDay = (c: Chart) => norm360(c.asc - c.p.Su.lon) < 180;
+/** The same sky with another sign rising: for asking what holds whatever the hour of birth was. */
+export function turned(c: Chart, ascSign: number): Chart {
+  const p = Object.fromEntries(GRAHAS.map((g) => [g, { ...c.p[g], house: houseFrom(c.signs[g], ascSign) }])) as Record<Graha, Placement>;
+  return { ...c, asc: ascSign * 30 + 15, ascSign, p, settings: { ...c.settings, lagna: "ascendant" } };
+}
 /** Waxing = from new Moon to full. */
 export const waxing = (c: Chart) => norm360(c.p.Mo.lon - c.p.Su.lon) < 180;
 /** Benefic by nature in this chart: Jupiter, Venus, a bright Moon, and Mercury free of bad company. */
@@ -101,5 +110,15 @@ export function benefic(c: Chart, g: Graha): boolean {
   if (g === "Me") return !(["Su", "Ma", "Sa", "Ra", "Ke"] as Graha[]).some((x) => together(c, "Me", x));
   return false;
 }
+/** What each planet is for each ascendant, by the houses it rules (Parashara's chapter on lordship, as commonly tabled). "yoga" = rules both an angle and a trine. */
+const FOR: Partial<Record<Graha, "good" | "bad" | "yoga">>[] = [
+  { Su: "good", Ma: "good", Ju: "good", Me: "bad", Ve: "bad", Sa: "bad" }, { Sa: "yoga", Su: "good", Me: "good", Ju: "bad", Mo: "bad" },
+  { Ve: "good", Me: "good", Ma: "bad", Ju: "bad", Su: "bad" }, { Ma: "yoga", Ju: "good", Mo: "good", Ve: "bad", Me: "bad" },
+  { Ma: "yoga", Su: "good", Ju: "good", Me: "bad", Ve: "bad", Sa: "bad" }, { Me: "good", Ve: "good", Ma: "bad", Ju: "bad", Mo: "bad" },
+  { Sa: "yoga", Me: "good", Ve: "good", Ju: "bad", Su: "bad", Ma: "bad" }, { Ju: "good", Mo: "good", Ma: "good", Ve: "bad", Me: "bad", Sa: "bad" },
+  { Ma: "good", Su: "good", Ju: "good", Ve: "bad" }, { Ve: "yoga", Me: "good", Sa: "good", Ma: "bad", Ju: "bad", Mo: "bad" },
+  { Ve: "yoga", Sa: "good", Ju: "bad", Mo: "bad", Ma: "bad" }, { Ma: "good", Mo: "good", Ju: "good", Sa: "bad", Ve: "bad", Su: "bad", Me: "bad" },
+];
+export const lordship = (c: Chart, g: Graha) => FOR[c.ascSign][g] ?? null;
 export const strongDignity = (d: Dignity) => d === "exalted" || d === "moolatrikona" || d === "own";
 export const weakDignity = (d: Dignity) => d === "debilitated" || d === "great-enemy";
