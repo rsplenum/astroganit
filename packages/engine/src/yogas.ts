@@ -3,8 +3,12 @@ import { norm360, sep } from "./angle.ts";
 import { aspectsSign, benefic, housesRuled, inHouse, linked, lordOf, signOfHouse, strongDignity, together, waxing, weakDignity, type Chart } from "./chart.ts";
 import { GRAHA_NAMES, houseFrom, isOdd, LORDS, modality, SEVEN, SIGNS, EXALT, type Graha } from "./zodiac.ts";
 
+import rarity from "./rarity.json" with { type: "json" };
+
 export type YogaGroup = "greatness" | "rise" | "wealth" | "mind" | "learning" | "character" | "pattern" | "trial" | "release";
-export interface Yoga { id: string; name: string; group: YogaGroup; source: string; meaning: string; because: string[]; planets: Graha[]; strength: "strong" | "moderate" | "light" }
+export interface Yoga { id: string; name: string; group: YogaGroup; source: string; meaning: string; because: string[]; planets: Graha[]; strength: "strong" | "moderate" | "light";
+  /** Share of births that have it, measured by our own engine over a large sample (tools/rarity.mjs). */
+  share: number }
 type Hit = { because: string[]; planets: Graha[] } | null;
 interface Rule { id: string; name: string; group: YogaGroup; source: string; meaning: string; test: (c: Chart) => Hit }
 
@@ -168,7 +172,7 @@ export function yogas(c: Chart): Yoga[] {
     if (!hit) return [];
     const good = hit.planets.filter((g) => strongDignity(c.p[g].dignity)).length, poor = hit.planets.filter((g) => weakDignity(c.p[g].dignity) || c.p[g].combust).length;
     const strength: Yoga["strength"] = r.group === "pattern" || r.group === "mind" ? "light" : good > poor ? "strong" : poor > good && poor * 2 > hit.planets.length ? "light" : "moderate";
-    return [{ id: r.id, name: r.name, group: r.group, source: r.source, meaning: r.meaning, ...hit, strength }];
-  }).sort((a, b) => rank[a.strength] - rank[b.strength]);
+    return [{ id: r.id, name: r.name, group: r.group, source: r.source, meaning: r.meaning, ...hit, strength, share: (rarity.share as Record<string, number>)[r.id] ?? 0 }];
+  }).sort((a, b) => rank[a.strength] - rank[b.strength] || a.share - b.share);
 }
 export { housesRuled, norm360, signOfHouse };

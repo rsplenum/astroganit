@@ -1,0 +1,89 @@
+{
+ "births": 20000,
+ "share": {
+  "ruchaka": 0.0741,
+  "bhadra": 0.0549,
+  "hamsa": 0.0757,
+  "malavya": 0.0907,
+  "shasha": 0.0734,
+  "gajakesari": 0.2329,
+  "budhaditya": 0.517,
+  "chandramangala": 0.1697,
+  "sunapha": 0.2213,
+  "anapha": 0.2247,
+  "durudhara": 0.1041,
+  "kemadruma": 0.0112,
+  "adhi": 0.0478,
+  "amala": 0.3171,
+  "veshi": 0.2777,
+  "voshi": 0.2786,
+  "ubhayachari": 0.3382,
+  "rajayoga": 0.8377,
+  "lagnaraja": 0.373,
+  "dhana": 0.6615,
+  "lakshmi": 0.1227,
+  "vipareeta": 0.556,
+  "neechabhanga": 0.3694,
+  "parivartana": 0.377,
+  "saraswati": 0.1429,
+  "gurumangala": 0.184,
+  "parvata": 0.2614,
+  "kahala": 0.0585,
+  "chamara": 0.0046,
+  "akhanda": 0.0598,
+  "shubhakartari": 0.0149,
+  "papakartari": 0.0657,
+  "daridra": 0.2004,
+  "shakata": 0.1652,
+  "guruchandala": 0.0775,
+  "angaraka": 0.0933,
+  "vishayoga": 0.0822,
+  "pravrajya": 0.0838,
+  "moksha": 0.0843,
+  "mahabhagya": 0.247,
+  "pushkala": 0.0362,
+  "vasumati": 0.0439,
+  "poornachandra": 0.1628,
+  "vargottama": 0.1116,
+  "rajju": 0.0008,
+  "musala": 0.0006,
+  "nala": 0.0003,
+  "kamala": 0.0006,
+  "vapi": 0.001,
+  "shringataka": 0.0001,
+  "yupa": 0.0063,
+  "nauka": 0.0001,
+  "ardhachandra": 0.0003,
+  "chakra": 0.0001,
+  "samudra": 0,
+  "gola": 0.0001,
+  "yuga": 0.0029,
+  "shula": 0.0539,
+  "kedara": 0.2759,
+  "pasha": 0.4291,
+  "dama": 0.2149,
+  "veena": 0.0232
+ },
+ "dosha": {
+  "mangal": {
+   "raised": 0.8825,
+   "stands": 0.7525
+  },
+  "kaalsarp": {
+   "raised": 0.0756,
+   "stands": 0.0756
+  },
+  "pitra": {
+   "raised": 0.3115,
+   "stands": 0.2885
+  },
+  "grahan": {
+   "raised": 0.2442,
+   "stands": 0.2442
+  },
+  "gandanta": {
+   "raised": 0.108,
+   "stands": 0.108
+  }
+ }
+}

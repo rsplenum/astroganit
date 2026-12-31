@@ -45,7 +45,8 @@ function cheb(c: Int32Array, at: number, n: number, x: number): [number, number]
 export class Ephemeris {
   private chunks = new Map<number, Record<string, Int32Array>>();
   private slow?: Record<string, Int32Array>;
-  constructor(private load: Loader) {}
+  private load: Loader;
+  constructor(load: Loader) { this.load = load; }
 
   /** Fetch what is needed for a span of time (TT or UT Julian days). */
   async cover(from: number, to = from): Promise<this> {

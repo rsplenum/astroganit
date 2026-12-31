@@ -24,7 +24,7 @@ export function mangalDosha(c: Chart): Dosha {
     else if (aspectsSign(c, "Ju", s)) relief.push("Jupiter looks at Mars");
     if (c.signs.Mo === s) relief.push("the Moon sits with Mars");
   }
-  return done({ id: "mangal", name: "Mangal dosha", because, relief, note: "Read for marriage. About half of all charts have Mars in one of these houses from some reference point, so it is common, not a sentence." }, raised);
+  return done({ id: "mangal", name: "Mangal dosha", because, relief, note: "Read for marriage. Counted from the ascendant alone, half of all charts have it; counted from all three points, nearly nine in ten do. So it is common, not a sentence." }, raised);
 }
 
 /** Kaal Sarp: all seven planets on one side of the Rahu-Ketu line. */
