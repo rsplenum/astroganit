@@ -25,8 +25,13 @@ Good schools differ on each. The program needs one answer. The first is what it 
 | Ashtottari near Abhijit | Abhijit holds its own quarter | Not counted | |
 | Mars dosha | From ascendant, Moon and Venus; houses 1, 2, 4, 7, 8, 12 | Ascendant only; without the 2nd or 1st | |
 | Kaal Sarp | Reported, with a note that the old texts do not have it | Taken seriously; ignored | |
-| Rahu and Ketu's aspects | None in the reading | 5th, 7th and 9th | |
+| Rahu and Ketu's aspects | Not used in the reading | 5th, 7th and 9th; or the 7th only | |
 | Abhijit muhurta on Wednesday | Not given | Given | |
+| Mandi | By the ghatis Phaladeepika gives for each weekday | The middle of Saturn's part of the day | |
+| Gulika at night | Counted from the lord of the fifth weekday | Other starting points | |
+| Vimsopaka | Full marks only in its own sign | Full marks in exaltation too | |
+| Good days | The stars, tithis and weekdays of Muhurta Chintamani as commonly printed; daylight only | More weekdays; night hours; regional lists | |
+| Shashtihayani dasha | Left out: our books differ on how the first period is measured | | |
 
 ## 3. How it weighs a part of life
 

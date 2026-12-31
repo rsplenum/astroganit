@@ -56,15 +56,15 @@ export async function goodDays(eph: Ephemeris, purpose: Purpose, from: { year: n
     const d = new Date(t0 + i * DAY_MS), date = { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() }, p = await dayOf(eph, date, lat, lon, zone);
     if (!p) continue;
     const against: string[] = [], why: string[] = [];
-    if (!purpose.days.includes(p.weekday)) against.push(`${p.vara} is not chosen for this`); else why.push(`${p.vara} suits it`);
+    if (!purpose.days.includes(p.weekday)) against.push(`${WEEK[p.weekday]} is not chosen for this`); else why.push(`${WEEK[p.weekday]} suits it`);
     if (purpose.strict) against.push(...season(eph, p));
     const day: Span = { name: "", start: p.sunrise, end: p.sunset };
     const star = p.nakshatra.filter((s) => purpose.stars.includes(NAKSHATRAS.findIndex((x) => x.en === s.name))), tithi = p.tithi.filter((s) => purpose.tithis.includes(TITHI.indexOf(s.name)));
     if (!star.some((s) => s.start < p.sunset)) against.push(`${p.nakshatra[0].name} is not one of its stars`);
     if (!tithi.some((s) => s.start < p.sunset)) against.push(`${p.tithi[0].name} is not one of its tithis`);
-    let best = star.flatMap((s) => tithi.map((x) => ({ name: `${s.name}, ${x.note} ${x.name}`, start: Math.max(day.start, s.start, x.start), end: Math.min(day.end, s.end, x.end) }))).filter((s) => s.end > s.start);
+    let best = star.flatMap((s) => tithi.map((x) => ({ name: `${s.name}, on ${x.note} ${x.name}`, start: Math.max(day.start, s.start, x.start), end: Math.min(day.end, s.end, x.end) }))).filter((s) => s.end > s.start);
     best = cut(best, [...p.avoid, ...p.yoga.filter((y) => y.note), ...p.karana.filter((k) => k.note)]).filter((s) => s.end - s.start >= 24 * 60_000).sort((a, b) => a.start - b.start);
-    if (best.length) why.push(...[...new Set(best.map((b) => b.name))]);
+    if (best.length) why.push(...[...new Set(best.map((b) => b.name))].map((x) => `The Moon is in ${x}`));
     else if (!against.length) against.push("Its good star and tithi are taken up by Bhadra, a hard yoga or Rahu Kalam");
     let personal: GoodDay["personal"] = null;
     if (who) {
@@ -77,4 +77,5 @@ export async function goodDays(eph: Ephemeris, purpose: Purpose, from: { year: n
   }
   return out;
 }
+const WEEK = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const TITHI = ["Pratipada", "Dwitiya", "Tritiya", "Chaturthi", "Panchami", "Shashthi", "Saptami", "Ashtami", "Navami", "Dashami", "Ekadashi", "Dwadashi", "Trayodashi", "Chaturdashi", "Purnima"];

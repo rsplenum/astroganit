@@ -4,9 +4,11 @@ A dated log to search, not a law book. New evidence, or the owner, reopens any l
 
 | ID | Date | What | Why | Who |
 |---|---|---|---|---|
-| MONEY-1 | 2026-12-31 | Charge for readings and reports; no advertisements in the first year | One booking is worth more than ads shown to 1,000 visitors; ads next to a reading cost trust | Proposed, waits for the owner |
-| MONEY-2 | 2026-12-31 | No gemstones, rituals or remedies for sale | Source of most complaints and legal risk in the trade | Proposed, waits for the owner |
-| MONEY-3 | 2026-12-31 | Prices to test: $149 and ₹2,999 a reading, $19 and ₹499 a report | Inside the bands found; see the feasibility report | Proposed, waits for the owner |
+| MONEY-1 | 2026-12-31 | Charge for readings and reports; no advertisements in the first year | Charging earns about as much per visit as the best ad rates even in the careful case, and more in every other; ads next to a reading cost trust | Proposed, waits for the owner |
+| MONEY-2 | 2026-12-31 | No gemstones, rituals or remedies for sale | Source of much of the harm and legal risk in the trade | Proposed, waits for the owner |
+| MONEY-3 | 2026-12-31 | Prices to test: $59, $99 and $149 abroad, ₹2,999 in India; reports at $15 and ₹499 | The one price aimed at Indians abroad is ₹4,999 (about $54); the $216 to $345 sellers have a Western following he lacks. Was $149 and $19 in the first draft | Proposed, waits for the owner |
+| MONEY-4 | 2026-12-31 | Ten readings sold by hand before more is built | The nearest evidence says his following matters more than the site | Proposed, waits for the owner |
+| MONEY-5 | 2026-12-31 | Plan on 40 readings a month, not 80 | With preparation and a summary each takes 2 to 2½ hours | Claude |
 | TECH-1 | 2026-12-31 | Charts are worked out on the visitor's device | Private, instant, no cost per visitor | Claude |
 | TECH-2 | 2026-12-31 | Own planet tables from NASA DE440, not Swiss Ephemeris | No licence fee, no duty to open our code; agrees to 0.18 arcseconds | Claude |
 | TECH-3 | 2026-12-31 | Static Astro site on Cloudflare Workers, not Vercel | Static pages free without limit; Vercel's free plan bars commercial use | Claude |

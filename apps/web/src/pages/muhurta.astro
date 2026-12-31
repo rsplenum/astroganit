@@ -27,7 +27,8 @@ const purposes = [["begin", "Start work or open a business"], ["marriage", "Marr
   date.value = new Intl.DateTimeFormat("en-CA", { timeZone: place.zone }).format(Date.now());
   for (const x of [purpose, date, star]) x.addEventListener("change", () => void draw());
   $("ask").addEventListener("submit", (e) => e.preventDefault());
-  const list = (d: GoodDay, f: (s: Span) => string) => d.best.map(f).join(" and ");
+  // Hours that touch are shown as one, though the star or tithi changes inside them.
+  const list = (d: GoodDay, f: (s: Span) => string) => { const m: Span[] = []; for (const s of d.best) { const l = m[m.length - 1]; if (l && s.start - l.end < 60_000) l.end = s.end; else m.push({ ...s }); } return m.map(f).join(m.length > 2 ? ", " : " and "); };
   async function draw() {
     if (!date.value) return;
     const mine = ++turn, [year, month, day] = date.value.split("-").map(Number), nak = star.value === "" ? null : +star.value;
