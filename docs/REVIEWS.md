@@ -36,3 +36,33 @@ You asked for the work to be judged for good, bad and ugly, fixed, and judged ag
 ### Left as it is, on purpose
 - **Where good schools differ,** the choice waits for the Jyotishi. Eleven more questions went on [his sheet](JYOTISHI.md).
 - **Methods he may never use** (Tajika aspects, Rajju and Vedha, a full D9 reading) are listed in the [plan](PLAN.md), in order, not built on a guess.
+
+## Round 2, on the corrected work
+
+Three new readers, who had not seen round 1: an investor, a visitor who also reads as a Jyotishi, and an engineer looking for bugs and ways in.
+
+### Good: kept
+- Selling by hand first, with a stop rule and a column for "nobody buys".
+- Saying plainly that tests of astrology do not support prediction, and refusing stones and certainty.
+- One money model, worked two ways, and a list of what could not be confirmed.
+- Evidence under every line, a calm voice, and town search that knows old names and Hindi.
+
+### Bad: fixed
+| Found | Now |
+|---|---|
+| The money clock started at the first booking, but his fee and the bills start at signing | Two months of waiting are counted. By day 90 the most you could have lost is ₹3.2 lakh |
+| His own long-standing clients were charged the same share as clients the site brings | He keeps 80% of what his own clients pay |
+| The first page of the report did not say what to decide this week | Four decisions, what to find out, and what to do if he says no |
+| “No period in the next twelve years” read like “you will never marry” | It names the running period and lighter stretches, and says it is about emphasis |
+| Most charts were told only “steady” | Each names its strongest and weakest part, and a mark shows where each part stands |
+| The day page showed India's date to a reader in Toronto | “Today” follows the town |
+| A good hour that meets Rahu Kalam was offered without a word | It is marked, and one line says which usually wins |
+| Good days for a new business fell in Kharmas with no warning | The warning is on the day |
+| A child's chart spoke of the child's marriage and salary | A line at the top says how to read it, and the dates are held back |
+
+### Ugly: would have shamed us before a real Jyotishi
+| Found | Now |
+|---|---|
+| **A weak planet was counted as a strength.** Saturn, fallen and lost in the Sun's light in the house of marriage, gave “stronger than 99 of 100” | A weak planet never adds. That chart now reads “steady”, and Mangal dosha counts against it, as he would expect |
+| **Two people were told “it passes” when one birth hour was missing**, though the count could be 10 or 23½ | The range is the headline, with the score for each part of the day |
+| **Mangal dosha was called absent** when only a birth time could tell | “Not settled without a birth time” |

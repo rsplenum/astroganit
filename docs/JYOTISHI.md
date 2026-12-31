@@ -49,7 +49,7 @@ Good schools differ on each. The program needs one answer. The first is what it 
 
 For marriage it looks at the 7th house, its lord, the planets in it and what they are for this ascendant, Jupiter's and Saturn's glance, ashtakavarga points, Venus, and Mangal dosha where it stands. A planet that is weak where it sits never counts as a support. From the D9 it reads one thing only: the sign the 7th lord falls in. Each is a point or two for or against.
 
-The sum is then compared with 20,000 random births. The top fifth or so is called **flows**, the lowest seventh **asks for care**, and the rest **steady**. For marriage that comes to 19, 17 and 64 in 100. Across all eight parts of life it is 21, 15 and 63.
+The sum is then compared with 20,000 random births. The top fifth is called **flows**, the lowest sixth **asks for care**, and the rest **steady**.
 
 - Which of these do you weigh most? What does it miss?
 - When two signs disagree, which wins?

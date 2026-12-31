@@ -1,10 +1,11 @@
 # AstroGanit
 
-Jyotish, worked out exactly and explained plainly. A visitor gives a date, a time and a place; their own device casts the chart and reads it, with the reason under every line.
+Jyotish, worked out exactly and explained plainly. A visitor gives a date, a time and a place; their own device casts the chart and reads it, with the reason under every line. It also matches two charts, gives the day's panchang and finds good days, for any town in the world.
 
 - **Is it worth building?** [docs/FEASIBILITY.md](docs/FEASIBILITY.md)
 - **How to build it:** [docs/PLAN.md](docs/PLAN.md)
 - **For the Jyotishi:** [docs/JYOTISHI.md](docs/JYOTISHI.md)
+- **What critics found, and what changed:** [docs/REVIEWS.md](docs/REVIEWS.md)
 - **Where we are:** [docs/HANDOFF.md](docs/HANDOFF.md)
 
 ## Run it
