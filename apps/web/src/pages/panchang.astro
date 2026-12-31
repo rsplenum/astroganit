@@ -17,10 +17,12 @@ import Base from "../layouts/Base.astro";
   const out = document.getElementById("day")!, date = document.getElementById("p-date") as HTMLInputElement;
   let place: Place = { place: "Ujjain, Madhya Pradesh, India", lat: 23.182, lon: 75.777, zone: "Asia/Kolkata" };
   try { place = JSON.parse(localStorage.getItem("ag.town") ?? "null") ?? place; } catch {}
-  const town = wirePlace("p", (p) => { place = p; try { localStorage.setItem("ag.town", JSON.stringify(p)); } catch {} void draw(); }, () => place);
+  // Until a date is chosen it is always today, by the clock of the town shown.
+  let own = false; const today = () => { if (!own) date.value = new Intl.DateTimeFormat("en-CA", { timeZone: place.zone }).format(Date.now()); };
+  const town = wirePlace("p", (p) => { place = p; today(); try { localStorage.setItem("ag.town", JSON.stringify(p)); } catch {} void draw(); }, () => place);
   town.fill(place);
-  date.value = new Intl.DateTimeFormat("en-CA", { timeZone: place.zone }).format(Date.now());
-  date.addEventListener("change", () => void draw());
+  today();
+  date.addEventListener("change", () => { own = true; void draw(); });
   document.getElementById("ask")!.addEventListener("submit", (e) => e.preventDefault());
   let turn = 0;
   const say = (m: string) => { out.innerHTML = `<p class="error" role="alert">${m}</p>`; };
@@ -31,19 +33,21 @@ import Base from "../layouts/Base.astro";
     try { p = await panchang(eph, { year, month, day }, at.lat, at.lon, at.zone); } catch (e) { say(e instanceof Error ? esc(e.message) : "The day could not be worked out. Try again."); return; }
     if (mine !== turn) return;
     if (!p) { say("The Sun does not rise and set here on this date, so the day cannot be divided. Choose a town further from the pole."); return; }
-    const day0 = new Intl.DateTimeFormat("en-CA", { timeZone: at.zone }), f = new Intl.DateTimeFormat("en", { timeZone: at.zone, hour: "numeric", minute: "2-digit" }), wd = new Intl.DateTimeFormat("en", { timeZone: at.zone, weekday: "short" });
+    const now = Date.now(), day0 = new Intl.DateTimeFormat("en-CA", { timeZone: at.zone }), f = new Intl.DateTimeFormat("en", { timeZone: at.zone, hour: "numeric", minute: "2-digit" }), wd = new Intl.DateTimeFormat("en", { timeZone: at.zone, weekday: "short" });
     const t = (ms: number) => f.format(ms) + (day0.format(ms) === date.value ? "" : ` ${wd.format(ms)}`), rng = (s: Span) => `${t(s.start)} to ${t(s.end)}`, next = p.nextSunrise;
     const limb = (name: string, about: string, l: Span[]) => `<div class="border-t-[1.5px] border-line py-3"><dt><span class="font-semibold">${name}</span> <span class="text-soft">${about}</span></dt>${l.filter((x) => x.start < next).map((x, i) => `<dd class="${i ? "" : "font-display text-2xl font-semibold"}">${x.note && ["Shukla", "Krishna"].includes(x.note) ? x.note + " " : ""}${x.name} <span class="font-body text-base font-normal">until ${t(x.end)}</span>${x.note && !["Shukla", "Krishna"].includes(x.note) ? ` <span class="font-body text-base font-normal text-care">${x.note}</span>` : ""}</dd>`).join("")}</div>`;
-    const now = Date.now(), on = (s: { start: number; end: number }) => (now >= s.start && now < s.end ? "bg-haldi text-neel font-semibold" : "");
-    const row = (s: Span, line = false) => `<li class="py-1 px-2 -mx-2 flex justify-between gap-4 ${line ? "border-t-2 border-ink mt-2 pt-2" : ""} ${on(s)}"><span>${s.name}${"good" in s && s.good ? ` <span class="${on(s) ? "" : "text-good"}">good</span>` : ""}</span><span class="text-right">${rng(s)}</span></li>`;
+    const on = (s: { start: number; end: number }) => (now >= s.start && now < s.end ? "bg-haldi text-neel font-semibold" : "");
+    // A good hour that falls in Rahu Kalam is marked, since most families let Rahu Kalam win.
+    const rahu = p.avoid.find((s) => s.name === "Rahu Kalam"), clash = (s: Span) => !!rahu && s !== rahu && !p.avoid.includes(s) && (!("good" in s) || s.good) && Math.min(s.end, rahu.end) - Math.max(s.start, rahu.start) > 60_000;
+    const row = (s: Span, line = false) => `<li class="py-1 px-2 -mx-2 flex justify-between gap-4 ${line ? "border-t-2 border-ink mt-2 pt-2" : ""} ${on(s)}"><span>${s.name}${"good" in s && s.good ? ` <span class="${on(s) ? "" : "text-good"}">good</span>` : ""}${clash(s) ? ` <span class="${on(s) ? "" : "text-care"}">in Rahu Kalam</span>` : ""}</span><span class="text-right">${rng(s)}</span></li>`;
     const part = (title: string, about: string, rows: string) => `<div><h2 class="text-2xl!">${title}</h2>${about ? `<p class="text-soft">${about}</p>` : ""}<ul class="mt-2 tabular-nums">${rows}</ul></div>`;
     const long = new Date(Date.UTC(year, month - 1, day)).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-    out.innerHTML = `<div class="slab p-6 sm:p-8"><h2 class="text-3xl!">${long}</h2><p>${esc(at.place)}</p>
+    out.innerHTML = `<div class="slab p-6 sm:p-8"><h2 class="text-3xl!">${date.value === day0.format(now) ? "Today, " : ""}${long}</h2><p>${esc(at.place)}</p>
       <p class="mt-3 text-xl font-semibold">${p.month.extra ? "Adhika " : ""}${p.month.purnimanta} month, ${p.paksha === "Shukla" ? "Moon growing (Shukla)" : "Moon waning (Krishna)"}</p>
       <p class="mt-1">${p.vara}. ${p.month.amanta !== p.month.purnimanta ? `The month is called ${p.month.amanta} where months end at the new Moon. ` : ""}Vikram year ${p.vikram}, Shaka year ${p.shaka}. ${p.ritu}, ${p.ayana}.</p>
       <p class="mt-3 tabular-nums">Sunrise ${t(p.sunrise)}, sunset ${t(p.sunset)}${p.moonrise ? `, moonrise ${t(p.moonrise)}` : ""}.</p></div>
       <div class="mt-8 grid gap-x-14 gap-y-10 md:grid-cols-2"><dl>${limb("Tithi", "the Moon's day, 30 to a month", p.tithi)}${limb("Nakshatra", "the star the Moon is in", p.nakshatra)}${limb("Yoga", "the Sun and Moon taken together", p.yoga)}${limb("Karana", "half a tithi", p.karana)}</dl>
-      <div class="grid gap-8 content-start">${part("Hours to avoid for new starts", "", p.avoid.map((s) => row(s)).join(""))}${part("Good hours", "", p.good.map((s) => row(s)).join(""))}</div></div>
+      <div class="grid gap-8 content-start">${part("Hours to avoid for new starts", "", p.avoid.map((s) => row(s)).join(""))}${part("Good hours", "Where one meets Rahu Kalam, most families let Rahu Kalam win.", p.good.map((s) => row(s)).join(""))}</div></div>
       <div class="mt-10 grid gap-x-14 gap-y-10 md:grid-cols-2">${part("Choghadiya", "The day and the night in eight parts each.", p.choghadiya.map((s, i) => row(s, i === 8)).join(""))}
       ${part("Hora", "Each hour belongs to a planet, in turn.", p.hora.map((h, i) => `<li class="py-1 px-2 -mx-2 flex justify-between gap-4 ${i === 12 ? "border-t-2 border-ink mt-2 pt-2" : ""} ${on(h)}"><span>${GRAHA_NAMES[h.lord].en}</span><span>${t(h.start)}</span></li>`).join(""))}</div>`;
   }

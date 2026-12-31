@@ -6,7 +6,7 @@
 import { ashtakavarga, type Ashtakavarga } from "./ashtakavarga.ts";
 import { aspectsSign, benefic, housesRuled, inHouse, lordOf, lordship, signOfHouse, strongDignity, timed, weakDignity, type Chart, type Placement } from "./chart.ts";
 import { subPeriods, running, vimshottari, type Period } from "./dashas.ts";
-import { doshas, type Dosha } from "./doshas.ts";
+import { doshas, mangalDosha, type Dosha } from "./doshas.ts";
 import { ASC, DASHA, HOUSES, IN_HOUSE, MOON, NAK_TEXT, PRACTICE, GRAHA_THEME } from "./texts.ts";
 import { lifted, yogas, type Yoga } from "./yogas.ts";
 import rarity from "./rarity.json" with { type: "json" };
@@ -23,7 +23,9 @@ export interface Evidence { text: string; weight: number }
 export interface Window { start: number; end: number; lords: [Graha, Graha]; why: string }
 export type Verdict = "flows" | "steady" | "asks for care";
 /** `rank` is the share of births (0 to 1) whose score for this part of life is lower, half of the ties counted; the verdict rests on it. */
-export interface Area { id: string; title: string; verdict: Verdict; score: number; rank: number; houses: number[]; lead: string; evidence: Evidence[]; windows: Window[] }
+export interface Area { id: string; title: string; verdict: Verdict; score: number; rank: number; houses: number[]; lead: string; evidence: Evidence[]; windows: Window[];
+  /** When no stretch has both lords: the great period running now, if its lord belongs here, and stretches where only the shorter lord does. */
+  throughout: { lord: Graha; end: number; why: string } | null; lighter: { start: number; end: number; lord: Graha; why: string }[] }
 export interface Reading {
   headline: string; nature: Statement[]; planets: (Statement & { graha: Graha })[]; areas: Area[];
   now: { chain: Period[]; text: string[]; next: Period | null }; yogas: Yoga[]; doshas: Dosha[]; practice: { graha: Graha; text: string; why: string }[];
@@ -40,7 +42,7 @@ const AREAS: { id: string; title: string; houses: number[]; karaka: Graha[]; var
   { id: "health", title: "Vitality and habits", houses: [1], karaka: ["Su", "Mo"], varga: 1, good: "Good natural energy. Protect it with ordinary habits.", mid: "Energy is fair and follows your routine closely.", low: "Energy dips when routine slips. Sleep, food and movement matter more for you than for most." },
   { id: "fortune", title: "Fortune, faith and teachers", houses: [9], karaka: ["Ju"], varga: 9, good: "Help arrives at the right time, often through teachers or elders.", mid: "Fortune follows effort. Good teachers are worth seeking out.", low: "You make your own luck. Belief is something you test and earn." },
 ];
-const DWORD: Record<string, string> = { exalted: "in its strongest sign (exalted)", moolatrikona: "in its best sign", own: "in its own sign", "great-friend": "with a close friend", friend: "with a friend", neutral: "on neutral ground", enemy: "with an enemy", "great-enemy": "with a strong enemy", debilitated: "in its weakest sign (debilitated)" };
+const DWORD: Record<string, string> = { exalted: "in its strongest sign (exalted)", moolatrikona: "in its best sign", own: "in its own sign", "great-friend": "in a close friend's sign", friend: "in a friend's sign", neutral: "on neutral ground", enemy: "in an enemy's sign", "great-enemy": "in a strong enemy's sign", debilitated: "in its weakest sign (debilitated)" };
 
 type Topic = (typeof AREAS)[number];
 /** Everything the chart says for and against one part of life. */
@@ -60,7 +62,13 @@ function weigh(c: Chart, a: Topic, av: Ashtakavarga): { ev: Evidence[]; actors: 
       if (g === l) continue;
       // What a planet is by nature, then what it is for this ascendant, then how strong it stands.
       const soft = benefic(c, g), role = lordship(c, g), sits = `is in the ${ord(h)}`, up = SIGNS[c.ascSign].en;
-      if (role === "yoga") add(2, `${n(g)}, the best planet for ${up} rising, ${sits}`);
+      const p = c.p[g], fallen = p.dignity === "debilitated", ease = fallen ? lifted(c, g) : null;
+      if (fallen || p.combust) {
+        // A weak planet is never a support where it sits, unless its weakness is lifted; a hard planet that is weak is a burden.
+        const how = [p.combust ? "hidden in the Sun's light" : "", fallen ? `in its weakest sign${ease ? `, though this is eased: ${ease.why}` : ""}` : ""].filter(Boolean).join(" and "), saved = ease && !p.combust;
+        add(soft ? (saved ? 1 : 0) : saved && (role === "yoga" || role === "good") ? 0 : -1, `${n(g)} ${sits} but weak there: ${how}`);
+      }
+      else if (role === "yoga") add(2, `${n(g)}, the best planet for ${up} rising, ${sits}`);
       else if (strongDignity(c.p[g].dignity)) add(1, `${n(g)} ${sits}, ${DWORD[c.p[g].dignity]}`);
       else if (role === "good") add(1, `${n(g)}, which rules good houses for ${up} rising, ${sits}`);
       else if (soft && role === "bad") add(0, `${n(g)} ${sits}: gentle by nature, but it rules hard houses for ${up} rising`);
@@ -71,6 +79,7 @@ function weigh(c: Chart, a: Topic, av: Ashtakavarga): { ev: Evidence[]; actors: 
     if (p.house !== h && aspectsSign(c, l, sign)) add(1, `${cap(label)} looks at its own house and guards it`);
     if (l !== "Ju" && aspectsSign(c, "Ju", sign)) add(1, `Jupiter looks at the ${ord(h)} house`);
     if (l !== "Sa" && aspectsSign(c, "Sa", sign)) { const kind = lordship(c, "Sa"); add(kind === "yoga" || kind === "good" ? 0 : -1, `Saturn looks at the ${ord(h)} house, which slows and matures it`); }
+    if (!timed(c)) continue; // the points count from the ascendant too
     const pts = av.sav[sign];
     if (pts >= 30) add(1, `The ${ord(h)} house holds ${pts} ashtakavarga points (28 is average)`);
     else if (pts <= 25) add(-1, `The ${ord(h)} house holds ${pts} ashtakavarga points (28 is average)`);
@@ -79,6 +88,10 @@ function weigh(c: Chart, a: Topic, av: Ashtakavarga): { ev: Evidence[]; actors: 
     if (!actors.has(k)) actors.set(k, `is the natural planet of ${a.title.toLowerCase()}`);
     if (strongDignity(c.p[k].dignity)) add(1, `${n(k)}, its natural planet, is ${DWORD[c.p[k].dignity]}`);
     else if (weakDignity(c.p[k].dignity)) { const up = lifted(c, k); add(up ? 0 : -1, `${n(k)}, its natural planet, is ${DWORD[c.p[k].dignity]}${up ? `, though this is eased: ${up.why}` : ""}`); }
+  }
+  if (a.id === "marriage" && timed(c)) {
+    const m = mangalDosha(c).strength;
+    if (m === "full" || m === "mild") add(m === "full" ? -2 : -1, m === "full" ? "Mangal dosha stands in this chart, with nothing listed that eases it" : "Mangal dosha is present, in a mild form");
   }
   if (a.varga > 2) {
     const l = lordOf(c, a.houses[0]), s = vargaSign(a.varga, c.p[l].lon);
@@ -91,13 +104,13 @@ function weigh(c: Chart, a: Topic, av: Ashtakavarga): { ev: Evidence[]; actors: 
 /** Bare scores for every part of life, for counting how they fall across many births (tools/rarity.mjs). */
 export const areaScores = (c: Chart): Record<string, number> => { const av = ashtakavarga(c); return Object.fromEntries(AREAS.map((a) => [a.id, weigh(c, a, av).score])); };
 /** Share of births with a lower score, half of the ties counted. */
-export function rankOf(id: string, score: number): number {
-  const t = (rarity as { areas?: Record<string, Record<string, number>> }).areas?.[id] ?? {}, ks = Object.keys(t).map(Number);
+export function rankOf(id: string, score: number, timed = true): number {
+  const all = rarity as Partial<Record<"areas" | "untimed", Record<string, Record<string, number>>>>, t = (timed ? all.areas : all.untimed)?.[id] ?? {}, ks = Object.keys(t).map(Number);
   return ks.reduce((s, k) => s + (k < score ? t[k] : k === score ? t[k] / 2 : 0), 0);
 }
 
 function area(c: Chart, a: Topic, av: Ashtakavarga, periods: Period[], from: number): Area {
-  const { ev, actors, score } = weigh(c, a, av), rank = rankOf(a.id, score);
+  const { ev, actors, score } = weigh(c, a, av), rank = rankOf(a.id, score, timed(c));
   // Judged against other births, not on a fixed scale: some houses score low in almost everyone.
   const verdict: Verdict = rank >= 0.78 ? "flows" : rank <= 0.15 ? "asks for care" : "steady";
   // Windows: sub-periods in the next twelve years where both lords belong to this area.
@@ -106,12 +119,14 @@ function area(c: Chart, a: Topic, av: Ashtakavarga, periods: Period[], from: num
     if (s.end <= from || s.start >= until || !actors.has(m.lord) || !actors.has(s.lord)) continue;
     windows.push({ start: Math.max(s.start, from), end: s.end, lords: [m.lord, s.lord], why: m.lord === s.lord ? `${n(m.lord)} ${actors.get(m.lord)}` : `${n(m.lord)} ${actors.get(m.lord)}; ${n(s.lord)} ${actors.get(s.lord)}` });
   }
-  return { id: a.id, title: a.title, verdict, score, rank, houses: a.houses, lead: verdict === "flows" ? a.good : verdict === "steady" ? a.mid : a.low, evidence: ev.sort((x, y) => Math.abs(y.weight) - Math.abs(x.weight)), windows: windows.slice(0, 4) };
+  const maha = timed(c) ? periods.find((m) => m.start <= from && m.end > from) : undefined, throughout = maha && actors.has(maha.lord) ? { lord: maha.lord, end: maha.end, why: actors.get(maha.lord)! } : null, lighter: Area["lighter"] = [];
+  if (timed(c) && !windows.length) for (const m of periods) for (const s of m.end > from && m.start < until ? subPeriods(m) : []) if (s.end > from && s.start < until && actors.has(s.lord) && !actors.has(m.lord)) lighter.push({ start: Math.max(s.start, from), end: s.end, lord: s.lord, why: actors.get(s.lord)! });
+  return { throughout, lighter: lighter.slice(0, 3), id: a.id, title: a.title, verdict, score, rank, houses: a.houses, lead: verdict === "flows" ? a.good : verdict === "steady" ? a.mid : a.low, evidence: ev.sort((x, y) => Math.abs(y.weight) - Math.abs(x.weight)), windows: windows.slice(0, 4) };
 }
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 function planetLine(c: Chart, p: Placement): Statement & { graha: Graha } {
-  const rules = housesRuled(c, p.id), because = [`${n(p.id)} at ${Math.floor(p.deg)}° ${SIGNS[p.sign].en}, ${ord(p.house)} house, ${NAKSHATRAS[p.nak].en} quarter ${p.pada}`];
+  const rules = housesRuled(c, p.id), because = [!timed(c) && p.id === "Mo" ? `The Moon was in ${SIGNS[p.sign].en}, in ${NAKSHATRAS[p.nak].en}` : `${n(p.id)} at ${Math.floor(p.deg)}° ${SIGNS[p.sign].en}, ${ord(p.house)} house, ${NAKSHATRAS[p.nak].en} quarter ${p.pada}`];
   if (rules.length) because.push(`It rules your ${rules.map(ord).join(" and ")} house${rules.length > 1 ? "s" : ""}: ${rules.map((h) => HOUSES[h - 1].area).join("; ")}`);
   let text = IN_HOUSE[p.id][p.house - 1];
   const extra: string[] = [];
@@ -142,12 +157,12 @@ export function read(c: Chart, at: number): Reading {
   });
   const maha = chain[0], next = maha ? periods[periods.indexOf(maha) + 1] ?? null : null;
   const areas = AREAS.map((a) => area(c, a, av, periods, at));
-  const seen = new Set<Graha>(), practice = [...chain.slice(0, 2).map((p) => ({ graha: p.lord, why: `${n(p.lord)} runs the present period` })), ...GRAHAS.filter((g) => weakDignity(c.p[g].dignity)).map((g) => ({ graha: g, why: `${n(g)} is ${DWORD[c.p[g].dignity]} at birth` }))]
+  const seen = new Set<Graha>(), practice = [...chain.slice(0, 2).map((p, i) => ({ graha: p.lord, why: i ? `${n(p.lord)} runs the shorter period inside it` : `${n(p.lord)} runs the present period` })), ...GRAHAS.filter((g) => weakDignity(c.p[g].dignity)).map((g) => ({ graha: g, why: `${n(g)} is ${DWORD[c.p[g].dignity]} at birth` }))]
     .filter((x) => !seen.has(x.graha) && seen.add(x.graha)).slice(0, 3).map((x) => ({ ...x, text: PRACTICE[x.graha] }));
   if (!known) nature.shift();
-  const best = [...areas].sort((a, b) => b.rank - a.rank)[0];
+  const order = [...areas].sort((a, b) => b.rank - a.rank), low = (a: Area) => a.title[0].toLowerCase() + a.title.slice(1);
   return {
-    headline: `${known ? `${SIGNS[c.ascSign].en} rising (${SIGNS[c.ascSign].sa} lagna), ` : ""}Moon in ${SIGNS[moon.sign].en} (${SIGNS[moon.sign].sa}), born under ${NAKSHATRAS[moon.nak].en}. ${best.verdict === "flows" ? `${best.title} is where this chart shines.` : "A chart that rewards steady effort."}`,
+    headline: `${known ? `${SIGNS[c.ascSign].en} rising (${SIGNS[c.ascSign].sa} lagna), ` : ""}Moon in ${SIGNS[moon.sign].en} (${SIGNS[moon.sign].sa}), born under ${NAKSHATRAS[moon.nak].en}. This chart is strongest in ${low(order[0])}. It asks the most care in ${low(order[order.length - 1])}.`,
     nature, planets: GRAHAS.map((g) => planetLine(c, c.p[g])), areas, now: { chain, text, next }, yogas: yogas(c), doshas: doshas(c), practice, ashtakavarga: av,
   };
 }

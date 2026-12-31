@@ -68,6 +68,9 @@
   .why li::before { content: ""; display: inline-block; width: 0.55rem; height: 0.55rem; margin-right: 0.85rem; background: var(--soft); transform: rotate(45deg); }
   .why li.up::before { background: var(--good); }
   .why li.down::before { background: none; box-shadow: inset 0 0 0 2px var(--care); }
+  .rank { width: min(100%, 19rem); height: auto; margin-top: 0.3rem; }
+  .rank path { stroke: var(--soft); stroke-width: 1.5; fill: none; }
+  .rank .at { fill: var(--mark); stroke: var(--ink); stroke-width: 2; }
   .kundli { width: 100%; height: auto; display: block; }
   .kundli .frame { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linejoin: miter; }
   .kundli .cell { fill: transparent; cursor: pointer; }
@@ -92,6 +95,7 @@
   @keyframes show { to { opacity: var(--to, 1); } }
 }
 @media print {
+  .why li::before, .rank { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   :root, :root[data-theme="dark"] { --ground: #fff; --raise: #fff; --ink: #1c1b5a; --soft: #444; --line: #bbb; --good: #14614a; --care: #a3172f; --slab: #fff; --slab-ink: #1c1b5a; }
   header, footer, .no-print { display: none !important; }
   .row > summary::after { content: none !important; }

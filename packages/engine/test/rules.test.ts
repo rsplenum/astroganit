@@ -50,13 +50,28 @@ test("the best planet for each ascendant is the one that rules an angle and a tr
 test("with no birth time nothing rests on the ascendant", async () => {
   let births = 0;
   for (let i = 0; i < 40; i++) {
-    const c = await cast(1950 + i, 1 + (i % 12), 1 + (i % 28), 12, 0, { lagna: "moon" }), r = E.read(c, Date.UTC(2027, 0, 1)), text = JSON.stringify([r.headline, r.nature, r.now, r.yogas, r.doshas]);
+    const c = await cast(1950 + i, 1 + (i % 12), 1 + (i % 28), 12, 0, { lagna: "moon" }), r = E.read(c, Date.UTC(2027, 0, 1)), text = JSON.stringify([r.headline, r.nature, r.planets, r.now, r.yogas, r.doshas.map((d) => ({ ...d, open: "" }))]);
     expect(text).not.toMatch(/ascendant|rising|lagna/i); expect(r.now.chain).toEqual([]); expect(r.areas.every((a) => a.windows.length === 0)).toBe(true);
     // What it does say must hold at every hour the Moon keeps its star: compare with the same sky and each sign rising.
     for (const y of r.yogas) for (let s = 0; s < 12; s++) expect(E.yogas(E.turned(c, s)).some((x) => x.id === y.id), `${y.id} ${s}`).toBe(true);
+    // Mars from the ascendant cannot be ruled out, so it is never simply "absent".
+    expect(r.doshas.find((d) => d.id === "mangal")!.open).toMatch(/birth time/); expect(JSON.stringify(r.planets.find((p) => p.graha === "Mo")!.because)).not.toMatch(/°|quarter/);
     births++;
   }
   expect(births).toBe(40);
+});
+test("a planet that is weak where it sits is never counted as a strength there", async () => {
+  const c = await cast(1999, 4, 21, 19, 13), m = E.read(c, Date.UTC(2027, 0, 1)).areas.find((a) => a.id === "marriage")!;
+  expect(c.ascSign).toBe(6); expect(c.p.Sa.house).toBe(7); expect(c.p.Sa.dignity).toBe("debilitated"); expect(c.p.Sa.combust).toBe(true);
+  expect(m.evidence.find((e) => /^Saturn.*is in the 7th/.test(e.text))!.weight).toBe(-1); expect(m.evidence.some((e) => /Mangal dosha stands/.test(e.text) && e.weight === -2)).toBe(true); expect(m.verdict).not.toBe("flows");
+  const wrong: string[] = [];
+  for (let i = 0; i < 400; i++) { const x = await cast(1950 + (i % 60), 1 + (i % 12), 1 + (i % 28), i % 24, 13); for (const a of E.read(x, Date.UTC(2027, 0, 1)).areas) for (const e of a.evidence) for (const g of E.GRAHAS) if (e.weight > 0 && e.text.startsWith(`${E.GRAHA_NAMES[g].en}`) && /is in the \d/.test(e.text) && (x.p[g].combust || (x.p[g].dignity === "debilitated" && !E.lifted(x, g)))) wrong.push(`${i} ${a.id}: ${e.text}`); }
+  expect(wrong).toEqual([]);
+});
+test("a part of life never says no period touches it while the running lord does", async () => {
+  let both = 0, alone = 0;
+  for (let i = 0; i < 200; i++) { const x = await cast(1960 + (i % 45), 1 + (i % 12), 1 + (i % 28), i % 24, 41), at = Date.UTC(2027, 0, 1), r = E.read(x, at), lord = r.now.chain[0].lord; for (const a of r.areas) { if (a.windows.length) { both++; expect(a.lighter).toEqual([]); } else if (a.houses.some((h) => E.lordOf(x, h) === lord || x.p[lord].house === h)) { alone++; expect(a.throughout?.lord, `${i} ${a.id}`).toBe(lord); } } }
+  expect(both).toBeGreaterThan(100); expect(alone).toBeGreaterThan(10);
 });
 test("each part of life is judged against other births", () => {
   for (const [id, t] of Object.entries((rarity as any).areas) as [string, Record<string, number>][]) {

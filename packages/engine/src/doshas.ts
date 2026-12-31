@@ -3,7 +3,7 @@ import { norm360 } from "./angle.ts";
 import { aspectsSign, strongDignity, timed, type Chart } from "./chart.ts";
 import { GRAHAS, houseFrom, LORDS, NAK, NAKSHATRAS, SEVEN, SIGNS, type Graha } from "./zodiac.ts";
 
-export interface Dosha { id: string; name: string; present: boolean; strength: "none" | "cancelled" | "mild" | "full"; because: string[]; relief: string[]; note: string }
+export interface Dosha { id: string; name: string; present: boolean; strength: "none" | "cancelled" | "mild" | "full"; because: string[]; relief: string[]; note: string; /** What cannot be settled without a birth time. */ open?: string }
 const done = (d: Omit<Dosha, "strength" | "present">, raised: number): Dosha => {
   const strength = !raised ? "none" : d.relief.length >= 2 ? "cancelled" : d.relief.length === 1 || raised === 1 ? "mild" : "full";
   return { ...d, present: strength === "mild" || strength === "full", strength };
@@ -25,7 +25,7 @@ export function mangalDosha(c: Chart): Dosha {
     else if (aspectsSign(c, "Ju", s)) relief.push("Jupiter looks at Mars");
     if (c.signs.Mo === s) relief.push("the Moon sits with Mars");
   }
-  return done({ id: "mangal", name: "Mangal dosha", because, relief, note: timed(c) ? "Read for marriage. Counted from the ascendant alone, half of all charts have it; counted from the Moon and Venus too, nearly nine in ten do." : "Read for marriage. Counted here from the Moon and Venus only, because the birth time is not known." }, raised);
+  return done({ id: "mangal", name: "Mangal dosha", because, relief, open: timed(c) ? undefined : `${raised ? "" : "It is not found from the Moon or Venus. "}The ascendant counts most, and needs a birth time.`, note: timed(c) ? "Read for marriage. Counted from the ascendant alone, half of all charts have it; counted from the Moon and Venus too, nearly nine in ten do." : "Read for marriage. Counted here from the Moon and Venus only." }, raised);
 }
 
 /** Kaal Sarp: all seven planets on one side of the Rahu-Ketu line. */
@@ -41,9 +41,9 @@ export function kaalSarp(c: Chart): Dosha {
 export function gandanta(c: Chart): Dosha {
   const edge = (lon: number) => { const x = norm360(lon) % 120; return x < NAK / 4 || x > 120 - NAK / 4; };
   const because: string[] = [];
-  if (edge(c.p.Mo.lon)) because.push("The Moon is at the knot between a water and a fire sign");
+  if (timed(c) && edge(c.p.Mo.lon)) because.push("The Moon is at the knot between a water and a fire sign");
   if (timed(c) && edge(c.asc)) because.push("The ascendant is at the knot between a water and a fire sign");
-  return done({ id: "gandanta", name: "Gandanta", because, relief: [], note: "A knot between two signs. Families keep a star ceremony for it soon after birth, and that is held to settle it." }, because.length * 2);
+  return done({ id: "gandanta", name: "Gandanta", because, relief: [], open: timed(c) ? undefined : "It turns on a few degrees of the Moon or the ascendant.", note: "A knot between two signs. Families keep a star ceremony for it soon after birth, and that is held to settle it." }, because.length * 2);
 }
 
 export function pitra(c: Chart): Dosha {
@@ -56,16 +56,18 @@ export function pitra(c: Chart): Dosha {
     if (aspectsSign(c, "Ju", ninth) || c.signs.Ju === ninth) relief.push("Jupiter protects the ninth house");
     if (strongDignity(c.p[lord9].dignity)) relief.push("The ninth lord is strong");
   }
-  return done({ id: "pitra", name: "Pitra dosha", because, relief, note: "Read as unfinished duty toward elders and ancestors. Remembrance and service are the customary answer." }, because.length);
+  return done({ id: "pitra", name: "Pitra dosha", because, relief, open: timed(c) ? undefined : "The ninth house needs a birth time.", note: "Read as unfinished duty toward elders and ancestors. Remembrance and service are the customary answer." }, because.length);
 }
 
 export function grahan(c: Chart): Dosha {
-  const because: string[] = [], lights: Graha[] = [];
+  const because: string[] = [], lights: Graha[] = []; let open: string | undefined;
   for (const [g, n] of [["Su", "Sun"], ["Mo", "Moon"]] as const) for (const k of ["Ra", "Ke"] as const) {
     const gap = Math.abs(((c.p[g].lon - c.p[k].lon + 540) % 360) - 180);
-    if (gap < 12) { lights.push(g); because.push(`The ${n} is ${gap.toFixed(1)}° from ${k === "Ra" ? "Rahu" : "Ketu"}`); }
+    // Without a birth time the Moon may stand 7° either side of where it is drawn, so only a close meeting is certain.
+    if (g === "Mo" && !timed(c)) { if (gap < 5) { lights.push(g); because.push(`The Moon was close to ${k === "Ra" ? "Rahu" : "Ketu"} that day`); } else if (gap < 19) open = `The Moon passed near ${k === "Ra" ? "Rahu" : "Ketu"} that day, and how near depends on the hour.`; }
+    else if (gap < 12) { lights.push(g); because.push(`The ${n} is ${gap.toFixed(1)}° from ${k === "Ra" ? "Rahu" : "Ketu"}`); }
   }
-  return done({ id: "grahan", name: "Grahan yoga", because, relief: lights.filter((g) => c.signs.Ju === c.signs[g]).map((g) => `Jupiter is with the ${g === "Su" ? "Sun" : "Moon"}`).slice(0, 1), note: "Born near an eclipse line: the light concerned (will for the Sun, mind for the Moon) needs steadying." }, because.length * 2);
+  return done({ id: "grahan", name: "Grahan yoga", because, open, relief: lights.filter((g) => c.signs.Ju === c.signs[g] || aspectsSign(c, "Ju", c.signs[g])).map((g) => `Jupiter ${c.signs.Ju === c.signs[g] ? "is with" : "looks at"} the ${g === "Su" ? "Sun" : "Moon"}`).slice(0, 1), note: "Born near an eclipse line: the light concerned (will for the Sun, mind for the Moon) needs steadying." }, because.length * 2);
 }
 /** Ganda Moola: a birth star that begins or ends at the joint of a water and a fire sign. */
 export function moola(c: Chart): Dosha {

@@ -12,8 +12,8 @@ export const A = {
   gst: { world: 0, india: 0.18 }, // S; charged from the first day, which is the careful assumption
   fee: { world: 0.03 * 1.18, india: 0.02 * 1.18 }, // S Razorpay's 3% and 2%, plus GST on the fee
   refund: { world: 0.04, india: 0.077 }, // S, but for phone apps; a stand-in
-  jyotishiReading: 0.5, jyotishiReport: 0.1, // G share of what is left after GST, fee and refunds
-  retainer: { perMonth: 25000, months: 6 }, // G
+  jyotishiReading: 0.5, jyotishiOwn: 0.8, jyotishiReport: 0.1, // G his share of what is left after GST, fee and refunds; "own" is for clients who were his already. Everyone "you or he know" is counted as his, the careful way
+  retainer: { perMonth: 25000, months: 6 }, before: 2, // G his fee for checking the rules, from signing; months between signing and the first booking
   setUp: 125000, running: 8000, marketing: 10000, // G agreements and registration; hosting, tools, accountant; boosting his films, small events
   pagesPerVisit: 2.5, // G
   adRpm: { world: [8 * D, 18 * D], india: [40, 3 * D] }, // S rupees per 1,000 page views; India sources disagree (Rs 40-165, or $1-3), so the widest span
@@ -30,21 +30,22 @@ export const CASES = {
 const SIDES = ["world", "india"], sum = (xs) => xs.reduce((a, b) => a + b, 0);
 const left = (a, kind, side) => { const p = a[kind][side]; return (p / (1 + a.gst[side])) * (1 - a.refund[side]) - p * a.fee[side]; };
 const keep = (a, kind, side) => left(a, kind, side) * (1 - (kind === "reading" ? a.jyotishiReading : a.jyotishiReport));
-const fixed = (a, months) => a.setUp + months * (a.running + a.marketing) + Math.min(months, a.retainer.months) * a.retainer.perMonth;
+/** Spent by the end of a month counted from the opening of bookings; 0 is the day they open. Marketing starts then; hosting and his fee start at signing. */
+const fixed = (a, months) => a.setUp + (a.before + months) * a.running + months * a.marketing + Math.min(a.before + months, a.retainer.months) * a.retainer.perMonth;
 
 // First way: count what is sold each month, then multiply by what each sale leaves.
 export function year(c, a = A) {
   const share = { world: a.worldShare, india: 1 - a.worldShare }, d = { world: a.directWorld, india: 1 - a.directWorld };
   const months = Array.from({ length: 12 }, (_, i) => {
     const m = i + 1, visits = c.visits * (m / 12) ** 2, want = Object.fromEntries(SIDES.map((k) => [k, visits * share[k] * c.reading[k] + c.direct * d[k]])), asked = want.world + want.india, room = asked > a.capacity ? a.capacity / asked : 1;
-    return { visits, asked, strangers: (asked - c.direct) * room, world: want.world * room, india: want.india * room, rep: Object.fromEntries(SIDES.map((k) => [k, m >= a.reportsFrom ? visits * share[k] * c.report[k] : 0])) };
+    return { visits, asked, strangers: (asked - c.direct) * room, own: Object.fromEntries(SIDES.map((k) => [k, c.direct * d[k] * room])), world: want.world * room, india: want.india * room, rep: Object.fromEntries(SIDES.map((k) => [k, m >= a.reportsFrom ? visits * share[k] * c.report[k] : 0])) };
   });
-  const n = Object.fromEntries(SIDES.map((k) => [k, { reading: sum(months.map((m) => m[k])), report: sum(months.map((m) => m.rep[k])) }])), over = (f) => sum(SIDES.map(f));
-  const hisSales = over((k) => n[k].reading * left(a, "reading", k) * a.jyotishiReading + n[k].report * left(a, "report", k) * a.jyotishiReport), last = months[11];
+  const n = Object.fromEntries(SIDES.map((k) => [k, { reading: sum(months.map((m) => m[k])), own: sum(months.map((m) => m.own[k])), report: sum(months.map((m) => m.rep[k])) }])), over = (f) => sum(SIDES.map(f));
+  const extra = a.jyotishiOwn - a.jyotishiReading, hisSales = over((k) => (n[k].reading * a.jyotishiReading + n[k].own * extra) * left(a, "reading", k) + n[k].report * left(a, "report", k) * a.jyotishiReport), last = months[11];
   return {
     visits: sum(months.map((m) => m.visits)), readings: n.world.reading + n.india.reading, last: last.world + last.india, turnedAway: sum(months.map((m) => Math.max(0, m.asked - a.capacity))), reports: n.world.report + n.india.report,
-    sales: over((k) => n[k].reading * a.reading[k] + n[k].report * a.report[k]), his: hisSales + a.retainer.perMonth * a.retainer.months, hisLast: over((k) => last[k] * left(a, "reading", k) * a.jyotishiReading + last.rep[k] * left(a, "report", k) * a.jyotishiReport),
-    kept: over((k) => n[k].reading * keep(a, "reading", k) + n[k].report * keep(a, "report", k)) - fixed(a, 12),
+    sales: over((k) => n[k].reading * a.reading[k] + n[k].report * a.report[k]), his: hisSales + a.retainer.perMonth * a.retainer.months, hisLast: over((k) => (last[k] * a.jyotishiReading + last.own[k] * extra) * left(a, "reading", k) + last.rep[k] * left(a, "report", k) * a.jyotishiReport),
+    kept: over((k) => n[k].reading * keep(a, "reading", k) - n[k].own * extra * left(a, "reading", k) + n[k].report * keep(a, "report", k)) - fixed(a, 12),
     ads: [0, 1].map((i) => over((k) => (sum(months.map((m) => m.visits)) * share[k] * a.pagesPerVisit * a.adRpm[k][i]) / 1000)),
     by: (upTo) => ({ all: sum(months.slice(0, upTo).map((m) => m.world + m.india)), strangers: sum(months.slice(0, upTo).map((m) => m.strangers)) }),
   };
@@ -53,14 +54,16 @@ export function year(c, a = A) {
 function ledger(c, a = A) {
   let cash = 0, his = 0, sales = 0, readings = 0; const paise = (x) => Math.round(x * 100);
   cash -= paise(a.setUp);
-  for (let m = 1; m <= 12; m++) {
-    cash -= paise(a.running); cash -= paise(a.marketing);
-    if (m <= a.retainer.months) { cash -= paise(a.retainer.perMonth); his += paise(a.retainer.perMonth); }
+  for (let m = 1 - a.before; m <= 12; m++) {
+    cash -= paise(a.running); if (m > 0) cash -= paise(a.marketing);
+    if (m + a.before <= a.retainer.months) { cash -= paise(a.retainer.perMonth); his += paise(a.retainer.perMonth); }
+    if (m <= 0) continue;
     const seen = (c.visits * m * m) / 144, abroad = seen * a.worldShare, home = seen - abroad;
-    let r1 = abroad * c.reading.world + c.direct * a.directWorld, r2 = home * c.reading.india + c.direct - c.direct * a.directWorld;
-    if (r1 + r2 > a.capacity) { const t = r1 + r2; r1 = (r1 * a.capacity) / t; r2 = a.capacity - r1; }
-    readings += r1 + r2;
-    const lines = [[r1, "reading", "world", a.jyotishiReading], [r2, "reading", "india", a.jyotishiReading]];
+    // Four kinds of client: found by the site or already his, abroad or in India. When the diary is full each is cut alike.
+    const kinds = [[abroad * c.reading.world, "world", a.jyotishiReading], [home * c.reading.india, "india", a.jyotishiReading], [c.direct * a.directWorld, "world", a.jyotishiOwn], [c.direct - c.direct * a.directWorld, "india", a.jyotishiOwn]];
+    let asked = 0; for (const [x] of kinds) asked += x;
+    const lines = kinds.map(([x, side, part]) => [asked > a.capacity ? (x * a.capacity) / asked : x, "reading", side, part]);
+    for (const [x] of lines) readings += x;
     if (m >= a.reportsFrom) lines.push([abroad * c.report.world, "report", "world", a.jyotishiReport], [home * c.report.india, "report", "india", a.jyotishiReport]);
     for (const [sold, kind, side, part] of lines) {
       const billed = sold * a[kind][side], tax = billed - billed / (1 + a.gst[side]), back = (billed - tax) * a.refund[side], rest = billed - tax - back - billed * a.fee[side];
@@ -77,16 +80,18 @@ const spread = (x) => `${inr(x[0])} to ${inr(x[1])}`;
 const What = (label, change, c = CASES.Middle) => [label, year({ ...c, ...(change.c ?? {}) }, { ...A, ...(change.a ?? {}) }).kept];
 const what = [
   What("As it stands", {}), What("Indians abroad will pay only ₹4,999", { a: { reading: { ...A.reading, world: 4999 } } }), What("They will pay $149", { a: { reading: { ...A.reading, world: 149 * D } } }),
-  What("No word of mouth at all", { c: { direct: 0 } }), What("Half as many visitors buy", { c: { reading: { world: 0.0005, india: 0.0003 }, report: { world: 0.0025, india: 0.0015 } } }),
-  What("Marketing costs ₹50,000 a month", { a: { marketing: 50000 } }), What("He asks for 60% of each reading", { a: { jyotishiReading: 0.6 } }),
+  What("No written reports are ever sold", { a: { reportsFrom: 99 } }), What("No word of mouth at all", { c: { direct: 0 } }), What("Half as many visitors buy", { c: { reading: { world: 0.0005, india: 0.0003 }, report: { world: 0.0025, india: 0.0015 } } }),
+  What("Marketing costs ₹50,000 a month", { a: { marketing: 50000 } }), What("He takes half on every client, his own too", { a: { jyotishiOwn: 0.5 } }), What("He asks for 60% of each reading the site brings", { a: { jyotishiReading: 0.6 } }),
 ];
+const bills = A.running + A.marketing, need = (x, side) => Math.ceil(x / keep(A, "reading", side));
 const tables = {
-  risk: `**What you can lose:** about ${lakh(fixed(A, 3))} if you stop at day 90, and ${lakh(fixed(A, 12))} if you go the whole year and nobody buys. Your own time is on top.`,
+  risk: `**What you can lose:** almost nothing if you stop after the ten readings. About ${lakh(fixed(A, 0))} if you stop just before bookings open, ${lakh(fixed(A, 3))} at day 90, and ${lakh(fixed(A, 12))} if you go the whole year and nobody buys. Your own time, and what the building sessions cost, are on top.`,
   one: ["| | Client abroad | Client in India |", "|---|---:|---:|",
     `| Price of a reading, to test | $99 (${inr(A.reading.world)}) | ${inr(A.reading.india)}, GST included |`,
     `| Left after GST, gateway fee and refunds | ${inr(left(A, "reading", "world"))} | ${inr(left(A, "reading", "india"))} |`,
-    `| His half | ${inr(left(A, "reading", "world") * A.jyotishiReading)} | ${inr(left(A, "reading", "india") * A.jyotishiReading)} |`,
-    `| The business's half | ${inr(keep(A, "reading", "world"))} | ${inr(keep(A, "reading", "india"))} |`,
+    `| His half, when the site brings the client | ${inr(left(A, "reading", "world") * A.jyotishiReading)} | ${inr(left(A, "reading", "india") * A.jyotishiReading)} |`,
+    `| His four fifths, when the client was his already | ${inr(left(A, "reading", "world") * A.jyotishiOwn)} | ${inr(left(A, "reading", "india") * A.jyotishiOwn)} |`,
+    `| The business's half, when the site brings the client | ${inr(keep(A, "reading", "world"))} | ${inr(keep(A, "reading", "india"))} |`,
     `| The business's part of a written report ($15 / ${inr(A.report.india)}) | ${inr(keep(A, "report", "world"))} | ${inr(keep(A, "report", "india"))} |`].join("\n"),
   ads: ["| What 1,000 visits leave the business | Visitors abroad | Visitors in India |", "|---|---:|---:|",
     `| Advertisements | ${spread([ads("world", 0), ads("world", 1)])} | ${spread([ads("india", 0), ads("india", 1)])} |`,
@@ -97,8 +102,8 @@ const tables = {
   what: ["| The middle case, if… | The business keeps in year one |", "|---|---:|", ...what.map(([t, v]) => `| ${t} | ${lakh(v)} |`)].join("\n"),
   gates: ["| Paid readings since booking opened | " + selling.join(" | ") + " |", "|---|" + "---:|".repeat(selling.length),
     ...[["By day 90 (of these, found you through the site)", 3], ["By day 180", 6], ["By day 365", 12]].map(([t, m]) => `| ${t} | ${selling.map((k) => { const b = result[k].by(m); return m === 3 ? `${round(b.all)} (${round(b.strangers)})` : `${round(b.all)} (${round(b.strangers)})`; }).join(" | ")} |`)].join("\n"),
-  lines: [`- The monthly bills (${inr(A.running + A.marketing)} with marketing) are covered by **${Math.ceil((A.running + A.marketing) / keep(A, "reading", "world"))} readings abroad** or ${Math.ceil((A.running + A.marketing) / keep(A, "reading", "india"))} in India.`,
-    `- A client abroad leaves the business ${inr(keep(A, "reading", "world"))}. That is the most you can spend to win one, unless they come back.`,
+  lines: [`- **To cover the monthly bills:** while he is still paid to check the rules they are ${inr(bills + A.retainer.perMonth)}, which takes ${need(bills + A.retainer.perMonth, "world")} readings abroad or ${need(bills + A.retainer.perMonth, "india")} in India. After that they are ${inr(bills)}, and take ${need(bills, "world")} or ${need(bills, "india")}. These are readings the site brought.`,
+    `- A client abroad whom the site brought leaves the business ${inr(keep(A, "reading", "world"))}. That is the most you can spend to win one, unless they come back.`,
     `- He would need ${Math.ceil(90000 / (left(A, "reading", "world") * A.jyotishiReading))} readings abroad a month to earn ₹90,000, the middle of what Astrotalk said in 2022 its top astrologers averaged. **Ask what he earns now before you offer him this.**`,
     `- At ${A.capacity} readings a month, seven in ten abroad, his diary is full. That is about ${lakh(A.capacity * (0.7 * left(A, "reading", "world") + 0.3 * left(A, "reading", "india")) * A.jyotishiReading)} a month for him and the same for the business. In the strong case ${round(result.Strong.turnedAway)} people are turned away in the first year.`].join("\n"),
 };

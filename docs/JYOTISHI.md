@@ -41,12 +41,13 @@ Good schools differ on each. The program needs one answer. The first is what it 
 | Season and half-year (ritu, ayana) | From the tropical Sun | From the sidereal Sun | |
 | Mars dosha in Leo and Aquarius | Counted, as in any sign | Not counted there | |
 | Vikram year begins | In spring (Chaitra), as in the north | After Diwali, as in Gujarat | |
+| Kharmas (Sun in Sagittarius or Pisces) | No weddings or moves; a business, purchase or naming is offered with a warning | Nothing new is begun; or it is ignored | |
 | Travel days | Star, tithi and weekday; the barred direction of the day (Disha Shool) is not counted | Counted | |
 | Shashtihayani dasha | Left out: our books differ on how the first period is measured | | |
 
 ## 3. How it weighs a part of life
 
-For marriage it looks at the 7th house, its lord, the planets in it and what they are for this ascendant, Jupiter's and Saturn's glance, ashtakavarga points, and Venus. From the D9 it reads one thing only: the sign the 7th lord falls in. Each is a point or two for or against.
+For marriage it looks at the 7th house, its lord, the planets in it and what they are for this ascendant, Jupiter's and Saturn's glance, ashtakavarga points, Venus, and Mangal dosha where it stands. A planet that is weak where it sits never counts as a support. From the D9 it reads one thing only: the sign the 7th lord falls in. Each is a point or two for or against.
 
 The sum is then compared with 20,000 random births. The top fifth or so is called **flows**, the lowest seventh **asks for care**, and the rest **steady**. For marriage that comes to 19, 17 and 64 in 100. Across all eight parts of life it is 21, 15 and 63.
 
@@ -66,4 +67,16 @@ Death, length of life, disease, pregnancy outcomes, court results, prices, “cu
 
 ## 6. Your name on it
 
-Each rule you give is stored with your name and the date. The agreement will say who owns it, for how long, and what you are paid.
+Nothing on this sheet is owed until an agreement is signed by both sides. It says what you are paid, who owns each rule you give and for how long, that your name stays on it, that your own clients stay yours, and that no AI speaks in your name without your written yes. Each rule is then stored with your name and the date.
+
+## 7. What it does not do yet
+
+In the order I would add them. Strike out what you never use.
+
+1. A full reading of the D9, not one sign of it
+2. Dasha judged by the houses and strength of its lord, not only named
+3. Jupiter as the husband's significator in a woman's chart
+4. Rajju and Vedha in matching
+5. Dur Muhurta, Varjyam, Amrit Kalam and Panchaka in the panchang
+6. The year lord and Tajika aspects in the year chart
+7. Sub-periods in Chara dasha

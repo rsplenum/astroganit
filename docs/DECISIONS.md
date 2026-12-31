@@ -9,6 +9,8 @@ A dated log to search, not a law book. New evidence, or the owner, reopens any l
 | MONEY-3 | 2026-12-31 | Prices to test: $59, $99 and $149 abroad, ₹2,999 in India; reports at $15 and ₹499 | The one price aimed at Indians abroad is ₹4,999 (about $54); the $216 to $345 sellers have a Western following he lacks. Was $149 and $19 in the first draft | Proposed, waits for the owner |
 | MONEY-4 | 2026-12-31 | Ten readings sold by hand before more is built | The nearest evidence says his following matters more than the site | Proposed, waits for the owner |
 | MONEY-5 | 2026-12-31 | Plan on 40 readings a month, not 80 | With preparation and a summary each takes 2 to 2½ hours | Claude |
+| MONEY-6 | 2026-12-31 | His own clients stay his: he keeps 80% on them, half on clients the site brings | Otherwise he gives up half of what he already earns. It costs the business about ₹1.5 lakh in the middle year | Proposed, waits for the owner |
+| MONEY-7 | 2026-12-31 | No building session until the ten readings are done | If people will not pay him by hand, more code will not help | Proposed, waits for the owner |
 | TECH-1 | 2026-12-31 | Charts are worked out on the visitor's device | Private, instant, no cost per visitor | Claude |
 | TECH-2 | 2026-12-31 | Own planet tables from NASA DE440, not Swiss Ephemeris | No licence fee, no duty to open our code; agrees to 0.18 arcseconds | Claude |
 | TECH-3 | 2026-12-31 | Static Astro site on Cloudflare Workers, not Vercel | Static pages free without limit; Vercel's free plan bars commercial use | Claude |

@@ -27,10 +27,10 @@ const beside = (c: Chart, g: Graha[], good: string, hard: string) => {
 /** Why a debilitated planet is held to recover (Phaladeepika 7), and the planets that lift it; null when nothing does. */
 export function lifted(c: Chart, g: Graha): { why: string; by: Graha[] } | null {
   if (c.p[g].dignity !== "debilitated") return null;
-  const sign = c.signs[g], host = LORDS[sign], high = LORDS[EXALT[g][0]], up = SEVEN.find((x) => EXALT[x][0] === sign), corner = (x: Graha) => x !== g && ((timed(c) && KENDRA.includes(c.p[x].house)) || KENDRA.includes(fromMoon(c, x)));
-  if (corner(host)) return { why: `the lord of ${SIGNS[sign].en}, ${n(host)}, is in an angle`, by: [host] };
-  if (corner(high)) return { why: `the lord of its exaltation sign, ${n(high)}, is in an angle`, by: [high] };
-  if (up && corner(up)) return { why: `${n(up)}, exalted in ${SIGNS[sign].en}, is in an angle`, by: [up] };
+  const sign = c.signs[g], host = LORDS[sign], high = LORDS[EXALT[g][0]], up = SEVEN.find((x) => EXALT[x][0] === sign), corner = (x: Graha) => (x === g ? "" : timed(c) && KENDRA.includes(c.p[x].house) ? "in an angle" : KENDRA.includes(fromMoon(c, x)) ? "in an angle from the Moon" : "");
+  if (corner(host)) return { why: `the lord of ${SIGNS[sign].en}, ${n(host)}, is ${corner(host)}`, by: [host] };
+  if (corner(high)) return { why: `the lord of its exaltation sign, ${n(high)}, is ${corner(high)}`, by: [high] };
+  if (up && corner(up)) return { why: `${n(up)}, exalted in ${SIGNS[sign].en}, is ${corner(up)}`, by: [up] };
   if (host !== g && aspectsSign(c, host, sign)) return { why: `the lord of ${SIGNS[sign].en}, ${n(host)}, looks at it`, by: [host] };
   return null;
 }
@@ -96,7 +96,7 @@ export const RULES: Rule[] = [
         const a = lordOf(c, k), b = lordOf(c, t);
         if (a === b) { because.push(`${n(a)} rules both house ${k} and house ${t}`); planets.add(a); continue; }
         const l = linked(c, a, b);
-        if (l) { because.push(`Lords of ${k} and ${t} (${n(a)}, ${n(b)}) are ${l === "together" ? "together" : l === "facing" ? "facing each other" : "in each other's signs"}`); planets.add(a).add(b); }
+        if (l) { because.push(`Lords of ${k} and ${t} (${n(a)}, ${n(b)}) are ${l === "together" ? "together" : l === "facing" ? "looking at each other" : "in each other's signs"}`); planets.add(a).add(b); }
       }
       return because.length ? yes([...planets], ...because) : null;
     } },
@@ -105,7 +105,7 @@ export const RULES: Rule[] = [
   { id: "dhana", name: "Dhana yoga", group: "wealth", source: "BPHS 41", meaning: "Earning power and the means to keep it.",
     test: (c) => {
       const because: string[] = [], planets = new Set<Graha>(), hs = [2, 5, 9, 11];
-      hs.forEach((x, i) => hs.slice(i + 1).forEach((y) => { const a = lordOf(c, x), b = lordOf(c, y), l = linked(c, a, b); if (l) { because.push(`Lords of ${x} and ${y} (${n(a)}, ${n(b)}) are ${l === "exchange" ? "in each other's signs" : l === "facing" ? "facing each other" : "together"}`); planets.add(a).add(b); } }));
+      hs.forEach((x, i) => hs.slice(i + 1).forEach((y) => { const a = lordOf(c, x), b = lordOf(c, y), l = linked(c, a, b); if (l) { because.push(`Lords of ${x} and ${y} (${n(a)}, ${n(b)}) are ${l === "exchange" ? "in each other's signs" : l === "facing" ? "looking at each other" : "together"}`); planets.add(a).add(b); } }));
       return because.length ? yes([...planets], ...because) : null;
     } },
   { id: "lakshmi", name: "Lakshmi yoga", group: "wealth", source: "Phaladeepika 6", meaning: "Fortune with good character; ease grows with age.",

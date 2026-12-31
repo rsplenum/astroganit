@@ -94,3 +94,12 @@ PRIMARY = official policy, statute or regulator. PRESS / BLOG = secondary. "(sni
 5. **Contract with the astrologer.** Without a written assignment stating worldwide territory, full term and no lapse, the company may hold only five years, India-only rights, or lose them after a year of non-use.
 
 **Gaps:** PayPal AUP (403), PhonePe list, FastSpring AUP and Cashfree's annexure were not retrieved. Official GST, TDS and copyright texts were not opened (TLS errors, or only secondary pages used).
+
+## Added in the second round of criticism, 31 December 2026
+
+- Razorpay, cards from abroad: open to "any eligible business with a registered business and a valid website". https://razorpay.com/learn/breaking-down-the-requirements-for-accepting-international-payments-through-razorpay/, n.d., PRIMARY (seen as a search extract)
+- Export rules: Foreign Exchange Management (Export and Import of Goods and Services) Regulations 2026, in force 1 October 2026; one declaration form for goods, services and software. https://www.ey.com/content/dam/ey-unified-site/ey-com/en-in/alerts-hub/2026/01/rbi-issues-export-and-import-regulations-2026.pdf, 2026-01, ADVISER (extract). A September amendment may have shortened the time allowed to bring money in; ask the bank.
+- Online selling: Consumer Protection (E-Commerce) Rules 2020 cover services; legal name and address, a complaints officer (48 hours to answer, one month to settle), and no cancellation charge unless the seller bears a like one. Read in a law firm's summary, not in the official text.
+- Tax held back from fees: an individual or family business does so only if the year before its sales passed ₹1 crore, or ₹50 lakh for a profession. Read on an adviser's page.
+- United Kingdom: a PDF sent automatically is a "digital service" taxed where the buyer lives, with no small-seller allowance for sellers abroad; a live reading is not. gov.uk guidance on VAT on digital services.
+- AdSense lets a site block sensitive categories, astrology among them, but does not promise to catch every advertisement, and the filter works in some languages only. Google AdSense help.

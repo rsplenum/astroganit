@@ -43,7 +43,7 @@ const VASHYA = [[2, 1, 1, 0, 1], [1, 2, 0.5, 0, 1], [1, 0.5, 2, 1, 1], [0, 0, 1,
 export interface Koota { name: string; about: string; got: number; max: number; why: string; relief?: string }
 export interface Match {
   kootas: Koota[]; total: number;
-  mangal: { a: Dosha; b: Dosha; balanced: boolean };
+  mangal: { a: Dosha; b: Dosha; balanced: boolean; /** False when a birth time is missing, so Mars from the ascendant is not known. */ settled: boolean };
   /** A plain reading of the score; the number alone never decides. */
   band: "below the usual line" | "passes" | "good" | "very good";
   flags: string[];
@@ -72,10 +72,10 @@ export function match(groom: Chart, bride: Chart): Match {
     : a.sign === b.sign && a.nak !== b.nak ? "Same Moon sign but different stars, a recognised exception." : undefined;
   add("Nadi", "constitution and children", 8, same ? 0 : 8, `${NADIS[na]} and ${NADIS[nb]}`, relief);
   const total = kootas.reduce((s, k) => s + k.got, 0);
-  const ma = mangalDosha(groom), mb = mangalDosha(bride), weigh = (d: typeof ma) => ({ none: 0, cancelled: 0, mild: 1, full: 2 })[d.strength], gapM = Math.abs(weigh(ma) - weigh(mb)), balanced = gapM === 0;
+  const ma = mangalDosha(groom), mb = mangalDosha(bride), weigh = (d: typeof ma) => ({ none: 0, cancelled: 0, mild: 1, full: 2 })[d.strength], gapM = Math.abs(weigh(ma) - weigh(mb)), balanced = gapM === 0, settled = !ma.open && !mb.open;
   if (same && !relief) flags.push("Nadi is the same and no exception applies.");
   if (bad && !friendly) flags.push(`Bhakoot is ${d === 2 || d === 12 ? "2/12" : d === 5 || d === 9 ? "5/9" : "6/8"} and no exception applies.`);
-  if (gapM === 2) flags.push("Mars weighs fully in one chart and not at all in the other.");
-  return { kootas, total, mangal: { a: ma, b: mb, balanced }, band: total < 18 ? "below the usual line" : total < 25 ? "passes" : total < 33 ? "good" : "very good", flags };
+  if (settled && gapM === 2) flags.push("Mars weighs fully in one chart and not at all in the other.");
+  return { kootas, total, mangal: { a: ma, b: mb, balanced, settled }, band: total < 18 ? "below the usual line" : total < 25 ? "passes" : total < 33 ? "good" : "very good", flags };
 }
 export type { Graha };

@@ -105,6 +105,7 @@ function page(b: Birth, made: Cast, r: Reading, d: DayFacts | null, year: Year, 
       <p class="mt-3 text-lg">${rest.join(". ")}</p>
       <p class="mt-4">Born ${when(b)}, ${clock(b)}, ${esc(b.place)}. <a class="no-print font-semibold" href="/kundli#">Change</a></p>
       ${moonNote(made, b)}
+      ${isChild(c, at) ? `<p class="mt-3">This is a child's chart. Read “you” as the child, and work, money and marriage as leanings for much later.</p>` : ""}
       ${note ? `<p class="mt-3">${note}</p>` : ""}
     </div>
     <div class="max-w-md w-full lg:col-start-1 lg:row-start-1 lg:row-span-2"><p class="mb-2 no-print">Tap any house to read it.</p><div id="main-chart">${kundli(drawing(c), prefs.style, "Birth chart", { press: true, draw: true })}</div>
@@ -118,7 +119,7 @@ function page(b: Birth, made: Cast, r: Reading, d: DayFacts | null, year: Year, 
   <nav class="wrap no-print mt-6" aria-label="In this reading"><ul class="flex flex-wrap gap-x-5 gap-y-1">${jumps.map(([h, t]) => `<li><a class="inline-block py-2 font-semibold" href="#${h}" data-jump="${h}">${t}</a></li>`).join("")}</ul></nav>
 
   ${block("now", "Where you are now", timed ? "In Jyotish the planets lead your life in turn, each for a number of years." : "", now(c, r, at, timed))}
-  ${block("life", "Eight parts of life", "Each is judged from its house in the chart, the planet that rules that house (its lord), and the planets that touch it. The verdict compares you with 20,000 other births.", `<div>${r.areas.map((a) => area(c, a, at)).join("")}</div>`)}
+  ${block("life", "Eight parts of life", "Each is judged from its house in the chart, the planet that rules that house (its lord), and the planets that touch it. The mark on each line shows where you stand among 20,000 other births. Under “Why”, a filled diamond speaks for it, a hollow one against.", `<div>${r.areas.map((a) => area(c, a, at)).join("")}</div>`)}
   ${block("you", "Who you are", "", `<div>${r.nature.map((s) => why(s.title, s.text, s.because)).join("")}</div>${fold("The nine planets, one by one", r.planets.map((s) => why(s.title + (timed ? "" : " from the Moon"), s.text, s.because)))}`)}
   ${block("yogas", "Yogas in this chart", "A yoga is a named combination of planets. Beside each is how many people share it.", yogaList(r))}
   ${block("feared", "The feared ones, checked", "A dosha is a combination people are often warned about. Most charts have one or two.", doshaList(r))}
@@ -128,7 +129,7 @@ function page(b: Birth, made: Cast, r: Reading, d: DayFacts | null, year: Year, 
   ${block("working", "The working", "", working(c, r, d ? shadbala(c, d) : null, d, year, b.unknown, at))}
   ${block("sure", "How sure is this?", "", sure(b, c, made.time.offsetSeconds))}
   <div class="wrap mt-14 no-print grid gap-4 max-w-2xl! mx-auto lg:mx-[max(1.25rem,calc((100%-72rem)/2))]">
-    <div class="flex flex-wrap items-end gap-3"><div class="grow min-w-56"><label class="label" for="who">Name to print on it, if you like</label><input class="field" id="who" maxlength="60" autocomplete="off" /></div><button class="btn" id="print">Print or save as PDF</button></div>
+    <div class="flex flex-wrap items-end gap-3"><div class="grow basis-56 min-w-0"><label class="label" for="who">Name to print on it, if you like</label><input class="field" id="who" maxlength="60" autocomplete="off" /></div><button class="btn" id="print">Print or save as PDF</button></div>
     <div class="flex flex-wrap gap-3"><button class="btn-quiet" id="copy">Copy link (it holds the birth details)</button><button class="btn-quiet" id="forget">Forget these details</button></div>
   </div>
   ${TEXT_STATUS === "draft" ? `<div class="wrap"><p class="mt-6 text-soft">The wording of this reading is a first draft, waiting for our Jyotishi's review.</p></div>` : ""}`;
@@ -141,23 +142,33 @@ const yogaList = (r: Reading) => {
     ${money.length > 1 && money.some((y) => y.id === "daridra") ? `<p class="mt-5">One of these speaks of earning and another of money leaking away. Both can be true: they describe different houses.</p>` : ""}`;
 };
 const doshaList = (r: Reading) => {
-  const here = r.doshas.filter((d) => d.strength !== "none"), absent = r.doshas.filter((d) => d.strength === "none"), LABEL = { none: "", cancelled: "Cancelled", mild: "Mild", full: "Present" };
-  return `${here.length ? `<div>${here.map((d) => why(`${d.name} ${label(LABEL[d.strength], d.strength === "cancelled" ? "text-good" : "text-soft")}`, d.note, [...d.because, ...d.relief.map((x) => `Eased: ${x}`)])).join("")}</div>` : ""}<p class="border-t-[1.5px] border-line pt-4"><strong>${here.length ? "Not in this chart:" : "None of them is in this chart:"}</strong> ${absent.map((d) => d.name).join(", ")}.</p>`;
+  const here = r.doshas.filter((d) => d.strength !== "none"), absent = r.doshas.filter((d) => d.strength === "none" && !d.open), open = r.doshas.filter((d) => d.strength === "none" && d.open), LABEL = { none: "", cancelled: "Cancelled", mild: "Mild", full: "Present" };
+  return `${here.length ? `<div>${here.map((d) => why(`${d.name} ${label(LABEL[d.strength], d.strength === "cancelled" ? "text-good" : "text-soft")}`, d.note + (d.open ? ` ${d.open}` : ""), [...d.because, ...d.relief.map((x) => `Eased: ${x}`)])).join("")}</div>` : ""}${open.length ? `<div class="border-t-[1.5px] border-line py-4"><h3>Not settled without a birth time</h3><ul class="mt-1 grid gap-1">${open.map((d) => `<li><strong>${d.name}.</strong> ${d.open}</li>`).join("")}</ul></div>` : ""}${absent.length ? `<p class="border-t-[1.5px] border-line pt-4"><strong>${here.length || open.length ? "Not in this chart:" : "None of them is in this chart:"}</strong> ${absent.map((d) => d.name).join(", ")}.</p>` : ""}`;
 };
 const label = (t: string, tone: string) => `<span class="${tone} font-body text-base font-semibold ml-2">${t}</span>`;
 const fold = (title: string, rows: string[]) => `<details class="mt-5 more"><summary class="btn-quiet">${title}</summary><div class="mt-4">${rows.join("")}</div></details>`;
 const block = (id: string, title: string, lead: string, body: string) => `<section id="${id}" tabindex="-1" class="wrap mt-14 grid gap-x-12 gap-y-5 outline-none! lg:grid-cols-[15rem_1fr]"><h2 class="self-start lg:sticky lg:top-4">${title}</h2><div class="min-w-0">${lead ? `<p class="mb-4 text-soft">${lead}</p>` : ""}${body}</div></section>`;
 const why = (title: string, text: string, because: string[], side = "") => `<details class="row"><summary><h3>${title}</h3><p class="col-span-2">${text}${side ? ` <span class="text-soft">${side}.</span>` : ""}</p></summary><ul class="why grid gap-1">${because.map((x) => `<li>${x}</li>`).join("")}</ul></details>`;
 
+const hundred = (rank: number) => { const x = Math.round(rank * 100); return x < 1 ? "fewer than 1" : x > 99 ? "more than 99" : String(x); };
+/** Where this score falls among other births: the line is everyone, the ends are the lowest and highest, the mark is this chart. */
+const bar = (rank: number) => `<svg class="rank col-span-2" viewBox="0 0 300 14" role="img" aria-label="Stronger than in ${hundred(rank)} of 100 births"><path d="M1 7H299M45 3V11M234 3V11"/><path class="at" d="M${(6 + rank * 288).toFixed(0)} 1l6 6-6 6-6-6z"/></svg>`;
 function area(c: Chart, a: Area, at: number): string {
-  const tone = a.verdict === "flows" ? "text-good" : a.verdict === "asks for care" ? "text-ink" : "text-soft", high = Math.round(a.rank * 100), sign = signOfHouse(c, a.houses[0]);
+  const tone = a.verdict === "flows" ? "text-good" : a.verdict === "asks for care" ? "text-ink" : "text-soft", sign = signOfHouse(c, a.houses[0]), child = isChild(c, at) && ["work", "money", "marriage", "children"].includes(a.id);
   const both = a.windows.length ? ripe(eph, sign, at, a.windows[a.windows.length - 1].end, c.settings) : [];
   const peak = (w: Area["windows"][number]) => both.map((x) => ({ start: Math.max(x.start, w.start), end: Math.min(x.end, w.end) })).filter((x) => x.end - x.start > 14 * DAY_MS);
-  return `<details class="row" data-area="${a.id}"><summary><h3>${a.title} ${label(VERDICT[a.verdict], tone)}</h3><p class="col-span-2">${a.lead}</p></summary>
+  return `<details class="row" data-area="${a.id}"><summary><h3>${a.title} ${label(VERDICT[a.verdict], tone)}</h3><p class="col-span-2">${a.lead}</p>${bar(a.rank)}</summary>
     <div class="why grid gap-4"><ul class="grid gap-1">${a.evidence.map((e) => `<li class="${e.weight > 0 ? "up" : e.weight < 0 ? "down" : ""}">${e.text}</li>`).join("")}</ul>
-    <p>Weighed together, this is stronger than in ${high < 1 ? "fewer than 1" : high > 99 ? "more than 99" : high} of 100 births.</p>
-    ${a.windows.length ? `<div><h4 class="font-semibold">Stretches that touch this part of life</h4><ul class="grid gap-2">${a.windows.map((w) => { const p = peak(w); return `<li>${span(w.start, w.end)}. <span class="text-soft">${w.why}.</span>${p.length ? ` Strongest in ${p.map((x) => span(x.start, x.end)).join(" and ")}, when Jupiter and Saturn in the sky both touch this house.` : ""}</li>`; }).join("")}</ul></div>` : c.settings.lagna === "moon" ? "" : `<p class="text-soft">No period in the next twelve years is given over to this; it moves quietly.</p>`}</div></details>`;
+    <p>Weighed together, this is stronger than in ${hundred(a.rank)} of 100 births.</p>
+    ${child ? "" : a.windows.length ? `<div><h4 class="font-semibold">Stretches that touch this part of life</h4><ul class="grid gap-2">${a.windows.map((w) => { const p = peak(w); return `<li>${span(w.start, w.end)}. <span class="text-soft">${w.why}.</span>${p.length ? ` Strongest in ${p.map((x) => span(x.start, x.end)).join(" and ")}, when Jupiter and Saturn in the sky both touch this house.` : ""}</li>`; }).join("")}</ul></div>` : c.settings.lagna === "moon" ? "" : quiet(a)}</div></details>`;
 }
+
+/** No stretch has both period lords pointing here. That is common, and must not read as a "no". */
+function quiet(a: Area): string {
+  const parts = [a.throughout ? `Your present ${n(a.throughout.lord)} period touches this throughout, until ${month(a.throughout.end)}: ${n(a.throughout.lord)} ${a.throughout.why}.` : "", a.lighter.length ? `Lighter stretches: ${a.lighter.map((x) => `${span(x.start, x.end)} (${n(x.lord)} ${x.why})`).join("; ")}.` : ""].filter(Boolean);
+  return `<p>${parts.length ? parts.join(" ") : "The periods of the next twelve years stress other parts of life."} <span class="text-soft">No stretch in the next twelve years has both period lords pointing here. That speaks of emphasis, not of whether something will happen.</span></p>`;
+}
+const isChild = (c: Chart, at: number) => at - c.ms < 16 * 365.25 * DAY_MS;
 
 function now(c: Chart, r: Reading, at: number, timed: boolean): string {
   const t = transits(eph, c, at), sat = saturnPhases(eph, c.signs.Mo, at - 1000, at + 1000)[0], slow = t.filter((x) => ["Ju", "Sa", "Ra"].includes(x.graha));
@@ -173,12 +184,12 @@ function now(c: Chart, r: Reading, at: number, timed: boolean): string {
 }
 
 function timeline(c: Chart, at: number): string {
-  const all = vimshottari(c), end = c.ms + 100 * 365.25 * DAY_MS, sat = saturnPhases(eph, c.signs.Mo, c.ms, Math.min(end, Date.UTC(2148, 0, 1))).filter((p) => p.kind === "sade-sati"), age = (ms: number) => Math.floor((ms - c.ms) / (365.25 * DAY_MS));
+  const all = vimshottari(c), end = c.ms + 100 * 365.25 * DAY_MS, sat = saturnPhases(eph, c.signs.Mo, c.ms, Math.min(end, Date.UTC(2148, 0, 1))).filter((p) => p.kind === "sade-sati"), age = (ms: number) => Math.floor((ms - c.ms) / (365.25 * DAY_MS)), ages = (a: number, b: number) => (age(a) === age(b) ? `age ${age(a)}` : `age ${age(a)} to ${age(b)}`);
   const runs: { start: number; end: number }[] = [];
   for (const p of sat) { const l = runs[runs.length - 1]; if (l && p.start - l.end < 400 * DAY_MS) l.end = p.end; else runs.push({ start: p.start, end: p.end }); }
-  const row = (p: Period) => { const here = at >= p.start && at < p.end, s = Math.max(p.start, c.ms); return `<details class="row plain" ${here ? "open data-now" : ""}><summary><h3>${n(p.lord)} <span class="font-body text-base font-normal text-soft">${GRAHA_NAMES[p.lord].sa}</span>${here ? ` <span class="font-body text-base bg-haldi text-neel px-2 ml-1">now</span>` : ""}</h3><p class="col-span-2 tabular-nums">${day(s)} to ${day(p.end)}, age ${age(s)} to ${age(p.end)}</p></summary><table class="why w-full max-w-md mb-4"><caption class="sr-only">Sub-periods of ${n(p.lord)}</caption><tbody>${subPeriods(p).filter((x) => x.end > c.ms).map((x) => `<tr class="${at >= x.start && at < x.end ? "bg-haldi text-neel font-semibold" : ""}"><th scope="row" class="text-left font-normal py-1 px-2">${n(p.lord)}, ${n(x.lord)}</th><td class="text-right px-2">from ${day(Math.max(x.start, c.ms))}</td></tr>`).join("")}</tbody></table></details>`; };
+  const row = (p: Period) => { const here = at >= p.start && at < p.end, s = Math.max(p.start, c.ms); return `<details class="row plain" ${here ? "open data-now" : ""}><summary><h3>${n(p.lord)} ${GRAHA_NAMES[p.lord].sa === n(p.lord) ? "" : `<span class="font-body text-base font-normal text-soft">${GRAHA_NAMES[p.lord].sa}</span>`}${here ? ` <span class="font-body text-base bg-haldi text-neel px-2 ml-1">now</span>` : ""}</h3><p class="col-span-2 tabular-nums">${day(s)} to ${day(p.end)}, ${ages(s, p.end)}</p></summary><table class="why w-full max-w-md mb-4"><caption class="sr-only">Sub-periods of ${n(p.lord)}</caption><tbody>${subPeriods(p).filter((x) => x.end > c.ms).map((x) => `<tr class="${at >= x.start && at < x.end ? "bg-haldi text-neel font-semibold" : ""}"><th scope="row" class="text-left font-normal py-1 px-2">${n(p.lord)}, ${n(x.lord)}</th><td class="text-right px-2">from ${day(Math.max(x.start, c.ms))}</td></tr>`).join("")}</tbody></table></details>`; };
   return `<div>${all.filter((p) => p.end > c.ms && p.start < end).map(row).join("")}</div>
-    <h3 class="mt-8">Sade sati: Saturn's seven and a half years</h3><p class="mt-1">Saturn passes near your birth Moon about every 29 years.</p><ul class="mt-2 grid gap-1 tabular-nums">${runs.map((x) => `<li>${span(x.start, x.end)}, age ${age(x.start)} to ${age(x.end)}${at >= x.start && at < x.end ? " (now)" : ""}</li>`).join("")}</ul>`;
+    <h3 class="mt-8">Sade sati: Saturn's seven and a half years</h3><p class="mt-1">Saturn passes near your birth Moon about every 29 years.</p><ul class="mt-2 grid gap-1 tabular-nums">${runs.map((x) => `<li>${span(x.start, x.end)}, ${ages(x.start, x.end)}${at >= x.start && at < x.end ? " (now)" : ""}</li>`).join("")}</ul>`;
 }
 
 /** Numbers line up on the right; words start on the left. */
@@ -192,15 +203,16 @@ function working(c: Chart, r: Reading, s: Strength, d: DayFacts | null, year: Ye
   const av = r.ashtakavarga, house = Array.from({ length: 12 }, (_, i) => i + 1), sig = significators(c), kar = charaKarakas(c), ar = arudhas(c);
   const parts = [table("Places of the planets", ["", "Sign", "Degree", "House", "Star", "Quarter", "Star lord", "State"], [
     ...(unknown ? [] : [["Ascendant", SIGNS[c.ascSign].en, dms(c.asc % 30), 1, NAKSHATRAS[Math.floor((c.asc / 360) * 27)].en, Math.floor(((c.asc / 360) * 108) % 4) + 1, n(kpLords(c.asc).star), ""]]),
-    ...GRAHAS.map((g) => { const p = c.p[g]; return [n(g), SIGNS[p.sign].en, dms(p.deg), p.house, NAKSHATRAS[p.nak].en, p.pada, n(p.nakLord), [p.dignity.replace("-", " "), p.retro && g !== "Ra" && g !== "Ke" ? "retrograde" : "", p.combust ? "combust" : "", ...war(g)].filter(Boolean).join(", ")]; }),
+    ...GRAHAS.map((g) => { const p = c.p[g]; return [n(g), SIGNS[p.sign].en, !unknown ? dms(p.deg) : g === "Mo" ? "" : `${Math.floor(p.deg)}°`, p.house, NAKSHATRAS[p.nak].en, unknown ? "" : p.pada, n(p.nakLord), [p.dignity.replace("-", " "), p.retro && g !== "Ra" && g !== "Ke" ? "retrograde" : "", p.combust ? "combust" : "", ...war(g)].filter(Boolean).join(", ")]; }),
     ...c.outer.map((o) => [o.name, SIGNS[Math.floor(o.lon / 30)].en, dms(o.lon % 30), "", NAKSHATRAS[Math.floor((o.lon / 360) * 27)].en, "", "", "not used in the reading"]),
   ])];
-  parts.push(table("Ashtakavarga points by house", ["House", ...house.map(String)], [...SEVEN.map((g) => [n(g), ...house.map((h) => av.bav[g][signOfHouse(c, h)])]), ["<strong>All</strong>", ...house.map((h) => `<strong>${av.sav[signOfHouse(c, h)]}</strong>`)]]));
+  // Everything below turns on the ascendant or the exact Moon.
+  if (!unknown) parts.push(table("Ashtakavarga points by house", ["House", ...house.map(String)], [...SEVEN.map((g) => [n(g), ...house.map((h) => av.bav[g][signOfHouse(c, h)])]), ["<strong>All</strong>", ...house.map((h) => `<strong>${av.sav[signOfHouse(c, h)]}</strong>`)]]));
   if (s) parts.push(table("Six-fold strength, in rupas", ["", "Place", "Direction", "Time", "Motion", "Nature", "Aspect", "Total", "Needed"], SEVEN.map((g) => { const x = s[g], f = (v: number) => (v / 60).toFixed(2); return [n(g), f(x.sthana), f(x.dig), f(x.kala), f(x.cheshta), f(x.naisargika), f(x.drik), `<strong>${x.rupas.toFixed(2)}</strong>`, x.required.toFixed(1)]; })));
-  parts.push(table("Jaimini significators", ["", "Planet", "Stands for"], KARAKAS.map(([name], i) => [name, n(kar[i].graha), kar[i].about])));
+  if (!unknown) parts.push(table("Jaimini significators", ["", "Planet", "Stands for"], KARAKAS.map(([name], i) => [name, n(kar[i].graha), kar[i].about])));
   if (!unknown) parts.push(table("Arudha of each house", ["House", ...house.map(String)], [["Falls in", ...ar.map((x) => SIGNS[x].en.slice(0, 3))]]));
   const vs = vimsopaka(c), av2 = avasthas(c), where = (x: { name: string; lon: number; about: string }) => [x.name, x.about, SIGNS[Math.floor(x.lon / 30)].en, dms(x.lon % 30), ord(((Math.floor(x.lon / 30) - c.ascSign + 12) % 12) + 1)];
-  parts.push(table("Standing across sixteen charts, and states", ["", "Of 20", "Own or exalted in", "Age", "Waking", "Mood"], GRAHAS.map((g) => [n(g), vs[g].points.toFixed(1), `${vs[g].good} of 16`, av2[g]?.age ?? "", av2[g]?.awake ?? "", av2[g]?.mood ?? ""])));
+  if (!unknown) parts.push(table("Standing across sixteen charts, and states", ["", "Of 20", "Own or exalted in", "Age", "Waking", "Mood"], GRAHAS.map((g) => [n(g), vs[g].points.toFixed(1), `${vs[g].good} of 16`, av2[g]?.age ?? "", av2[g]?.awake ?? "", av2[g]?.mood ?? ""])));
   if (d) {
     const byDay = c.jdUT < d.sunset, sunAtRise = grahaLon(eph, "Su", d.sunrise, c.settings);
     parts.push(table("Special ascendants", ["", "For", "Sign", "Degree", "House"], specialAscendants(eph, c, d, sunAtRise).map(where)));
@@ -212,8 +224,8 @@ function working(c: Chart, r: Reading, s: Strength, d: DayFacts | null, year: Ye
     const yo = yogini(c).find((p) => at >= p.start && at < p.end), run = year.mudda.find((p) => at >= p.start && at < p.end);
     parts.push(table("This year", ["", ""], [["Year chart (Varshaphal)", `${day(year.start)} to ${day(year.end)}, ${SIGNS[year.chart.ascSign].en} rising`], ["Muntha", `${SIGNS[year.munthaSign].en}, ${ord(year.munthaHouse)} house of the year chart (${HOUSES[year.munthaHouse - 1].area})`], ...(run ? [["Mudda period", `${n(run.lord)}, until ${day(run.end)}`]] : []), ...(yo ? [["Yogini period", `${yo.lord}, until ${day(yo.end)}`]] : [])]));
   }
-  if (sig && c.placidus) parts.push(table("KP: cusps and significators", ["House", "Cusp", "Sign lord", "Star lord", "Sub lord", "Strongest planets for it"], sig.map(({ house: h, grades }) => { const x = c.placidus![h - 1], k = kpLords(x); return [h, `${SIGNS[Math.floor(x / 30)].en.slice(0, 3)} ${dms(x % 30)}`, k.sign, k.star, k.sub, [...new Set(grades.flat())].join(" ")]; })));
-  return `<details class="row"><summary><h3>Show the tables</h3><p class="col-span-2">For astrologers and for checking against another program.</p></summary><div class="why grid gap-10 pt-2">${parts.join("")}</div></details>`;
+  if (!unknown && sig && c.placidus) parts.push(table("KP: cusps and significators", ["House", "Cusp", "Sign lord", "Star lord", "Sub lord", "Strongest planets for it"], sig.map(({ house: h, grades }) => { const x = c.placidus![h - 1], k = kpLords(x); return [h, `${SIGNS[Math.floor(x / 30)].en.slice(0, 3)} ${dms(x % 30)}`, k.sign, k.star, k.sub, [...new Set(grades.flat())].join(" ")]; })));
+  return `<details class="row plain"><summary><h3>The full tables</h3><p class="col-span-2">For astrologers and for checking against another program.</p></summary><div class="why grid gap-10 pt-2">${parts.join("")}</div></details>`;
 }
 
 function sure(b: Birth, c: Chart, offset: number): string {
@@ -258,7 +270,7 @@ function bind(b: Birth, c: Chart, r: Reading) {
   $("print").addEventListener("click", () => {
     // Paper gets the reading with its reasons for the eight parts of life, and leaves the reference tables out.
     const all = [...document.querySelectorAll<HTMLDetailsElement>("#out details")], was = all.map((d) => d.open), h1 = document.querySelector("#out h1")!, who = ($("who") as HTMLInputElement).value.trim(), line = document.createElement("p");
-    all.forEach((d) => { d.open = !!d.closest("#life") || !!d.closest("#feared"); });
+    all.forEach((d) => { d.open = !!d.closest("#life, #feared") || d.matches("#yogas .more"); });
     line.className = "text-xl font-semibold"; line.textContent = who;
     if (who) h1.before(line);
     addEventListener("afterprint", () => { all.forEach((d, i) => (d.open = was[i])); line.remove(); }, { once: true });

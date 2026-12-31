@@ -1,6 +1,6 @@
 # How to build it
 
-31 December 2026. Fourth draft. The reasons are in the [feasibility report](FEASIBILITY.md).
+31 December 2026, after two rounds of criticism. The reasons are in the [feasibility report](FEASIBILITY.md).
 
 ## The idea in one paragraph
 
@@ -20,41 +20,44 @@ A visitor gives a date, a time and a place. Their own phone works out the chart 
 People first, code second. Weeks count from the day he says yes. A “session” is one sitting of work with me. Expect about 8 hours a week from you.
 
 ### 0. Ten readings by hand (weeks 1 to 3) — no new code
-- You check him: his English on video, five past clients, what he earns, other contracts.
-- Ten people pay for an hour: friends of friends, families abroad, his own past clients. A payment link and a video call are enough. Try $59, $99 and ₹2,999.
-- He uses the site's chart in the call. We learn what clients ask.
-- **Go on if** all ten pay, six would pay again, and he enjoys it. **Otherwise stop;** almost nothing has been spent.
+- You check him: how he is on video, five past clients, what he earns, other contracts.
+- Ask thirty people to pay for an hour: friends of friends, families abroad, a few of his past clients. Write down who says no, and at what price. Quote ₹2,999 in India; quote $99 to half of those abroad and $59 to the rest. ($149 waits for the live site.)
+- **Taking the money.** In India, UPI. From abroad, a relative in India can pay by UPI, or use PayPal once we have read its rules; Indian card gateways want a registered business and a live site first. Nobody in New York, Europe or the United Kingdom yet.
+- **He keeps all of it.** These ten are a test, not a sale.
+- He reads from the software he trusts. You send him our chart as a PDF and he marks where the two differ. We learn what clients ask.
+- **Go on if** ten of the thirty pay, five of those were not his clients before, six would pay again, and he enjoys it. **Otherwise stop;** almost nothing has been spent.
 
-### 1. His voice, and the papers (weeks 2 to 6)
+### 1. The papers, then his voice (weeks 3 to 8)
+- **Before he marks a chart, both sign:** what he is paid, who owns each rule, that his name stays on it, that his own clients stay his, and that no AI speaks in his name without his written yes.
+- You settle with an accountant whose name the business is in. One gateway approves in writing.
 - He reads ten sample charts and marks the engine's reading of each, on [his worksheet](JYOTISHI.md).
 - His corrections go in as rules with his name. “Draft” comes off the page only when he signs.
-- The agreement is signed. One gateway approves in writing.
 - **Done when** he would show the free reading to his own clients. *About 4 sessions.*
 
-### 2. Open for booking (weeks 5 to 8)
+### 2. Open for booking (weeks 8 to 11)
 - A page about him: photo, a two-minute film, limits, price.
 - Booking: pick a slot in your own time zone, pay, get a confirmation. He gets one page before the call: the chart, the periods, the question.
 - Afterwards, a written summary. A recording only if both agree, deleted after 30 days.
-- No-shows: one free change with a day's notice, then the fee is kept.
+- No-shows: one free change with a day's notice, then the fee is kept. If he cancels, the client chooses a full refund or a new slot with a free half hour.
 - The site goes live on its own domain. **The clock for the stop rules starts here.**
 - *About 6 sessions.*
 
-### 3. Written reports (months 4 to 5)
+### 3. Written reports (months 5 to 6), only if day 90 passed
 - Life report, matching report, the year ahead. Made by the engine on our server, with his best rules, as a well-set PDF.
 - Birth-time check: give five dated events and see which nearby times fit, and how strong or weak the fit is.
 - **Done when** 20 are sold and fewer than 1 in 20 ask for money back. *About 6 sessions.*
 
-### 4. Reach (months 5 to 9), only if day 180 passed
+### 4. Reach (months 9 to 12), only if day 180 passed
 - Hindi, then one more language chosen from who visits.
 - Pages people search for: each nakshatra, each yoga with its true rarity, festival dates by city.
 - A short weekly film of him explaining one idea. His face is the marketing.
 - **Done when** half of new clients are strangers. *About 8 sessions.*
 
-### 5. Beyond one man (months 10 to 12), only if his diary is full
+### 5. Beyond one man (the second year), only if his diary is full
 - A second astrologer trained on the same rules, or a paid desk for astrologers, whichever customers asked for.
 - The AI helper, below.
 
-**This week:** talk to him, list twenty people who might pay, write to one payment gateway.
+**This week:** talk to him, list thirty people to ask, write to one payment gateway, and book an hour with an accountant.
 
 ## The AI helper, when it comes
 
@@ -86,17 +89,17 @@ Once: agreements, registration and policies, about ₹1,25,000 (my guess; ask fo
 - A change to a rule is a dated line in [DECISIONS.md](DECISIONS.md), with who decided it.
 - Words that frighten or promise fail the tests.
 
-How close the planets are to Swiss Ephemeris, the reference most software uses, over 240 moments: the Sun, Moon and planets to Saturn within 0.2 of an arcsecond (one part in 3,600 of a degree); Rahu and Ketu 0.3; Uranus, Neptune and Pluto 0.6. A birth time wrong by one second moves the ascendant by about 15. So the chart is limited by the clock in the hospital, not by us.
+How close the planets are to Swiss Ephemeris, the reference most software uses, over 240 moments: the Sun, Moon and planets to Saturn within 0.2 of an arcsecond (one part in 3,600 of a degree); Rahu and Ketu 0.3 (4.2 if you switch to the true node); Uranus, Neptune and Pluto 0.6. A birth time wrong by one second moves the ascendant by about 15. So the chart is limited by the clock in the hospital, not by us.
 
 ## Before taking the first rupee through the site
 
 - [ ] His agreement signed, with rights and limits
 - [ ] Written approval from a payment gateway
-- [ ] Terms, privacy, refund and grievance pages, read by a lawyer
+- [ ] Terms, privacy, refund and complaints pages, with your legal name and address and a named complaints officer, read by a lawyer
 - [ ] What happens to a booking's data: who sees it, where it is kept, when it is deleted
 - [ ] Business registration, and an accountant's note on GST, foreign receipts and tax held back from his fees
 - [ ] Trademark search on the name; domain bought
-- [ ] Bookings closed to New York and Europe until a lawyer and an accountant have looked, and closed for anyone under 18
+- [ ] Bookings closed to New York, Europe and the United Kingdom until a lawyer and an accountant have looked, and closed for anyone under 18
 - [ ] A consent line for recording
 - [ ] Helpline text for a client in distress, and he knows how to use it
 
@@ -119,6 +122,6 @@ Measured against Jagannatha Hora 8, the free program astrologers treat as the de
 | Explains itself in plain words | Yes, with reasons | No | Deeper, from his rules |
 | Says how sure it is | Yes | No | Birth-time check with life events |
 
-**What a deep reader will still miss,** in the order I would add it, once he agrees: a full reading of the D9 rather than one sign of it; Jupiter as husband's significator in a woman's chart; Rajju and Vedha in matching; Dur Muhurta, Varjyam, Amrit Kalam and Panchaka in the panchang; the year lord and Tajika aspects; Chara sub-periods.
+**What a deep reader will still miss** is listed for him, in the order I would add it, on [his sheet](JYOTISHI.md#7-what-it-does-not-do-yet).
 
 **The rule for adding:** a method goes in when he uses it in a reading, or a paying customer asks. Tables nobody reads are not depth.

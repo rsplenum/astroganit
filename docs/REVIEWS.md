@@ -13,7 +13,7 @@ You asked for the work to be judged for good, bad and ugly, fixed, and judged ag
 ### Bad: fixed
 | Found | Now |
 |---|---|
-| The money plan leaned on prices only famous teachers get | $59, $99 and $149 are tested; the model shows a case where nobody buys, and what is lost: ₹2.5 lakh if stopped at day 90 |
+| The money plan leaned on prices only famous teachers get | $59, $99 and $149 are tested; the model shows a case where nobody buys, and what is lost if you stop |
 | It built for months before anyone paid | Ten readings are sold by hand first, before new code |
 | Advertisements were compared unfairly | Same visitors, both ways, in one table |
 | 80 readings a month | 40, with preparation and a written summary counted |

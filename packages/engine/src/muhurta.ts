@@ -21,7 +21,7 @@ export const PURPOSES: Purpose[] = [
   { id: "study", name: "Begin learning", stars: [0, 4, 5, 6, 7, 8, 10, 12, 13, 14, 16, 18, 19, 21, 22, 23, 24, 26], days: [0, 3, 4, 5], tithis: T },
   { id: "name", name: "Name a child", stars: [0, 3, 4, 6, 7, 11, 12, 13, 14, 16, 20, 21, 22, 23, 25, 26], days: [1, 3, 4, 5], tithis: T },
 ];
-export interface GoodDay { date: { year: number; month: number; day: number }; weekday: number; best: Span[]; minutes: number; why: string[]; against: string[]; personal: "supports" | "neutral" | "against" | null; panchang: Panchang }
+export interface GoodDay { date: { year: number; month: number; day: number }; weekday: number; best: Span[]; minutes: number; why: string[]; against: string[]; caution: string | null; personal: "supports" | "neutral" | "against" | null; panchang: Panchang }
 /** Birth star and sign of the person, when known. */
 export interface Person { nak: number; sign: number }
 
@@ -73,7 +73,9 @@ export async function goodDays(eph: Ephemeris, purpose: Purpose, from: { year: n
       personal = badTara || badMoon ? "against" : tara === 0 ? "neutral" : "supports";
       (personal === "against" ? against : why).push(`From your birth star the day's star means ${TARA[tara]}, and the Moon is ${house === 1 ? "in your own sign" : `${house}${house === 2 ? "nd" : house === 3 ? "rd" : "th"} from your Moon`}`);
     }
-    out.push({ date, weekday: p.weekday, best: against.length ? [] : best, minutes: against.length ? 0 : best.reduce((a, s) => a + (s.end - s.start) / 60_000, 0), why, against, personal, panchang: p });
+    // Kharmas bars weddings and moves above. For other beginnings customs differ, so it is said and left to the family.
+    const sun = signOf(grahaLon(eph, "Su", jdFromMs(p.sunrise))), caution = ["begin", "buy", "name"].includes(purpose.id) && [8, 11].includes(sun) ? `It falls in Kharmas, when many families in the north wait for the Sun to change sign in mid-${sun === 8 ? "January" : "April"}.` : null;
+    out.push({ caution, date, weekday: p.weekday, best: against.length ? [] : best, minutes: against.length ? 0 : best.reduce((a, s) => a + (s.end - s.start) / 60_000, 0), why, against, personal, panchang: p });
   }
   return out;
 }

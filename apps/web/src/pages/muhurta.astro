@@ -21,10 +21,11 @@ const purposes = [["begin", "Start work or open a business"], ["marriage", "Marr
   const $ = (id: string) => document.getElementById(id)!, out = $("days"), purpose = $("purpose") as HTMLSelectElement, date = $("m-date") as HTMLInputElement, star = $("m-star") as HTMLSelectElement, SPAN = 120;
   let place: Place = { place: "Ujjain, Madhya Pradesh, India", lat: 23.182, lon: 75.777, zone: "Asia/Kolkata" }, sign: number | null = null, own = -1, turn = 0;
   try { place = JSON.parse(localStorage.getItem("ag.town") ?? "null") ?? place; } catch {}
-  const town = wirePlace("m", (p) => { place = p; try { localStorage.setItem("ag.town", JSON.stringify(p)); } catch {} void draw(); }, () => place);
+  let picked = false; const today = () => { if (!picked) date.value = new Intl.DateTimeFormat("en-CA", { timeZone: place.zone }).format(Date.now()); };
+  const town = wirePlace("m", (p) => { place = p; today(); try { localStorage.setItem("ag.town", JSON.stringify(p)); } catch {} void draw(); }, () => place);
   town.fill(place);
   star.append(...NAKSHATRAS.map((n, i) => new Option(n.en, String(i))));
-  date.value = new Intl.DateTimeFormat("en-CA", { timeZone: place.zone }).format(Date.now());
+  today(); date.addEventListener("change", () => { picked = true; });
   for (const x of [purpose, date, star]) x.addEventListener("change", () => void draw());
   $("ask").addEventListener("submit", (e) => e.preventDefault());
   // Hours that touch are shown as one, though the star or tithi changes inside them.
@@ -45,10 +46,10 @@ const purposes = [["begin", "Start work or open a business"], ["marriage", "Marr
     const count = new Map<string, number>();
     for (const d of all) if (!d.best.length) for (const a of d.against) { const k = /not chosen/.test(a) ? "a weekday not chosen for this" : /its stars/.test(a) ? "another star" : /its tithis/.test(a) ? "another tithi" : /birth star/.test(a) ? "against your birth star or Moon" : /taken up/.test(a) ? "Bhadra, a hard yoga or Rahu Kalam over the good hours" : a.replace(/^It is |^It falls in |^The /, "").replace(/, when these are not held$/, ""); count.set(k, (count.get(k) ?? 0) + 1); }
     const first = good[0], wedding = purpose.value === "marriage";
-    out.innerHTML = `${first ? `<div class="slab p-6 sm:p-8" data-testid="first"><p>The next good day in ${town.input.value.split(",")[0].replace(/[<>&]/g, "")}</p><h2 class="text-3xl!">${name(first, true)}</h2><p class="mt-2 text-xl tabular-nums">${list(first, rng)}</p><p class="mt-3">${first.why.join(". ")}.</p></div>`
+    out.innerHTML = `${first ? `<div class="slab p-6 sm:p-8" data-testid="first"><p>The next good day in ${town.input.value.split(",")[0].replace(/[<>&]/g, "")}</p><h2 class="text-3xl!">${name(first, true)}</h2><p class="mt-2 text-xl tabular-nums">${list(first, rng)}</p><p class="mt-3">${first.why.join(". ")}.</p>${first.caution ? `<p class="mt-3 font-semibold">${first.caution}</p>` : ""}</div>`
       : `<div class="slab p-6 sm:p-8" data-testid="first"><h2 class="text-3xl!">No good day in the next ${SPAN} days</h2><p class="mt-2">${wedding || purpose.value === "home" ? "There are seasons in which these are not held. Look from a later date." : "Try leaving the birth star out, or look from a later date."}</p></div>`}
       ${wedding ? `<p class="mt-4 max-w-3xl">These are the hours in daylight when star, tithi and weekday agree. A wedding also needs the right sign rising for the two of you. Take a date from here to an astrologer before you book the hall.</p>` : ""}
-      ${good.length > 1 ? `<h2 class="mt-10 text-2xl!">${good.length - 1} more in ${SPAN} days</h2><div class="mt-3">${good.slice(1).map((d) => `<details class="row"><summary><h3>${name(d)}</h3><p class="col-span-2 tabular-nums">${list(d, rng)}</p></summary><ul class="why grid gap-1">${d.why.map((x) => `<li>${x}</li>`).join("")}</ul></details>`).join("")}</div>` : ""}
+      ${good.length > 1 ? `<h2 class="mt-10 text-2xl!">${good.length - 1} more in ${SPAN} days</h2><div class="mt-3">${good.slice(1).map((d) => `<details class="row"><summary><h3>${name(d)}</h3><p class="col-span-2 tabular-nums">${list(d, rng)}</p></summary><ul class="why grid gap-1">${[...d.why, ...(d.caution ? [d.caution] : [])].map((x) => `<li>${x}</li>`).join("")}</ul></details>`).join("")}</div>` : ""}
       <details class="mt-8 max-w-3xl"><summary class="font-semibold py-2 cursor-pointer w-fit">Why not the other ${all.length - good.length} days?</summary><p>A day may fail for more than one reason.</p><ul class="mt-2">${[...count].sort((a, b) => b[1] - a[1]).map(([k, v]) => `<li>${v} days: ${k}</li>`).join("")}</ul></details>
       <p class="mt-8 text-soft max-w-3xl">Printed calendars differ, because schools keep different lists of stars and some allow the night or more weekdays. These lists follow Muhurta Chintamani as commonly printed and wait for our Jyotishi's review. A good day is a custom, not a promise.</p>`;
   }

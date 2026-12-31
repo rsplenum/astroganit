@@ -38,8 +38,8 @@ const fits = async (page, name) => ok(`${name}: scrolls sideways at ${page.viewp
 const shot = async (page, name) => { if (shots) await page.screenshot({ path: `${shots}/${name}.png`, fullPage: true }); };
 async function birth(page, id, b) {
   await page.fill(`#${id}-day`, b.d); await page.selectOption(`#${id}-month`, b.m); await page.fill(`#${id}-year`, b.y);
-  if (b.t) await page.fill(`#${id}-time`, b.t); else await page.check(`#${id}-unknown`);
-  await page.locator(`#${id}-place`).pressSequentially(b.p); await page.locator(`#${id}-list [role=option]`).first().waitFor(); await page.keyboard.press("ArrowDown"); await page.keyboard.press("Enter");
+  if (b.t) { await page.uncheck(`#${id}-unknown`); await page.fill(`#${id}-time`, b.t); } else await page.check(`#${id}-unknown`);
+  await page.fill(`#${id}-place`, ""); await page.locator(`#${id}-place`).pressSequentially(b.p); await page.locator(`#${id}-list [role=option]`).first().waitFor(); await page.keyboard.press("ArrowDown"); await page.keyboard.press("Enter");
   await page.waitForFunction((i) => document.getElementById(i).value.includes(","), `${id}-place`);
 }
 const A = { d: "15", m: "8", y: "1985", t: "06:45", p: "varanasi" }, B = { d: "2", m: "11", y: "1988", t: "21:10", p: "new york" };
@@ -76,7 +76,7 @@ await Promise.all([
   person("unknown-time", desk, async (page) => {
     await page.goto(base + "/kundli"); await birth(page, "me", { ...A, t: "" }); await page.click("form button[type=submit]"); await page.waitForSelector("#out h1");
     const text = await page.innerText("#out"); ok("no-time reading: does not say so", /No birth time/.test(text)); ok("no-time reading: names a rising sign", !/is rising|\w rising \(|Ascendant\b.*\d°/i.test(text)); ok("no-time reading: gives period dates", (await page.locator("#time").count()) === 0 && !/You are in the \w+ period/.test(text)); ok("no-time reading: stray value", !/undefined|NaN|\[object/.test(text)); await shot(page, "unknown-desk");
-    const other = page.locator('a.btn-quiet[href*="m="]').first(), was = await page.innerText("#out h1 + p"); await other.click(); await page.waitForFunction((x) => document.querySelector("#out h1 + p")?.innerText !== x || document.querySelector("#out h1")?.innerText, was); ok("the other part of the day reads the same", was !== (await page.innerText("#out h1 + p")));
+    const other = page.locator('a.btn-quiet[href*="m="]').first(), was = await page.innerText("#out h1"); await other.click(); await page.waitForFunction(() => /m=/.test(location.hash)); await page.waitForFunction((x) => document.querySelector("#out h1") && document.querySelector("#out h1").innerText !== x, was, { timeout: 5000 }).catch(() => ok("the other part of the day reads the same", false));
   }),
   person("links-opened", phone, async (page) => {
     const good = "#d=1985-08-15&t=06:45&p=Varanasi, India&la=25.32&lo=83.01&z=Asia/Kolkata", form = async () => { await page.waitForSelector("#ask:not([hidden])"); return page.innerText("#me-error"); };
@@ -97,12 +97,18 @@ await Promise.all([
   person("match", phone, async (page) => {
     await page.goto(base + "/match"); await birth(page, "a", A); await birth(page, "b", B); await page.click("#pair button.btn"); await page.waitForSelector("[data-testid=total]"); await fits(page, "match"); await shot(page, "match-phone");
     const got = await page.locator("#result h3 + p").allInnerTexts(), sum = got.map((x) => parseFloat(x)).reduce((x, y) => x + y, 0); ok("match: eight tests", got.length === 8); ok("match: total is not the sum", sum === parseFloat(await page.innerText("[data-testid=total]"))); await page.reload(); await page.waitForSelector("[data-testid=total]"); ok("match: lost on reload", sum === parseFloat(await page.innerText("[data-testid=total]")));
+    await birth(page, "a", { d: "8", m: "1", y: "1990", t: "04:20", p: "lucknow" }); await birth(page, "b", { d: "3", m: "5", y: "1992", t: "", p: "varanasi" }); await page.click("#pair button.btn"); await page.waitForFunction(() => / to /.test(document.querySelector("[data-testid=total]")?.innerText ?? "")); const said = await page.innerText("#result"); ok("match: a missing hour that decides the result is not said first", /It depends on the missing birth hour/.test(said) && !/It passes/.test(said)); ok("match: Mars settled without a birth time", /Do not settle this question/.test(said)); await shot(page, "match-unknown"); await fits(page, "match unknown");
   }),
   person("panchang", phone, async (page) => {
     await page.goto(base + "/panchang"); await page.waitForSelector("#day h2"); await fits(page, "panchang"); await shot(page, "panchang-phone");
     await page.fill("#p-date", "2026-11-08"); await page.waitForFunction(() => /Amavasya/.test(document.getElementById("day").innerText));
     ok("panchang: 16 choghadiya and 24 hora", (await page.locator("#day li").count()) >= 40);
     await page.fill("#p-place", ""); await page.locator("#p-place").pressSequentially("toronto"); await page.locator("#p-list [role=option]").first().click(); await page.waitForFunction(() => /Toronto/.test(document.getElementById("p-place").value));
+  }),
+  person("today", { ...desk, timezoneId: "America/Toronto" }, async (page) => {
+    // Five in the evening in Toronto, when it is already tomorrow in India.
+    await page.clock.setFixedTime(new Date("2026-12-31T22:02:00Z")); for (const [path, id] of [["/panchang", "p"], ["/muhurta", "m"]]) { await page.goto(base + path); await page.fill(`#${id}-place`, ""); await page.locator(`#${id}-place`).pressSequentially("toronto"); await page.locator(`#${id}-list [role=option]`).first().click(); await page.waitForFunction((i) => document.getElementById(i).value.includes(","), `${id}-place`); ok(`${path}: shows ${await page.inputValue(`#${id}-date`)} as today in Toronto`, (await page.inputValue(`#${id}-date`)) === "2026-12-31"); }
+    await page.goto(base + "/panchang"); await page.waitForFunction(() => /Today, Thursday/.test(document.getElementById("day").innerText));
   }),
   person("muhurta", phone, async (page) => {
     await page.goto(base + "/muhurta"); await page.waitForSelector("[data-testid=first] h2"); await fits(page, "muhurta"); ok("muhurta: more than purpose and town asked", (await page.locator("#ask input, #ask select").count()) === 2);
