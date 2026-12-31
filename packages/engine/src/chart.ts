@@ -6,8 +6,10 @@ import { jdFromMs, ttFromUt } from "./time.ts";
 import { dignity, GRAHAS, houseFrom, LORDS, NATURAL_BENEFICS, SEVEN, degIn, nakOf, signOf, type Dignity, type Graha } from "./zodiac.ts";
 import { vargaSign } from "./vargas.ts";
 
-export interface Settings { ayanamsa: Ayanamsa; node: "mean" | "true"; yearDays: number; sunrise: "limb" | "centre" }
-export const DEFAULTS: Settings = { ayanamsa: "lahiri", node: "mean", yearDays: 365.25, sunrise: "limb" };
+export interface Settings { ayanamsa: Ayanamsa; node: "mean" | "true"; yearDays: number; sunrise: "limb" | "centre";
+  /** "moon" reads houses from the Moon: the customary chart when the birth time is not known. */
+  lagna: "ascendant" | "moon" }
+export const DEFAULTS: Settings = { ayanamsa: "lahiri", node: "mean", yearDays: 365.25, sunrise: "limb", lagna: "ascendant" };
 
 export interface Placement {
   id: Graha; lon: number; lat: number; speed: number; declination: number;
@@ -40,7 +42,8 @@ export function grahaLon(eph: Ephemeris, g: Graha, jdUT: number, s: Settings = D
 export function makeChart(eph: Ephemeris, ms: number, lat: number, lon: number, settings: Partial<Settings> = {}): Chart {
   const s = { ...DEFAULTS, ...settings }, jdUT = jdFromMs(ms), jdTT = ttFromUt(jdUT), ay = ayanamsa(s.ayanamsa, jdTT);
   const a = angles(jdUT, lat, lon), side = (x: number) => norm360(x - a.dpsi - ay);
-  const asc = side(a.asc), mc = side(a.mc), ascSign = signOf(asc), middles = sripatiMiddles(asc, mc);
+  const byMoon = s.lagna === "moon", moonLon = norm360(eph.at("moon", jdTT).lon - ay);
+  const asc = byMoon ? moonLon : side(a.asc), mc = byMoon ? norm360(asc + 270) : side(a.mc), ascSign = signOf(asc), middles = sripatiMiddles(asc, mc);
   const raw = {} as Record<Graha, { lon: number; lat: number; speed: number; tropical: number }>;
   for (const g of SEVEN) {
     const x = eph.at(BODY[g as keyof typeof BODY], jdTT);
@@ -63,7 +66,7 @@ export function makeChart(eph: Ephemeris, ms: number, lat: number, lon: number, 
       bhava: middles.reduce((best, m, i) => (sep(m, r.lon) < sep(middles[best], r.lon) ? i : best), 0) + 1,
     };
   }
-  const cusps = placidus(a, lat);
+  const cusps = byMoon ? null : placidus(a, lat);
   const outer = (["uranus", "neptune", "pluto"] as const).map((b) => {
     const x = eph.at(b, jdTT);
     return { name: (b[0].toUpperCase() + b.slice(1)) as "Uranus", lon: norm360(x.lon - ay), retro: x.speed < 0 };

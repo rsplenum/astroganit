@@ -1,0 +1,7 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "astroganit",
+  "compatibility_date": "2026-12-01",
+  // Static files only: Cloudflare serves these free and without limit, and no Worker code runs.
+  "assets": { "directory": "./dist", "not_found_handling": "404-page" }
+}

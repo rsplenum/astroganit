@@ -36,7 +36,7 @@ const AREAS: { id: string; title: string; houses: number[]; karaka: Graha[]; var
   { id: "health", title: "Vitality and habits", houses: [1], karaka: ["Su", "Mo"], varga: 1, good: "Good natural energy. Protect it with ordinary habits.", mid: "Energy is fair and follows your routine closely.", low: "Energy dips when routine slips. Sleep, food and movement matter more for you than for most." },
   { id: "fortune", title: "Fortune, faith and teachers", houses: [9], karaka: ["Ju"], varga: 9, good: "Help arrives at the right time, often through teachers or elders.", mid: "Fortune follows effort. Good teachers are worth seeking out.", low: "You make your own luck. Belief is something you test and earn." },
 ];
-const DWORD: Record<string, string> = { exalted: "exalted", moolatrikona: "in its best sign", own: "in its own sign", "great-friend": "with a close friend", friend: "with a friend", neutral: "on neutral ground", enemy: "with an enemy", "great-enemy": "with a strong enemy", debilitated: "debilitated" };
+const DWORD: Record<string, string> = { exalted: "in its strongest sign (exalted)", moolatrikona: "in its best sign", own: "in its own sign", "great-friend": "with a close friend", friend: "with a friend", neutral: "on neutral ground", enemy: "with an enemy", "great-enemy": "with a strong enemy", debilitated: "in its weakest sign (debilitated)" };
 
 function area(c: Chart, a: (typeof AREAS)[number], av: Ashtakavarga, periods: Period[], from: number): Area {
   const ev: Evidence[] = [], add = (weight: number, text: string) => ev.push({ weight, text });
@@ -72,7 +72,7 @@ function area(c: Chart, a: (typeof AREAS)[number], av: Ashtakavarga, periods: Pe
     const l = lordOf(c, a.houses[0]), s = vargaSign(a.varga, c.p[l].lon);
     const signs = Object.fromEntries(GRAHAS.map((g) => [g, vargaSign(a.varga, c.p[g].lon)])) as Record<Graha, number>, d = dignity(l, s, 15, signs);
     if (strongDignity(d)) add(1, `In the D${a.varga} chart ${n(l)} is ${DWORD[d]}`);
-    else if (d === "debilitated") add(-1, `In the D${a.varga} chart ${n(l)} is debilitated`);
+    else if (d === "debilitated") add(-1, `In the D${a.varga} chart ${n(l)} is ${DWORD[d]}`);
   }
   const score = ev.reduce((s, e) => s + e.weight, 0), per = score / Math.sqrt(a.houses.length);
   const verdict: Verdict = per >= 2.5 ? "flows" : per <= -1.5 ? "asks for care" : "steady";
@@ -92,7 +92,7 @@ function planetLine(c: Chart, p: Placement): Statement & { graha: Graha } {
   let text = IN_HOUSE[p.id][p.house - 1];
   const extra: string[] = [];
   if (strongDignity(p.dignity)) extra.push(`It is ${DWORD[p.dignity]}, so it delivers well.`);
-  if (p.dignity === "debilitated") extra.push("It is debilitated, so its gifts need practice and come later.");
+  if (p.dignity === "debilitated") extra.push("It is in its weakest sign (debilitated), so its gifts need practice and come later.");
   if (p.combust) extra.push("It is close to the Sun, so its voice is quieter than it should be.");
   if (p.retro && p.id !== "Ra" && p.id !== "Ke") extra.push("It was moving backward at birth, so this theme turns inward and is worked over more than once.");
   if (p.vargottama) extra.push("It holds the same sign in the navamsa, which steadies it.");
@@ -103,6 +103,7 @@ function planetLine(c: Chart, p: Placement): Statement & { graha: Graha } {
 /** Build the whole reading as seen at `at` (ms). */
 export function read(c: Chart, at: number): Reading {
   const av = ashtakavarga(c), periods = vimshottari(c), chain = running(periods, at, 3), l1 = lordOf(c, 1), p1 = c.p[l1], moon = c.p.Mo, nk = NAK_TEXT[moon.nak];
+  const known = c.settings.lagna === "ascendant";
   const nature: Statement[] = [
     { title: `${SIGNS[c.ascSign].en} rising`, text: ASC[c.ascSign], because: [`The ascendant is ${Math.floor(c.asc % 30)}° ${SIGNS[c.ascSign].en}`] },
     { title: `Moon in ${SIGNS[moon.sign].en}`, text: MOON[moon.sign], because: [`The Moon is ${Math.floor(moon.deg)}° ${SIGNS[moon.sign].en}, ${ord(moon.house)} house`] },
@@ -113,15 +114,16 @@ export function read(c: Chart, at: number): Reading {
     const g = c.p[p.lord], rules = housesRuled(c, p.lord), touch = [...new Set([g.house, ...rules])].map((h) => HOUSES[h - 1].area).join("; ");
     return i === 0 ? `You are in the ${n(p.lord)} period, ${DASHA[p.lord]}. In your chart it touches ${touch}.`
       : i === 1 && p.lord === chain[0].lord ? `This is ${n(p.lord)}'s own opening stretch, so the theme is at its plainest.`
-      : i === 1 ? `Within it runs ${n(p.lord)}, which colours these months with ${GRAHA_THEME[p.lord]} and touches ${touch}.` : `Right now the finer hand is ${n(p.lord)}: ${GRAHA_THEME[p.lord]}.`;
+      : i === 1 ? `Within it runs ${n(p.lord)}, which colours these months with ${GRAHA_THEME[p.lord]} and touches ${touch}.` : p.lord === chain[1].lord ? `${n(p.lord)} also holds the shortest period now, so its colours are at their brightest.` : `Right now the finer hand is ${n(p.lord)}: ${GRAHA_THEME[p.lord]}.`;
   });
   const maha = chain[0], next = maha ? periods[periods.indexOf(maha) + 1] ?? null : null;
   const areas = AREAS.map((a) => area(c, a, av, periods, at));
   const seen = new Set<Graha>(), practice = [...chain.slice(0, 2).map((p) => ({ graha: p.lord, why: `${n(p.lord)} runs the present period` })), ...GRAHAS.filter((g) => weakDignity(c.p[g].dignity)).map((g) => ({ graha: g, why: `${n(g)} is ${DWORD[c.p[g].dignity]} at birth` }))]
     .filter((x) => !seen.has(x.graha) && seen.add(x.graha)).slice(0, 3).map((x) => ({ ...x, text: PRACTICE[x.graha] }));
+  if (!known) nature.shift();
   const best = [...areas].sort((a, b) => b.score - a.score)[0];
   return {
-    headline: `${SIGNS[c.ascSign].en} rising, Moon in ${SIGNS[moon.sign].en}, born under ${NAKSHATRAS[moon.nak].en}. ${best.verdict === "flows" ? `${best.title} is where this chart shines.` : "A chart that rewards steady effort."}`,
+    headline: `${known ? `${SIGNS[c.ascSign].en} rising, ` : ""}Moon in ${SIGNS[moon.sign].en}, born under ${NAKSHATRAS[moon.nak].en}. ${best.verdict === "flows" ? `${best.title} is where this chart shines.` : "A chart that rewards steady effort."}`,
     nature, planets: GRAHAS.map((g) => planetLine(c, c.p[g])), areas, now: { chain, text, next }, yogas: yogas(c), doshas: doshas(c), practice, ashtakavarga: av,
   };
 }

@@ -1,0 +1,15 @@
+---
+import Base from "../layouts/Base.astro";
+import BirthForm from "../components/BirthForm.astro";
+---
+<Base title="Kundli: free Vedic birth chart with dashas, yogas and reading | AstroGanit" description="Cast a full Jyotish birth chart free: D1 to D60, Vimshottari dasha, yogas with how rare they are, doshas with what cancels them, ashtakavarga and shadbala.">
+  <section id="ask" class="wrap pt-10 max-w-xl!">
+    <h1 class="text-4xl! mb-6">Cast a birth chart</h1>
+    <BirthForm id="me" button="Read my chart" />
+  </section>
+  <div id="out" hidden aria-live="polite"></div>
+</Base>
+<script>
+  import { start } from "../lib/reading.ts";
+  start();
+</script>

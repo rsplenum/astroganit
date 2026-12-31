@@ -1,0 +1,93 @@
+@import "tailwindcss";
+@import "@fontsource/eczar/600.css";
+@import "@fontsource/eczar/700.css";
+@import "@fontsource/mukta/400.css";
+@import "@fontsource/mukta/600.css";
+
+/* Colours of the almanac shelf: haldi (turmeric), neel (indigo), kumkum (vermilion), chuna (lime wash), patta (leaf). */
+@theme {
+  --font-display: "Eczar", Georgia, serif;
+  --font-body: "Mukta", system-ui, sans-serif;
+  --color-haldi: #f5b90a;
+  --color-haldi-deep: #e3a600;
+  --color-neel: #1c1b5a;
+  --color-kumkum: #b81a36;
+  --color-patta: #14614a;
+  --color-ground: var(--ground);
+  --color-raise: var(--raise);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-good: var(--good);
+  --color-care: var(--care);
+  --color-mark: var(--mark);
+}
+:root { --ground: #f6f9f3; --raise: #ffffff; --ink: #1c1b5a; --soft: #56558a; --line: #c9cbe0; --edge: #1c1b5a; --good: #14614a; --care: #a3172f; --mark: #f5b90a; --btn: #1c1b5a; --btn-ink: #ffffff; --slab: #f5b90a; --slab-ink: #1c1b5a; color-scheme: light; }
+:root[data-theme="dark"] { --ground: #11123a; --raise: #1a1b4e; --ink: #f1f0e2; --soft: #b4b5da; --line: #3a3b7c; --edge: #8f91c4; --good: #7fd8b6; --care: #ff9dab; --mark: #f5b90a; --btn: #f5b90a; --btn-ink: #1c1b5a; --slab: #1a1b4e; --slab-ink: #f7d469; color-scheme: dark; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --ground: #11123a; --raise: #1a1b4e; --ink: #f1f0e2; --soft: #b4b5da; --line: #3a3b7c; --edge: #8f91c4; --good: #7fd8b6; --care: #ff9dab; --btn: #f5b90a; --btn-ink: #1c1b5a; --slab: #1a1b4e; --slab-ink: #f7d469; color-scheme: dark; }
+}
+@layer base {
+  html { font-family: var(--font-body); background: var(--ground); color: var(--ink); font-size: 1.0625rem; line-height: 1.55; -webkit-text-size-adjust: 100%; scroll-padding-top: 4rem; }
+  body { min-height: 100dvh; display: flex; flex-direction: column; }
+  main { flex: 1; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.12; text-wrap: balance; letter-spacing: -0.01em; }
+  h1 { font-size: clamp(2.4rem, 7.5vw, 4.4rem); }
+  h2 { font-size: clamp(1.6rem, 4.4vw, 2.3rem); }
+  h3 { font-size: 1.25rem; font-weight: 600; }
+  p { max-width: 68ch; }
+  a { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
+  :focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); }
+  input, select { font: inherit; font-size: 1.0625rem; }
+  table { font-variant-numeric: tabular-nums; }
+  summary { cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+}
+@layer components {
+  .wrap { width: min(100% - 2.5rem, 72rem); margin-inline: auto; }
+  .slab { background: var(--slab); color: var(--slab-ink); }
+  .field { display: block; width: 100%; min-height: 3rem; padding: 0.55rem 0.8rem; background: var(--raise); color: var(--ink); border: 2px solid var(--edge); border-radius: 0; }
+  .label { display: block; font-weight: 600; margin-bottom: 0.3rem; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 3.1rem; padding: 0.55rem 1.4rem; background: var(--btn); color: var(--btn-ink); font-weight: 600; border: 2px solid var(--btn); cursor: pointer; text-decoration: none; }
+  .btn:hover { text-decoration: underline; }
+  .btn-quiet { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.35rem 0.9rem; border: 2px solid var(--ink); background: transparent; color: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+  .btn-quiet[aria-pressed="true"] { background: var(--ink); color: var(--ground); }
+  .row { border-top: 1.5px solid var(--line); }
+  .row > summary { display: grid; grid-template-columns: 1fr auto; gap: 0.25rem 1rem; align-items: baseline; padding: 0.85rem 0; }
+  .row > summary:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+  .row > summary::after { content: "Why"; font-weight: 600; font-size: 0.95rem; text-decoration: underline; text-underline-offset: 0.2em; grid-column: 2; grid-row: 1; }
+  .row[open] > summary::after { content: "Close"; }
+  .why { padding: 0 0 1.1rem; }
+  .why li { padding-left: 1.4rem; text-indent: -1.4rem; }
+  .why li::before { content: ""; display: inline-block; width: 0.55rem; height: 0.55rem; margin-right: 0.85rem; background: var(--soft); transform: rotate(45deg); }
+  .why li.up::before { background: var(--good); }
+  .why li.down::before { background: none; box-shadow: inset 0 0 0 2px var(--care); }
+  .kundli { width: 100%; height: auto; display: block; }
+  .kundli .frame { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linejoin: miter; }
+  .kundli .cell { fill: transparent; cursor: pointer; }
+  .kundli .cell:hover { fill: color-mix(in srgb, var(--mark) 25%, transparent); }
+  .kundli .cell[aria-pressed="true"] { fill: var(--mark); fill-opacity: 0.55; }
+  .kundli .cell:focus-visible { outline: none; stroke: var(--care); stroke-width: 5; }
+  .kundli text { font-family: var(--font-body); fill: currentColor; text-anchor: middle; pointer-events: none; }
+  .kundli .sign { font-size: 13px; opacity: 0.75; }
+  .kundli .graha { font-weight: 600; }
+  .kundli .asc { font-size: 13px; font-weight: 600; }
+  .list { position: absolute; z-index: 20; inset-inline: 0; top: 100%; background: var(--raise); color: var(--ink); border: 2px solid var(--ink); border-top: 0; max-height: 17rem; overflow: auto; }
+  .list [role="option"] { padding: 0.6rem 0.8rem; cursor: pointer; line-height: 1.3; }
+  .list [aria-selected="true"], .list [role="option"]:hover { background: var(--color-haldi); color: var(--color-neel); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .draw .frame { stroke-dasharray: 1700; stroke-dashoffset: 1700; animation: draw 1.6s cubic-bezier(0.6, 0, 0.2, 1) forwards; }
+  .draw text { opacity: 0; animation: show 0.5s 1.2s forwards; }
+  .draw .sign { --to: 0.75; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes show { to { opacity: var(--to, 1); } }
+}
+@media print {
+  :root, :root[data-theme="dark"] { --ground: #fff; --raise: #fff; --ink: #1c1b5a; --soft: #444; --line: #bbb; --good: #14614a; --care: #a3172f; --slab: #fff; --slab-ink: #1c1b5a; }
+  header, footer, .no-print { display: none !important; }
+  .row > summary::after { content: none; }
+  .row::details-content { content-visibility: visible; display: block; }
+  section, .row { break-inside: avoid; }
+  html { font-size: 11pt; }
+}

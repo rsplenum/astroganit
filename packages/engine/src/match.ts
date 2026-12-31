@@ -52,7 +52,7 @@ export function match(groom: Chart, bride: Chart): Match {
   const a = groom.p.Mo, b = bride.p.Mo, la = LORDS[a.sign], lb = LORDS[b.sign], kootas: Koota[] = [], flags: string[] = [];
   const add = (name: string, about: string, max: number, got: number, why: string, relief?: string) => kootas.push({ name, about, max, got, why, relief });
   const va = VARNA[element(a.sign)], vb = VARNA[element(b.sign)];
-  add("Varna", "outlook and temperament at work", 1, va >= vb ? 1 : 0, `${VARNAS[va]} and ${VARNAS[vb]}`);
+  add("Varna", "outlook and temperament at work", 1, va >= vb ? 1 : 0, `${VARNAS[va]} and ${VARNAS[vb]}, old names for temperaments given by the Moon's sign, not for a family's caste`);
   const wa = vashyaOf(a.sign, a.deg), wb = vashyaOf(b.sign, b.deg);
   add("Vashya", "mutual pull", 2, VASHYA[wa][wb], `${VASHYAS[wa]} and ${VASHYAS[wb]}`);
   const t1 = mod(a.nak - b.nak, 27) % 9 + 1, t2 = mod(b.nak - a.nak, 27) % 9 + 1, ok = (t: number) => ![3, 5, 7].includes(t);
