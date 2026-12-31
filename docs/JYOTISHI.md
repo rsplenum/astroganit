@@ -31,13 +31,24 @@ Good schools differ on each. The program needs one answer. The first is what it 
 | Gulika at night | Counted from the lord of the fifth weekday | Other starting points | |
 | Vimsopaka | Full marks only in its own sign | Full marks in exaltation too | |
 | Good days | The stars, tithis and weekdays of Muhurta Chintamani as commonly printed; daylight only | More weekdays; night hours; regional lists | |
+| Shakata | The Moon 6th, 8th or 12th from Jupiter, unless the Moon is in an angle | Counted the other way round; other cancellations | |
+| Two planets exchanging signs | Praised only when no hard house (6, 8, 12) is involved | Any exchange is good | |
+| A cancelled debility | Softens the weakness in the reading, and is graded by the planet that lifts it | Turned into a raja yoga outright | |
+| Best and worst planets for each ascendant | The common table drawn from Parashara; used when a planet sits in a house | Other tables, mainly for Moon and Mercury | |
+| Gandanta | Within 3°20' of the joint | 48 minutes of arc; 1° | |
+| Mercury with the Sun | Gentle unless with a hard planet; the Sun counts as one | The Sun is not counted | |
+| Jaimini significators | Seven planets | Eight, with Rahu | |
+| Season and half-year (ritu, ayana) | From the tropical Sun | From the sidereal Sun | |
+| Mars dosha in Leo and Aquarius | Counted, as in any sign | Not counted there | |
+| Vikram year begins | In spring (Chaitra), as in the north | After Diwali, as in Gujarat | |
+| Travel days | Star, tithi and weekday; the barred direction of the day (Disha Shool) is not counted | Counted | |
 | Shashtihayani dasha | Left out: our books differ on how the first period is measured | | |
 
 ## 3. How it weighs a part of life
 
-For marriage it looks at the 7th house, its lord, the planets in it, Jupiter's and Saturn's glance, ashtakavarga points, Venus, and the D9. Each is a point or two for or against. The sum decides between **flows**, **steady** and **asks for care**.
+For marriage it looks at the 7th house, its lord, the planets in it and what they are for this ascendant, Jupiter's and Saturn's glance, ashtakavarga points, and Venus. From the D9 it reads one thing only: the sign the 7th lord falls in. Each is a point or two for or against.
 
-Across 4,000 random births this gives “steady” 64 times in 100, “flows” 19 and “asks for care” 17.
+The sum is then compared with 20,000 random births. The top fifth or so is called **flows**, the lowest seventh **asks for care**, and the rest **steady**. For marriage that comes to 19, 17 and 64 in 100. Across all eight parts of life it is 21, 15 and 63.
 
 - Which of these do you weigh most? What does it miss?
 - When two signs disagree, which wins?
@@ -47,7 +58,7 @@ That last answer matters most. It is what thirty years taught you and no book ha
 
 ## 4. The timing
 
-It names a period as touching marriage when both the great lord and the sub lord are tied to the 7th house. Is that enough? What must Jupiter or Saturn be doing in the sky before you would say it aloud?
+It names a period as touching marriage when both the great lord and the sub lord are tied to the 7th house. Venus always counts as tied to it. Inside those stretches it marks the months when Jupiter and Saturn in the sky both touch the 7th house. Is that enough? What must Jupiter or Saturn be doing in the sky before you would say it aloud?
 
 ## 5. What it will never say
 

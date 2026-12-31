@@ -109,6 +109,11 @@ export function shadbala(c: Chart, day: DayFacts): Record<string, Shadbala> {
     const naisargika = NAISARGIKA[g], total = sthana + dig + kala + cheshta + naisargika + drik;
     out[g] = { sthana, dig, kala, cheshta, naisargika, drik, total, rupas: total / 60, required: REQUIRED[g] / 60, ratio: total / REQUIRED[g], parts };
   }
+  // Yuddha bala: in a planetary war the gap between the two strengths so far passes from the loser to the winner.
+  for (const { winner, loser } of wars(c)) {
+    const so = (x: Shadbala) => x.sthana + x.dig + x.kala, gap = Math.abs(so(out[winner]) - so(out[loser]));
+    for (const [g, d] of [[winner, gap], [loser, -gap]] as const) { const x = out[g]; x.parts.war = d; x.kala += d; x.total += d; x.rupas = x.total / 60; x.ratio = x.total / (x.required * 60); }
+  }
   return out;
 }
 /** Two of the five true planets within one degree: a planetary war. The one further north wins. */

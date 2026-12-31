@@ -1,6 +1,6 @@
 # How to build it
 
-31 December 2026. Third draft. The reasons are in the [feasibility report](FEASIBILITY.md).
+31 December 2026. Fourth draft. The reasons are in the [feasibility report](FEASIBILITY.md).
 
 ## The idea in one paragraph
 
@@ -108,14 +108,17 @@ Measured against Jagannatha Hora 8, the free program astrologers treat as the de
 |---|---|---|---|
 | Divisional charts | 23: Parashara's 16 and 7 more | 23, with variants, and custom ones | Variants he uses |
 | Period systems | Vimshottari to 5 levels, Yogini, Ashtottari, Chara, and 7 conditional ones with a test for whether each applies | Dozens | Narayana, Kalachakra, others he uses |
-| Yogas | 62, each with its source and how rare it is | 184 | The ones he uses, not all |
+| Yogas | 64, each with its source and how rare it is | 184 | The ones he uses, not all |
 | Strength | Shadbala, ashtakavarga with reductions, vimsopaka, three kinds of avastha | Also Tajika balas | As he asks |
 | Special points | Arudhas, karakas, KP cusps and sub lords, 6 special ascendants, Gulika, Mandi, 5 shadow points, 22 sahams | Also sphutas and 36 sahams | As he asks |
-| Year chart | Muntha; year lord candidates left to him | Full Tajika | Year lord, Tajika yogas |
+| Timing | Dasha and sub-dasha tied to a house, then the months when Jupiter and Saturn both touch it | Tables to search by hand | Dasha read by house and strength |
+| Year chart | Muntha, and the year's small periods | Full Tajika | Year lord, Tajika yogas |
 | Panchang | Five limbs, month, good and bad hours, choghadiya, hora | Same and more | Festivals by city |
 | Muhurta | Seven purposes, with reasons, for any town | Search tools for experts | Ascendant for weddings |
 | Matching | 36 points with exceptions, Mars in both | Yes | South Indian ten-fold test |
 | Explains itself in plain words | Yes, with reasons | No | Deeper, from his rules |
 | Says how sure it is | Yes | No | Birth-time check with life events |
+
+**What a deep reader will still miss,** in the order I would add it, once he agrees: a full reading of the D9 rather than one sign of it; Jupiter as husband's significator in a woman's chart; Rajju and Vedha in matching; Dur Muhurta, Varjyam, Amrit Kalam and Panchaka in the panchang; the year lord and Tajika aspects; Chara sub-periods.
 
 **The rule for adding:** a method goes in when he uses it in a reading, or a paying customer asks. Tables nobody reads are not depth.

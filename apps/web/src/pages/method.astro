@@ -18,7 +18,7 @@ const checks = [
           ["The sky", "Planets are placed from NASA's own tables, the ones used to fly spacecraft, seen from the centre of the Earth."],
           ["The zodiac", "Jyotish measures from the fixed stars, so the ayanamsa is subtracted. We use Lahiri, India's official standard, unless you choose another."],
           ["The chart", "Houses are whole signs counted from the one rising. From these come the divisional charts, periods, strengths and yogas, each by its written rule."],
-          ["The reading", "For each part of life the engine weighs its house, that house's lord, its natural planet and its divisional chart. You see every item it weighed, for and against."]].map(([t, d], i) => (
+          ["The reading", "For each part of life the engine weighs its house, that house's lord, its natural planet and its divisional chart. You see every item it weighed, for and against. The total is then compared with 20,000 other births."]].map(([t, d], i) => (
           <li class="grid grid-cols-[2.2rem_1fr] gap-x-3"><span class="font-display text-2xl font-bold" aria-hidden="true">{i + 1}</span><div><h3>{t}</h3><p class="mt-1">{d}</p></div></li>))}
       </ol>
     </section>
@@ -33,6 +33,7 @@ const checks = [
           ["Sunrise", "The first edge of the Sun, with the air's bending allowed for."],
           ["Ashtakavarga of Moon and Venus", "Varahamihira's table. Parashara's printed editions differ in a few places."],
           ["Scorpio and Aquarius in the Jaimini system", "Each has two lords; we take the stronger. Schools weigh strength in different orders."],
+          ["No birth time", "Houses are counted from the Moon. The day is cut where the Moon changed star, one part is read, and you can choose the other. Dates of periods are left out."],
           ["Kaal Sarp", "Reported because people ask. It is not found in the oldest texts, and we say so."]].map(([t, d]) => <div><dt class="font-display text-xl font-semibold">{t}</dt><dd>{d}</dd></div>)}
       </dl>
     </section>
@@ -43,7 +44,7 @@ const checks = [
         <p>If a reading worries you, put it down. If you are in distress, talk to someone you trust or to a local helpline.</p>
       </div>
     </section>
-    <section><h2>Your birth details</h2><p class="mt-3">They stay in this browser, and in the address of your reading so that you can bookmark it. The part of the address after the # is not sent to our server by your browser. Anyone you send the link to can see those details. Clearing this site's data in your browser removes them.</p></section>
+    <section><h2>Your birth details</h2><p class="mt-3">They stay in this browser, and in the address of your reading so that you can bookmark it. The part of the address after the # is not sent to our server by your browser. Anyone you send the link to can see those details. “Forget these details” at the foot of a reading removes them from this browser; the address stays in your history until you clear that too.</p><p class="mt-3">Two things do reach our server, as they would for any file you open: the first two letters of the town you type, to fetch that part of the town list, and which ten-year block of the planet tables you need.</p></section>
     <section><h2>Credits</h2><p class="mt-3">Planet positions from the JPL DE440 ephemeris (NASA/JPL-Caltech). Star places from ESA's Hipparcos catalogue. Towns and time zones from GeoNames, CC BY 4.0. Swiss Ephemeris and PyJHora were used only to check our results; no part of either is in this site.</p></section>
   </article>
 </Base>

@@ -17,4 +17,7 @@ A dated log to search, not a law book. New evidence, or the owner, reopens any l
 | JYO-2 | 2026-12-31 | Every yoga shows how many births share it | Calling a yoga rare when 84 in 100 have it is not honest | Claude |
 | JYO-3 | 2026-12-31 | Never speaks of death, disease, certainty or curses | Law, kindness, and honesty about evidence | Claude |
 | JYO-4 | 2026-12-31 | With no birth time, houses are counted from the Moon and no ascendant is named | Customary, and does not invent a fact | Claude |
+| JYO-5 | 2026-12-31 | A part of life is judged against 20,000 other births, not on a fixed scale | On a fixed scale some houses came out poorly for almost everyone | Claude, until the Jyotishi decides |
+| JYO-6 | 2026-12-31 | With no birth time: one stretch of the day is read, the other is offered, and period dates are left out | The first version assumed noon, which gave the wrong star in 1 case in 4 | Claude |
+| SAFE-1 | 2026-12-31 | A link's place name is never shown; our own list names the spot | A link could otherwise put any message on our page | Claude |
 | AI-1 | 2026-12-31 | AI may explain engine facts, never work out or add one | Owner's rule that numbers come only from code | Owner's standing rule |

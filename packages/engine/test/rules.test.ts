@@ -74,3 +74,13 @@ test("the ripe time: Jupiter and Saturn both touch the house on every day offere
 test("the small periods of the year chart fill the whole year", async () => {
   const y = await E.yearChart(eph, await cast(1990, 1, 1, 6, 30), 24); expect(y.mudda.length).toBe(10); expect(y.mudda[9].end).toBe(y.end); expect(y.mudda[0].start).toBeLessThanOrEqual(y.start);
 });
+test("a planetary war moves strength from the loser to the winner, and nothing is made or lost", async () => {
+  let seen = 0;
+  for (let d = 0; d < 1500 && seen < 5; d += 3) {
+    const c = await cast(1990, 1, 1 + d, 9, 0), w = E.wars(c); if (w.length !== 1) continue; seen++;
+    const jd = Math.floor(c.jdUT - 0.5) + 0.5, day = { sunrise: jd + 0.04, sunset: jd + 0.5, nextSunrise: jd + 1.04, previousSunset: jd - 0.5, weekday: 1 }, s = E.shadbala(c, day);
+    expect(s[w[0].winner].parts.war).toBeGreaterThan(0); expect(s[w[0].winner].parts.war + s[w[0].loser].parts.war).toBeCloseTo(0, 9);
+    for (const g of E.SEVEN) expect(s[g].sthana + s[g].dig + s[g].kala + s[g].cheshta + s[g].naisargika + s[g].drik).toBeCloseTo(s[g].total, 6);
+  }
+  expect(seen).toBe(5);
+});
