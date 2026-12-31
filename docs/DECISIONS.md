@@ -1,0 +1,18 @@
+# Decisions
+
+A dated log to search, not a law book. New evidence, or the owner, reopens any line.
+
+| ID | Date | What | Why | Who |
+|---|---|---|---|---|
+| MONEY-1 | 2026-12-31 | Charge for readings and reports; no advertisements in the first year | One booking is worth more than ads shown to 1,000 visitors; ads next to a reading cost trust | Proposed, waits for the owner |
+| MONEY-2 | 2026-12-31 | No gemstones, rituals or remedies for sale | Source of most complaints and legal risk in the trade | Proposed, waits for the owner |
+| MONEY-3 | 2026-12-31 | Prices to test: $149 and ₹2,999 a reading, $19 and ₹499 a report | Inside the bands found; see the feasibility report | Proposed, waits for the owner |
+| TECH-1 | 2026-12-31 | Charts are worked out on the visitor's device | Private, instant, no cost per visitor | Claude |
+| TECH-2 | 2026-12-31 | Own planet tables from NASA DE440, not Swiss Ephemeris | No licence fee, no duty to open our code; agrees to 0.18 arcseconds | Claude |
+| TECH-3 | 2026-12-31 | Static Astro site on Cloudflare Workers, not Vercel | Static pages free without limit; Vercel's free plan bars commercial use | Claude |
+| TECH-4 | 2026-12-31 | Swiss Ephemeris and PyJHora are used only to check results | Both are AGPL; none of their code is read or shipped | Claude |
+| JYO-1 | 2026-12-31 | Lahiri, mean node, 365.25-day year, whole-sign houses by default | Commonest in India; each is a question for the Jyotishi | Claude, until he decides |
+| JYO-2 | 2026-12-31 | Every yoga shows how many births share it | Calling a yoga rare when 84 in 100 have it is not honest | Claude |
+| JYO-3 | 2026-12-31 | Never speaks of death, disease, certainty or curses | Law, kindness, and honesty about evidence | Claude |
+| JYO-4 | 2026-12-31 | With no birth time, houses are counted from the Moon and no ascendant is named | Customary, and does not invent a fact | Claude |
+| AI-1 | 2026-12-31 | AI may explain engine facts, never work out or add one | Owner's rule that numbers come only from code | Owner's standing rule |
