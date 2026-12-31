@@ -6,6 +6,7 @@ Short and current. History is in git; decisions are in [DECISIONS.md](DECISIONS.
 - The engine and the site work and pass `npm run verify`: chart and reading, matching, panchang, good days, method. Nothing is on a public address.
 - The report, the plan and the Jyotishi's sheet are written, and have been through two rounds of criticism.
 - The words of the reading are a draft until he signs them.
+- To let the owner try it on a phone: `node tools/preview.mjs FOLDER` packs a copy that opens inside a private artifact.
 
 ## Waiting on the owner
 - Accept or change MONEY-1, 2, 3, 4, 6 and 7 in [DECISIONS.md](DECISIONS.md).
@@ -25,6 +26,7 @@ Short and current. History is in git; decisions are in [DECISIONS.md](DECISIONS.
 - `packages/engine/src/rarity.json` goes stale when a yoga, a dosha or the weighing of a part of life changes: run `node tools/rarity.mjs`.
 - The money tables in the report are written by `node tools/money.mjs`; do not edit them by hand.
 - Section links on the reading page must not change the address: it holds the birth details. Anything in the address is untrusted.
+- Births before standard time (1906 in India) use the town's own time: pass the longitude to `resolveCivil`.
 - With no birth time nothing may rest on the ascendant or the Moon's exact degree. `timed(chart)` tells you; a test holds it.
 - The site may load only its own files (content policy in `astro.config.mjs`). Inline `style=` in generated HTML is refused.
 - The oracles in `tools/oracle` need a Python environment and are not part of `verify`; their results are saved as fixtures.
