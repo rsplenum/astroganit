@@ -1,0 +1,14 @@
+{
+  "name": "astroganit",
+  "private": true,
+  "type": "module",
+  "workspaces": ["packages/*", "apps/*"],
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "npm test -w @astroganit/engine",
+    "typecheck": "npm run typecheck -w @astroganit/engine",
+    "dev": "npm run dev -w @astroganit/web",
+    "build": "npm run build -w @astroganit/web",
+    "verify": "node tools/verify.mjs"
+  }
+}

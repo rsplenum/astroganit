@@ -1,0 +1,55 @@
+/** The sky now against the birth chart: Saturn's seven and a half years, sign changes, and house results from the Moon. */
+import { mod } from "./angle.ts";
+import { DEFAULTS, grahaLon, type Chart, type Settings } from "./chart.ts";
+import type { Ephemeris } from "./ephemeris.ts";
+import { ayanamsa, root } from "./sky.ts";
+import { jdFromMs, msFromJd, ttFromUt } from "./time.ts";
+import { ashtakavarga } from "./ashtakavarga.ts";
+import { GRAHAS, houseFrom, signOf, SEVEN, type Graha } from "./zodiac.ts";
+
+export interface Stay { sign: number; start: number; end: number }
+/** Every stay of Jupiter or Saturn in a sign between two instants, retrograde returns included. */
+export function stays(eph: Ephemeris, g: "Ju" | "Sa", fromMs: number, toMs: number, s: Settings = DEFAULTS): Stay[] {
+  const body = g === "Ju" ? "jupiter" : "saturn";
+  const lon = (jd: number) => { const tt = ttFromUt(jd); return mod(eph.slowLon(body, tt) - ayanamsa(s.ayanamsa, tt), 360); };
+  const out: Stay[] = [], a = jdFromMs(fromMs), b = jdFromMs(toMs);
+  let start = a, sign = signOf(lon(a));
+  for (let t = a; t < b; t += 4) {
+    const t2 = Math.min(b, t + 4), next = signOf(lon(t2));
+    if (next === sign) continue;
+    const edge = (mod(next - sign, 12) === 1 ? next : sign) * 30;
+    const at = root((x) => mod(lon(x) - edge + 180, 360) - 180, t, t2);
+    out.push({ sign, start: msFromJd(start), end: msFromJd(at) });
+    start = at; sign = next;
+  }
+  out.push({ sign, start: msFromJd(start), end: msFromJd(b) });
+  return out;
+}
+
+export interface SaturnPhase { kind: "sade-sati" | "dhaiya"; part: "rising" | "peak" | "setting" | "fourth" | "eighth"; sign: number; start: number; end: number }
+/** Sade sati (Saturn 12th, 1st, 2nd from the Moon) and the two dhaiyas (4th, 8th) over a span. */
+export function saturnPhases(eph: Ephemeris, moonSign: number, fromMs: number, toMs: number, s: Settings = DEFAULTS): SaturnPhase[] {
+  const part = { 12: "rising", 1: "peak", 2: "setting", 4: "fourth", 8: "eighth" } as Record<number, SaturnPhase["part"]>;
+  return stays(eph, "Sa", fromMs, toMs, s).flatMap((x) => {
+    const p = part[houseFrom(x.sign, moonSign)];
+    return p ? [{ kind: p === "fourth" || p === "eighth" ? ("dhaiya" as const) : ("sade-sati" as const), part: p, ...x }] : [];
+  });
+}
+
+/** Houses from the Moon where a passing planet is held to give good results, and the house that blocks each (vedha). */
+const GOCHAR: Record<Graha, Record<number, number>> = {
+  Su: { 3: 9, 6: 12, 10: 4, 11: 5 }, Mo: { 1: 5, 3: 9, 6: 12, 7: 2, 10: 4, 11: 8 }, Ma: { 3: 12, 6: 9, 11: 5 },
+  Me: { 2: 5, 4: 3, 6: 9, 8: 1, 10: 8, 11: 12 }, Ju: { 2: 12, 5: 4, 7: 3, 9: 10, 11: 8 },
+  Ve: { 1: 8, 2: 7, 3: 1, 4: 10, 5: 9, 8: 5, 9: 11, 11: 6, 12: 3 }, Sa: { 3: 12, 6: 9, 11: 5 }, Ra: { 3: 12, 6: 9, 11: 5 }, Ke: { 3: 12, 6: 9, 11: 5 },
+};
+export interface Transit { graha: Graha; lon: number; sign: number; fromMoon: number; fromAsc: number; good: boolean; blockedBy: Graha | null; points: number | null }
+/** Where each planet is now, judged from the birth Moon, with ashtakavarga points for the seven. */
+export function transits(eph: Ephemeris, c: Chart, atMs: number): Transit[] {
+  const jd = jdFromMs(atMs), av = ashtakavarga(c), now = Object.fromEntries(GRAHAS.map((g) => [g, grahaLon(eph, g, jd, c.settings)])) as Record<Graha, number>;
+  return GRAHAS.map((g) => {
+    const sign = signOf(now[g]), fromMoon = houseFrom(sign, c.signs.Mo), block = GOCHAR[g][fromMoon];
+    const exempt = (x: Graha) => (g === "Su" && x === "Sa") || (g === "Sa" && x === "Su") || (g === "Mo" && x === "Me") || (g === "Me" && x === "Mo");
+    const blockedBy = block ? GRAHAS.find((x) => x !== g && !exempt(x) && houseFrom(signOf(now[x]), c.signs.Mo) === block) ?? null : null;
+    return { graha: g, lon: now[g], sign, fromMoon, fromAsc: houseFrom(sign, c.ascSign), good: !!block && !blockedBy, blockedBy, points: SEVEN.includes(g) ? av.bav[g][sign] : null };
+  });
+}
