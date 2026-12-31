@@ -182,13 +182,11 @@ export const RULES: Rule[] = [
 const SANKHYA = ["gola", "yuga", "shula", "kedara", "pasha", "dama", "veena"], SHAPES = ["rajju", "musala", "nala", "kamala", "vapi", "shringataka", "yupa", "nauka", "ardhachandra", "chakra", "samudra"];
 /** All combinations present, strongest first. Without a birth time, only those that would hold whichever sign was rising. */
 export function yogas(c: Chart): Yoga[] {
-  const rank = { strong: 0, moderate: 1, light: 2 }, turns = timed(c) ? null : Array.from({ length: 12 }, (_, s) => turned(c, s));
-  const hits = RULES.flatMap((r) => {
-    if (!turns) { const hit = r.test(c); return hit ? [{ r, hit }] : []; }
-    const all = turns.map(r.test);
-    if (!all.every(Boolean) || ["mahabhagya", "vargottama"].includes(r.id)) return [];
-    return [{ r, hit: { ...all[0]!, because: all.map((h) => h!.because.filter((x) => !/ascendant|house \d+$/.test(x))).sort((a, b) => b.length - a.length)[0] } }];
-  });
+  if (!timed(c)) {
+    const turns = Array.from({ length: 12 }, (_, s) => yogas(turned(c, s))), plain = (y: Yoga) => y.because.filter((x) => !/ascendant|house \d+$/.test(x));
+    return turns[0].flatMap((y) => { const all = turns.map((t) => t.find((x) => x.id === y.id)); return all.every(Boolean) ? [{ ...y, because: all.map((x) => plain(x!)).sort((a, b) => b.length - a.length)[0] }] : []; });
+  }
+  const rank = { strong: 0, moderate: 1, light: 2 }, hits = RULES.flatMap((r) => { const hit = r.test(c); return hit ? [{ r, hit }] : []; });
   const shaped = hits.some((x) => SHAPES.includes(x.r.id));
   return hits.filter((x) => !(shaped && SANKHYA.includes(x.r.id))).map(({ r, hit }) => {
     const { grade = hit.planets, ...rest } = hit, group = hit.group ?? r.group, good = grade.filter((g) => strongDignity(c.p[g].dignity)).length, poor = grade.filter((g) => weakDignity(c.p[g].dignity) || c.p[g].combust).length;
