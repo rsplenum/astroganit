@@ -50,6 +50,12 @@ def verses(t, chapter=None, keep=False):
         if head and keep: v["head"] = tidy(head)
         out.append(v)
     return out
+TITLE = re.compile(r"^(?:इति|अथ|तत्र|आश्रय).*(?:विचारः?|फलम्?|फलानि|वर्गः|निरू?ु?पणम्?|विचाराः|वर्गाः?|वर्गश्चा|ग्रहाः|योगाः?|योगौ)\s*।?$")
+def untitle(v):
+    """Headings the editor set above a verse, several lines at times."""
+    ls = v["sa"].split("\n"); head = []
+    while len(ls) > 2 and len(ls[0]) < 50 and (TITLE.search(ls[0]) or head and len(syllables(ls[0])) < 14 and len(syllables(ls[0])) < 0.75 * len(syllables(ls[1]))): head.append(ls.pop(0).strip(" ।"))
+    if head: v["sa"] = "\n".join(ls); v["head"] = head[-1]
 def heading(lines):
     """Is the first line a heading? It is, when it is much shorter than the line after it, or when only the rest scans."""
     a, b = len(syllables(lines[0])), len(syllables(lines[1]))

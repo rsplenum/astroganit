@@ -1,0 +1,51 @@
+---
+import Base from "../../../layouts/Base.astro";
+import { births, books, english, sayings, type Book, type Chapter } from "../../../lib/shelf.ts";
+import { roman } from "../../../../../../packages/words/roman.ts";
+export const getStaticPaths = () => books.flatMap((b) => b.chapters.map((c, i) => ({ params: { book: b.id, chapter: String(c.n) }, props: { b, c, i } })));
+const { b, c, i } = Astro.props as { b: Book; c: Chapter; i: number }, name = english(b.id, i) || roman(c.title), near = (d: number) => b.chapters[i + d], list = c.verses.map((v) => ({ v, ...sayings(b.id, c.n, v.n) })), tested = list.reduce((s, l) => s + l.says.reduce((t, x) => t + x.ids.length, 0), 0), MOST = 4;
+---
+<Base title={`${b.title} ${c.n}: ${name}. Sanskrit verses with meaning | AstroGanit`} description={`Chapter ${c.n} of the ${b.title}, ${name}: ${c.verses.length} Sanskrit verses in your own script${tested ? `, with what ${tested} statements mean and whether they hold in your chart` : ""}.`}>
+  <section class="band"><div class="wrap head">
+    <p><a href="/library">The old books</a>, <a href={`/library/${b.id}`}>{b.title}</a></p>
+    <h1>{name}</h1>
+    <p class="sub"><span lang="sa" class="t" data-sa={c.title}>{c.title}</span>, chapter {c.n}</p>
+    <div class="tools"><label>Letters <select id="letters"><option value="sa">देवनागरी</option><option value="en">Roman</option><option value="bn">বাংলা</option><option value="gu">ગુજરાતી</option><option value="kn">ಕನ್ನಡ</option><option value="ml">മലയാളം</option><option value="or">ଓଡ଼ିଆ</option><option value="te">తెలుగు</option></select></label>
+      {tested > 0 && <button id="hold" type="button" class="btn-quiet">Hold my chart against it</button>}<p id="held" role="status"></p></div>
+  </div></section>
+  <div class="wrap verses" data-book={b.id} data-chapter={c.n}>
+    {list.map(({ v, says, of }) => <>
+      {v.head && <h2 class="between" lang="sa" data-sa={v.head}>{v.head}</h2>}
+      <article class="verse" id={`v${v.n}`}>
+        <a class="n" href={`#v${v.n}`} aria-label={`Verse ${v.n}`}>{v.n}</a>
+        <p class="sa" lang="sa" data-sa={v.sa + " ॥"}>{v.sa} ॥</p>
+        <div class="means">
+          {says.slice(0, MOST).map((s) => <div class={`say ${s.tone}`} data-ids={s.ids.join(" ")}><p>{s.name && <b>{s.name}. </b>}{s.says}</p>{s.when && <p class="eg">Holds {s.ids.length > 1 ? "in several cases, one of them" : "when, for one"}: {s.when}.{births(s.share, s.ids.length) && ` ${births(s.share, s.ids.length)}.`}</p>}</div>)}
+          {says.length > MOST && <details><summary>{says.length - MOST} more</summary>{says.slice(MOST).map((s) => <div class={`say ${s.tone}`} data-ids={s.ids.join(" ")}><p>{s.name && <b>{s.name}. </b>}{s.says}</p>{s.when && <p class="eg">{s.when}.</p>}</div>)}</details>}
+          {of.length > 0 && <p class="eg">It {says.length ? "also " : ""}speaks of {of.join(", and of ")}. We print it and hold it against no one.</p>}
+          {v.unsure && <p class="eg">The source is unclear here.</p>}
+        </div>
+      </article></>)}
+  </div>
+  <nav class="wrap turn" aria-label="Chapters">{near(-1) ? <a href={`/library/${b.id}/${near(-1).n}`}>Before: {english(b.id, i - 1) || near(-1).n}</a> : <span></span>}{near(1) && <a href={`/library/${b.id}/${near(1).n}`}>Next: {english(b.id, i + 1) || near(1).n}</a>}</nav>
+  <p class="wrap text-soft mt-6 max-w-none!">Sanskrit text: <a href={b.source}>Sanskrit Wikisource</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license">CC BY-SA 4.0</a>, divided and numbered by us under the same licence. English meanings: our own.</p>
+</Base>
+<script>
+  import { read } from "../../../lib/library.ts";
+  read();
+</script>
+<style>
+  .head { padding: 1.4rem 0 1.6rem; } .head h1 { margin: 0.35rem 0 0.2rem; } .t { font-family: "Tiro Devanagari Sanskrit", var(--font-body); font-size: 1.25rem; }
+  .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.2rem; margin-top: 1.1rem; } .tools select { font-weight: 600; min-height: 2.75rem; border-bottom: 2px solid currentColor; background: transparent; padding: 0 0.3rem; } .tools select option { color: #1c1b5a; background: #fff; }
+  .verses { margin-top: 1rem; } .between { font: 400 1.3rem/1.5 "Tiro Devanagari Sanskrit", var(--font-body); color: var(--care); margin: 2rem 0 0.3rem; }
+  /* The double red rule is the margin of an account book and of a palm-leaf page alike. */
+  .verse { display: grid; grid-template-columns: 3.4rem minmax(0, 1.15fr) minmax(0, 1fr); gap: 0.4rem 2rem; padding: 1.1rem 0; border-bottom: 1px solid var(--line); scroll-margin-top: 1rem; }
+  .verse .n { font-weight: 700; text-decoration: none; color: var(--care); padding-top: 0.35rem; border-right: 4px double var(--care); } .verse .sa { font: 400 1.38rem/1.75 "Tiro Devanagari Sanskrit", var(--font-body); white-space: pre-line; max-width: none; } .verse .sa[data-roman] { font: italic 400 1.12rem/1.7 var(--font-body); }
+  .means { display: grid; gap: 0.7rem; align-content: start; } .say { padding-left: 1.1rem; position: relative; } .say::before { content: ""; position: absolute; left: 0; top: 0.5rem; width: 0.55rem; height: 0.55rem; background: var(--soft); } .say.good::before { background: var(--good); } .say.hard::before { background: none; box-shadow: inset 0 0 0 2px var(--care); }
+  .eg { color: var(--soft); font-size: 0.92rem; } .means summary { text-decoration: underline; text-underline-offset: 0.2em; } .means details .say { margin-top: 0.7rem; }
+  .turn { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin-top: 2rem; font-weight: 600; }
+  @media (max-width: 52rem) { .verse { grid-template-columns: 2.6rem minmax(0, 1fr); gap: 0.5rem 0.9rem; } .means { grid-column: 2; } .verse .sa { font-size: 1.2rem; } }
+</style>
+<style is:global>
+  .verse.holds { background: linear-gradient(90deg, var(--pick), transparent 70%); } .say.here { background: var(--raise); outline: 2px solid var(--ink); outline-offset: 0.3rem; } .say .because { font-weight: 600; } .verses.only .verse:not(.holds), .verses.only .between { display: none; }
+</style>

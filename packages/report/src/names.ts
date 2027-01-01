@@ -11,6 +11,6 @@ export function names(lang: string): Names {
   const graha = each((g) => A.grahas?.[g] ?? sa(SANSKRIT.grahas[g], GRAHA_NAMES[g].en));
   return {
     lang, digits: null, graha, tag: A.short ?? (lang === "en" ? each((g) => g) : each((g) => [...new Intl.Segmenter(lang, { granularity: "grapheme" }).segment(graha[g])].slice(0, 2).map((x) => x.segment).join(""))),
-    rashi: A.rashis ?? SIGNS.map((s, i) => sa(SANSKRIT.rashis[i], s.en)), nak: A.nakshatras ?? NAKSHATRAS.map((s, i) => sa(SANSKRIT.nakshatras[i], s.en)), w: EN, verse: (s) => (SCRIPT[lang] && SCRIPT[lang] !== "Deva" ? (carry(s, lang) ?? s) : s),
+    rashi: A.rashis ?? SIGNS.map((s, i) => sa(SANSKRIT.rashis[i], s.en)), nak: A.nakshatras ?? NAKSHATRAS.map((s, i) => sa(SANSKRIT.nakshatras[i], s.en)), w: EN, verse: (s) => (SCRIPT[lang] && SCRIPT[lang] !== "Deva" ? (carry(s, lang, false, true) ?? s) : s),
   };
 }

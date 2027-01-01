@@ -9,7 +9,7 @@ const path = Astro.props.path ?? here.slice(1);
 const me = language(lang), W = words(lang), w = W.w, everywhere = EVERYWHERE.includes(path.split("/")[0]);
 // Where a language still lacks the word, the link is shown in English: a page nobody can reach is worse than a foreign label.
 const PLAIN: Record<string, string> = { "": "Panchang", festivals: "Festivals", kundli: "Kundli", dosha: "Dosha", match: "Match", muhurta: "Good days" };
-const nav = ([["", w.panchang], ["festivals", w.festival], ["kundli", w.kundli], ["dosha", lang === "en" ? "Dosha check" : w.dosha], ["match", W.match?.title], ["muhurta", lang === "en" ? "Good days" : w.muhurta], ...(lang === "en" ? [["report", "Report"], ["workbench", "Workbench"], ["ask", "Ask"]] : [])] as [string, string | null | undefined][]).filter(([p, x]) => (["ask", "report", "workbench"].includes(p) ? x : has(lang, p))).map(([p, x]) => [p, x || PLAIN[p], !x] as [string, string, boolean]);
+const nav = ([["", w.panchang], ["festivals", w.festival], ["kundli", w.kundli], ["dosha", lang === "en" ? "Dosha check" : w.dosha], ["match", W.match?.title], ["muhurta", lang === "en" ? "Good days" : w.muhurta], ...(lang === "en" ? [["report", "Report"], ["workbench", "Workbench"], ["library", "Old books"], ["ask", "Ask"]] : [])] as [string, string | null | undefined][]).filter(([p, x]) => (["ask", "report", "workbench", "library"].includes(p) ? x : has(lang, p))).map(([p, x]) => [p, x || PLAIN[p], !x] as [string, string, boolean]);
 const canonical = new URL(here, Astro.site);
 // Languages that share a script share many words, so the title also names the language.
 const title = lang === "en" ? Astro.props.title : Astro.props.title.replace(/AstroGanit$/, `AstroGanit ${me.native}`);

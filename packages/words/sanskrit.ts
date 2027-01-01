@@ -24,13 +24,13 @@ export const SANSKRIT = {
 const FIRST: Record<string, number> = { Deva: 0x900, Beng: 0x980, Gujr: 0xa80, Orya: 0xb00, Telu: 0xc00, Knda: 0xc80, Mlym: 0xd00 };
 export const SCRIPT: Record<string, string> = { hi: "Deva", mr: "Deva", ne: "Deva", sa: "Deva", mai: "Deva", kok: "Deva", doi: "Deva", brx: "Deva", bn: "Beng", as: "Beng", gu: "Gujr", or: "Orya", te: "Telu", kn: "Knda", ml: "Mlym" };
 /** One Sanskrit term in the script of a language, or null where the rule does not reach. `thing` is for names of things and hours, which Telugu and Malayalam end in ం: లగ్నం, మുഹൂർത്തം. People and gods do not take it. */
-export function carry(s: string, lang: string, thing = false): string | null {
+export function carry(s: string, lang: string, thing = false, verse = false): string | null {
   const to = FIRST[SCRIPT[lang]];
   if (!to) return null;
   if (to === 0x900) return s;
   let t = s;
-  // The South shortens a long vowel at the end of a word.
-  if (to >= 0xc00) t = t.replace(/ा(?=$|\s)/g, "").replace(/ी(?=$|\s)/g, "ि");
+  // The South shortens a long vowel at the end of a word it has borrowed. In a Sanskrit verse every vowel keeps its length.
+  if (to >= 0xc00 && !verse) t = t.replace(/ा(?=$|\s)/g, "").replace(/ी(?=$|\s)/g, "ि");
   if (thing && (to === 0xc00 || to === 0xd00)) t = t.replace(/(?<=[क-ह])$/, /ा$/.test(s) ? "" : "ं");
   // A nasal before its own stop is a dot in Gujarati, Telugu and Kannada print; Bengali, Odia and Malayalam keep the joined letter.
   if (to === 0xa80 || to === 0xc00 || to === 0xc80) t = t.replace(/[ङञणनम]्(?=[क-भ])/g, "ं");

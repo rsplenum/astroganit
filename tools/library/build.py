@@ -2,7 +2,8 @@
 Usage: python3 build.py <pages.jsonl> [book ...]   Each line of the input is [page title, wikitext] of Sanskrit Wikisource.
 Corrections live beside this file, so that a rebuild keeps them: fix/<book>.json (see README.md here), titles.json (chapter titles)."""
 import json, pathlib, re, sys
-from cut import clean, name, num, ordinal, unshift, verses
+from cut import clean, name, num, ordinal, unshift, untitle, verses
+from metre import metre
 HERE = pathlib.Path(__file__).resolve().parent; OUT = HERE.parents[1] / "library"
 CC = "Sanskrit Wikisource, CC BY-SA 4.0"; WIKI = "https://sa.wikisource.org/wiki/"
 TITLES = json.loads((HERE / "titles.json").read_text()) if (HERE / "titles.json").exists() else {}
@@ -33,9 +34,22 @@ def fix(b, chapters):
         vs.append({"n": n, **({"sa": t} if isinstance(t, str) else t)})
         if all(re.fullmatch(r"\d+[a-z]?", v["n"]) for v in vs): vs.sort(key=lambda v: key(v["n"]))
     for c in fx.get("chapters", []): ch[c["n"]] = c
+    # 6. slips of the typist, put right verse by verse against printed books; 7. a verse that fits no metre still holds a slip.
+    f = HERE / "fix" / f"{b['id']}.slips.json"; slips = json.loads(f.read_text()) if f.exists() else {}
+    for c in ch.values():
+        for v in c["verses"]:
+            untitle(v); t = slips.pop(f"{c['n']}.{v['n']}", None)
+            v["sa"] = marks(t or v["sa"])
+            if b.get("verse", True) and not metre(v["sa"]): v["unsure"] = True
+    if slips: raise SystemExit(f"{b['id']}: slips for verses that are not there: {list(slips)[:9]}")
     for c in ch.values():
         for v in c["verses"]: v.pop("was", None)
     return [ch[n] for n in sorted(ch)]
+def marks(s):
+    """Modern marks the typists added: commas, hyphens inside words, dots under letters, stray full stops."""
+    s = s.replace("\u093c", "").replace("\u00ad", "").replace("द्ऱ६इ", "दृ").replace("०स्", "ः स्")
+    s = re.sub(r",(?=अ)अ", "ऽ", s); s = re.sub(r"\s*[-–—]+\s*(?=\n)", "-", s); s = re.sub(r"[,;.!'’]|(?<=\S)[-–—](?=\S)(?!\n)", "", s)
+    return re.sub(r"[^\S\n]+", " ", s).replace(" \n", "\n").strip()
 def gaps(b):
     """Every place where the count does not simply go up by one."""
     out = []
@@ -51,9 +65,9 @@ def write(b, chapters):
     for c in chapters:
         sa, en = T.get(str(c["n"]), [c.get("title"), c.get("en")]); vs = c.pop("verses")
         c["title"] = sa or c.get("title"); c["en"] = en; c["verses"] = vs
-    b["chapters"] = chapters
+    b.pop("verse", None); b["chapters"] = chapters
     (OUT / f"{b['id']}.json").write_text(json.dumps(b, ensure_ascii=False, indent=0) + "\n")
-    g = gaps(b); print(b["id"], len(chapters), "chapters", sum(len(c["verses"]) for c in chapters), "verses; breaks:", len(g), g[:40])
+    g = gaps(b); print(b["id"], len(chapters), "chapters", sum(len(c["verses"]) for c in chapters), "verses;", sum("unsure" in v for c in chapters for v in c["verses"]), "unsure; breaks:", len(g), g[:40])
 def main():
     P = dict(json.loads(l) for l in open(sys.argv[1]) if l.strip()); want = sys.argv[2:]
     import books

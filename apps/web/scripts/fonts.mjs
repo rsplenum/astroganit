@@ -17,6 +17,10 @@ for (const f of files) gather(JSON.parse(await readFile(new URL(f, words), "utf8
 const more = new URL("../", words), geo = new URL("public/geo/", here);
 for (const f of await readdir(more)) if (f.endsWith(".json")) gather(JSON.parse(await readFile(new URL(f, more), "utf8")));
 for (const f of await readdir(geo)) if (f.startsWith("n-")) gather(JSON.parse(await readFile(new URL(f, geo), "utf8")));
+// The old books are read in eight scripts that share one plan, so each letter in them may be wanted in any of these.
+const shelf = new URL("../../library/", here), old = new Set();
+for (const f of await readdir(shelf)) if (f.endsWith(".json")) for (const c of await readFile(new URL(f, shelf), "utf8")) { const x = c.codePointAt(0); if (x >= 0x900 && x < 0x980) old.add(x); }
+for (const x of old) for (const b of [0x900, 0x980, 0xa80, 0xb00, 0xc00, 0xc80, 0xd00]) if (b === 0x900 || (x !== 0x964 && x !== 0x965 && x < 0x966)) used.add(x - 0x900 + b);
 for (const f of [new URL("sanskrit.ts", more), new URL("src/i18n/languages.ts", here), new URL("src/i18n/towns.ts", here)]) gather(await readFile(f, "utf8"));
 // Nothing to do when neither the words nor this file has changed.
 const mark = createHash("sha256").update([...used].sort().join()).update(await readFile(new URL(import.meta.url))).digest("hex").slice(0, 16);
@@ -31,5 +35,9 @@ const css = await Promise.all(FONTS.map(async ([name, pkg, script, ...blocks]) =
   await writeFile(new URL(pkg + ".woff2", out), made);
   return [made.length, `@font-face { font-family: "${name} Variable"; font-style: normal; font-display: swap; font-weight: 400 700; src: url("./${pkg}.woff2") format("woff2"); unicode-range: ${[...blocks.map(([a, b]) => `${hex(a)}-${b.toString(16).toUpperCase()}`), "U+200C-200D", "U+25CC"].join(", ")}; }`];
 }));
+// Verses are set in a face drawn for Sanskrit, with its joined letters. Only the library asks for it.
+const tiro = await subset(await readFile(new URL("../../packages/report/fonts/TiroDevanagariSanskrit_400Regular.ttf", here)), String.fromCodePoint(...old) + "०१२३४५६७८९" + JOIN, { targetFormat: "woff2" });
+await writeFile(new URL("tiro.woff2", out), tiro);
+css.push([tiro.length, `@font-face { font-family: "Tiro Devanagari Sanskrit"; font-style: normal; font-display: swap; font-weight: 400; src: url("./tiro.woff2") format("woff2"); unicode-range: U+900-97F, U+200C-200D, U+25CC; }`]);
 await writeFile(new URL("fonts.css", out), `/* Made by scripts/fonts.mjs, ${mark} */\n` + css.map((x) => x[1]).join("\n") + "\n");
 console.log(`fonts: ${files.length} languages, ${(css.reduce((s, x) => s + x[0], 0) / 1024).toFixed(0)} KB for ${FONTS.length} scripts, largest ${(Math.max(...css.map((x) => x[0])) / 1024).toFixed(0)} KB`);

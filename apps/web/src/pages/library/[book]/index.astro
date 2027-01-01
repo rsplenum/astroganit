@@ -1,0 +1,23 @@
+---
+import Base from "../../../layouts/Base.astro";
+import { ABOUT, books, count, english, rulesIn, type Book } from "../../../lib/shelf.ts";
+import { roman } from "../../../../../../packages/words/roman.ts";
+export const getStaticPaths = () => books.map((b) => ({ params: { book: b.id }, props: { b } }));
+const { b } = Astro.props as { b: Book }, n = (x: number) => x.toLocaleString("en-IN");
+---
+<Base title={`${b.title} of ${b.author}: Sanskrit text with meaning | AstroGanit`} description={`All ${b.chapters.length} chapters and ${n(count(b))} verses of the ${b.title} in Sanskrit, in your own script, with plain meanings. ${ABOUT[b.id] ?? ""}`.slice(0, 300)}>
+  <section class="band"><div class="wrap head">
+    <p><a href="/library">The old books</a></p>
+    <h1 lang="sa" class="sa">{b.sanskrit}</h1>
+    <p class="text-lg"><b>{b.title}</b>, {b.author.startsWith("after") ? b.author : `by ${b.author}`}. {ABOUT[b.id]}</p>
+  </div></section>
+  <ol class="wrap leaves">
+    {b.chapters.map((c, i) => { const r = rulesIn(b, c); return <li><a href={`/library/${b.id}/${c.n}`}><span class="n">{c.n}</span><span><b>{english(b.id, i) || roman(c.title)}</b><span class="t" lang="sa">{c.title}</span></span><span class="v">{c.verses.length} verses{r > 0 && <i>{n(r)} tested</i>}</span></a></li>; })}
+  </ol>
+</Base>
+<style>
+  .head { padding: 1.4rem 0 2rem; } .head h1 { font: 400 clamp(2.1rem, 7vw, 4.2rem)/1.25 "Tiro Devanagari Sanskrit", serif; margin: 0.4rem 0 0.6rem; }
+  .leaves { margin-top: 1.5rem; columns: 24rem; column-gap: 3rem; } .leaves li { break-inside: avoid; border-bottom: 1.5px solid var(--line); }
+  .leaves a { display: grid; grid-template-columns: 2.6rem 1fr auto; gap: 0 0.6rem; align-items: baseline; padding: 0.65rem 0; text-decoration: none; } .leaves a:hover b { text-decoration: underline; text-underline-offset: 0.2em; }
+  .n { font-weight: 800; font-size: 1.3rem; color: var(--care); } .leaves b { font-weight: 600; display: block; line-height: 1.25; } .t { color: var(--soft); font: 400 1rem/1.4 "Tiro Devanagari Sanskrit", serif; } .v { text-align: right; color: var(--soft); font-size: 0.9rem; } .v i { display: block; font-style: normal; color: var(--good); }
+</style>

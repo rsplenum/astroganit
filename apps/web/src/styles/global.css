@@ -113,6 +113,8 @@
   .langs a { display: block; padding: 0.6rem 0.5rem; font-size: 1.25rem; font-weight: 600; text-decoration: none; }
   .langs a:hover { text-decoration: underline; }
   .langs a[aria-current] { background: var(--mark); color: #1c1b5a; }
+  /* The old books */
+  .hits { display: grid; } .hits li { padding: 0.9rem 0; border-top: 1.5px solid var(--line); } .hits a { font-weight: 600; } .hits [lang="sa"] { font: 400 1.2rem/1.7 "Tiro Devanagari Sanskrit", var(--font-body); white-space: pre-line; margin: 0.3rem 0; }
   /* Festivals */
   .band { background: var(--day); color: var(--day-ink); } .band .above { padding: 1.25rem 0 1.5rem; gap: 1rem 2rem; } .band .sub.plain { font-weight: 400; max-width: 46ch; }
   .chip-field { width: auto; min-height: 2.75rem; border-radius: 99px; border-color: currentColor; background: transparent; color: inherit; font-weight: 600; padding-inline: 0.9rem; } .chip-field option { color: #1c1b5a; background: #fff; }
