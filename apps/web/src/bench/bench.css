@@ -82,3 +82,7 @@
 .nw { white-space: nowrap; }
 /* A small screen needs its height for the chart, so here the site's menu is one line that slides. */
 @media (max-width: 48rem) { body:has(#bench) header nav ul { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } body:has(#bench) header nav li { flex: none; } }
+.wheel { display: block; width: 100%; max-width: 44rem; height: auto; margin: 0 auto 0.75rem; }
+.wheel text { font-family: inherit; paint-order: stroke; stroke: rgb(255 255 255 / 0.75); stroke-width: 2.5px; stroke-linejoin: round; }
+.wheel circle + text { stroke: none; }
+.wheelrow { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 0.5rem 1.5rem; align-items: start; }

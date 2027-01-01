@@ -22,6 +22,7 @@ import { states } from "./states.ts";
 import { strength } from "./strength.ts";
 import { timing } from "./timing.ts";
 import { transits } from "./transits.ts";
+import { wheels } from "./wheels.ts";
 import { year } from "./year.ts";
 /** In the order they are printed: one line each, so that two people can add a part at once. */
 export const PARTS: Part[] = [
@@ -53,6 +54,7 @@ export const PARTS: Part[] = [
   kp,
   lalkitab,
   pakshi,
+  wheels,
   // wheels
   // How it was made
   method,
