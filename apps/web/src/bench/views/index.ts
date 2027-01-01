@@ -20,6 +20,7 @@ export const VIEWS = {
   lalkitab: v("Lal Kitab", "The chart without signs, its debts, and all 120 year charts", "Other schools", "l", () => import("./lalkitab.ts")),
   pakshi: v("Pancha Pakshi", "The bird of this birth and its hours, day by day", "Other schools", "l", () => import("./pakshi.ts")),
   wheels: v("The old wheels", "Sarvatobhadra, the fort, the fires, and six more, with today's planets on them", "Other schools", "l", () => import("./wheels.ts")),
+  siddhanta: v("Surya Siddhanta", "The sky as the old sums give it, beside the sky as it is", "Other schools", "l", () => import("./siddhanta.ts")),
   books: v("What the old books say", "Each verse that holds for this birth, with the facts that make it hold", "Reading", "l", () => import("./books.ts")),
   notes: v("Notes", "Your own words on this birth", "Reading", "s", () => import("./notes.ts")),
   rectify: v("Find the birth time", "Dates of things that happened, tested against every minute", "Finding", "l", () => import("./rectify.ts")),
