@@ -1,28 +1,28 @@
 /** What the old books say of this chart, worked out once and shared by the parts that print it. */
 import { bookOf, consult, everyRule, BOOKS, type BookRule, type More, type Said } from "../../engine/src/books/index.ts";
-import { ashtakavarga, gulikaMandi, limbsAt, MONTHS, shadbala, signOf, timed, type Graha } from "@astroganit/engine";
+import type { Graha } from "@astroganit/engine";
+import { moreOf } from "../../engine/src/books/more.ts";
+import rarity from "../../engine/src/books/rarity.json" with { type: "json" };
 import type { Ctx } from "./part.ts";
 
+const RARE = rarity as unknown as { births: number; rules: Record<string, number>; topics: Record<string, number[]> };
+/** Share of births, 0 to 1, whose books speak less well of this matter. */
+export const placed = (topic: string, net: number): number | null => { const q = RARE.topics[topic]; if (!q) return null; const below = q.filter((v) => v < net).length, same = q.filter((v) => v === net).length; return (below + same / 2) / q.length; };
 export interface Verse { n: string; sa: string; en?: string }
 export interface Book { id: string; title: string; sanskrit: string; author: string; licence: string; source: string; chapters: { n: number | string; title: string; en?: string; verses: Verse[] }[] }
-export interface Line { rule: BookRule; book: string; because: string[]; rare: number | null; /** Minutes the birth can move before it stops holding: earlier, later; 31 when it holds throughout. */ hold: [number, number] | null }
+export interface Line { rule: BookRule; book: string; because: string[]; by: Graha[]; rare: number | null; /** Minutes the birth can move before it stops holding: earlier, later; 31 when it holds throughout. */ hold: [number, number] | null }
 export interface Spoken { lines: Line[]; /** Left out because they speak of death, illness, disgrace and the like. */ left: number; rules: number; more: More }
 
-export function moreOf(x: Ctx): More {
-  const c = x.c, l = limbsAt(x.eph, c.jdUT, x.s), p = x.p, sb = x.day ? shadbala(c, x.day) : null, kar = l.karana, g = x.day && timed(c) ? gulikaMandi(c, x.day)[0] : null;
-  return { weekday: x.day?.weekday ?? p?.weekday, tithi: l.tithi + 1, yoga: l.yoga, karana: kar === 0 ? 0 : kar >= 57 ? kar - 49 : ((kar - 1) % 7) + 1, ...(p ? { month: MONTHS.indexOf(p.month.amanta), samvatsara: (p.shaka + 11) % 60, season: ["Shishira", "Vasanta", "Grishma", "Varsha", "Sharad", "Hemanta"].indexOf(p.ritu) } : {}), ...(sb ? { force: Object.fromEntries(Object.entries(sb).map(([k, v]) => [k, v.ratio])) as Partial<Record<Graha, number>> } : {}), ...(g ? { gulika: signOf(g.lon) } : {}) };
-}
 const kept = new WeakMap<Ctx, Promise<Spoken>>();
 export const spoken = (x: Ctx): Promise<Spoken> => kept.get(x) ?? (kept.set(x, hear(x)), kept.get(x)!);
 async function hear(x: Ctx): Promise<Spoken> {
-  const more = moreOf(x), all = await consult(x.c, more), rare = (await import("../../engine/src/books/rarity.json", { with: { type: "json" } }).then((m) => m.default as Record<string, number>).catch(() => ({}) as Record<string, number>));
-  const use = all.filter((s) => x.pick.grave || !s.rule.grave), line = ({ rule, reason }: Said): Line => ({ rule, book: bookOf(rule), because: reason.because ?? [], rare: rare[rule.id] ?? null, hold: null });
+  const more = moreOf(x.eph, x.c, x.day, x.offset), all = await consult(x.c, more), rare = RARE.rules;
+  const use = all.filter((s) => x.pick.grave || !s.rule.grave), line = ({ rule, reason }: Said): Line => ({ rule, book: bookOf(rule), because: reason.because ?? [], by: reason.by, rare: rare[rule.id] ?? null, hold: null });
   const lines = use.map(line), lasting = lines.filter((l) => l.rule.kind !== "period"), open = new Map(lasting.map((l) => [l.rule.id, l]));
   // Move the birth two minutes at a time, each way, and note when a statement stops being true.
   const { Kit } = await import("../../engine/src/books/kit.ts"), still = { "-1": new Set(open.keys()), "1": new Set(open.keys()) } as Record<string, Set<string>>;
   for (const l of lasting) l.hold = [31, 31];
   for (let m = 2; m <= 30; m += 2) for (const dir of [-1, 1]) { const k = new Kit(x.cast(x.c.ms + dir * m * 60_000), more), set = still[dir]; for (const id of set) { const l = open.get(id)!; if (!l.rule.when(k)) { l.hold![dir < 0 ? 0 : 1] = m; set.delete(id); } } }
-  void ashtakavarga;
   return { lines, left: all.length - use.length, rules: (await everyRule()).length, more };
 }
 export const title = (b: string) => (BOOKS as unknown as Record<string, readonly [string, string]>)[b]?.[0] ?? b;

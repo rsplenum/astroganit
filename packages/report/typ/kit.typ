@@ -109,6 +109,16 @@
   })
 }
 
+/// Blocks in two columns of even height when they fit on a page together, else running on from column to column. `items`: ((head or none, (block, ...)), ...)
+#let two-up(items, gutter: 7mm, gap: 2.3mm) = layout(size => {
+  let w = (size.width - gutter) / 2; let flat = ()
+  for (head, list) in items { for (i, b) in list.enumerate() { flat.push((if i == 0 { head } else { none }, b)) } }
+  let one((h, b)) = block(breakable: false, spacing: gap, width: w, { if h != none { block(above: 3.6mm, below: 2.2mm, text(font: sans, size: 9.2pt, weight: 600, fill: kumkum, h)) }; b })
+  let hs = flat.map(x => measure(one(x)).height + gap.to-absolute()); let total = hs.sum(default: 0mm)
+  if total / 2 < 190mm { let (k, acc) = (0, 0mm); while k < flat.len() and acc + hs.at(k) / 2 < total / 2 { acc += hs.at(k); k += 1 }; grid(columns: (w, w), column-gutter: gutter, for x in flat.slice(0, k) { one(x) }, for x in flat.slice(k) { one(x) }) }
+  else { columns(2, gutter: gutter, for x in flat { one(x) }) }
+})
+
 // ---- The birth chart, drawn in the three ways of India ----
 #let G = ("Su", "Mo", "Ma", "Me", "Ju", "Ve", "Sa", "Ra", "Ke")
 #let n-mid = ((200, 92), (100, 34), (34, 102), (100, 192), (34, 302), (100, 372), (200, 292), (300, 372), (366, 302), (300, 192), (366, 102), (300, 34))
