@@ -1,5 +1,6 @@
 """Turns wikitext or plain text of an old Sanskrit book into numbered verses."""
 import html, re
+from metre import metre, syllables
 DEV = str.maketrans("०१२३४५६७८९", "0123456789")
 ORD = "प्रथम द्वितीय तृतीय चतुर्थ पञ्चम षष्ठ सप्तम अष्टम नवम दशम एकादश द्वादश त्रयोदश चतुर्दश पञ्चदश षोडश सप्तदश अष्टादश एकोनविंश विंश एकविंश द्वाविंश त्रयोविंश चतुर्विंश पञ्चविंश षड्विंश सप्तविंश अष्टाविंश".split()
 # Chapters 61 to 70 of Parashara were typed in one letter scheme and converted by another: every letter of the two t-rows is one step off.
@@ -41,7 +42,7 @@ def verses(t, chapter=None, keep=False):
         while keep and len(lines) > 2 and re.match(r"^(?:अथ|[०-९\d]).*", lines[0]) and len(lines[0]) < 70 and (len(lines) % 2 or "।" not in lines[0][:-2]):
             head = lines.pop(0).strip(" ।॥")
         # A heading without a stroke sits alone above its verse.
-        while len(lines) > 2 and "।" not in lines[0] and len(lines[0]) < 34: head = lines.pop(0)
+        while len(lines) > 2 and "।" not in lines[0] and heading(lines): head = lines.pop(0)
         one = " ".join(lines)
         if len(one) < 130 and re.search(r"(?:ध्याय|ध्यया|द्याय|प्रकरणम्|प्रकरणं)\S{0,4}(?: \S{1,12})?[ ।]*$", one) and ("।" not in one[:-3] or one.startswith("इति")): continue
         if lines == ["ॐ"] or not lines: continue
@@ -49,6 +50,13 @@ def verses(t, chapter=None, keep=False):
         if head and keep: v["head"] = tidy(head)
         out.append(v)
     return out
+def heading(lines):
+    """Is the first line a heading? It is, when it is much shorter than the line after it, or when only the rest scans."""
+    a, b = len(syllables(lines[0])), len(syllables(lines[1]))
+    if re.search(r"ध्यायः?$", lines[0]) and a < 14: return True
+    if abs(a - b) <= 2: return False
+    if a <= 14 and a < 0.75 * b: return True
+    return not metre("".join(lines)) and bool(metre("".join(lines[1:])))
 def tidy(l):
     l = re.sub(r"\s*([।॥])", r" \1", re.sub(r"[\"“”*^_=~`\\]", "", l)); l = re.sub(r"[।॥]\s*[।॥]", "।", l)
     return re.sub(r"\s+", " ", l).strip(" ॥,;:")

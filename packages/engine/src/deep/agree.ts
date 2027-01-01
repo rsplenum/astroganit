@@ -7,7 +7,7 @@ import { aspects, lordOf, timed, type Chart } from "../chart.ts";
 import { arudha, rasiSees } from "../jaimini.ts";
 import { vargaSign } from "../vargas.ts";
 import { DAY_MS } from "../time.ts";
-import { GRAHAS, houseFrom, LORDS, type Graha } from "../zodiac.ts";
+import { GRAHA_NAMES, GRAHAS, houseFrom, LORDS, type Graha } from "../zodiac.ts";
 import { PLANET_SYSTEMS, subSpans, type PeriodContext, type Span } from "./periods.ts";
 import { signSubSpans, signSystem, type SignSpan } from "./sign-periods.ts";
 
@@ -55,7 +55,7 @@ export function ties(c: Chart, m: Matter): Ties {
   const sign = Array.from({ length: 12 }, (_, s) => join(m.houses.flatMap((h, i): [number, string][] => [
     ...(signs[i] === s ? [[0.9, `is the ${th(h)}`] as [number, string]] : rasiSees(s, signs[i]) ? [[0.3, `looks at the ${th(h)}`] as [number, string]] : []), ...(c.signs[lords[i]] === s ? [[0.7, `holds the lord of the ${th(h)}`] as [number, string]] : []),
     ...(pada[i] === s ? [[0.5, `holds the pada of the ${th(h)}`] as [number, string]] : []), ...(own && (vAsc + h - 1) % 12 === s ? [[0.35, `is the ${th(h)} in D${m.varga}`] as [number, string]] : []),
-  ]).concat(m.karaka.filter((g) => c.signs[g] === s).map((g): [number, string] => [0.35, `holds ${g}`]))));
+  ]).concat(m.karaka.filter((g) => c.signs[g] === s).map((g): [number, string] => [0.35, `holds ${GRAHA_NAMES[g].en}`]))));
   return { planet: Object.fromEntries(GRAHAS.map((g) => [g, join(base[g])])) as Record<Graha, Tie>, sign };
 }
 

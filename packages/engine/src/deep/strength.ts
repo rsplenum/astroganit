@@ -106,17 +106,20 @@ export interface StrengthOptions {
 }
 const goodSet = (c: Chart, given?: Graha[]) => given ?? GRAHAS.filter((g) => benefic(c, g));
 
+const ORB: Partial<Record<Graha, [number, number]>> = { Mo: [12, 12], Ma: [17, 17], Me: [14, 12], Ju: [11, 11], Ve: [10, 8], Sa: [15, 15] }; // as in ../chart.ts
 /**
  * A chart with the places of an old printed example written in by hand. Sidereal degrees; what is left out stays as in `c`.
- * Latitude, speed and declination remain those of the sky, so use a stepped `ayana` rule when the book did. `middles` are the twelve house middles.
+ * Latitude, speed and declination remain those of the sky, so use a stepped `ayana` rule when the book did. `middles` are the twelve house middles,
+ * `retro` the planets the book has moving backward.
  */
-export function chartFromPlaces(c: Chart, at: { lon?: Partial<Record<Graha, number>>; asc?: number; mc?: number; ayan?: number; middles?: number[] }): Chart {
+export function chartFromPlaces(c: Chart, at: { lon?: Partial<Record<Graha, number>>; asc?: number; mc?: number; ayan?: number; middles?: number[]; retro?: Graha[] }): Chart {
   const lon = (g: Graha) => norm360(at.lon?.[g] ?? c.p[g].lon), signs = Object.fromEntries(GRAHAS.map((g) => [g, signOf(lon(g))])) as Record<Graha, number>;
   const asc = norm360(at.asc ?? c.asc), mc = norm360(at.mc ?? c.mc), ascSign = signOf(asc), bhavaMiddles = at.middles ?? (at.asc === undefined && at.mc === undefined ? c.bhavaMiddles : sripatiMiddles(asc, mc));
   const p = Object.fromEntries(GRAHAS.map((g) => {
     const l = lon(g), sign = signs[g], deg = degIn(l), nk = nakOf(l), navamsa = vargaSign(9, l);
     const bhava = bhavaMiddles.reduce((best, m, i) => (sep(m, l) < sep(bhavaMiddles[best], l) ? i : best), 0) + 1;
-    return [g, { ...c.p[g], lon: l, sign, deg, house: houseFrom(sign, ascSign), nak: nk.index, pada: nk.pada, nakLord: nk.lord, dignity: dignity(g, sign, deg, signs), navamsa, vargottama: navamsa === sign, bhava }];
+    const retro = at.retro && g !== "Ra" && g !== "Ke" ? at.retro.includes(g) : c.p[g].retro, orb = ORB[g];
+    return [g, { ...c.p[g], retro, combust: !!orb && sep(l, lon("Su")) < orb[retro ? 1 : 0], lon: l, sign, deg, house: houseFrom(sign, ascSign), nak: nk.index, pada: nk.pada, nakLord: nk.lord, dignity: dignity(g, sign, deg, signs), navamsa, vargottama: navamsa === sign, bhava }];
   })) as Chart["p"];
   return { ...c, asc, ascSign, mc, ayan: at.ayan ?? c.ayan, bhavaMiddles, signs, p, placidus: null };
 }

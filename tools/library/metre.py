@@ -55,14 +55,29 @@ HALF = {"pushpitagra": ("llllllglglgx", "llllgllglglgx"), "viyogini": ("llgllglg
 def fit(p, s): return len(p) == len(s) and all(a == "x" or a.upper() == b for a, b in zip(p, s))
 def matras(s): return sum(2 if c == "G" else 1 for c in s)
 
+def feet(s, sixth):
+    """Cut half an arya into feet of four measures. sixth: "j" for the long half (30), "l" for the short half (27), "" for eight full feet (32)."""
+    i = f = 0; n = len(s)
+    while i < n:
+        f += 1
+        if f == 6 and sixth == "l":
+            if s[i] != "L": return False
+            i += 1; continue
+        if f == 8 and sixth: return i == n - 1
+        t = 0; j = i
+        while j < n and t < 4: t += 2 if s[j] == "G" else 1; j += 1
+        if t != 4 and not (f == 8 and not sixth and j == n and t == 3): return False
+        g = s[i:j]
+        if f % 2 and g == "LGL": return False
+        if f == 6 and sixth == "j" and g not in ("LGL", "LLLL"): return False
+        i = j
+    return f == 8
+
 def arya(s):
-    """Split into halves of 30 or 27 measures, whose last syllable counts two."""
-    for a, b in ((30, 27), (30, 30), (27, 27), (27, 30), (32, 32), (32, 29)):
-        t = 0
-        for i, c in enumerate(s):
-            t += 2 if c == "G" else 1
-            if t in (a, a - 1) and matras(s[i + 1:]) in (b, b - 1) and (t == a or c == "L") and (matras(s[i + 1:]) == b or s[-1] == "L"): return True
-            if t >= a: break
+    """Two halves, each of seven and a half feet; the sixth foot tells the long half from the short one."""
+    for i in range(12, len(s) - 9):
+        a, b = s[:i], s[i:]
+        if 25 <= matras(a) <= 32 and ((feet(a, "j") or feet(a, "l")) and (feet(b, "j") or feet(b, "l")) or feet(a, "") and feet(b, "")): return True
     return False
 
 def anushtubh(s):
@@ -101,4 +116,5 @@ def metre(text):
                 if not fit(EVEN["indravajra" if w == 11 else "indravamsha"], x): ok = False; break
             if ok: return "upajati"
     if arya(s): return "arya"
+    if 12 <= n <= 22 and (feet(s, "j") or feet(s, "l")): return "arya"
     return ""
