@@ -130,7 +130,7 @@
 #let south-sizes = (17, 17, 16, 14, 13, 12, 10.5, 9.5, 9)
 /// `ch`: (asc, signs, deg?, retro?, extra?); `L`: names. `extra` is a dictionary from sign to a list of short marks (special points).
 #let kundli(ch, L, style: "north", size: 62mm, degrees: true, rubric: none) = {
-  let u = size / 400
+  let u = size / 400; let most = if size < 46mm and not degrees { 25 } else { 19 }
   let here(s) = G.filter(g => ch.signs.at(g, default: -1) == s)
   let marks(s) = ch.at("extra", default: (:)).at(str(s), default: ())
   let deg = ch.at("deg", default: none)
@@ -139,7 +139,7 @@
     let items = list.map(g => (sz) => tag(g, sz)) + ms.map(m => (sz) => text(font: sans, size: sz * 0.72 * u, fill: soft, m))
     let k = items.len(); if k == 0 { return }
     let one = kind in ("left", "right"); let wide = kind in ("down", "up"); let two = not one and k > (if wide { 1 } else { 3 }); let rows = if two { calc.ceil(k / 2) } else { k }; let odd = two and calc.odd(k)
-    let size = calc.min(19, if one { 186 / (1.08 * k + 7.0) } else if wide { if two { 190 / (2.16 * (rows - if odd { 1 } else { 0 }) + 7.6) } else { 19 } } else if two { 16 } else { 19 })
+    let size = calc.min(most, if one { 186 / (1.08 * k + 7.0) } else if wide { if two { 190 / (2.16 * (rows - if odd { 1 } else { 0 }) + 7.6) } else { most } } else if two { 16 } else { most })
     let step = size * 1.12; let gap = size * 1.75
     let top = if kind == "down" and two { 10 + size / 2 + (if k == 2 { 9 } else { 0 }) } else if kind == "up" and two { 390 - size / 2 - (if k == 2 { 9 } else { 0 }) - (rows - 1) * step } else { y - (rows - 1) * step / 2 }
     for (i, f) in items.enumerate() {
@@ -154,7 +154,7 @@
       place(polygon(fill: gold-wash, (200 * u, 0mm), (300 * u, 100 * u), (200 * u, 200 * u), (100 * u, 100 * u)))
       place(rect(width: size, height: size, stroke: L1)); place(line(end: (size, size), stroke: L2)); place(line(start: (size, 0mm), end: (0mm, size), stroke: L2))
       place(polygon(stroke: L2, (200 * u, 0mm), (size, 200 * u), (200 * u, size), (0mm, 200 * u)))
-      for h in range(12) { let s = calc.rem(ch.asc + h, 12); let (x, y) = n-mid.at(h); let (a, b) = n-num.at(h); at(a * u, b * u, text(font: sans, size: 11.5 * u, fill: kumkum, str(s + 1)), w: 40 * u, h: 20 * u); put(here(s), marks(s), x, y, n-kind.at(h)) }
+      for h in range(12) { let s = calc.rem(ch.asc + h, 12); let (x, y) = n-mid.at(h); let (a, b) = n-num.at(h); at(a * u, b * u, text(font: sans, size: if most > 19 { 15 * u } else { 11.5 * u }, fill: kumkum, str(s + 1)), w: 40 * u, h: 20 * u); put(here(s), marks(s), x, y, n-kind.at(h)) }
     } else if style == "south" {
       let (r0, c0) = s-at.at(ch.asc); place(dx: c0 * 100 * u, dy: r0 * 100 * u, rect(width: 100 * u, height: 100 * u, fill: gold-wash))
       place(rect(width: size, height: size, stroke: L1)); place(dx: 100 * u, dy: 100 * u, rect(width: 200 * u, height: 200 * u, stroke: L2))
@@ -183,3 +183,10 @@
 }
 /// A chart with its name under it.
 #let titled(ch, L, name, note: none, style: "north", size: 54mm, degrees: false) = block(breakable: false, { kundli(ch, L, style: style, size: size, degrees: degrees); v(-1.2mm); text(font: sans, size: 9pt, weight: 600, name); if note != none { linebreak(); lab(note) } })
+/// A life from birth to a hundred as one strip. `list`: (n: label, a, z: ages, g: colour key, on: running now).
+#let life-strip(name, source, list, now, h: 7.4mm) = block(breakable: false, spacing: 2mm, grid(columns: (33mm, 1fr), column-gutter: 3mm, { set par(leading: 0.4em); fig(weight: 600, size: 8.6pt, name); linebreak(); lab(size: 7pt, source) },
+  layout(s => box(width: s.width, height: h, clip: true, {
+    for p in list { let w = (p.z - p.a) / 100 * s.width; place(dx: p.a / 100 * s.width, rect(width: w, height: h, fill: hue.at(p.g, default: wash), stroke: 0.35pt + white, inset: 0.6mm, if w > 7mm { align(left + horizon, text(font: sans, size: calc.min(7.6pt, w / (0.56 * calc.max(4, p.n.clusters().len()))), weight: if p.on { 700 } else { 400 }, p.n)) })) }
+    if now > 0 and now < 100 { place(dx: now / 100 * s.width, line(angle: 90deg, length: h, stroke: 1pt + kumkum)) }
+  }))))
+#let age-scale(from, every: 10) = grid(columns: (33mm, 1fr), column-gutter: 3mm, [], grid(columns: (1fr,) * 10, ..range(10).map(i => lab(size: 7pt, str(from + i * 10)))))

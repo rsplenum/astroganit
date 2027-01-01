@@ -1,26 +1,62 @@
 import type { Part } from "../part.ts";
+import { bindus } from "./bindus.ts";
 import { combinations } from "./combinations.ts";
 import { concord } from "./concord.ts";
+import { divisions } from "./divisions.ts";
+import { fears } from "./fears.ts";
 import { glance } from "./glance.ts";
+import { glossary } from "./glossary.ts";
+import { houses } from "./houses.ts";
+import { jaimini } from "./jaimini.ts";
+import { kp } from "./kp.ts";
+import { lalkitab } from "./lalkitab.ts";
 import { life } from "./life.ts";
+import { method } from "./method.ts";
+import { pakshi } from "./pakshi.ts";
+import { periods } from "./periods.ts";
 import { planets } from "./planets.ts";
+import { positions } from "./positions.ts";
 import { reading } from "./reading.ts";
+import { signperiods } from "./signperiods.ts";
+import { states } from "./states.ts";
+import { strength } from "./strength.ts";
+import { timing } from "./timing.ts";
+import { transits } from "./transits.ts";
+import { year } from "./year.ts";
 /** In the order they are printed: one line each, so that two people can add a part at once. */
 export const PARTS: Part[] = [
   // The person
   glance,
   reading,
   life,
+  timing,
+  fears,
   // What the old books say
   concord,
   planets,
   combinations,
-  // houses, birthday
-  // Where everything stands: positions, points, divisions, states
-  // How strong it is: strength, bindus
-  // When: periods, signperiods, transits, year
-  // Other schools: jaimini, kp, lalkitab, pakshi, wheels
-  // How it was made: method, glossary
+  // Where everything stands
+  houses,
+  positions,
+  divisions,
+  states,
+  // How strong it is
+  strength,
+  bindus,
+  // When
+  periods,
+  signperiods,
+  transits,
+  year,
+  // Other schools
+  jaimini,
+  kp,
+  lalkitab,
+  pakshi,
+  // wheels
+  // How it was made
+  method,
+  glossary,
 ];
 /** The short report, for a family. */
 export const SHORT = PARTS.filter((p) => p.short).map((p) => p.id);
