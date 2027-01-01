@@ -14,7 +14,8 @@ for (let i = 0; i < N; i++) {
   for (const y of yogas(c)) count[y.id]++;
   // Births without a time are read from the Moon and scored on less, so they are compared among themselves.
   for (const [to, x] of [[areas, c], [untimed, makeChart(eph, ...at, { lagna: "moon" })]]) for (const [k, v] of Object.entries(areaScores(x))) { to[k] ??= {}; to[k][v] = (to[k][v] ?? 0) + 1; }
-  for (const d of doshas(c)) { const k = d.id; dosha[k] ??= { raised: 0, stands: 0 }; if (d.strength !== "none") dosha[k].raised++; if (d.present) dosha[k].stands++; }
+  const feared = doshas(c); dosha.any ??= { raised: 0, stands: 0 }; if (feared.some((d) => d.strength !== "none")) dosha.any.raised++; if (feared.some((d) => d.present)) dosha.any.stands++;
+  for (const d of feared) { const k = d.id; dosha[k] ??= { raised: 0, stands: 0 }; if (d.strength !== "none") dosha[k].raised++; if (d.present) dosha[k].stands++; }
 }
 const spread = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Object.fromEntries(Object.entries(v).sort((x, y) => x[0] - y[0]).map(([s, n]) => [s, n / N]))]));
 const share = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, +(v / N).toFixed(4)]));

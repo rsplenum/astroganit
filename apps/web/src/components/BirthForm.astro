@@ -1,34 +1,34 @@
 ---
-interface Props { id: string; legend?: string; button?: string }
-const { id, legend, button } = Astro.props;
-const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+import { words } from "../i18n/words.ts";
+interface Props { id: string; legend?: string; button?: string; lang?: string }
+const { id, legend, button, lang = "en" } = Astro.props, W = words(lang), w = W.w, en = lang === "en";
 const Tag = button ? "form" : "div";
 ---
 <Tag class="grid gap-4" data-birth={id} novalidate={button ? true : undefined}>
   {legend && <h2 class="text-2xl!">{legend}</h2>}
   <fieldset>
-    <legend class="label">Date of birth</legend>
+    <legend class="label">{w.dateOfBirth ?? w.date ?? <span lang="en">Date of birth</span>}</legend>
     <div class="flex flex-wrap gap-2">
-      <input class="field w-[4.2rem]!" id={`${id}-day`} inputmode="numeric" maxlength="2" placeholder="Day" aria-label="Day" autocomplete="bday-day" />
-      <select class="field w-auto! grow basis-32" id={`${id}-month`} aria-label="Month" autocomplete="bday-month">
-        <option value="">Month</option>
-        {months.map((m, i) => <option value={i + 1}>{m}</option>)}
+      <input class="field w-[4.2rem]!" id={`${id}-day`} inputmode="numeric" maxlength="2" placeholder={w.day ?? "Day"} aria-label={w.day ?? "Day"} autocomplete="bday-day" />
+      <select class="field w-auto! grow basis-24 min-w-0" id={`${id}-month`} aria-label={w.month ?? "Month"} autocomplete="bday-month">
+        <option value="">{w.month ?? "Month"}</option>
+        {W.months.map((m, i) => <option value={i + 1}>{m}</option>)}
       </select>
-      <input class="field w-[5.6rem]!" id={`${id}-year`} inputmode="numeric" maxlength="4" placeholder="Year" aria-label="Year" autocomplete="bday-year" />
+      <input class="field w-[5.6rem]!" id={`${id}-year`} inputmode="numeric" maxlength="4" placeholder={w.year ?? "Year"} aria-label={w.year ?? "Year"} autocomplete="bday-year" />
     </div>
   </fieldset>
   <div>
-    <label class="label" for={`${id}-time`}>Time of birth, by the clock there</label>
+    <label class="label" for={`${id}-time`}>{en ? "Time of birth, by the clock there" : w.timeOfBirth ?? w.time ?? <span lang="en">Time of birth</span>}</label>
     <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
       <input class="field w-40!" id={`${id}-time`} type="time" />
-      <label class="flex items-center gap-2 min-h-11"><input type="checkbox" id={`${id}-unknown`} class="size-5 accent-neel" /> I don't know it</label>
+      <label class="flex items-center gap-2 min-h-11"><input type="checkbox" id={`${id}-unknown`} class="size-5 accent-neel" aria-label="Time of birth not known" /> {en ? "I don't know it" : "?"}</label>
     </div>
   </div>
   <div class="relative">
-    <label class="label" for={`${id}-place`}>Place of birth</label>
-    <input class="field" id={`${id}-place`} role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls={`${id}-list`} placeholder="Town or city" autocomplete="off" autocapitalize="words" spellcheck="false" />
+    <label class="label" for={`${id}-place`}>{w.placeOfBirth ?? w.place ?? <span lang="en">Place of birth</span>}</label>
+    <input class="field" id={`${id}-place`} role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls={`${id}-list`} placeholder={en ? "Town or city" : "Pune"} lang="en" autocomplete="off" autocapitalize="words" spellcheck="false" />
     <div class="list" id={`${id}-list`} role="listbox" aria-label="Places" hidden></div>
   </div>
-  <p class="error" id={`${id}-error`} role="alert"></p>
+  <p class="error" lang="en" dir="ltr" id={`${id}-error`} role="alert"></p>
   {button && <button class="btn w-full sm:w-auto sm:justify-self-start" type="submit">{button}</button>}
 </Tag>

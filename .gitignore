@@ -6,3 +6,5 @@ dist
 .env*
 *.bsp
 apps/web/public/eph
+apps/web/worker/types.d.ts
+apps/web/.dev.vars

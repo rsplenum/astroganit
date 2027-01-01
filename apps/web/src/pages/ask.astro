@@ -1,0 +1,67 @@
+---
+import Base from "../layouts/Base.astro";
+import BirthForm from "../components/BirthForm.astro";
+import { HOURS, KEEP_DAYS, MAX_WORDS, PAISE, PER_MONTH, rupees, TOPICS } from "../lib/terms.ts";
+// Razorpay's own window opens on this page alone.
+Astro.csp?.insertScriptResource("https://checkout.razorpay.com");
+Astro.csp?.insertScriptResource("'self'");
+Astro.csp?.insertDirective("frame-src https://api.razorpay.com https://checkout.razorpay.com");
+Astro.csp?.insertDirective("connect-src 'self' https://lumberjack.razorpay.com https://api.razorpay.com");
+Astro.csp?.insertDirective("img-src 'self' data: blob: https://*.razorpay.com");
+---
+<Base title={`Ask one question for ${rupees(PAISE)} | AstroGanit`} description={`A jyotishi with more than thirty years of practice reads your chart and answers in his own voice within ${HOURS} hours, for ${rupees(PAISE)}. If he does not, your money comes back by itself.`}>
+  <section class="slab"><div class="wrap py-10">
+    <h1>Ask one question. {rupees(PAISE)}.</h1>
+    <p class="mt-4 text-xl max-w-[46ch]">A jyotishi with more than thirty years of practice reads your chart and records an answer for you, in his own voice.</p>
+  </div></section>
+  <div class="wrap two items-start">
+    <form id="ask" novalidate class="grid gap-6">
+      <p class="error" id="ask-shut" hidden>Paid questions are not open yet. Everything else on this site is free today.</p>
+      <div><label class="label" for="topic">What is it about?</label><select id="topic" class="field"><option value="">Choose one</option>{Object.entries(TOPICS).map(([k, v]) => <option value={k}>{v}</option>)}</select></div>
+      <div><label class="label" for="question">Your question</label><textarea id="question" class="field" rows="4" maxlength={MAX_WORDS} placeholder="Ask one thing, in any language he can read: Hindi or English."></textarea></div>
+      <BirthForm id="me" />
+      <p class="error" id="ask-error" role="alert"></p>
+      <button class="btn" type="submit" id="pay">Pay {rupees(PAISE)} and ask</button>
+      <p class="text-soft">Payment is by Razorpay: UPI, card or net banking. We never see your card or your UPI PIN.</p>
+    </form>
+    <div class="grid gap-7">
+      <div><h2>What you can count on</h2><ul class="plain mt-3">
+        <li>An answer within {HOURS} hours, or your money comes back by itself. You do not have to ask.</li>
+        <li>At most {PER_MONTH} questions a month for one chart. A fourth answer would know no more than the third, so we stop selling.</li>
+        <li>No gemstone, ritual or second sale. There is nothing more to buy.</li>
+        <li>Your question and the answer are deleted after {KEEP_DAYS} days.</li></ul></div>
+      <div><h2>What he will not answer</h2><p class="mt-3">Illness, how long someone will live, pregnancy or the sex of a child, lottery and share prices, or the result of a court case. Such a question is refused and refunded.</p></div>
+      <div><h2>Why it costs so little</h2><p class="mt-3">The chart, the periods and the evidence are worked out by our own code before he opens your question. You pay only for his judgement.</p></div>
+      <p>If you are in distress, please call <a href="tel:14416" class="font-bold">14416</a> first. Tele-MANAS is free in India, day and night, and its people are trained to help.</p>
+      <p><a href="/answer" class="font-semibold">Questions asked from this phone or computer</a></p>
+    </div>
+  </div>
+</Base>
+<script>
+  import { recall, save, toHash, wire } from "../lib/birth.ts";
+  import { remember } from "../lib/asked.ts";
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T, input = wire("me"), last = recall("me"), error = $("ask-error"), pay = $<HTMLButtonElement>("pay"), topic = $<HTMLSelectElement>("topic"), question = $<HTMLTextAreaElement>("question");
+  if (last) input.fill(last);
+  const WHY: Record<string, string> = { closed: "Paid questions are not open yet. Nothing was charged.", waiting: "You already have a question waiting. Its answer comes first.", enough: "That makes three this month for this chart. Let those answers settle; you can ask again next month.", full: "He has as many questions as he can answer in two days. Please come back tomorrow.", slow: "Too many tries. Wait a minute and try again.", incomplete: "Something is missing. Check the question and the birth details." };
+  const post = async (path: string, body: unknown) => { const r = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }), j: any = await r.json().catch(() => ({})); if (!r.ok) throw new Error(WHY[j.error] ?? "That did not go through. Nothing was charged. Try again in a minute."); return j; };
+  fetch("/api/open").then((r) => r.json()).then((j: any) => { if (!j.open) throw 0; }).catch(() => { $("ask-shut").hidden = false; pay.disabled = true; });
+  const checkout = () => new Promise<any>((ok, bad) => { const w = window as any; if (w.Razorpay) return ok(w.Razorpay); const s = document.createElement("script"); s.src = "https://checkout.razorpay.com/v1/checkout.js"; s.onload = () => ok(w.Razorpay); s.onerror = () => bad(new Error("The payment page did not load. Check your connection. Nothing was charged.")); document.head.append(s); });
+  $("ask").addEventListener("submit", async (e) => {
+    e.preventDefault(); error.textContent = "";
+    const say = (m: string, el: HTMLElement) => { error.textContent = m; el.setAttribute("aria-invalid", "true"); el.focus(); };
+    for (const el of [topic, question]) el.removeAttribute("aria-invalid");
+    if (!topic.value) return say("Choose what it is about.", topic);
+    if (question.value.trim().length < 10) return say("Write your question in a sentence.", question);
+    const b = await input.read(); if (!b) return;
+    pay.disabled = true;
+    try {
+      save("me", b);
+      const Razorpay = await checkout(), o = await post("/api/ask", { topic: topic.value, question: question.value, birth: toHash(b) });
+      // Noted before paying, so that a closed tab or a lost signal never loses a question that was paid for.
+      remember(o.token);
+      new Razorpay({ key: o.key, order_id: o.order, amount: o.paise, currency: "INR", name: "AstroGanit", description: "One question", theme: { color: "#1c1b5a" },
+        handler: async (p: any) => { await post("/api/paid", { token: o.token, payment: p.razorpay_payment_id, signature: p.razorpay_signature }).catch(() => {}); location.href = "/answer#" + o.token; },
+        modal: { ondismiss: () => { pay.disabled = false; error.textContent = "You closed the payment. If you have already paid, your question is under “Questions asked from this phone or computer”."; } } }).open();
+    } catch (x) { error.textContent = (x as Error).message; pay.disabled = false; }
+  });
+</script>

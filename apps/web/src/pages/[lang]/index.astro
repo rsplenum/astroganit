@@ -1,0 +1,6 @@
+---
+import Today from "../../components/Today.astro";
+import { OTHERS } from "../../i18n/languages.ts";
+export const getStaticPaths = () => OTHERS.map((l) => ({ params: { lang: l.code } }));
+---
+<Today lang={Astro.params.lang!} />

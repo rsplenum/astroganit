@@ -1,7 +1,14 @@
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
   "name": "astroganit",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
-  // Static files only: Cloudflare serves these free and without limit, and no Worker code runs.
-  "assets": { "directory": "./dist", "not_found_handling": "404-page" }
+  // Pages are files, served free and without limit. Only /api/* wakes the Worker.
+  "assets": { "directory": "./dist", "binding": "ASSETS", "not_found_handling": "404-page", "run_worker_first": ["/api/*"] },
+  // Made with `wrangler d1 create astroganit`; put the id it prints here.
+  "d1_databases": [{ "binding": "DB", "database_name": "astroganit", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }],
+  "ratelimits": [{ "name": "ASKING", "namespace_id": "4901", "simple": { "limit": 6, "period": 60 } }],
+  "triggers": { "crons": ["17 * * * *"] }
+  // Secrets, set with `wrangler secret put NAME`: RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET, DESK_KEY (24 letters or more), PERSON_SALT.
+  // Until all five are set the Ask page says it is not open yet.
 }

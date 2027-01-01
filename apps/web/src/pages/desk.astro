@@ -1,0 +1,13 @@
+---
+import Base from "../layouts/Base.astro";
+---
+<Base title="Desk | AstroGanit" description="For the jyotishi." index={false}>
+  <div class="wrap pt-8" id="desk">
+    <form id="login" class="max-w-md grid gap-4" hidden><h1 class="text-4xl!">Desk</h1><div><label class="label" for="key">Key</label><input class="field" id="key" type="password" autocomplete="current-password" /></div><p class="error" id="login-error" role="alert"></p><button class="btn">Open the desk</button></form>
+    <div id="work" hidden></div>
+  </div>
+</Base>
+<script>
+  import { start } from "../lib/desk.ts";
+  start();
+</script>

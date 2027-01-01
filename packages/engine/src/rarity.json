@@ -67,6 +67,10 @@
   "veena": 0.0224
  },
  "dosha": {
+  "any": {
+   "raised": 0.9524,
+   "stands": 0.903
+  },
   "mangal": {
    "raised": 0.8825,
    "stands": 0.7525

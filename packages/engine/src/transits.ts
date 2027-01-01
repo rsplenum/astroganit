@@ -66,14 +66,22 @@ const GOCHAR: Record<Graha, Record<number, number>> = {
   Me: { 2: 5, 4: 3, 6: 9, 8: 1, 10: 8, 11: 12 }, Ju: { 2: 12, 5: 4, 7: 3, 9: 10, 11: 8 },
   Ve: { 1: 8, 2: 7, 3: 1, 4: 10, 5: 9, 8: 5, 9: 11, 11: 6, 12: 3 }, Sa: { 3: 12, 6: 9, 11: 5 }, Ra: { 3: 12, 6: 9, 10: -1, 11: 5 }, Ke: { 3: 12, 6: 9, 11: 5 },
 };
+const passing = (at: Record<Graha, number>, moon: number) => GRAHAS.map((g) => {
+  const sign = signOf(at[g]), fromMoon = houseFrom(sign, moon), block = GOCHAR[g][fromMoon];
+  const exempt = (x: Graha) => (g === "Su" && x === "Sa") || (g === "Sa" && x === "Su") || (g === "Mo" && x === "Me") || (g === "Me" && x === "Mo");
+  const blockedBy = block ? GRAHAS.find((x) => x !== g && !exempt(x) && houseFrom(signOf(at[x]), moon) === block) ?? null : null;
+  return { graha: g, lon: at[g], sign, fromMoon, good: !!block && !blockedBy, blockedBy };
+});
+const nowAt = (eph: Ephemeris, atMs: number, s: Settings) => Object.fromEntries(GRAHAS.map((g) => [g, grahaLon(eph, g, jdFromMs(atMs), s)])) as Record<Graha, number>;
 export interface Transit { graha: Graha; lon: number; sign: number; fromMoon: number; fromAsc: number; good: boolean; blockedBy: Graha | null; points: number | null }
 /** Where each planet is now, judged from the birth Moon, with ashtakavarga points for the seven. */
 export function transits(eph: Ephemeris, c: Chart, atMs: number): Transit[] {
-  const jd = jdFromMs(atMs), av = ashtakavarga(c), now = Object.fromEntries(GRAHAS.map((g) => [g, grahaLon(eph, g, jd, c.settings)])) as Record<Graha, number>;
-  return GRAHAS.map((g) => {
-    const sign = signOf(now[g]), fromMoon = houseFrom(sign, c.signs.Mo), block = GOCHAR[g][fromMoon];
-    const exempt = (x: Graha) => (g === "Su" && x === "Sa") || (g === "Sa" && x === "Su") || (g === "Mo" && x === "Me") || (g === "Me" && x === "Mo");
-    const blockedBy = block ? GRAHAS.find((x) => x !== g && !exempt(x) && houseFrom(signOf(now[x]), c.signs.Mo) === block) ?? null : null;
-    return { graha: g, lon: now[g], sign, fromMoon, fromAsc: houseFrom(sign, c.ascSign), good: !!block && !blockedBy, blockedBy, points: SEVEN.includes(g) ? av.bav[g][sign] : null };
-  });
+  const av = ashtakavarga(c);
+  return passing(nowAt(eph, atMs, c.settings), c.signs.Mo).map((t) => ({ ...t, fromAsc: houseFrom(t.sign, c.ascSign), points: SEVEN.includes(t.graha) ? av.bav[t.graha][t.sign] : null }));
 }
+export interface SignDay { sign: number; planets: ReturnType<typeof passing>; good: number; /** The Moon is eighth from this sign: Chandrashtama. */ eighth: boolean }
+/** The day for each of the twelve Moon signs, from the planets' houses alone. It says the same to a twelfth of all people, so it is weather and not fate. */
+export const signDays = (eph: Ephemeris, atMs: number, s: Settings = DEFAULTS): SignDay[] => {
+  const at = nowAt(eph, atMs, s);
+  return Array.from({ length: 12 }, (_, sign) => { const planets = passing(at, sign); return { sign, planets, good: planets.filter((t) => t.good).length, eighth: planets[1].fromMoon === 8 }; });
+};

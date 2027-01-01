@@ -1,0 +1,6 @@
+---
+import Kundli from "../../components/Kundli.astro";
+import { OTHERS } from "../../i18n/languages.ts";
+export const getStaticPaths = () => OTHERS.map((l) => ({ params: { lang: l.code } }));
+---
+<Kundli lang={Astro.params.lang!} />

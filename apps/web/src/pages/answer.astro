@@ -1,0 +1,34 @@
+---
+import Base from "../layouts/Base.astro";
+---
+<Base title="Your answer | AstroGanit" description="Your question and its answer." index={false}>
+  <section class="wrap pt-10 max-w-2xl!" id="answer" aria-live="polite"><h1>Your answer</h1></section>
+</Base>
+<script>
+  import { asked, remember } from "../lib/asked.ts";
+  import { REFUSALS, rupees, TOPICS } from "../lib/terms.ts";
+  const box = document.getElementById("answer")!, esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const post = async (path: string, body: unknown) => { const r = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }); if (!r.ok) throw new Error(String(r.status)); return r; };
+  const when = (ms: number) => new Date(ms).toLocaleString("en-IN", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" });
+  let turn = 0, sound = "";
+  async function show() {
+    const mine = ++turn, t = location.hash.slice(1); if (sound) URL.revokeObjectURL(sound);
+    if (!t) {
+      const all = await Promise.all(asked().map(async (x) => { try { return { x, q: await (await post("/api/answer", { token: x })).json() as any }; } catch { return null; } })), list = all.filter((x) => !!x);
+      if (mine === turn) box.innerHTML = `<h1>Your questions</h1>${list.length ? `<ul class="mt-6">${list.map(({ x, q }) => `<li class="border-t-2 border-line py-4"><a href="#${x}" class="text-xl font-semibold">${esc(q.question)}</a><p class="text-soft">${{ paid: "Waiting for him", answered: "Answered", refunding: "Refund on its way", refunded: "Refunded" }[q.status as string]}</p></li>`).join("")}</ul>` : `<p class="mt-4">No question has been asked from this phone or computer. If you have a link to an answer, open it here.</p>`}<p class="mt-8"><a class="btn" href="/ask">Ask a question</a></p>`;
+      return;
+    }
+    try {
+      const q = await (await post("/api/answer", { token: t })).json() as any; if (mine !== turn) return; remember(t);
+      const head = `<p class="font-semibold text-soft">${TOPICS[q.topic as "work"]}</p><h1 class="text-3xl!">${esc(q.question)}</h1>`, keep = `<div class="mt-10 border-t-2 border-line pt-5"><p>This page opens only with its link. Keep the link to come back to it from another phone.</p><p class="mt-3"><a class="btn-quiet" href="https://wa.me/?text=${encodeURIComponent(location.href)}" rel="noreferrer">Send the link to myself on WhatsApp</a></p></div>`;
+      if (q.status === "paid") box.innerHTML = `${head}<p class="mt-6 text-xl">He has your question. The answer will be here by <strong>${when(q.due)}</strong>.</p><p class="mt-2">If it is not, ${rupees(q.paise)} goes back to you by itself.</p>${keep}`;
+      else if (q.status === "answered") {
+        box.innerHTML = `${head}<div class="mt-6 grid gap-5">${q.voice ? `<audio id="voice" controls preload="none" class="w-full" aria-label="His answer"></audio>` : ""}${q.answer ? q.answer.split(/\n+/).map((x: string) => `<p class="text-lg">${esc(x)}</p>`).join("") : ""}</div>
+          <div class="mt-8"><p class="font-semibold" id="ask-helped">Did it help?</p><div class="flex gap-3 mt-2"><button class="btn-quiet" data-helped="1" aria-pressed="${q.helped === 1}">Yes</button><button class="btn-quiet" data-helped="0" aria-pressed="${q.helped === 0}">No</button></div></div><p class="mt-8 text-soft">A reading is one person's judgement. For health, law or money, ask someone qualified as well.</p>${keep}`;
+        if (q.voice) { const b = await (await post("/api/voice", { token: t })).blob(); if (mine !== turn) return; sound = URL.createObjectURL(b); (document.getElementById("voice") as HTMLAudioElement).src = sound; }
+        box.querySelectorAll<HTMLElement>("[data-helped]").forEach((b) => b.addEventListener("click", async () => { await post("/api/helped", { token: t, helped: b.dataset.helped === "1" }); box.querySelectorAll("[data-helped]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); document.getElementById("ask-helped")!.textContent = "Thank you. He sees the count, not your name."; }));
+      } else box.innerHTML = `${head}<p class="mt-6 text-xl">${q.status === "refunded" ? `${rupees(q.paise)} has been sent back. Banks usually show it within a week.` : `${rupees(q.paise)} is on its way back to you.`}</p>${q.refusal ? `<p class="mt-3">${REFUSALS[q.refusal as "health"] ?? ""}</p>` : `<p class="mt-3">He could not answer in time.</p>`}`;
+    } catch (e) { if (mine === turn) box.innerHTML = (e as Error).message === "404" ? `<h1>Nothing here yet</h1><p class="mt-4">If you have just paid, wait a minute and open this page again. If the link is old, the question and answer have been deleted, as promised.</p><p class="mt-6"><button class="btn" id="again">Look again</button></p>` : `<h1>Your answer did not load</h1><p class="mt-4">Check your connection and try again.</p><p class="mt-6"><button class="btn" id="again">Try again</button></p>`; document.getElementById("again")?.addEventListener("click", () => void show()); }
+  }
+  addEventListener("hashchange", () => void show()); void show();
+</script>

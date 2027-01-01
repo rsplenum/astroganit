@@ -121,7 +121,7 @@ function page(b: Birth, made: Cast, r: Reading, d: DayFacts | null, year: Year, 
     </div>
     <div class="max-w-md w-full lg:col-start-1 lg:row-start-1 lg:row-span-2"><p class="mb-2 no-print">Tap any house to read it.</p><div id="main-chart">${kundli(drawing(c), prefs.style, "Birth chart", { press: true, draw: true })}</div>
       <div id="house" class="mt-4 lg:hidden scroll-mb-4" aria-live="polite"></div>
-      <div class="mt-4 flex flex-wrap gap-2 no-print"><button class="btn-quiet" data-style="north" aria-pressed="${prefs.style === "north"}">North Indian</button><button class="btn-quiet" data-style="south" aria-pressed="${prefs.style === "south"}">South Indian</button></div>
+      <div class="mt-4 flex flex-wrap gap-2 no-print"><button class="btn-quiet" data-style="north" aria-pressed="${prefs.style === "north"}">North Indian</button><button class="btn-quiet" data-style="south" aria-pressed="${prefs.style === "south"}">South Indian</button><button class="btn-quiet" data-style="east" aria-pressed="${prefs.style === "east"}">East Indian</button></div>
       <details class="mt-3"><summary class="font-semibold underline w-fit py-1">What the letters mean</summary><p>${GRAHAS.map((g) => `${g} ${n(g)}`).join(", ")}. R means moving backward (retrograde).${prefs.style === "north" ? " The small number in each house is its sign, from 1 for Aries to 12 for Pisces. The top middle house is the first, and they run anticlockwise." : ""}</p></details>
     </div>
     <div id="house-wide" class="hidden lg:block lg:col-start-2" aria-live="polite"></div>
