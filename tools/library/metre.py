@@ -33,24 +33,16 @@ def syllables(s):
 # g = long, l = short, x = either; each name is one quarter.
 EVEN = {
  "indravajra": "xglggllglgx", "indravamsha": "xglggllglglx", "shalini": "ggggglgglgx", "rathoddhata": "glglllglglx", "svagata": "glglllgllgx",
- "dodhaka": "gllgllgllgx", "drutavilambita": "lllgllgllglx", "totaka": "llgllgllgllx", "bhujangaprayata": "lgglgglgglgx",
- "sragvini": "glgglgglgglx", "praharshini": "ggglllllglglgx", "manjubhashini": "llglglllglglgx", "mattamayura": "gggggllggllgx",
- "vasantatilaka": "gglglllgllglgx", "malini": "llllllggglgglgx", "shikharini": "lggggglllllgglllx", "prithvi": "lglllglglllgllgglx"[:0] or "lglllglglllglgglx",
- "mandakranta": "gggglllllgglgglgx", "harini": "lllllgggggglgllglx"[:0] or "lllllggggglgllglx", "shardula": "ggglllglglllggglgglx"[:0] or "ggglllglglllgggllglx"[:0] or "ggglllglglll" "ggg" "lggl" "x"[:0],
- "sragdhara": "gggglgglllllllgglgglggx"[:0], "rucira": "lglgllllglglx", "vaishvadevi": "", "pramitakshara": "llglgllllgllgx"[:0] or "llglglllgllx",
- "jaloddhata": "lgllllglgllx"[:0], "upasthita": "gllglllglgx"[:0], "tunaka": "glglglglglglglx", "narkutaka": "lllllglglllglllgx"[:0],
- "kusumavicitra": "lllllgglllllgx"[:0], "pramanika": "lglglglx", "samanika": "glglglgx", "vidyunmala": "gggggggx", "campakamala": "gllggglllgx"[:0] or "gllgggllgx",
- "manigunanikara": "llllllllllllllx", "pancacamara": "lglglglglglglglx", "bhramaravilasita": "gggglllllgx"[:0] or "ggggllllllx"[:0] or "gggglllllgx",
+ "dodhaka": "gllgllgllgx", "bhramaravilasita": "gggglllllgx", "drutavilambita": "lllgllgllglx", "totaka": "llgllgllgllx", "bhujangaprayata": "lgglgglgglgx",
+ "sragvini": "glgglgglgglx", "pramitakshara": "llglglllgllx", "jaloddhata": "lglllglglllx", "vaishvadevi": "ggg" "ggg" "lgg" "lgx",
+ "praharshini": "gggllllglglgx", "manjubhashini": "llglglllglglx", "rucira": "lglgllllglglx",
+ "vasantatilaka": "gglglllgllglgx", "malini": "llllllggglgglgx", "tunaka": "glglglglglglglx", "manigunanikara": "llllllllllllllx", "pancacamara": "lglglglglglglglx",
+ "shikharini": "lggggglllllgglllx", "prithvi": "lglllglglllglgglx", "mandakranta": "gggglllllgglgglgx", "harini": "lllllggggglgllglx", "narkutaka": "llllglglllgllgllx",
+ "shardula": "ggg" "llg" "lgl" "llg" "ggl" "ggl" "x", "sragdhara": "ggg" "glg" "gll" "lll" "lgg" "lgg" "lgx", "suvadana": "ggg" "glg" "gll" "lll" "lgg" "gll" "lx",
+ "pramanika": "lglglglx", "samanika": "glglglgx", "vidyunmala": "gggggggx", "campakamala": "gllgggllgx",
 }
-EVEN["shardula"] = "ggglllglglllggglgglx"[:0] + "ggg" + "llg" + "lgl" + "llg" + "ggl" + "ggl" + "x"
-EVEN["sragdhara"] = "ggg" + "glg" + "gll" + "lll" + "lgg" + "lgg" + "lgx"
-EVEN["vaishvadevi"] = "ggg" + "ggg" + "lgg" + "lgx"
-EVEN["narkutaka"] = "lll" + "lgl" + "gll" + "lgl" + "lgl" + "lx"
-EVEN["jaloddhata"] = "lgl" + "llg" + "lgl" + "llx"
-EVEN = {k: v for k, v in EVEN.items() if v}
 HALF = {"pushpitagra": ("llllllglglgx", "llllgllglglgx"), "viyogini": ("llgllglglx", "llggllglglx"), "aparavaktra": ("llllllglglx", "llllgllglglx"),
-        "malabharini": ("llgllgglglgx"[:0] or "llgllglglgx", "llggllglglgx"), "vegavati": ("llgllgllgx", "gllgllgllgx"), "harinapluta": ("llgllgllglx", "lllgllgllglx"),
-        "vaitaliya": ("llgllglglx", "llggllglglx")}
+        "malabharini": ("llgllglglgx", "llggllglglgx"), "vegavati": ("llgllgllgx", "gllgllgllgx"), "harinapluta": ("llgllgllglx", "lllgllgllglx")}
 
 def fit(p, s): return len(p) == len(s) and all(a == "x" or a.upper() == b for a, b in zip(p, s))
 def matras(s): return sum(2 if c == "G" else 1 for c in s)
@@ -89,6 +81,14 @@ def anushtubh(s):
         if s[i + 1:i + 3] == "LL" or b[1:3] == "LL": return False
     return True
 
+def vaitaliya(s):
+    """Quarters by measure: six (odd) or eight (even) at will, then long short long short long, and one more long in its longer form."""
+    for tail in ("GLGL", "GLGLG"):
+        for i in range(8, len(s) - 7):
+            a, b = s[:i], s[i:]
+            if all(len(x) > len(tail) + 1 and x[:-1].endswith(tail) and matras(x[:-1 - len(tail)]) == w for x, w in ((a, 6), (b, 8))): return True
+    return False
+
 def metre(text):
     """Name of the metre, or "" when the verse does not scan. Takes one to three couplets, or a half verse."""
     s = syllables(text); n = len(s)
@@ -115,6 +115,7 @@ def metre(text):
                 x = s[i:i + w]; i += w
                 if not fit(EVEN["indravajra" if w == 11 else "indravamsha"], x): ok = False; break
             if ok: return "upajati"
+    if 18 <= n <= 26 and vaitaliya(s) or 38 <= n <= 50 and any(vaitaliya(s[:i]) and vaitaliya(s[i:]) for i in range(18, n - 17)): return "vaitaliya"
     if arya(s): return "arya"
     if 12 <= n <= 22 and (feet(s, "j") or feet(s, "l")): return "arya"
     return ""

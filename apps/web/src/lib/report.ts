@@ -8,15 +8,19 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 export function start() {
   const all = JSON.parse($("words").textContent!) as Record<string, Pick<Words, "lang" | "digits" | "grahas" | "short" | "rashis" | "nakshatras">>, input = wire("me"), form = document.querySelector<HTMLFormElement>("[data-birth=me]")!, bar = $("bar"), said = $("said"), done = $("done");
   const last = fromHash(location.hash) ?? recall("me"); if (last) input.fill(last);
+  const picked = (n: string) => document.querySelector<HTMLInputElement>(`[name=${n}]:checked`)!.value, parts = () => { $("pick").hidden = picked("size") !== "some"; };
+  document.querySelectorAll("[name=size]").forEach((i) => i.addEventListener("change", parts)); parts();
   let worker: Worker | null = null, url = "";
   const say = (t: string, share = 0) => { said.textContent = t; bar.hidden = !t; bar.style.setProperty("--at", `${Math.round(share * 100)}%`); };
   form.addEventListener("submit", async (e) => {
     e.preventDefault(); const b: Birth | null = await input.read(); if (!b) return;
     if (b.unknown) { $("me-error").textContent = "The full report needs the time of birth. Without one, the chart page reads what can be read from the day."; return; }
     save("me", b); history.replaceState(null, "", "#" + toHash(b));
-    const lang = ($("names") as HTMLSelectElement).value, w = all[lang], picked = (n: string) => document.querySelector<HTMLInputElement>(`[name=${n}]:checked`)!.value, name = $<HTMLInputElement>("name").value.trim().slice(0, 60), from = $<HTMLInputElement>("from").value.trim().slice(0, 60), lines = $<HTMLInputElement>("from-lines").value.trim().slice(0, 120);
-    const ask: Ask = { who: { ...(name ? { name } : {}), year: b.year, month: b.month, day: b.day, hour: b.hour, minute: b.minute, later: b.later, place: b.place, lat: b.lat, lon: b.lon, zone: b.zone }, settings: {},
-      pick: { style: picked("style") as "north", parts: picked("size") as "full", now: Date.now(), grave: $<HTMLInputElement>("grave").checked, invocation: $<HTMLInputElement>("verse").checked, ...(from ? { from: { name: from, lines: lines ? [lines] : [] } } : {}) },
+    const some = [...document.querySelectorAll<HTMLInputElement>("#pick input:checked")].map((i) => i.value);
+    if (picked("size") === "some" && !some.length) { say("Tick at least one part."); return; }
+    const lang = ($("names") as HTMLSelectElement).value, w = all[lang], name = $<HTMLInputElement>("name").value.trim().slice(0, 60), from = $<HTMLInputElement>("from").value.trim().slice(0, 60), lines = $<HTMLInputElement>("from-lines").value.trim().slice(0, 120);
+    const ask: Ask = { who: { ...(name ? { name } : {}), year: b.year, month: b.month, day: b.day, hour: b.hour, minute: b.minute, later: b.later, place: b.place, lat: b.lat, lon: b.lon, zone: b.zone }, settings: { ayanamsa: $<HTMLSelectElement>("ayan").value as "lahiri", node: $<HTMLSelectElement>("node").value as "mean" },
+      pick: { style: picked("style") as "north", parts: picked("size") === "some" ? some : (picked("size") as "full"), now: Date.now(), grave: $<HTMLInputElement>("grave").checked, invocation: $<HTMLInputElement>("verse").checked, ...(from ? { from: { name: from, lines: lines ? [lines] : [] } } : {}) },
       names: { lang, digits: null, graha: w.grahas, tag: w.short as Record<Graha, string>, rashi: w.rashis, nak: w.nakshatras, w: {} } };
     const button = form.querySelector("button")!; button.disabled = true; done.hidden = true; say("Fetching the typesetter, once", 0.02);
     worker ??= new Worker(new URL("./press.worker.ts", import.meta.url), { type: "module" });

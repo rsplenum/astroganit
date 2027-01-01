@@ -26,7 +26,7 @@ onmessage = async ({ data: { who, pick, names, settings } }: MessageEvent<Ask>) 
   const t0 = performance.now();
   try {
     const { carry, SCRIPT: letters } = await import("../../../../packages/words/sanskrit.ts"), set = typesetter(names.lang);
-    const x = await context(eph, who, pick, { ...names, verse: (s) => (letters[names.lang] && letters[names.lang] !== "Deva" ? (carry(s, names.lang) ?? s) : s) }, settings);
+    const x = await context(eph, who, pick, { ...names, verse: (s) => (letters[names.lang] && letters[names.lang] !== "Deva" ? (carry(s, names.lang) ?? s) : s) }, settings, async (b) => (await get(`/library/text/${b}.json`)).json());
     const d = await dossier(x, (step, done, of) => tell({ step, done, of }));
     tell({ step: "Setting the pages", done: 1, of: 1 });
     const pdf = (await set)(d);
