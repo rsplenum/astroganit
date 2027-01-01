@@ -3,13 +3,15 @@ import Base from "../layouts/Base.astro";
 import BirthForm from "../components/BirthForm.astro";
 ---
 <Base title="Kundli: free Vedic birth chart with dashas, yogas and reading | AstroGanit" description="Cast a full Jyotish birth chart free: D1 to D60, Vimshottari dasha, yogas with how rare they are, doshas with what cancels them, ashtakavarga and shadbala.">
-  <section id="ask" class="wrap pt-10 max-w-xl!">
-    <h1 class="text-4xl! mb-6">Cast a birth chart</h1>
-    <BirthForm id="me" button="Read my chart" />
+  <section id="ask" class="wrap two items-start">
+    <div><h1 class="mb-3">Your birth chart, free and whole</h1><p class="text-lg mb-6">Every divisional chart, every period, and for each part of life the evidence for and against. No account, and nothing leaves this device.</p>
+      <BirthForm id="me" button="Read my chart" /></div>
+    <figure><div id="sky" class="max-w-md mx-auto"></div><figcaption id="rising" class="mt-4 text-center text-lg"></figcaption></figure>
   </section>
   <div id="out" hidden></div>
 </Base>
 <script>
   import { start } from "../lib/reading.ts";
-  start();
+  import { sky } from "../lib/skynow.ts";
+  start(); sky();
 </script>

@@ -1,12 +1,13 @@
 import { defineConfig } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 import sitemap from "@astrojs/sitemap";
+import { ads } from "./src/ads.mjs";
 
-// Fully static. Every calculation runs in the visitor's browser, so there is no server to pay for or to leak from.
+// Pages are files, and every calculation runs in the visitor's browser. Only a paid question reaches a server (worker/).
 export default defineConfig({
   site: process.env.SITE_URL ?? "https://astroganit.example",
   build: { format: "file" }, // kundli.html, which Cloudflare serves at /kundli without a second trip
-  integrations: [sitemap()],
+  integrations: [sitemap({ filter: (p) => !/\/(answer|desk)$/.test(p) }), ads(process.env.PUBLIC_ADSENSE_CLIENT)],
   // Only our own files may run or load. Framing is refused in public/_headers, which a page cannot do for itself.
   security: { csp: { directives: ["default-src 'self'", "img-src 'self' data: blob:", "font-src 'self'", "connect-src 'self'", "media-src 'self' blob:", "object-src 'none'", "base-uri 'none'", "form-action 'self'"] } },
   markdown: { syntaxHighlight: false },

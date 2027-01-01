@@ -24,7 +24,7 @@ const EN = {
   w: {
     panchang: "Panchang", tithi: "Tithi", nakshatra: "Nakshatra", yoga: "Yoga", karana: "Karana", sunrise: "Sunrise", sunset: "Sunset", moonrise: "Moonrise", moonset: "Moonset", today: "Today", tomorrow: "Tomorrow", yesterday: "Yesterday",
     kundli: "Birth chart", rashi: "Moon sign", lagna: "Ascendant", dasha: "Dasha", festival: "Festivals", now: "Now", until: "until", share: "Share", close: "Close", back: "Back", next: "Next", previous: "Previous", dateOfBirth: "Date of birth", placeOfBirth: "Place of birth", timeOfBirth: "Time of birth",
-    date: "Date", time: "Time", place: "Place", city: "Town", marriage: "Match", choghadiya: "Choghadiya", sadeSati: "Sade sati", mangalDosha: "Mangal dosha", kaalSarp: "Kaal sarp", year: "Year", month: "Month", day: "Day", night: "Night",
+    date: "Date", time: "Time", place: "Place", city: "Town", marriage: "Match", choghadiya: "Choghadiya", hora: "Hora", sadeSati: "Sade sati", mangalDosha: "Mangal dosha", kaalSarp: "Kaal sarp", year: "Year", month: "Month", day: "Day", night: "Night",
     sun: "Sun", moon: "Moon", planet: "Planet", degree: "Degree", house: "House", language: "Language", print: "Print", vikramSamvat: "Vikram Samvat", shakaSamvat: "Shaka era",
   } as Record<string, string>,
 };

@@ -126,6 +126,11 @@
   /* The day: yellow above the horizon, indigo below it. */
   .sky { display: grid; grid-template-columns: minmax(0, 1fr); }
   .above { background: var(--day); color: var(--day-ink); padding: 1rem 1.25rem 0.5rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.75rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+  .days { display: inline-flex; border: 2px solid currentColor; border-radius: 99px; overflow: hidden; } .days > * { min-width: 2.75rem; min-height: 2.6rem; display: grid; place-items: center; position: relative; cursor: pointer; } .days > * + * { border-inline-start: 2px solid currentColor; } .days :is(button, label):hover { background: var(--day-ink); color: var(--day); }
+  .days svg { width: 1.35rem; height: 1.35rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } html[dir="rtl"] .days button svg { transform: scaleX(-1); }
+  .days input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; font-size: 16px; } .days label:focus-within { outline: 3px solid var(--day-ink); outline-offset: -5px; }
+  .more-hours { margin-top: 1.25rem; } .more-hours summary { font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; padding: 0.6rem 0; }
   .above .wd { font-weight: 600; font-size: 1.1rem; }
   .above h1 { font-size: clamp(1.9rem, 7.5vw, 3.9rem); line-height: 1.05; }
   .above .sub { font-size: 1.15rem; font-weight: 600; margin-top: 0.35rem; }
@@ -171,6 +176,7 @@
   .tiny { padding: 0.35rem !important; } .tiny svg { width: 2rem; height: 2rem; } .tiny path { fill: none; stroke: currentColor; stroke-width: 1.6; }
   .planets { width: 100%; max-width: 46rem; } .planets th, .planets td { text-align: start; padding: 0.55rem 0.7rem 0.55rem 0; border-bottom: 1.5px solid var(--line); vertical-align: top; }
   .planets td:nth-child(3) { white-space: nowrap; } .planets thead th { color: var(--soft); font-weight: 600; }
+  .prose { max-width: 44rem; } .prose h2 { font-size: 1.5rem; margin-top: 2rem; } .prose p { margin-top: 0.6rem; }
   .plain li { padding: 0.6rem 0; border-top: 1.5px solid var(--line); } .plain li:first-child { border-top: 0; }
   textarea.field { resize: vertical; line-height: 1.5; } .btn:disabled { opacity: 0.55; cursor: not-allowed; }
   .ask-row { display: grid; grid-template-columns: 1fr auto auto; gap: 0.25rem 1.5rem; width: 100%; text-align: start; padding: 1rem 0; border-top: 2px solid var(--line); cursor: pointer; } .ask-row:hover b { text-decoration: underline; }
@@ -190,8 +196,8 @@
 }
 @media (min-width: 72rem) { .sky { grid-template-columns: calc((100vw - 72rem) / 2 + 36rem) 1fr; } #d-wheel { justify-items: end; } .wheel { width: 36rem; } .above > div { flex-basis: 100%; } }
 @media (prefers-reduced-motion: no-preference) {
-  .draw .frame { stroke-dasharray: 1700; stroke-dashoffset: 1700; animation: draw 1.6s cubic-bezier(0.6, 0, 0.2, 1) forwards; }
-  .draw text { opacity: 0; animation: show 0.5s 1.2s forwards; }
+  .draw .frame { stroke-dasharray: 1700; stroke-dashoffset: 1700; animation: draw 0.7s cubic-bezier(0.6, 0, 0.2, 1) forwards; }
+  .draw text { opacity: 0; animation: show 0.3s 0.35s forwards; }
   .draw .sign { --to: 0.75; }
   @keyframes draw { to { stroke-dashoffset: 0; } }
   @keyframes show { to { opacity: var(--to, 1); } }

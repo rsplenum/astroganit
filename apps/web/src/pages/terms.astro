@@ -1,0 +1,20 @@
+---
+import Base from "../layouts/Base.astro";
+import { BUSINESS, EMAIL, PLACE } from "../lib/owner.ts";
+import { HOURS, PAISE, PER_MONTH, rupees } from "../lib/terms.ts";
+---
+<Base title="Terms, refunds and contact | AstroGanit" description={`What a paid question costs, when you get your money back, and who to write to.`}>
+  <article class="wrap prose pt-10">
+    <h1>Terms and refunds</h1>
+    <h2>The free part</h2>
+    <p>The panchang, charts, matching, dosha check, festivals and good days are free, with no account. They follow the rules given on <a href="/method">How it is worked out</a>. Different schools use different rules, so your family almanac may differ by a little.</p>
+    <h2>The paid question</h2>
+    <p>One question costs {rupees(PAISE)}, tax included. A jyotishi reads the chart and answers by voice or in writing within {HOURS} hours of payment, on a private page. We sell at most {PER_MONTH} questions in 30 days for one chart.</p>
+    <h2>Refunds</h2>
+    <p>If the answer does not come within {HOURS} hours, or he refuses the question, the full amount is sent back by itself to the card, bank or UPI account it came from. Banks usually show it within five to seven working days. Once an answer has been given it cannot be refunded, except when something went wrong, such as a recording that cannot be heard. Write to us within seven days.</p>
+    <h2>What a reading is</h2>
+    <p>Jyotish is a tradition of interpretation. No outcome is promised. A reading does not replace a doctor, a lawyer or a financial adviser, and decisions stay yours.</p>
+    <h2>Contact</h2>
+    {EMAIL ? <p>{BUSINESS && <>{BUSINESS}<br /></>}{PLACE && <>{PLACE}<br /></>}<a href={`mailto:${EMAIL}`}>{EMAIL}</a></p> : <p>A name and an address will be given here before paid questions open.</p>}
+  </article>
+</Base>

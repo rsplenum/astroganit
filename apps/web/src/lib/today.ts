@@ -52,23 +52,26 @@ export function slotLine(d: Day, w: Words, now: number, at?: number): string {
 }
 export function heading(d: Day, w: Words): string {
   const { p, date } = d, wd = w.weekdays[weekday(date)], t = p.tithi[0];
-  return `<p class="wd">${esc(wd)}</p><h1>${esc(day(date, w))}</h1><p class="sub">${esc([(p.month.extra ? "Adhika " : "") + monthOf(p, w), local.paksha(t.note!, w)].join(", "))}</p>`;
+  return `<p class="wd">${esc(wd)}</p><h1>${esc(day(date, w))}</h1><p class="sub">${esc([(p.month.extra ? "Adhika " : "") + monthOf(p, w), `${local.paksha(t.note!, w)} ${local.tithi(t, w)}`].join(", "))}</p>`;
 }
 const row = (name: string, when: string, mark = "") => `<li>${mark ? `<span class="mark ${mark}"></span>` : ""}<span class="grow">${esc(name)}</span><span class="when">${when}</span></li>`;
+/** A time that falls on the next civil day carries that day's name, or "until 2:25" would be read as today. */
+const ends = (ms: number, d: Day, w: Words) => { const x = today(d.town, ms); return clock(ms, d.town, w) + (x.day === d.date.day ? "" : `, ${esc(w.weekdaysShort[weekday(x)])}`); };
 const en = (w: Words, s: string) => (w.lang === "en" ? s : "");
 export function limbs(d: Day, w: Words): string {
-  const { p } = d, h = d.town, end = p.nextSunrise;
-  const limb = (key: "tithi" | "nakshatra" | "yoga" | "karana", about: string) => `<div class="limb"><dt>${esc(w.w[key] ?? key)}${en(w, `<span> ${about}</span>`)}</dt>${p[key].filter((x) => x.start < end).map((x) => `<dd><b>${esc(local[key](x, w))}</b><span class="when">${w.w.until ? w.w.until + " " : "– "}${clock(x.end, h, w)}</span></dd>`).join("")}</div>`;
+  const { p } = d, end = p.nextSunrise;
+  const limb = (key: "tithi" | "nakshatra" | "yoga" | "karana", about: string) => `<div class="limb"><dt>${esc(w.w[key] ?? key)}${en(w, `<span> ${about}</span>`)}</dt>${p[key].filter((x) => x.start < end).map((x) => `<dd><b>${esc(local[key](x, w))}</b><span class="when">${w.w.until ? esc(w.w.until) + " " : "– "}${ends(x.end, d, w)}</span></dd>`).join("")}</div>`;
   return limb("tithi", "the Moon's day") + limb("nakshatra", "the Moon's star") + limb("yoga", "Sun and Moon together") + limb("karana", "half a tithi");
 }
 export function rises(d: Day, w: Words): string {
-  const { p } = d, c = (ms: number | null) => (ms === null ? "–" : clock(ms, d.town, w)), ic = { sunrise: "M4 17h16M7 17a5 5 0 0 1 10 0M12 4v5m-3-2 3-3 3 3", sunset: "M4 17h16M7 17a5 5 0 0 1 10 0M12 4v5m-3-2 3 3 3-3", moonrise: "M4 19h16M15 13.5A5 5 0 1 1 10.5 6 4 4 0 0 0 15 13.5M18 9V4m-2 2 2-2 2 2", moonset: "M4 19h16M15 13.5A5 5 0 1 1 10.5 6 4 4 0 0 0 15 13.5M18 4v5m-2-2 2 2 2-2" };
+  const { p } = d, c = (ms: number | null) => (ms === null ? "–" : ends(ms, d, w)), ic = { sunrise: "M4 17h16M7 17a5 5 0 0 1 10 0M12 4v5m-3-2 3-3 3 3", sunset: "M4 17h16M7 17a5 5 0 0 1 10 0M12 4v5m-3-2 3 3 3-3", moonrise: "M4 19h16M15 13.5A5 5 0 1 1 10.5 6 4 4 0 0 0 15 13.5M18 9V4m-2 2 2-2 2 2", moonset: "M4 19h16M15 13.5A5 5 0 1 1 10.5 6 4 4 0 0 0 15 13.5M18 4v5m-2-2 2 2 2-2" };
   return (["sunrise", "sunset", "moonrise", "moonset"] as const).map((k) => `<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ic[k]}"/></svg><span class="lab">${esc(w.w[k] ?? "")}</span><b class="tabular-nums">${c(p[k])}</b></li>`).join("");
 }
 export const avoid = (d: Day, w: Words) => d.p.avoid.map((s) => row(local.hour(s, w), span(s, d.town, w), s.name === "Rahu Kalam" ? "rahu" : "poor")).join("");
 export const good = (d: Day, w: Words) => d.p.good.map((s) => row(local.hour(s, w), span(s, d.town, w), "good")).join("");
 export const slots = (d: Day, w: Words, half: 0 | 1) => d.p.choghadiya.slice(half * 8, half * 8 + 8).map((s) => row(local.slot(s, w), span(s, d.town, w), s.good ? "good" : "poor")).join("");
+export const horas = (d: Day, w: Words, half: 0 | 1) => d.p.hora.slice(half * 12, half * 12 + 12).map((s) => row(w.grahas[s.lord], span(s, d.town, w))).join("");
 /** The twelve Moon signs today: one dot for each planet, filled when its house is held to be good. */
 export const signs = (d: Day, w: Words) => d.signs.map((s) => `<details class="sign${s.eighth ? " eighth" : ""}"><summary><b>${esc(w.rashis[s.sign])}</b><span class="dots" role="img" aria-label="${s.good} / 9">${s.planets.map((t) => `<i class="${t.good ? "good" : "poor"}"></i>`).join("")}</span></summary><ul>${s.planets.map((t) => `<li><i class="${t.good ? "good" : "poor"}"></i><span class="grow">${esc(w.grahas[t.graha])}</span><b>${num(t.fromMoon, w)}</b></li>`).join("")}</ul></details>`).join("");
 /** Everything a page shows for one day, by the id of the element that holds it. */
-export const fill = (d: Day, w: Words, now: number): Record<string, string> => ({ "d-head": heading(d, w), "d-wheel": wheelSvg(d, w, now), "d-now": slotLine(d, w, now), "d-rise": rises(d, w), "d-limbs": limbs(d, w), "d-avoid": avoid(d, w), "d-good": good(d, w), "d-day": slots(d, w, 0), "d-night": slots(d, w, 1), "d-signs": signs(d, w) });
+export const fill = (d: Day, w: Words, now: number): Record<string, string> => ({ "d-head": heading(d, w), "d-wheel": wheelSvg(d, w, now), "d-now": slotLine(d, w, now), "d-rise": rises(d, w), "d-limbs": limbs(d, w), "d-avoid": avoid(d, w), "d-good": good(d, w), "d-day": slots(d, w, 0), "d-night": slots(d, w, 1), "d-hora-1": horas(d, w, 0), "d-hora-2": horas(d, w, 1), "d-signs": signs(d, w) });

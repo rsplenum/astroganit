@@ -1,5 +1,5 @@
 ---
-/** One place for an advertisement. It stays empty until the owner's AdSense number is set, and always on a page in a language Google does not support. Its height is kept from the start, so the page never jumps under a thumb. */
+/** One place for an advertisement. It stays empty until the owner's AdSense number is set, and always on a page in a language Google does not support. Its height is kept from the start, so the page never jumps under a thumb. Never put one on a page that holds birth details: Google's code can read the page it runs on. */
 import { language } from "../i18n/languages.ts";
 interface Props { lang?: string; slot: string }
 const { lang = "en", slot } = Astro.props, id = import.meta.env.PUBLIC_ADSENSE_CLIENT, show = /^ca-pub-\d{10,}$/.test(id ?? "") && language(lang).ads;

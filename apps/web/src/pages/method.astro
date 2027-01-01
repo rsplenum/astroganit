@@ -1,5 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
+import rarity from "../../../../packages/engine/src/rarity.json";
+const FEARED = [["mangal", "Mangal dosha, from the ascendant, Moon or Venus"], ["pitra", "Pitra dosha"], ["grahan", "Grahan yoga"], ["moola", "Ganda Moola star"], ["gandanta", "Gandanta"], ["kaalsarp", "Kaal Sarp yoga"]] as const, pct = (x: number) => Math.round(x * 100);
 const checks = [
   ["Sun, Moon and planets to Saturn", "0.18 arcseconds", "Swiss Ephemeris, 240 moments from 1850 to 2149"],
   ["Uranus, Neptune, Pluto (shown, not read)", "0.6 arcseconds", "the same"],
@@ -11,7 +13,7 @@ const checks = [
 ---
 <Base title="How the chart is worked out, and its limits | AstroGanit" description="Where the planet positions come from, how closely they agree with other software, which school each calculation follows, and what a chart cannot tell you.">
   <article class="wrap pt-10 grid gap-14">
-    <header><h1 class="text-4xl!">How it is worked out</h1><p class="mt-4 text-lg">The same birth always gives the same chart and the same words. No artificial intelligence writes or changes any of it.</p></header>
+    <header><h1>How it is worked out</h1><p class="mt-4 text-lg">The same birth always gives the same chart and the same words. No artificial intelligence writes or changes any of it.</p></header>
     <section><h2>From birth to reading</h2>
       <ol class="mt-5 grid gap-5 max-w-3xl">
         {[["The moment", "Your clock time becomes one exact instant, using the time-zone history of the place: summer time and wartime clocks. Before standard time began (1906 in India), it is the town's own time, from its longitude."],
@@ -37,6 +39,10 @@ const checks = [
           ["Kaal Sarp", "Reported because people ask. It is not found in the oldest texts, and we say so."]].map(([t, d]) => <div><dt class="font-display text-xl font-semibold">{t}</dt><dd>{d}</dd></div>)}
       </dl>
     </section>
+    <section id="doshas"><h2>How we counted the doshas</h2><div class="mt-4 grid gap-4">
+      <p>We cast {rarity.births.toLocaleString("en-IN")} charts at random moments from 1940 to 2020, at random places between the equator and 55° north, and looked in each for six combinations people are warned about. In {pct(rarity.dosha.any.raised)} charts of every 100, at least one is present. After the exceptions the tradition itself allows, {pct(rarity.dosha.any.stands)} of every 100 still have one standing.</p>
+      <dl class="max-w-3xl">{FEARED.map(([k, n]) => <div class="border-t-[1.5px] border-line py-2 flex justify-between gap-6"><dt class="font-semibold">{n}</dt><dd class="tabular-nums">{pct(rarity.dosha[k].raised)} in 100</dd></div>)}</dl>
+      <p>What nearly everyone has cannot be what sets one person's life apart.</p></div></section>
     <section id="limits"><h2>What a chart can and cannot tell you</h2>
       <div class="mt-4 grid gap-4">
         <p>The astronomy here can be checked, and is right to a fraction of an arcsecond. The interpretation is a tradition: a careful, very old language for thinking about character and time. Controlled tests have not found that astrologers can predict events or match charts to people better than chance.</p>

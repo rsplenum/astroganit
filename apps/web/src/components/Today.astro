@@ -2,7 +2,7 @@
 import Ad from "./Ad.astro";
 import Town from "./Town.astro";
 import Base from "../layouts/Base.astro";
-import { day } from "../i18n/format.ts";
+import { day, iso, shift } from "../i18n/format.ts";
 import { href, language } from "../i18n/languages.ts";
 import { words } from "../i18n/words.ts";
 import { eph } from "../lib/server.ts";
@@ -16,7 +16,8 @@ const title = en ? "Today's panchang for your town, free | AstroGanit" : `${w.pa
 ---
 <Base lang={lang} path="" title={title} description={en ? "Today's tithi, nakshatra, Rahu Kalam, good hours and festivals for your own town, in 23 languages. Free birth chart, matching and dosha check. Worked out from NASA's planet tables." : `${facts}. ${w.sunrise ?? ""} ${w.sunset ?? ""}`.trim()}>
   <section class="sky" aria-label={w.today ?? undefined}>
-    <div class="above"><div id="d-head" set:html={h["d-head"]} /><Town lang={lang} name={town} /></div>
+    <div class="above"><div id="d-head" set:html={h["d-head"]} /><div class="chips"><Town lang={lang} name={town} />
+      <div class="days"><button id="day-back" type="button" aria-label={day(shift(d.date, -1), W)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg></button><label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.500h16M8 3.500V7m8-3.500V7" /></svg><input id="day-pick" type="date" min="1851-01-01" max="2148-12-31" value={iso(d.date)} aria-label={w.date ?? "Date"} /></label><button id="day-next" type="button" aria-label={day(shift(d.date, 1), W)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></button></div></div></div>
     <div id="d-wheel" set:html={h["d-wheel"]} />
     <div class="below">
       <p id="d-now" class="now" aria-live="polite" set:html={h["d-now"]} />
@@ -46,6 +47,7 @@ const title = en ? "Today's panchang for your town, free | AstroGanit" : `${w.pa
   <section class="wrap part">
     <h2>{w.choghadiya ?? "Choghadiya"}</h2>
     <div class="two hours"><div><h3>{en ? "Day" : <svg viewBox="0 0 24 24" class="glyph" role="img" aria-label={w.sun ?? "☀"}><circle cx="12" cy="12" r="4.5" /><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2" /></svg>}</h3><ul id="d-day" set:html={h["d-day"]} /></div><div><h3>{en ? "Night" : <svg viewBox="0 0 24 24" class="glyph" role="img" aria-label={w.moon ?? "☾"}><path d="M19 14.5A8 8 0 1 1 9.5 5a6.500 6.500 0 0 0 9.500 9.500Z" /></svg>}</h3><ul id="d-night" set:html={h["d-night"]} /></div></div>
+    <details class="more-hours"><summary>{w.hora ?? "Hora"}{en && ": each hour belongs to a planet, in turn"}</summary><div class="two hours"><ul id="d-hora-1" set:html={h["d-hora-1"]} /><ul id="d-hora-2" set:html={h["d-hora-2"]} /></div></details>
   </section>
 
   <script type="application/json" id="words" set:html={JSON.stringify({ W, town: me.town }).replace(/</g, "\\u003c")} />

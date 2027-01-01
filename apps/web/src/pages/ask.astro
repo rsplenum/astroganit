@@ -5,6 +5,8 @@ import { HOURS, KEEP_DAYS, MAX_WORDS, PAISE, PER_MONTH, rupees, TOPICS } from ".
 // Razorpay's own window opens on this page alone.
 Astro.csp?.insertScriptResource("https://checkout.razorpay.com");
 Astro.csp?.insertScriptResource("'self'");
+Astro.csp?.insertStyleResource("'unsafe-inline'");
+Astro.csp?.insertStyleResource("'self'");
 Astro.csp?.insertDirective("frame-src https://api.razorpay.com https://checkout.razorpay.com");
 Astro.csp?.insertDirective("connect-src 'self' https://lumberjack.razorpay.com https://api.razorpay.com");
 Astro.csp?.insertDirective("img-src 'self' data: blob: https://*.razorpay.com");
