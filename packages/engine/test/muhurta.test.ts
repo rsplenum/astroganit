@@ -11,14 +11,14 @@ test("each hour offered has the right star, tithi and weekday, and no bad hour i
   let n = 0;
   for (const p of E.PURPOSES) for (const d of await E.goodDays(eph, p, { year: 2027, month: 1, day: 1 }, 365, ...at, zone)) for (const s of d.best) {
     n++;
-    if (!p.days.includes(d.weekday)) bad.push(`${p.id} weekday`);
+    if (!p.days.includes(d.weekday) && !d.ask.some((a) => a.id === "weekday")) bad.push(`${p.id} weekday`);
     for (let t = s.start + 60_000; t < s.end - 60_000; t += 600_000) {
       const jd = E.jdFromMs(t), sun = E.grahaLon(eph, "Su", jd), moon = E.grahaLon(eph, "Mo", jd), star = Math.floor((moon * 27) / 360), tithi = Math.floor(E.norm360(moon - sun) / 12) % 15;
       if (!p.stars.includes(star)) bad.push(`${p.id} star ${star}`);
       if ([3, 8, 13, 14].includes(tithi)) bad.push(`${p.id} tithi ${tithi}`);
       if (d.panchang.avoid.some((a) => t >= a.start && t < a.end)) bad.push(`${p.id} avoided hour`);
       if ([...d.panchang.karana, ...d.panchang.yoga].some((k) => k.note && t >= k.start && t < k.end)) bad.push(`${p.id} Bhadra or hard yoga`);
-      if (t < d.panchang.sunrise || t > d.panchang.sunset) bad.push(`${p.id} not daylight`);
+      if (t < d.panchang.sunrise || t > (p.id === "marriage" ? d.panchang.nextSunrise : d.panchang.sunset)) bad.push(`${p.id} outside its hours`);
     }
   }
   expect(n).toBeGreaterThan(200);

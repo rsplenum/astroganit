@@ -30,22 +30,23 @@ Good schools differ on each. The program needs one answer. The first is what it 
 | Mandi | By the ghatis Phaladeepika gives for each weekday | The middle of Saturn's part of the day | |
 | Gulika at night | Counted from the lord of the fifth weekday | Other starting points | |
 | Vimsopaka | Full marks only in its own sign | Full marks in exaltation too | |
-| Good days | The stars, tithis and weekdays of Muhurta Chintamani as commonly printed; daylight only | More weekdays; night hours; regional lists | |
-| Shakata | The Moon 6th, 8th or 12th from Jupiter, unless the Moon is in an angle | Counted the other way round; other cancellations | |
-| Two planets exchanging signs | Praised only when no hard house (6, 8, 12) is involved | Any exchange is good | |
-| A cancelled debility | Softens the weakness in the reading, and is graded by the planet that lifts it | Turned into a raja yoga outright | |
-| Best and worst planets for each ascendant | The common table drawn from Parashara; used when a planet sits in a house | Other tables, mainly for Moon and Mercury | |
-| Gandanta | Within 3°20' of the joint | 48 minutes of arc; 1° | |
-| Mercury with the Sun | Gentle unless with a hard planet; the Sun counts as one | The Sun is not counted | |
-| Jaimini significators | Seven planets | Eight, with Rahu | |
-| Season and half-year (ritu, ayana) | From the tropical Sun | From the sidereal Sun | |
-| Mars dosha in Leo and Aquarius | Counted, as in any sign | Not counted there | |
-| Vikram year begins | In spring (Chaitra), as in the north | After Diwali, as in Gujarat | |
-| Kharmas (Sun in Sagittarius or Pisces) | No weddings or moves; a business, purchase or naming is offered with a warning | Nothing new is begun; or it is ignored | |
-| Birth before 1906 in India | The town's own time, from its longitude. Gandhi then comes out with Libra rising | Madras (railway) time from 1870 | |
-| War between two planets | The winner takes the gap in strength, but never more than the loser has | Raman's way, divided by the difference in their size | |
-| Travel days | Star, tithi and weekday; the barred direction of the day (Disha Shool) is not counted | Counted | |
-| Shashtihayani dasha | Left out: our books differ on how the first period is measured | | |
+| Good days | The stars, tithis and weekdays of Muhurta Chintamani as commonly printed; daylight only, except weddings in the north (day and night) and in Bengal (after dark) | More stars; Bhadra allowed | |
+| Months without weddings | North: Chaturmas and Kharmas. Telugu and Kannada: Ashadha, Bhadrapada, Pushya. Tamil: Aadi, Purattasi, Margazhi. Kerala: Karkidakam, Kanni, Dhanu. Bengal and Assam: Bhadra, Ashwin, Kartik, Poush, Chaitra. Printed lists agree, but for Assam, and for Bhadrapada in Andhra, we have thin evidence | The north's rule everywhere | |
+| Weddings while Jupiter or Venus is hidden | Left out, except in Tamil and Bengali pages, whose printed lists keep them; there a mark says some wait | Left out everywhere | |
+| Poruthams: star count (dina) | By the remainder after nines; 17 and 22 allowed, 27 refused | Lists differ on the same star | |
+| Poruthams: Rakshasa groom with a Deva or Manushya bride | Does not agree | Allowed | |
+| Poruthams: sign count 3 and 5 | Does not agree | Some lists allow them | |
+| Rajju | Five cords; one cord is allowed when one star climbs and the other comes down | Kerala's three cords, where only the middle one is refused | |
+| Diwali when the new Moon touches two evenings | The evening with the larger share of it; the second if equal. The other reading is shown beside it | Always the second, or always the first | |
+| Holika when Bhadra fills the first night | The second evening, even if the full Moon has ended | The tail of Bhadra, before dawn | |
+| Maha Navami | The day Navami still holds near sunset, joined to Ashtami | By sunrise or midday | |
+| Shivaratri when the fourteenth touches two midnights | The night with the larger share; the second if equal | The first | |
+| Akshaya Tritiya when Tritiya is there on two forenoons | The second only when it lasts more than three muhurtas there | By sunrise | |
+| Dhanteras when the thirteenth touches two evenings | The larger share; the later evening is shown beside it | Always the later | |
+| Govardhan and Bali Pratipada | Two days, each by its own rule, when they part | One day for both | |
+| Makar Sankranti when the Sun enters at night | The next day leads, the day of entry is shown beside it | The day of entry | |
+| Tulsi Vivah | The day the Ekadashi fast is broken; the evening of the twelfth is shown beside it | On Ekadashi | |
+| The Vaishnava fast when the eleventh or twelfth is long | The next day | The Ekadashi itself. The two cases to look at are 26 November 2024 and 23 August 2026 | |
 
 ## 3. How it weighs a part of life
 
@@ -78,7 +79,17 @@ In the order I would add them. Strike out what you never use.
 1. A full reading of the D9, not one sign of it
 2. Dasha judged by the houses and strength of its lord, not only named
 3. Jupiter as the husband's significator in a woman's chart
-4. Rajju and Vedha in matching
-5. Dur Muhurta, Varjyam, Amrit Kalam and Panchaka in the panchang
-6. The year lord and Tajika aspects in the year chart
-7. Sub-periods in Chara dasha
+4. Panchaka in the panchang
+5. The year lord and Tajika aspects in the year chart
+6. Sub-periods in Chara dasha
+
+## 8. The questions people will pay to ask
+
+The site is free. One thing is paid: a question to you, at ₹49. I propose that you keep ₹40 of it. Please settle:
+
+- **How many a day?** The site takes twenty and then closes by itself until the next day.
+- **Which languages will you answer in?** I have assumed Hindi and English.
+- **Voice or writing?** Your screen has a record button and a box. Either is enough.
+- **48 hours.** After that the money goes back by itself. Is it long enough for you?
+- **What we refuse:** illness, length of life, pregnancy, lottery, share prices, court cases. Would you add any?
+- **Three questions in 30 days for one chart**, then the site stops selling to that person. Worry should not become a habit.

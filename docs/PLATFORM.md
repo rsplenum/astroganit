@@ -10,7 +10,7 @@ Three things make it worth coming to:
 
 1. **The day is drawn, not listed.** One wheel shows your own town's day: the good hours, Rahu Kalam, the Moon as it stands, and a hand that moves.
 2. **It calms.** 95 people in 100 have at least one feared dosha. We counted. No other site says so, because fear is what they sell.
-3. **23 languages from people, not from a machine.** Outside English the pages use only names, numbers and drawings, and each word has a human source. Sentences appear in a language when a native reader has signed them.
+3. **23 languages without machine sentences.** Outside English the pages use only names, numbers and drawings. Most names come from Wikidata, CLDR and printed almanacs; the rest Claude chose, one almanac word at a time, and a native reader should check them. Sentences appear in a language when that reader has signed.
 
 ## How it earns
 

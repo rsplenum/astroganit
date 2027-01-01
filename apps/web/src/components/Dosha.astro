@@ -20,7 +20,7 @@ const title = en ? "Dosha check: Mangal dosha, Kaal Sarp and Sade Sati, free | A
         <p class="text-3xl font-bold" dir="ltr">{num(share, W)} / {num(100, W)}</p>
         {en && <p class="max-w-[52ch]">We cast {rarity.births.toLocaleString("en")} births and looked for the six combinations people are most often warned about. Only {100 - share} in 100 had none. <a href="/method#doshas">How we counted</a></p>}
       </div>
-      <div class="bg-raise text-ink p-5 sm:p-7"><BirthForm id="me" lang={lang} button={en ? "Check my chart" : w.kundli ?? "Check"} /></div>
+      <div class="bg-raise text-ink p-5 sm:p-7"><BirthForm id="me" lang={lang} button={en ? "Check my chart" : w.dosha ?? w.kundli ?? "Check"} /></div>
     </div>
   </section>
   <section class="wrap part" id="found" hidden></section>

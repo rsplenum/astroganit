@@ -106,6 +106,11 @@ export interface Place { place: string; lat: number; lon: number; zone: string }
 export function wirePlace(id: string, chose: (p: Place) => void = () => {}, last?: () => Place) {
   const place = document.getElementById(`${id}-place`) as HTMLInputElement, list = document.getElementById(`${id}-list`)!;
   let hits: Row[] = [], sure: Row | null = null, at = -1, chosen: Place | null = null, turn = 0;
+  /** Write a chosen town in the field, and in the page's own letters where its list has the town. */
+  const write = (p: Place) => {
+    place.value = p.place;
+    if (LISTED.includes(here())) void own(here()).then((o) => { const r = o?.towns?.find((x) => x[3] === p.lat && x[4] === p.lon); if (r && chosen === p) place.value = [r[7], o!.regions[r[1]]].filter(Boolean).join(", "); });
+  };
   const open = (on: boolean) => { list.hidden = !on; place.setAttribute("aria-expanded", String(on)); if (!on) { at = -1; place.removeAttribute("aria-activedescendant"); } };
   const mark = () => { [...list.children].forEach((x, i) => { x.setAttribute("aria-selected", String(i === at)); if (i === at) { place.setAttribute("aria-activedescendant", x.id); x.scrollIntoView({ block: "nearest" }); } }); };
   const settle = async (r: Row): Promise<Place> => {
@@ -114,7 +119,7 @@ export function wirePlace(id: string, chose: (p: Place) => void = () => {}, last
   };
   const pick = async (r: Row) => {
     const mine = ++turn; open(false); place.value = label(r);
-    try { const p = await settle(r); if (mine !== turn) return; chosen = p; chose(p); }
+    try { const p = await settle(r); if (mine !== turn) return; chosen = p; write(p); chose(p); }
     catch { say("The list of towns did not load. Check your connection and type it again."); }
   };
   const say = (m: string) => { hits = []; list.replaceChildren(Object.assign(document.createElement("div"), { className: "px-3 py-2", textContent: m })); open(true); };
@@ -125,7 +130,7 @@ export function wirePlace(id: string, chose: (p: Place) => void = () => {}, last
     if (mine !== turn) return;
     hits = found.hits; sure = found.sure; at = -1;
     if (place.value.trim().length < 2) return open(false);
-    if (!hits.length) return say(found.failed ? "The list of towns did not load. Check your connection and type it again." : "No town by that name. Try the nearest larger town.");
+    if (!hits.length) return say(found.failed ? "The list of towns did not load. Check your connection and type it again." : here() === "en" ? "No town by that name. Try the nearest larger town." : `${place.value}: 0`);
     const mother = await own(here());
     if (mine !== turn) return;
     list.replaceChildren(...hits.map((r, i) => {
@@ -147,12 +152,12 @@ export function wirePlace(id: string, chose: (p: Place) => void = () => {}, last
     else if (e.key === "Enter") { e.preventDefault(); if (at >= 0) void pick(hits[at]); else if (sure) void pick(sure); else { at = 0; mark(); } }
     else if (e.key === "Escape") open(false);
   });
-  place.addEventListener("blur", () => { open(false); if (chosen) return; if (sure) void pick(sure); else if (last) { const p = last(); chosen = p; place.value = p.place; } });
+  place.addEventListener("blur", () => { open(false); if (chosen) return; if (sure) void pick(sure); else if (last) { const p = last(); chosen = p; write(p); } });
   return {
     get: () => chosen, input: place,
     /** What was chosen, or what the typed words can only mean. */
-    async find(): Promise<Place | null> { if (chosen) return chosen; const s = await search(place.value); if (!s.sure) return null; chosen = await settle(s.sure).catch(() => null); if (chosen) place.value = chosen.place; return chosen; },
-    fill: (p: Place) => { chosen = { place: p.place, lat: p.lat, lon: p.lon, zone: p.zone }; place.value = p.place; },
+    async find(): Promise<Place | null> { if (chosen) return chosen; const s = await search(place.value); if (!s.sure) return null; chosen = await settle(s.sure).catch(() => null); if (chosen) write(chosen); return chosen; },
+    fill: (p: Place) => { chosen = { place: p.place, lat: p.lat, lon: p.lon, zone: p.zone }; write(chosen); },
   };
 }
 
@@ -164,7 +169,8 @@ export function wire(id: string): BirthInput {
   const clear = () => { error.textContent = ""; for (const f of fields) { f.removeAttribute("aria-invalid"); f.removeAttribute("aria-describedby"); } };
   const town = wirePlace(id, clear);
   unknown.addEventListener("change", () => { time.disabled = unknown.checked; clear(); });
-  const say = (m: string, el: HTMLElement) => { clear(); error.textContent = m; el.setAttribute("aria-invalid", "true"); el.setAttribute("aria-describedby", error.id); el.focus(); return null; };
+  /** In English a sentence; elsewhere the name of what is missing, as the form itself has it, with a question mark. */
+  const say = (m: string, el: HTMLElement) => { clear(); error.textContent = here() === "en" ? m : `${(el.closest("fieldset")?.querySelector("legend") ?? document.querySelector(`label[for="${el.id}"]`))?.textContent ?? ""}?`; el.setAttribute("aria-invalid", "true"); el.setAttribute("aria-describedby", error.id); el.focus(); return null; };
   return {
     async read() {
       const d = +$("day").value, m = +$<HTMLSelectElement>("month").value, y = +$("year").value, [h, mi] = unknown.checked ? [12, 0] : time.value.split(":").map(Number);

@@ -1,0 +1,48 @@
+---
+/** Good days. Without a purpose: the next three for each. With one: the whole year, month by month. */
+import { PURPOSES } from "@astroganit/engine";
+import Ad from "./Ad.astro";
+import Town from "./Town.astro";
+import Base from "../layouts/Base.astro";
+import { num, today } from "../i18n/format.ts";
+import { customOf, href, nameOf } from "../i18n/languages.ts";
+import { townOf } from "../i18n/towns.ts";
+import { words } from "../i18n/words.ts";
+import { daysOf, nameOfPurpose, overview, yearList } from "../lib/good.ts";
+import { eph } from "../lib/server.ts";
+interface Props { lang: string; id?: string }
+const { lang, id } = Astro.props, W = words(lang), w = W.w, en = lang === "en", spot = townOf(lang), town = nameOf(spot, lang), now = today(spot), custom = customOf(lang), year = now.year;
+const EN: Record<string, [string, string]> = {
+  begin: ["Good days to start a business or a job", "to open a shop, sign a deal or join a job"], marriage: ["Marriage muhurat", "for a wedding"], home: ["Griha pravesh muhurat", "to move into a home"], buy: ["Good days to buy a vehicle", "to buy a vehicle, or something lasting"],
+  travel: ["Good days to travel", "to set out on a journey"], study: ["Vidyarambh muhurat", "to begin a child's learning"], name: ["Namkaran muhurat", "to name a child"],
+};
+const all = id ? await daysOf(eph, { id, town: spot, custom }, { year, month: 1, day: 1 }, year % 4 ? 365 : 366) : [], n = all.filter((d) => d.best.length).length;
+const head = id ? (en ? EN[id][0] : `${nameOfPurpose(id, W)} ${w.muhurta}`) : en ? "Find a good day" : w.muhurta!;
+const title = id ? (en ? `${head} ${year}: ${n} dates with hours, for your town | AstroGanit` : `${head} ${num(year, W)} | AstroGanit`) : en ? "Muhurta: the next good days for anything you are about to begin | AstroGanit" : `${w.muhurta}: ${W.purposes!.join(", ")} | AstroGanit`;
+const html = id ? yearList(eph, { id, town: spot, custom }, all, W, now) : await overview(eph, spot, custom, W, now);
+const strict = id === "marriage" || id === "home";
+---
+<Base lang={lang} path={id ? `muhurta/${id}` : "muhurta"} title={title} description={en ? (id ? `Every good day of ${year} ${EN[id][1]}, with the hours, star and tithi, worked out for your own town and your region's custom.` : "The next good days for a wedding, a new home, a business, a vehicle, a journey, a child's name or first lesson, worked out for your own town.") : `${W.purposes!.map((p) => `${p} ${w.muhurta}`).join(", ")}. ${num(year, W)}, ${town}.`}>
+  <section class="band">
+    <div class="wrap above">
+      <div><h1>{head}{id && <> <span id="g-year">{num(year, W)}</span></>}</h1>
+        {en && <p class="sub plain">{id ? `Each day passes on its star, tithi, weekday and month, with Rahu Kalam and Bhadra cut out.` : "The next three days for each, in your town. Open one for the whole year."}</p>}</div>
+      <div class="chips"><Town lang={lang} name={town} />
+        {id && <div class="days"><button id="year-back" type="button" aria-label={String(year - 1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg></button><button id="year-next" type="button" aria-label={String(year + 1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></button></div>}
+        {id && <select id="g-star" class="field chip-field" aria-label={w.birthStar!}><option value="">{w.birthStar}</option>{W.nakshatras.map((x, i) => <option value={i}>{x}</option>)}</select>}
+        {en && (strict || !id) && <select id="g-custom" class="field chip-field" aria-label="Whose custom"><option value="north">North, West and Odisha</option><option value="deccan">Telugu and Kannada</option><option value="tamil">Tamil</option><option value="kerala">Kerala</option><option value="east">Bengal and Assam</option></select>}
+      </div>
+    </div>
+  </section>
+  <p class="wrap error mt-6" id="g-error" role="alert"></p>
+  {en && id === "marriage" && <div class="wrap mt-6"><p><strong>Before you book the hall:</strong> a wedding also needs the right sign rising for the two of you. Tap a day to see which signs rise in its hours, and let your family's astrologer choose among them.</p></div>}
+  <div class={id ? "wrap year" : "wrap purposes"} id="g-list" set:html={html} />
+  <div class="wrap"><Ad lang={lang} slot="muhurta" /></div>
+  {id && <nav class="wrap part others" aria-label={w.muhurta!}>{PURPOSES.filter((p) => p.id !== id).map((p) => <a class="btn-quiet" href={href(lang, `muhurta/${p.id}`)}>{nameOfPurpose(p.id, W)}</a>)}</nav>}
+  {en && <div class="wrap mt-8 text-soft"><p>Printed calendars differ: some take more stars, or allow Bhadra. Ours keep to the stars that every school accepts. <a href="/method#muhurta">How we choose, and how we compared</a>. A good day is a custom, not a promise.</p></div>}
+  <script type="application/json" id="words" set:html={JSON.stringify({ W, town: spot, id, custom, built: now }).replace(/</g, "\\u003c")} />
+</Base>
+<script>
+  import { start } from "../lib/good-live.ts";
+  start();
+</script>

@@ -29,7 +29,10 @@ try { playwright = req("playwright"); } catch { playwright = req(join(execSync("
 const browser = await playwright.chromium.launch(), bad = [];
 const ok = (name, value) => { if (!value) bad.push(name); };
 
+// ONLY="muhurta|match" runs only the walks whose name fits, so that the suite can be run in parts.
+const only = process.env.ONLY && new RegExp(process.env.ONLY);
 async function person(name, options, run, allowed = null) {
+  if (only && !only.test(name)) return;
   const ctx = await browser.newContext(options), page = await ctx.newPage(), asked = []; ctx.setDefaultTimeout(12_000);
   page.on("pageerror", (e) => bad.push(`${name}: script error: ${e.message}`));
   page.on("console", (m) => { if (m.type() === "error" && !allowed?.test(m.text())) bad.push(`${name}: console: ${m.text()}`); });
@@ -44,7 +47,7 @@ async function birth(page, id, b) {
   await page.fill(`#${id}-day`, b.d); await page.selectOption(`#${id}-month`, b.m); await page.fill(`#${id}-year`, b.y);
   if (b.t) { await page.uncheck(`#${id}-unknown`); await page.fill(`#${id}-time`, b.t); } else await page.check(`#${id}-unknown`);
   await page.fill(`#${id}-place`, ""); await page.locator(`#${id}-place`).pressSequentially(b.p); await page.locator(`#${id}-list [role=option]`).first().waitFor(); await page.keyboard.press("ArrowDown"); await page.keyboard.press("Enter");
-  await page.waitForFunction((i) => document.getElementById(i).value.includes(","), `${id}-place`);
+  await page.waitForFunction(([i, typed]) => { const v = document.getElementById(i).value; return v && v !== typed && document.getElementById(i).getAttribute("aria-expanded") === "false"; }, [`${id}-place`, b.p]);
 }
 const LANGUAGES = [...(await readFile(new URL("../apps/web/src/i18n/languages.ts", import.meta.url), "utf8")).matchAll(/^ +L\("(\w+)"/gm)].map((m) => m[1]).filter((c) => c !== "en");
 ok(`22 languages besides English, not ${LANGUAGES.length}`, LANGUAGES.length === 22);
@@ -102,7 +105,7 @@ await Promise.all([
   }),
   person("match", phone, async (page) => {
     await page.goto(base + "/match"); await birth(page, "a", A); await birth(page, "b", B); await page.click("#pair button.btn"); await page.waitForSelector("[data-testid=total]"); await fits(page, "match"); await shot(page, "match-phone");
-    const got = await page.locator("#result h3 + p").allInnerTexts(), sum = got.map((x) => parseFloat(x)).reduce((x, y) => x + y, 0); ok("match: eight tests", got.length === 8); ok("match: total is not the sum", sum === parseFloat(await page.innerText("[data-testid=total]"))); await page.reload(); await page.waitForSelector("[data-testid=total]"); ok("match: lost on reload", sum === parseFloat(await page.innerText("[data-testid=total]")));
+    const got = await page.locator("#result div > h3 + p").allInnerTexts(), sum = got.map((x) => parseFloat(x)).reduce((x, y) => x + y, 0); ok("match: eight tests", got.length === 8); ok("match: total is not the sum", sum === parseFloat(await page.innerText("[data-testid=total]"))); await page.reload(); await page.waitForSelector("[data-testid=total]"); ok("match: lost on reload", sum === parseFloat(await page.innerText("[data-testid=total]")));
     await birth(page, "a", { d: "8", m: "1", y: "1990", t: "04:20", p: "lucknow" }); await birth(page, "b", { d: "3", m: "5", y: "1992", t: "", p: "varanasi" }); await page.click("#pair button.btn"); await page.waitForFunction(() => / to /.test(document.querySelector("[data-testid=total]")?.innerText ?? "")); const said = await page.innerText("#result"); ok("match: a missing hour that decides the result is not said first", /It depends on the missing birth hour/.test(said) && !/It passes/.test(said)); ok("match: Mars settled without a birth time", /Do not settle this question/.test(said)); await shot(page, "match-unknown"); await fits(page, "match unknown");
   }),
   person("shared-link", desk, async (page) => {
@@ -134,7 +137,7 @@ await Promise.all([
     // Five in the evening in Toronto, when it is already tomorrow in India.
     await page.addInitScript(() => localStorage.setItem("ag.town", JSON.stringify({ place: "Toronto, Ontario, Canada", lat: 43.7, lon: -79.416, zone: "America/Toronto" }))); await page.clock.setFixedTime(new Date("2026-12-31T22:02:00Z"));
     await page.goto(base); await page.waitForFunction(() => /31 December 2026/.test(document.getElementById("d-head").innerText)); await shot(page, "home-desk");
-    await page.goto(base + "/muhurta"); await page.waitForFunction(() => /Toronto/.test(document.getElementById("m-place").value)); ok("muhurta: does not start from today in Toronto", (await page.inputValue("#m-date")) === "2026-12-31");
+    await page.goto(base + "/muhurta/begin"); await page.waitForFunction(() => /Toronto/.test(document.getElementById("town-name").innerText) && document.getElementById("g-year").textContent === "2026"); ok("muhurta: does not start from the year it is in Toronto", (await page.locator("#g-list .month").count()) === 12);
   }),
   person("dosha", phone, async (page, asked) => {
     await page.goto(base + "/dosha"); await fits(page, "dosha"); await birth(page, "me", A); await page.click("#ask button[type=submit], form button[type=submit]"); await page.waitForSelector(".dosha"); await fits(page, "dosha result"); await shot(page, "dosha-phone");
@@ -150,11 +153,28 @@ await Promise.all([
     const ads = (await page.content()).includes("adsbygoogle"); ok(`${l}: an advertisement beside a birth`, !ads);
   })),
   person("muhurta", phone, async (page) => {
-    await page.goto(base + "/muhurta"); await page.waitForSelector("[data-testid=first] h2"); await fits(page, "muhurta"); ok("muhurta: more than purpose and town asked", (await page.locator("#ask input, #ask select").count()) === 2);
-    await page.selectOption("#purpose", "marriage"); await page.waitForFunction(() => /right sign rising/.test(document.getElementById("days").innerText)); await page.locator("#days details").evaluateAll((all) => all.forEach((d) => (d.open = true))); await fits(page, "muhurta open"); await shot(page, "muhurta-phone");
-    ok("muhurta: stray value on the page", !/undefined|NaN|Invalid/.test(await page.innerText("#days")));
-    await page.fill("#m-place", ""); await page.locator("#m-place").pressSequentially("tromso"); await page.locator("#m-list [role=option]").first().click(); await page.waitForFunction(() => /Troms/.test(document.getElementById("days").innerText) || /pole/.test(document.getElementById("days").innerText));
+    await page.clock.setFixedTime(new Date("2027-01-01T07:00:00Z")); await page.goto(base + "/muhurta"); await fits(page, "muhurta"); await shot(page, "muhurta-phone");
+    ok("muhurta: three days for each of the seven purposes", (await page.locator("#g-list section").count()) === 7 && (await page.locator("#g-list .soon li").count()) === 21); ok("muhurta: something is asked before the answer", (await page.locator("#main input:visible").count()) === 0);
+    await page.click("#g-list a[href='/muhurta/marriage']"); await page.waitForSelector("#g-list .month"); const months = () => page.locator("#g-list .month").allInnerTexts();
+    ok("muhurta: a northern wedding in Chaturmas", /Chaturmas/.test((await months())[7]) && /^August 0/.test((await months())[7].replace(/\s+/g, " "))); await page.locator("#g-list summary").first().click(); ok("muhurta: no rising signs", /(Capricorn|Aquarius|Pisces|Aries)/.test(await page.locator("#g-list li").first().innerText())); await fits(page, "muhurta open");
+    await page.selectOption("#g-custom", "kerala"); await page.waitForFunction(() => /Sun in Virgo/.test(document.querySelectorAll("#g-list .month")[9].innerText) || !/Chaturmas/.test(document.getElementById("g-list").innerText)); ok("muhurta: Kerala keeps Chaturmas", !/Chaturmas/.test(await page.innerText("#g-list")));
+    await page.selectOption("#g-custom", "north"); await page.waitForFunction(() => /Chaturmas/.test(document.getElementById("g-list").innerText)); const all = await page.locator("#g-list li").count(); await page.selectOption("#g-star", "0"); await page.waitForFunction((n) => document.querySelectorAll("#g-list li").length < n, all); ok("muhurta: a birth star leaves no day", (await page.locator("#g-list li").count()) > 5);
+    await page.click("#year-next"); await page.waitForFunction(() => document.getElementById("g-year").textContent === "2028"); ok("muhurta: stray value on the page", !/undefined|NaN|Invalid|null/.test(await page.innerText("#main")));
+    await page.click("#town-open"); await page.locator("#town-place").pressSequentially("chennai"); await page.locator("#town-list [role=option]").first().click(); await page.waitForFunction(() => document.getElementById("g-custom").value === "tamil"); await page.click("#town-open"); await page.locator("#town-place").pressSequentially("tromso"); await page.locator("#town-list [role=option]").first().click(); await page.waitForFunction(() => /Troms/.test(document.getElementById("town-name").innerText) && (document.getElementById("g-error").innerText || document.querySelectorAll("#g-list li").length));
   }),
+  person("match by star", phone, async (page) => {
+    // Rohini for the groom and Pushya for the bride, by hand: 0 + 1 + 1.5 + 2 + 0.5 + 5 + 7 + 8 points, and the twenty-fourth star from hers.
+    await page.goto(base + "/match"); await page.click("[data-mode=star]"); await page.selectOption("#sa", "3"); await page.selectOption("#sb", "7"); await page.waitForSelector("[data-testid=total]"); ok("match by star: not 25", parseFloat(await page.innerText("[data-testid=total]")) === 25); ok("match by star: not 6, 2 and 2 of ten", (await page.innerText("[data-testid=ten]")).replace(/\D+/g, "") === "622"); await fits(page, "match by star");
+    await page.goto(base + "/ta/match"); await page.click("[data-mode=star]"); await page.selectOption("#sa", "3"); await page.selectOption("#sb", "7"); await page.waitForSelector("[data-testid=ten]"); ok("ta/match: not ten answers", (await page.locator("#result .tests li").count()) === 10 && (await page.locator("[data-testid=total]").count()) === 0);
+  }),
+  // Matching and good days in every language that has them, a third of the languages in each window.
+  ...[0, 1, 2].map((k) => person(`regional tools ${k}`, phone, async (page) => {
+    for (const l of LANGUAGES.filter((x) => !["sd", "ks", "brx", "mni", "sat"].includes(x)).filter((_, i) => i % 3 === k)) {
+      for (const p of ["/muhurta", "/muhurta/marriage", "/muhurta/home"]) { await page.goto(`${base}/${l}${p}`); await page.waitForSelector("#g-list li"); await fits(page, `${l}${p}`); ok(`${l}${p}: stray value or an unnamed month`, !/undefined|NaN|null|\[object/.test(await page.innerText("body")) && !(await page.locator("#g-list .none").allInnerTexts()).some((t) => !t.trim() || t.trim() === "–")); }
+      await page.goto(`${base}/${l}/match`); await birth(page, "a", A); await birth(page, "b", { ...B, t: "", p: "delhi" }); await page.click("#pair button.btn");
+      await page.waitForSelector("#result .tests"); await fits(page, `${l}/match`); ok(`${l}/match: stray value`, !/undefined|NaN|null|\[object/.test(await page.innerText("body"))); ok(`${l}/match: no tests`, (await page.locator("#result .tests h3").count()) === (["ta", "ml"].includes(l) ? 12 : 10)); await shot(page, `${l}-match`);
+    }
+  })),
   person("method", { ...desk, colorScheme: "light" }, async (page) => { await page.goto(base + "/method"); await shot(page, "method-desk"); await page.goto(base); await page.click("#theme"); await page.click("#theme"); await page.reload(); ok("theme forgotten", /dark/.test(await page.innerText("#theme"))); }),
   person("festivals", phone, async (page, asked) => {
     await page.clock.setFixedTime(new Date("2027-01-01T07:00:00Z")); await page.goto(base + "/festivals"); await fits(page, "festivals"); await shot(page, "festivals-phone");

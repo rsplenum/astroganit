@@ -1,4 +1,6 @@
 ---
+import { nameOf } from "../i18n/languages.ts";
+import { townOf } from "../i18n/towns.ts";
 import { words } from "../i18n/words.ts";
 interface Props { id: string; legend?: string; button?: string; lang?: string }
 const { id, legend, button, lang = "en" } = Astro.props, W = words(lang), w = W.w, en = lang === "en";
@@ -21,14 +23,14 @@ const Tag = button ? "form" : "div";
     <label class="label" for={`${id}-time`}>{en ? "Time of birth, by the clock there" : w.timeOfBirth ?? w.time ?? <span lang="en">Time of birth</span>}</label>
     <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
       <input class="field w-40!" id={`${id}-time`} type="time" />
-      <label class="flex items-center gap-2 min-h-11"><input type="checkbox" id={`${id}-unknown`} class="size-5 accent-neel" aria-label="Time of birth not known" /> {en ? "I don't know it" : "?"}</label>
+      <label class="flex items-center gap-2 min-h-11"><input type="checkbox" id={`${id}-unknown`} class="size-5 accent-neel" aria-label="Time of birth not known" /> {w.unknown ?? "?"}</label>
     </div>
   </div>
   <div class="relative">
     <label class="label" for={`${id}-place`}>{w.placeOfBirth ?? w.place ?? <span lang="en">Place of birth</span>}</label>
-    <input class="field" id={`${id}-place`} role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls={`${id}-list`} placeholder={en ? "Town or city" : "Pune"} lang="en" autocomplete="off" autocapitalize="words" spellcheck="false" />
+    <input class="field" id={`${id}-place`} role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls={`${id}-list`} placeholder={en ? "Town or city" : nameOf(townOf(lang), lang)} lang={lang} autocomplete="off" autocapitalize="words" spellcheck="false" />
     <div class="list" id={`${id}-list`} role="listbox" aria-label="Places" hidden></div>
   </div>
-  <p class="error" lang="en" dir="ltr" id={`${id}-error`} role="alert"></p>
+  <p class="error" id={`${id}-error`} role="alert"></p>
   {button && <button class="btn w-full sm:w-auto sm:justify-self-start" type="submit">{button}</button>}
 </Tag>

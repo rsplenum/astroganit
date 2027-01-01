@@ -1,5 +1,5 @@
-/** The words of one language, as a page needs them. They come from packages/words, where each has a human source; a gap is filled with the Sanskrit term carried into the language's own script by rule, and only where that cannot be done with the name in Latin letters. */
-import { GOWRI, MONTHS, NAKSHATRAS, SIGNS, TITHIS, YOGAS_27, type SolarSystem, type Graha } from "@astroganit/engine";
+/** The words of one language, as a page needs them. They come from packages/words, where its source is noted; a gap is filled with the Sanskrit term carried into the language's own script by rule, and only where that cannot be done with the name in Latin letters. */
+import { GANAS, GOWRI, MONTHS, NADIS, NAKSHATRAS, PURPOSES, SIGNS, TITHIS, YOGAS_27, YONIS, type SolarSystem, type Graha } from "@astroganit/engine";
 import { carry, SANSKRIT } from "../../../../packages/words/sanskrit.ts";
 import almanac from "../../../../packages/words/almanac.json";
 import hours from "../../../../packages/words/cldr.json";
@@ -13,6 +13,12 @@ export interface Words {
   pakshas: { shukla: string; krishna: string }; ritus: string[]; choghadiya: string[]; times: Record<"rahu" | "yama" | "gulika" | "abhijit" | "brahma" | "vijaya" | "dur" | "varjyam" | "amrita", string>;
   /** Tamil readers divide the day by Gowri, not by choghadiya: the eight names and the heading. */
   gowri: { title: string; names: string[] } | null;
+  /** Matching two births: null in the five languages for which we have no such words. `ten` is there where families match by the ten poruthams. */
+  match: { title: string; pair: [string, string]; kootas: string[]; ganas: string[]; nadis: string[]; yonis: string[]; heading?: string; ten?: string[]; answers?: string[]; rajjus?: string[] } | null;
+  /** What a good day may be wanted for, in the order of PURPOSES, and the three answers to "is it there": no, cancelled, yes. */
+  purposes: string[] | null; has: string[] | null;
+  /** Stretches of the year kept free of weddings. Where a region has no word for the Sun in Sagittarius or Pisces, the sign or the solar month is named instead. */
+  seasons: Record<"extra" | "chaturmas" | "jupiter" | "venus" | "kharmas" | "middling", Maybe> | null;
   /** Labels. English has all of them; elsewhere a missing one is null and the page does without it. */
   w: Record<string, Maybe>;
 }
@@ -30,9 +36,10 @@ const EN = {
     panchang: "Panchang", tithi: "Tithi", nakshatra: "Nakshatra", yoga: "Yoga", karana: "Karana", sunrise: "Sunrise", sunset: "Sunset", moonrise: "Moonrise", moonset: "Moonset", today: "Today", tomorrow: "Tomorrow", yesterday: "Yesterday",
     kundli: "Birth chart", rashi: "Moon sign", lagna: "Ascendant", dasha: "Dasha", festival: "Festivals", now: "Now", until: "until {0}", dosha: "Dosha", muhurta: "Muhurta", parana: "Breaking the fast", someAlmanacs: "In some almanacs", close: "Close", back: "Back", next: "Next", previous: "Previous", dateOfBirth: "Date of birth", placeOfBirth: "Place of birth", timeOfBirth: "Time of birth",
     time: "Time", place: "Place", city: "Town", marriage: "Match", choghadiya: "Choghadiya", hora: "Hora", sadeSati: "Sade sati", mangalDosha: "Mangal dosha", kaalSarp: "Kaal sarp", year: "Year", month: "Month", day: "Day", night: "Night",
-    sun: "Sun", moon: "Moon", planet: "Planet", degree: "Degree", house: "House", language: "Language", print: "Print", vikramSamvat: "Vikram Samvat", shakaSamvat: "Shaka era",
+    sun: "Sun", moon: "Moon", planet: "Planet", degree: "Degree", house: "House", language: "Language", print: "Print", pada: "Quarter", unknown: "I don't know it", birthStar: "Birth star", vikramSamvat: "Vikram Samvat", shakaSamvat: "Shaka era",
   } as Record<string, string>,
 };
+const MATCH_EN = { title: "Match", pair: ["Groom", "Bride"] as [string, string], kootas: ["Varna", "Vashya", "Tara", "Yoni", "Graha maitri", "Gana", "Bhakoot", "Nadi"], ganas: GANAS, nadis: NADIS, yonis: YONIS, heading: "The ten poruthams", ten: ["Dina", "Gana", "Mahendra", "Stree deergha", "Yoni", "Rasi", "Rasi lords", "Vasya", "Rajju", "Vedha"], answers: ["Agrees", "Allowed", "No"], rajjus: ["Foot", "Thigh", "Waist", "Neck", "Head"] };
 const THINGS = ["yogas", "ritus"], MASCULINE = ["tithi", "rashi", "dasha", "kundli", "hora"];
 const files = import.meta.glob<{ default: any }>("../../../../packages/words/names/*.json", { eager: true });
 const made = new Map<string, Words>();
@@ -61,6 +68,7 @@ export function words(lang: string): Words {
     lunarMonths: list("lunarMonths", MONTHS), solar: f.solar ?? null,
     pakshas: { shukla: f.pakshas?.shukla ?? own(SANSKRIT.pakshas.shukla) ?? "Shukla", krishna: f.pakshas?.krishna ?? own(SANSKRIT.pakshas.krishna) ?? "Krishna" }, ritus: list("ritus", EN.ritus), choghadiya: CHOG_KEYS.map((k, i) => f.choghadiya?.[k] ?? own((SANSKRIT.choghadiya as any)[k], true) ?? CHOGHADIYA[i]),
     times: Object.fromEntries(Object.entries(EN.times).map(([k, v]) => [k, f.times?.[k] ?? own((SANSKRIT.times as any)[k], true) ?? v])) as Words["times"],
+    match: lang === "en" ? MATCH_EN : f.match ?? null, purposes: lang === "en" ? PURPOSES.map((p) => p.name) : f.purposes ?? null, has: lang === "en" ? ["Not there", "Cancelled", "There"] : f.has ?? null, seasons: lang === "en" ? { extra: "Adhika, an extra month", chaturmas: "Chaturmas", jupiter: "Jupiter hidden by the Sun", venus: "Venus hidden by the Sun", kharmas: "Kharmas", middling: "Second choice" } : f.seasons ?? null,
     gowri: lang === "ta" || lang === "en" ? { title: f.gowri?.title ?? "Gowri", names: GOWRI.map((g) => f.gowri?.[g.toLowerCase()] ?? g) } : null,
     w: lang === "en" ? EN.w : Object.fromEntries(Object.keys(EN.w).map((k) => [k, f.words?.[k] ?? f.ui?.[k] ?? f.cldr?.[k] ?? own((SANSKRIT.words as any)[k], !MASCULINE.includes(k)) ?? null])),
   };

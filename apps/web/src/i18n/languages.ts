@@ -30,11 +30,18 @@ export const LANGUAGES: Language[] = [
   L("mni", "মৈতৈলোন্", "Manipuri", false, at("Imphal, Manipur, India", 24.808, 93.944)),
   L("sat", "ᱥᱟᱱᱛᱟᱲᱤ", "Santali", false, at("Dumka, Jharkhand, India", 24.268, 87.249)),
 ];
+/** Whose custom settles the months for weddings and house moves. Every language not named keeps the northern one. */
+const CUSTOMS: Record<string, "deccan" | "tamil" | "kerala" | "east"> = { te: "deccan", kn: "deccan", ta: "tamil", ml: "kerala", bn: "east", as: "east" };
+export const customOf = (lang: string) => CUSTOMS[lang] ?? "north";
 export const OTHERS = LANGUAGES.slice(1);
 export const language = (code: string) => LANGUAGES.find((l) => l.code === code) ?? LANGUAGES[0];
 /** Pages that exist in every language. The rest are in English only until a person has written them in the others. */
-export const EVERYWHERE = ["", "festivals", "kundli", "dosha"];
+export const EVERYWHERE = ["", "festivals", "kundli", "dosha", "match", "muhurta"];
+/** Words for matching and for good days are still wanted in these five, so they have neither page rather than half of one. */
+const FEWER = ["sd", "ks", "brx", "mni", "sat"];
+export const has = (lang: string, path: string) => { const p = path.split("/")[0]; return EVERYWHERE.includes(p) && !(p === "festivals" && lang === "mni") && !(["match", "muhurta"].includes(p) && FEWER.includes(lang)); };
+export const speaking = (path: string) => LANGUAGES.filter((l) => has(l.code, path)).map((l) => l.code);
 export const href = (lang: string, path = "") => (lang === "en" ? "/" + path : "/" + lang + (path ? "/" + path : ""));
 /** No festival has a name in Manipuri in our sources yet, so that language has no festival pages rather than empty ones. */
-export const keepsFeasts = (lang: string) => lang !== "mni";
-export const inLanguage = (lang: string, path: string) => href(lang, EVERYWHERE.includes(path.split("/")[0]) && (keepsFeasts(lang) || !path.startsWith("festivals")) ? path : "");
+export const keepsFeasts = (lang: string) => has(lang, "festivals");
+export const inLanguage = (lang: string, path: string) => href(lang, has(lang, path) ? path : "");

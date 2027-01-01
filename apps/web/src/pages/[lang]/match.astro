@@ -1,0 +1,6 @@
+---
+import Match from "../../components/Match.astro";
+import { has, OTHERS } from "../../i18n/languages.ts";
+export const getStaticPaths = () => OTHERS.filter((l) => has(l.code, "match")).map((l) => ({ params: { lang: l.code } }));
+---
+<Match lang={Astro.params.lang!} />

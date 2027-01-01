@@ -1,12 +1,12 @@
 # AstroGanit
 
-Jyotish, worked out exactly and explained plainly. A visitor gives a date, a time and a place; their own device casts the chart and reads it, with the reason under every line. It also matches two charts, gives the day's panchang and finds good days, for any town in the world.
+India's almanac, exact and free, in English and the 22 scheduled languages. The day for any town in the world, festivals with the reason for each date, a birth chart read in plain words, a check for feared doshas, matching and good days. Every figure is worked out on the reader's own device. A question to a real Jyotishi is the one thing that is paid.
 
-- **Is it worth building?** [docs/FEASIBILITY.md](docs/FEASIBILITY.md)
-- **How to build it:** [docs/PLAN.md](docs/PLAN.md)
+- **The plan in force:** [docs/PLATFORM.md](docs/PLATFORM.md)
 - **For the Jyotishi:** [docs/JYOTISHI.md](docs/JYOTISHI.md)
 - **What critics found, and what changed:** [docs/REVIEWS.md](docs/REVIEWS.md)
 - **Where we are:** [docs/HANDOFF.md](docs/HANDOFF.md)
+- **The earlier report and plan, for a paid practice:** [docs/FEASIBILITY.md](docs/FEASIBILITY.md), [docs/PLAN.md](docs/PLAN.md)
 
 ## Run it
 
@@ -23,10 +23,11 @@ npm run verify    # every check
 | | |
 |---|---|
 | `packages/engine` | The calculation and the reading. Plain TypeScript, no dependencies |
-| `apps/web` | The site: Astro, Tailwind, no server code |
+| `packages/words` | Names and words in 23 languages, with where each came from |
+| `apps/web` | The site: Astro and Tailwind, all static. `worker` holds the one server part, the paid question |
 | `tools` | Builds the planet and town tables, counts how rare each yoga is, works the money model, runs the checks |
 | `docs` | Report, plan, decisions, sources |
 
 ## Credits
 
-Planet positions: JPL DE440, NASA/JPL-Caltech. Towns and time zones: [GeoNames](https://www.geonames.org/), CC BY 4.0. Typefaces: Eczar and Mukta, SIL Open Font License. Results were compared with Swiss Ephemeris and PyJHora; neither is included.
+Planet positions: JPL DE440, NASA/JPL-Caltech. Towns and time zones: [GeoNames](https://www.geonames.org/), CC BY 4.0. Town names in Indian languages: Wikidata, CC0. Dates, months and hours: Unicode CLDR. A few single interface words were checked against the GNOME, Ubuntu and Django catalogues. Typefaces: the Anek family and Noto, SIL Open Font License. Results were compared with Swiss Ephemeris and PyJHora; neither is included.
