@@ -44,20 +44,20 @@ function pretend() {
     document.body.append(d); d.showModal(); d.querySelector("#yes").onclick = () => { d.remove(); this.o.handler({ razorpay_payment_id: "trial", razorpay_signature: "trial" }); }; d.querySelector("#no").onclick = () => { d.remove(); this.o.modal.ondismiss(); };
   } };
 }
-/** Most pages are festivals in 22 languages. They travel in bundles, one for each language, and pack.html writes the one asked for into itself. A link made while the page runs is turned into a file of ours as it is clicked. */
+/** Most pages are festivals in 22 languages. They travel in bundles, two for each language, and pack.html writes the one asked for into itself. A link made while the page runs is turned into a file of ours as it is clicked. */
 function turn() {
-  addEventListener("click", (e) => { const a = e.target.closest?.("a[href^='/']"); if (!a || a.target) return; e.preventDefault(); const [p, h] = a.getAttribute("href").split("#"), f = (p === "/" ? "home" : p.slice(1).replaceAll("/", "-")) + ".html"; location.href = (/(festivals|muhurta)\/./.test(p) ? "pack.html?p=" : "") + f + (h ? "#" + h : ""); }, true);
+  addEventListener("click", (e) => { const a = e.target.closest?.("a[href^='/']"); if (!a || a.target) return; e.preventDefault(); const [p, h] = a.getAttribute("href").split("#"), f = (p === "/" ? "home" : p.slice(1).replaceAll("/", "-")) + ".html"; location.href = (/(festivals|muhurta)\/.|^\/[a-z]{2,3}(\/|$)/.test(p) && p !== "/ask" ? "pack.html?p=" : "") + f + (h ? "#" + h : ""); }, true);
 }
 const shim = `<script>(${pretend})();(${turn})()</script><style>#print,#copy{display:none}</style>`;
 
 const pages = (await readdir(dist, { recursive: true })).filter((f) => f.endsWith(".html")).map((f) => "/" + f.slice(0, -5).replace(/^index$/, "")), flat = (p) => (p === "/" ? "home" : p.slice(1).replaceAll("/", "-")) + ".html", known = new Set(pages);
-const bundled = (p) => /(festivals|muhurta)\/./.test(p), file = (p) => (bundled(p) ? "pack.html?p=" : "") + flat(p);
+const bundled = (p) => /(festivals|muhurta)\/.|^\/[a-z]{2,3}(\/|$)/.test(p) && p !== "/ask", file = (p) => (bundled(p) ? "pack.html?p=" : "") + flat(p);
 /** Every address of ours becomes a file beside the others, wherever it is written: in a link, in a script, before a # or alone. */
 const local = (s) => s.replaceAll("/_astro/", "a/").replaceAll('href="/icon.svg"', 'href="icon.svg"').replaceAll('href="/"', 'href="home.html"').replace(/(["'`])(\/[a-z][a-z/-]*)(?=[#"'`])/g, (all, q, p) => (known.has(p) ? q + file(p) : all));
 const bundles = {};
-for (const p of pages) { const h = local(await get(p === "/" ? "index.html" : p.slice(1) + ".html")).replace(/<meta http-equiv="content-security-policy"[^>]*>/, "").replace(/<link rel="alternate"[^>]*>/g, "").replace(/<link rel="(apple-touch-icon|manifest)"[^>]*>|<meta (property="og:|name="twitter:)[^>]*>/g, ""); if (bundled(p)) (bundles[p.match(/^\/([a-z]{2,3})\//)?.[1] ?? "en"] ??= {})[flat(p)] = h; else await put(flat(p), h.replace(/<head>/, "<head>" + shim)); }
+for (const p of pages) { const h = local(await get(p === "/" ? "index.html" : p.slice(1) + ".html")).replace(/<meta http-equiv="content-security-policy"[^>]*>/, "").replace(/<link rel="alternate"[^>]*>/g, "").replace(/<link rel="(apple-touch-icon|manifest)"[^>]*>|<meta (property="og:|name="twitter:)[^>]*>/g, ""); if (bundled(p)) (bundles[(p.match(/^\/([a-z]{2,3})(\/|$)/)?.[1] ?? "en") + (/(festivals|muhurta)\/./.test(p) ? "" : "-top")] ??= {})[flat(p)] = h; else await put(flat(p), h.replace(/<head>/, "<head>" + shim)); }
 for (const [l, b] of Object.entries(bundles)) await put(`pack-${l}.json`, JSON.stringify(b));
-await put("pack.html", `<!doctype html><meta charset="utf-8"><title>AstroGanit</title><style>html{background:#f5b90a}</style><script>{const p=new URLSearchParams(location.search).get("p")||"",l=(p.match(/^([a-z]{2,3})-/)||[,"en"])[1];fetch("pack-"+l+".json").then(r=>r.json()).then(b=>{if(!b[p])throw 0;document.open();document.write(b[p].replace("<head>",()=>"<head>"+${JSON.stringify(shim).replaceAll("</", "<\\/")}));document.close()}).catch(()=>{location.replace("home.html")})}</script>`);
+await put("pack.html", `<!doctype html><meta charset="utf-8"><title>AstroGanit</title><style>html{background:#f5b90a}</style><script>{const p=new URLSearchParams(location.search).get("p")||"",l=(p.match(/^([a-z]{2,3})[-.]/)||[,"en"])[1]+(/(festivals|muhurta)-./.test(p)?"":"-top");fetch("pack-"+l+".json").then(r=>r.json()).then(b=>{if(!b[p])throw 0;document.open();document.write(b[p].replace("<head>",()=>"<head>"+${JSON.stringify(shim).replaceAll("</", "<\\/")}));document.close()}).catch(()=>{location.replace("home.html")})}</script>`);
 for (const f of await readdir(new URL("_astro/", dist))) {
   if (/greek|cyrillic|vietnamese|\.woff$/.test(f)) continue;
   if (/\.(js|css)$/.test(f)) await put("a/" + f, local(await get("_astro/" + f)).replaceAll("url(a/", "url("));
