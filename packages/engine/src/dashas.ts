@@ -79,9 +79,9 @@ export function ashtottari(c: Chart): { applies: boolean; periods: Period[] } {
     t += yrs * year;
     return { lord, start, end: t, level: 1 };
   });
-  // Parashara: Rahu in a kendra or trikona from the lagna lord, but not in the lagna itself.
-  const d = houseFrom(c.signs.Ra, c.signs[LORDS[c.ascSign]]);
-  return { applies: [1, 4, 5, 7, 9, 10].includes(d) && c.p.Ra.house !== 1, periods };
+  // Parashara (BPHS 46.17, 46.23): Rahu in an angle or trine from the ascendant's lord but not in the ascendant, or a birth by day in the dark half, or by night in the bright half.
+  const d = houseFrom(c.signs.Ra, c.signs[LORDS[c.ascSign]]), day = norm360(c.asc - c.p.Su.lon) < 180, bright = norm360(c.p.Mo.lon - c.p.Su.lon) < 180;
+  return { applies: ([1, 4, 5, 7, 9, 10].includes(d) && c.p.Ra.house !== 1) || day !== bright, periods };
 }
 
 /** Signs counted forward in Jaimini's reckoning (the "odd-footed" ones). */
