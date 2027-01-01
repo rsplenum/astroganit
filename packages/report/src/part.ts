@@ -1,6 +1,8 @@
 /** What every part of the report is made from, and the shape a part has. A part works out its data here; `typ/parts/<id>.typ` sets it on the page. */
 import { dms, type Chart, type DayFacts, type Ephemeris, type Graha, type Panchang, type Settings } from "@astroganit/engine";
 
+import type { Book } from "./said.ts";
+
 export interface Person { name?: string; year: number; month: number; day: number; hour: number; minute: number; second?: number; place: string; lat: number; lon: number; zone: string; later?: boolean }
 /** Names of things as the reader writes them. Labels stay in English where no person has given the word. */
 export interface Names {
@@ -12,6 +14,8 @@ export type Style = "north" | "south" | "east";
 export interface Choice { style: Style; /** "short" for a family, "full" for an astrologer, or the ids of the parts wanted. */ parts: "short" | "full" | string[]; /** Who it is from: an astrologer's own name and address. */ from?: { name: string; lines: string[] }; /** Rules that speak of death, illness or disgrace, left out unless asked for. */ grave?: boolean; invocation?: boolean; /** The day it is made. */ now: number }
 export interface Ctx {
   eph: Ephemeris; who: Person; c: Chart; s: Settings; day: DayFacts | null; p: Panchang | null; offset: number; L: Names; pick: Choice; note: string;
+  /** One of the old books, verse by verse; null when the library does not hold it. */
+  lib: (book: string) => Promise<Book | null>;
   /** A chart for another moment or another setting, for checking how steady a result is. */
   cast: (ms: number, s?: Partial<Settings>) => Chart;
   /** Dates and figures at the birthplace, in the reader's figures. */

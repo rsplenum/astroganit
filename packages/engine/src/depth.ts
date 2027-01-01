@@ -70,9 +70,9 @@ export function vimsopaka(c: Chart, set: VargaSet = "sixteen"): Record<Graha, { 
   })) as Record<Graha, { points: number; good: number }>;
 }
 
-/** States (avasthas): by age within the sign, by wakefulness, and by mood. Names are Parashara's, with a plain sense. */
+/** States (avasthas): by age within the sign, by wakefulness, and by mood from the sign alone. Names are Parashara's (BPHS 45), and Bhita for the sign of fall is Saravali's (5.2). All the moods, with company and light, are in deep/states.ts. */
 const AGES = ["Bala (child)", "Kumara (youth)", "Yuva (prime)", "Vriddha (old)", "Mrita (spent)"];
-const MOOD: Record<Dignity, string> = { exalted: "Dipta (shining)", moolatrikona: "Svastha (at home)", own: "Svastha (at home)", "great-friend": "Mudita (glad)", friend: "Shanta (calm)", neutral: "Dina (plain)", enemy: "Duhkhita (uneasy)", "great-enemy": "Vikala (strained)", debilitated: "Khala (low)" };
+const MOOD: Record<Dignity, string> = { exalted: "Dipta (shining)", moolatrikona: "Svastha (at home)", own: "Svastha (at home)", "great-friend": "Mudita (glad)", friend: "Shanta (calm)", neutral: "Dina (plain)", enemy: "Duhkhita (uneasy)", "great-enemy": "Duhkhita (uneasy)", debilitated: "Bhita (afraid)" };
 export function avasthas(c: Chart) {
   return Object.fromEntries(SEVEN.map((g) => {
     const p = c.p[g], i = Math.min(4, Math.floor(p.deg / 6)), d = p.dignity, awake = ["exalted", "moolatrikona", "own"].includes(d) ? "Awake" : ["great-friend", "friend", "neutral"].includes(d) ? "Dreaming" : "Asleep";

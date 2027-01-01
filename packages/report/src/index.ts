@@ -6,11 +6,12 @@ import { cover } from "./parts/cover.ts";
 export * from "./part.ts";
 export { PARTS } from "./parts/index.ts";
 
-export async function context(eph: Ephemeris, who: Person, pick: Choice, L: Names, settings: Partial<Settings> = {}): Promise<Ctx> {
+export async function context(eph: Ephemeris, who: Person, pick: Choice, L: Names, settings: Partial<Settings> = {}, lib: Ctx["lib"] = async () => null): Promise<Ctx> {
+  const shelf = new Map<string, ReturnType<Ctx["lib"]>>();
   const time = resolveCivil(who, who.zone, who.later, who.lon), jd = jdFromMs(time.ms), s = { ...DEFAULTS, ...settings };
   await eph.cover(jd - 400, jd + 400); await eph.cover(jdFromMs(pick.now) - 400, jdFromMs(pick.now) + 400); await eph.coverSlow();
   const c = makeChart(eph, time.ms, who.lat, who.lon, s), w = writers(time.offsetSeconds, (ms) => townOffset(ms, who.zone, who.lon), time.ms, L.digits);
-  return { eph, who, c, s, pick, L, offset: time.offsetSeconds, note: time.note, day: dayFacts(eph, c, time.offsetSeconds), p: await panchang(eph, who, who.lat, who.lon, who.zone, s), cast: (ms, o) => makeChart(eph, ms, who.lat, who.lon, { ...s, ...o }), ...w };
+  return { lib: (b) => shelf.get(b) ?? (shelf.set(b, lib(b).catch(() => null)), shelf.get(b)!), eph, who, c, s, pick, L, offset: time.offsetSeconds, note: time.note, day: dayFacts(eph, c, time.offsetSeconds), p: await panchang(eph, who, who.lat, who.lon, who.zone, s), cast: (ms, o) => makeChart(eph, ms, who.lat, who.lon, { ...s, ...o }), ...w };
 }
 export const chosen = (pick: Choice): Part[] => (pick.parts === "full" ? PARTS : pick.parts === "short" ? PARTS.filter((p) => SHORT.includes(p.id)) : PARTS.filter((p) => (pick.parts as string[]).includes(p.id)));
 /** The whole report as data. `tell` hears which part is being worked out. */

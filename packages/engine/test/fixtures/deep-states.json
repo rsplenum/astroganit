@@ -1,0 +1,15 @@
+{
+  "by": "Worked examples printed in the books; the numbers are theirs, the wording ours",
+  "shayanadi": [
+    { "source": "BPHS 45.30-37, Santhanam's example: Sun 7°12' Taurus, birth star Krittika, 30 gh 33 v after sunrise, Scorpio rising, name in Sa", "planet": 1, "star": 3, "navamsha": 3, "birthStar": 3, "ghatika": 31, "ascendant": 8, "name": 4, "total": 51, "state": "netrapani", "sub": "vicheshta" },
+    { "source": "Hora Ratna 3.172-177, Santhanam's example: Mars 14° Aries, birth star Mrigashira, 16th ghatika, Virgo rising", "planet": 3, "star": 2, "navamsha": 5, "birthStar": 5, "ghatika": 16, "ascendant": 6, "name": null, "total": 57, "state": "bhojana", "sub": null },
+    { "source": "Hora Ratna 3.172-177, Balabhadra's example: Sun in Magha, 7th degree of Leo, birth star Anuradha, 45th ghatika, Taurus rising, name in Ha", "planet": 1, "star": 10, "navamsha": 7, "birthStar": 17, "ghatika": 45, "ascendant": 2, "name": 5, "total": 134, "state": "upavesha", "sub": "cheshta" },
+    { "source": "Jataka Parijata 2.85, V. Subrahmanya Sastri's example by degrees: Jupiter 8s 1°25'1\", birth star Shravana, 60th ghatika, Aries rising, name number 1", "planet": 5, "star": 19, "navamsha": 2, "birthStar": 22, "ghatika": 60, "ascendant": 1, "name": 1, "total": 273, "state": "bhojana", "sub": "vicheshta" },
+    { "source": "the same chart: Sun 0s 17°43'30\"", "planet": 1, "star": 2, "navamsha": 18, "birthStar": 22, "ghatika": 60, "ascendant": 1, "name": null, "total": 119, "state": "kautuka", "sub": null },
+    { "source": "the same chart: Venus 0s 14°2'51\"", "planet": 6, "star": 2, "navamsha": 15, "birthStar": 22, "ghatika": 60, "ascendant": 1, "name": null, "total": 263, "state": "kautuka", "sub": null }
+  ],
+  "names": { "source": "table under BPHS 45.34-37", "rows": ["अ क छ ड ध भ व", "इ ख ज ढ न म श", "उ ग झ त प य ष", "ए घ ट थ फ र स", "ओ च ठ द ब ल ह"] },
+  "samaya": { "source": "notes to Saravali 5.4: Virgo rising, Moon in Sagittarius, 6 x 9 x 10 = 540, nothing left after 27s", "ascendant": 6, "planet": "Mo", "sign": 9, "number": 27 },
+  "phaladeepika": { "source": "Phaladeepika 4.12: vighatikas of the star gone, divided by 60, 300 and 100", "rows": [[0, 1, 1, 1], [59, 1, 1, 1], [60, 2, 1, 1], [100, 2, 1, 2], [300, 6, 2, 4], [1799, 30, 6, 18], [3599, 60, 12, 36]] },
+  "pravasa": { "source": "Khemaraj 30.20-21: stars gone x 60 + ghatikas gone, x 4, / 45, less twelves", "rows": [[0, 0, 1], [0, 11, 1], [0, 12, 2], [1, 0, 6], [26, 59, 12], [9, 0, 1]] }
+}

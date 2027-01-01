@@ -1,0 +1,21 @@
+import type { Part } from "../part.ts";
+import { cite, holds, howRare, spoken, title, verseOf, type Line } from "../said.ts";
+
+const key = (n: string) => n.toLowerCase().replace(/[^a-z]/g, "").replace(/sh/g, "s").replace(/(.)\1/g, "$1").replace(/(yoga|dosha)$/, "");
+export const combinations: Part = {
+  id: "combinations", title: "Combinations", sa: "योगाः", short: true,
+  lead: "Every yoga the old books find in this chart, rarest first, with its verse, the facts that make it, and how many births share it.",
+  async data(x) {
+    const s = await spoken(x), yogas = s.lines.filter((l) => l.rule.kind === "yoga" && l.rule.name), groups = new Map<string, Line[]>();
+    for (const l of yogas) { const k = key(l.rule.name!); groups.set(k, [...(groups.get(k) ?? []), l]); }
+    const list = [...groups.values()].map((g) => ({ g, rare: Math.min(...g.map((l) => l.rare ?? 1)) })).sort((a, b) => a.rare - b.rare || b.g.length - a.g.length), out = [];
+    for (const { g, rare } of list) {
+      // One line for each book: the first of its rules to hold.
+      const books = [...new Map(g.map((l) => [l.book, l])).values()], main = books.find((l) => l.book !== "custom") ?? books[0], verse = await verseOf(x, main.rule);
+      out.push({ id: main.rule.id.replaceAll(".", "-"), name: main.rule.name, tone: main.rule.tone, rare: rare <= 1 && g.some((l) => l.rare !== null) ? rare : null, how: howRare(g.some((l) => l.rare !== null) ? rare : null), because: [...new Set(main.because)], hold: holds(main.hold), verse, where: cite(main.rule),
+        says: [...new Map(books.map((l) => [l.rule.says, l])).values()].map((l) => ({ text: l.rule.says, where: cite(l.rule), tone: l.rule.tone })), others: books.filter((l) => l !== main).map((l) => title(l.book)) });
+    }
+    const quiet = s.lines.filter((l) => l.rule.kind === "yoga" && !l.rule.name).sort((a, b) => (a.rare ?? 1) - (b.rare ?? 1)).map((l) => ({ text: l.rule.says, tone: l.rule.tone, because: l.because.join("; "), where: cite(l.rule), how: howRare(l.rare) }));
+    return { list: out, quiet, left: s.left, rules: s.rules };
+  },
+};
