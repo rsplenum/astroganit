@@ -17,7 +17,8 @@ const hmac = async (key: string, s: string) => hex(await crypto.subtle.sign("HMA
 /** Compares two hashes in the same time whether or not they match. */
 const same = (a: string, b: string) => { const x = utf.encode(a), y = utf.encode(b); return x.length === y.length && crypto.subtle.timingSafeEqual(x, y); };
 const token = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18)))).replace(/\+/g, "-").replace(/\//g, "_");
-const open = (e: Env) => !!(e.RAZORPAY_KEY_ID && e.RAZORPAY_KEY_SECRET && e.RAZORPAY_WEBHOOK_SECRET && e.PERSON_SALT && deskOpen(e));
+/** The public site has no database until paid questions open. */
+const open = (e: Env) => !!(e.DB && e.RAZORPAY_KEY_ID && e.RAZORPAY_KEY_SECRET && e.RAZORPAY_WEBHOOK_SECRET && e.PERSON_SALT && deskOpen(e));
 /** A short key could be guessed, so the desk stays shut until a long one is set. */
 const deskOpen = (e: Env) => (e.DESK_KEY?.length ?? 0) >= 24;
 
@@ -128,8 +129,9 @@ export default {
     const url = new URL(r.url), path = url.pathname, now = Date.now();
     if (!path.startsWith("/api/")) return e.ASSETS.fetch(r);
     try {
-      if (path === "/api/razorpay" && r.method === "POST") return await webhook(e, r, now);
       if (path === "/api/open" && r.method === "GET") return json({ open: open(e) });
+      if (!e.DB) return no("closed", 503);
+      if (path === "/api/razorpay" && r.method === "POST") return await webhook(e, r, now);
       // Every other call comes from our own pages.
       if (r.method !== "POST" || r.headers.get("origin") !== url.origin) return no("origin", 403);
       if (path === "/api/ask") return await ask(e, r, now);
@@ -145,6 +147,7 @@ export default {
   },
   /** Each hour: refund what was not answered in time, retry a refund that failed, and forget what is old. */
   async scheduled(_, e) {
+    if (!e.DB) return;
     const now = Date.now(), late = await e.DB.prepare("SELECT id FROM questions WHERE status = 'refunding' OR (status = 'paid' AND paid_at < ?) LIMIT 50").bind(now - HOURS * HOUR).all<{ id: string }>();
     for (const q of late.results) await refund(e, q.id, null, now);
     // A payment whose notice never reached us: ask Razorpay, soon after the order and again a day later.

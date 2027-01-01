@@ -1,5 +1,6 @@
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
+  // The same site with the paid question open. The checks run it against a stand-in for Razorpay; the public site is ../../wrangler.jsonc.
   "name": "astroganit",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",

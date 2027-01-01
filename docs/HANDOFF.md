@@ -35,6 +35,7 @@ Short and current. History is in git; decisions are in [DECISIONS.md](DECISIONS.
 - Births before standard time (1906 in India) use the town's own time: pass the longitude to `resolveCivil`.
 - With no birth time nothing may rest on the ascendant or the Moon's exact degree. `timed(chart)` tells you; a test holds it.
 - Share pictures and home-screen icons are drawn by `node tools/pictures.mjs` after a build; run it when the look or a menu word changes, then build again.
+- Cloudflare builds from the top folder: `npm run build`, then `npx wrangler deploy`. `wrangler.jsonc` there is the public site; `apps/web/wrangler.paid.jsonc` adds the database and the hourly job for paid questions.
 - The site's address is `SITE_URL` at build time. Without it, links for search engines point to an example address.
 - Inside an SVG, left stays left even in Urdu (`svg text` in `global.css`).
 - Inline `style=` in generated HTML is refused by the content policy. Draw bars as SVG.

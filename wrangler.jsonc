@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // The public site, as Cloudflare builds it from this repository: npm run build, then npx wrangler deploy.
+  // Paid questions are closed here. To open them, make the database and the secrets as apps/web/wrangler.paid.jsonc says, then copy its d1_databases and triggers into this file.
+  "name": "astroganit",
+  "main": "apps/web/worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  // Pages are files, served free and without limit. Only /api/* wakes the Worker.
+  "assets": { "directory": "apps/web/dist", "binding": "ASSETS", "not_found_handling": "404-page", "run_worker_first": ["/api/*"] },
+  "ratelimits": [{ "name": "ASKING", "namespace_id": "4901", "simple": { "limit": 6, "period": 60 } }]
+}

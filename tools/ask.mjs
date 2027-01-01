@@ -14,9 +14,9 @@ const calls = []; let n = 0, down = false, caller = 0;
 const razor = http.createServer((q, r) => { let b = ""; q.on("data", (d) => (b += d)).on("end", () => { const j = JSON.parse(b || "{}"); calls.push({ path: q.url, body: j, key: q.headers["x-refund-idempotency"], auth: q.headers.authorization }); if (down) { r.writeHead(500); return r.end("{}"); } r.writeHead(200, { "content-type": "application/json" }); r.end(JSON.stringify(q.url === "/v1/orders" ? { id: "order_" + ++n } : q.url.endsWith("/payments") ? { items: [{ id: "pay_quiet", status: "captured", created_at: Math.floor(Date.now() / 1000) - 3600 }] } : { id: "rfnd_" + ++n })); }); }).listen(0);
 await new Promise((d) => razor.once("listening", d));
 const vars = Object.entries({ ...KEY, RAZORPAY_API: `http://127.0.0.1:${razor.address().port}` }).flatMap(([k, v]) => ["--var", `${k}:${v}`]), env = { ...process.env, WRANGLER_SEND_METRICS: "false", CI: "1" };
-execSync(`npx wrangler d1 migrations apply astroganit --local --persist-to ${dir}`, { cwd: web, env, stdio: "pipe" });
-const sql = (s) => JSON.parse(execSync(`npx wrangler d1 execute astroganit --local --json --persist-to ${dir} --command "${s}"`, { cwd: web, env, stdio: ["pipe", "pipe", "pipe"] }).toString())[0].results;
-const dev = spawn("npx", ["wrangler", "dev", "--port", PORT, "--persist-to", dir, "--test-scheduled", ...vars], { cwd: web, env, detached: true }); let log = ""; dev.stdout.on("data", (d) => (log += d)); dev.stderr.on("data", (d) => (log += d));
+execSync(`npx wrangler d1 migrations apply astroganit -c wrangler.paid.jsonc --local --persist-to ${dir}`, { cwd: web, env, stdio: "pipe" });
+const sql = (s) => JSON.parse(execSync(`npx wrangler d1 execute astroganit -c wrangler.paid.jsonc --local --json --persist-to ${dir} --command "${s}"`, { cwd: web, env, stdio: ["pipe", "pipe", "pipe"] }).toString())[0].results;
+const dev = spawn("npx", ["wrangler", "dev", "-c", "wrangler.paid.jsonc", "--port", PORT, "--persist-to", dir, "--test-scheduled", ...vars], { cwd: web, env, detached: true }); let log = ""; dev.stdout.on("data", (d) => (log += d)); dev.stderr.on("data", (d) => (log += d));
 const stop = () => { try { process.kill(-dev.pid); } catch {} razor.close(); rmSync(dir, { recursive: true, force: true }); };
 try {
   for (let i = 0; i < 80; i++) { try { if ((await fetch(base + "/api/open")).ok) break; } catch {} await new Promise((d) => setTimeout(d, 500)); }

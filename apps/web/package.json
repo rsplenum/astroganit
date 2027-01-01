@@ -7,8 +7,7 @@
     "prepare-data": "node scripts/copy-data.mjs && node scripts/fonts.mjs",
     "dev": "npm run prepare-data && astro dev",
     "build": "npm run prepare-data && astro build",
-    "preview": "astro preview",
-    "deploy": "npm run build && wrangler deploy"
+    "preview": "astro preview"
   },
   "dependencies": {
     "@astroganit/engine": "*",

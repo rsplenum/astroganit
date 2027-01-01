@@ -9,6 +9,7 @@
     "typecheck": "npm run typecheck -w @astroganit/engine",
     "dev": "npm run dev -w @astroganit/web",
     "build": "npm run build -w @astroganit/web",
+    "deploy": "npm run build && wrangler deploy",
     "verify": "node tools/verify.mjs"
   }
 }

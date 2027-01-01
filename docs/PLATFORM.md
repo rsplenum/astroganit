@@ -53,7 +53,7 @@ The guesses are marked in `tools/platform.mjs`. Replace them with real numbers a
 |---|---|---|
 | Domain | Owner | Buy it; put it on Cloudflare |
 | Razorpay account | Owner | Business name, address, PAN. Razorpay publishes [a case study of an astrology platform](https://razorpay.com/case-studies/astrotalk) it serves, so the trade is not barred; get the yes in writing |
-| Razorpay keys and the desk key | Owner | Five secrets, listed in `apps/web/wrangler.jsonc`. Until all are set the Ask page says it is not open |
+| Razorpay keys and the desk key | Owner | Five secrets, listed in `apps/web/wrangler.paid.jsonc`. Until all are set the Ask page says it is not open |
 | AdSense | Owner | Apply once the site is live; then set `PUBLIC_ADSENSE_CLIENT`. Everything else follows, `ads.txt` too |
 | Name, address and email on Terms and Privacy | Owner | `PUBLIC_BUSINESS`, `PUBLIC_ADDRESS`, `PUBLIC_EMAIL` |
 | He signs the method and the refusals | Jyotishi | [His sheet](JYOTISHI.md) |
