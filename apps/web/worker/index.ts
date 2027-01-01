@@ -21,8 +21,9 @@ const open = (e: Env) => !!(e.RAZORPAY_KEY_ID && e.RAZORPAY_KEY_SECRET && e.RAZO
 /** A short key could be guessed, so the desk stays shut until a long one is set. */
 const deskOpen = (e: Env) => (e.DESK_KEY?.length ?? 0) >= 24;
 
-async function razorpay(e: Env, path: string, body: unknown, more: Record<string, string> = {}): Promise<any> {
-  const r = await fetch((e.RAZORPAY_API ?? "https://api.razorpay.com") + path, { method: "POST", headers: { authorization: "Basic " + btoa(`${e.RAZORPAY_KEY_ID}:${e.RAZORPAY_KEY_SECRET}`), "content-type": "application/json", ...more }, body: JSON.stringify(body), signal: AbortSignal.timeout(15_000) });
+/** A POST when there is something to send, a GET when not. */
+async function razorpay(e: Env, path: string, body?: unknown, more: Record<string, string> = {}): Promise<any> {
+  const r = await fetch((e.RAZORPAY_API ?? "https://api.razorpay.com") + path, { method: body ? "POST" : "GET", headers: { authorization: "Basic " + btoa(`${e.RAZORPAY_KEY_ID}:${e.RAZORPAY_KEY_SECRET}`), "content-type": "application/json", ...more }, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(15_000) });
   if (!r.ok) throw new Error(`Razorpay ${path} answered ${r.status}`);
   return r.json();
 }
@@ -40,10 +41,13 @@ const paid = (e: Env, order: string, payment: string, now: number) => e.DB.prepa
 async function refund(e: Env, id: string, refusal: string | null, now: number): Promise<boolean> {
   const row = await e.DB.prepare("UPDATE questions SET status = 'refunding', refusal = coalesce(refusal, ?) WHERE id = ? AND status IN ('paid', 'refunding') RETURNING *").bind(refusal, id).first<Row>();
   if (!row?.payment_id) return false;
-  try {
-    const r = await razorpay(e, `/v1/payments/${row.payment_id}/refund`, { amount: row.paise, speed: "normal" }, { "X-Refund-Idempotency": row.id });
-    await e.DB.prepare("UPDATE questions SET status = 'refunded', refund_id = ?, closed_at = ? WHERE id = ? AND status = 'refunding'").bind(r.id ?? null, now, id).run();
-  } catch (x) { console.error("refund will be tried again", id.slice(0, 8), (x as Error).message); }
+  const done = (refundId: string | null) => e.DB.prepare("UPDATE questions SET status = 'refunded', refund_id = ?, closed_at = ? WHERE id = ? AND status = 'refunding'").bind(refundId, now, id).run();
+  try { await done((await razorpay(e, `/v1/payments/${row.payment_id}/refund`, { amount: row.paise, speed: "normal" }, { "X-Refund-Idempotency": row.id })).id ?? null); }
+  catch (x) {
+    console.error("refund will be tried again", id.slice(0, 8), (x as Error).message);
+    // It may have gone back already, by Razorpay itself or by hand from its dashboard.
+    try { if ((await razorpay(e, `/v1/payments/${row.payment_id}`)).status === "refunded") await done(null); } catch {}
+  }
   return true;
 }
 async function ask(e: Env, r: Request, now: number) {
@@ -61,7 +65,7 @@ async function ask(e: Env, r: Request, now: number) {
   if (all.results[0].n >= QUEUE) return no("full", 409);
   const t = token(), id = await sha(t);
   // Razorpay is told the sum and a number, and nothing about the question or the birth.
-  const order = await razorpay(e, "/v1/orders", { amount: PAISE, currency: "INR", receipt: id.slice(0, 32), notes: { site: "astroganit" } });
+  const order = await razorpay(e, "/v1/orders", { amount: PAISE, currency: "INR", receipt: id.slice(0, 32), notes: { site: "astroganit" }, payment: { capture: "automatic", capture_options: { automatic_expiry_period: 12, refund_speed: "normal" } } });
   await e.DB.prepare("INSERT INTO questions (id, status, created, topic, question, birth, person, order_id, paise) VALUES (?, 'new', ?, ?, ?, ?, ?, ?, ?)").bind(id, now, q.topic, text, birth, person, order.id, PAISE).run();
   return json({ token: t, order: order.id, key: e.RAZORPAY_KEY_ID, paise: PAISE });
 }
@@ -143,6 +147,9 @@ export default {
   async scheduled(_, e) {
     const now = Date.now(), late = await e.DB.prepare("SELECT id FROM questions WHERE status = 'refunding' OR (status = 'paid' AND paid_at < ?) LIMIT 50").bind(now - HOURS * HOUR).all<{ id: string }>();
     for (const q of late.results) await refund(e, q.id, null, now);
+    // A payment whose notice never reached us: ask Razorpay, soon after the order and again a day later.
+    const quiet = await e.DB.prepare("SELECT order_id FROM questions WHERE status = 'new' AND (created BETWEEN ? AND ? OR created BETWEEN ? AND ?) LIMIT 40").bind(now - 3 * HOUR, now - HOUR / 3, now - 26 * HOUR, now - 24 * HOUR).all<{ order_id: string }>();
+    for (const q of quiet.results) try { const got = (await razorpay(e, `/v1/orders/${q.order_id}/payments`)).items?.find((p: any) => p.status === "captured"); if (got) await paid(e, q.order_id, got.id, got.created_at * 1000); } catch (x) { console.error("could not ask about an order", (x as Error).message); }
     await e.DB.batch([
       e.DB.prepare("DELETE FROM voices WHERE id IN (SELECT id FROM questions WHERE closed_at < ?)").bind(now - KEEP_DAYS * DAY),
       e.DB.prepare("DELETE FROM questions WHERE closed_at < ? OR (status = 'new' AND created < ?)").bind(now - KEEP_DAYS * DAY, now - 7 * DAY),

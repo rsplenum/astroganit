@@ -11,7 +11,7 @@ const web = new URL("../apps/web/", import.meta.url).pathname, dir = mkdtempSync
 const KEY = { RAZORPAY_KEY_ID: "rzp_test_standin", RAZORPAY_KEY_SECRET: "secret-of-the-key", RAZORPAY_WEBHOOK_SECRET: "secret-of-the-hook", DESK_KEY: "a-long-key-for-the-desk-only", PERSON_SALT: "salt" };
 const sign = (k, s) => createHmac("sha256", k).update(s).digest("hex"), bad = [], ok = (what, yes) => { if (!yes) bad.push(what); };
 const calls = []; let n = 0, down = false, caller = 0;
-const razor = http.createServer((q, r) => { let b = ""; q.on("data", (d) => (b += d)).on("end", () => { const j = JSON.parse(b || "{}"); calls.push({ path: q.url, body: j, key: q.headers["x-refund-idempotency"], auth: q.headers.authorization }); if (down) { r.writeHead(500); return r.end("{}"); } r.writeHead(200, { "content-type": "application/json" }); r.end(JSON.stringify(q.url === "/v1/orders" ? { id: "order_" + ++n } : { id: "rfnd_" + ++n })); }); }).listen(0);
+const razor = http.createServer((q, r) => { let b = ""; q.on("data", (d) => (b += d)).on("end", () => { const j = JSON.parse(b || "{}"); calls.push({ path: q.url, body: j, key: q.headers["x-refund-idempotency"], auth: q.headers.authorization }); if (down) { r.writeHead(500); return r.end("{}"); } r.writeHead(200, { "content-type": "application/json" }); r.end(JSON.stringify(q.url === "/v1/orders" ? { id: "order_" + ++n } : q.url.endsWith("/payments") ? { items: [{ id: "pay_quiet", status: "captured", created_at: Math.floor(Date.now() / 1000) - 3600 }] } : { id: "rfnd_" + ++n })); }); }).listen(0);
 await new Promise((d) => razor.once("listening", d));
 const vars = Object.entries({ ...KEY, RAZORPAY_API: `http://127.0.0.1:${razor.address().port}` }).flatMap(([k, v]) => ["--var", `${k}:${v}`]), env = { ...process.env, WRANGLER_SEND_METRICS: "false", CI: "1" };
 execSync(`npx wrangler d1 migrations apply astroganit --local --persist-to ${dir}`, { cwd: web, env, stdio: "pipe" });
@@ -34,6 +34,7 @@ try {
   await p.fill("#me-day", "15"); await p.selectOption("#me-month", "8"); await p.fill("#me-year", "1990"); await p.fill("#me-time", "10:30"); await p.fill("#me-place", "Pune"); await p.click("#me-list [role=option]"); await p.click("#pay");
   await p.waitForFunction(() => window.__order, null, { timeout: 10_000 });
   const o = await p.evaluate(() => ({ id: window.__order.order_id, amount: window.__order.amount }));
+  ok("the order takes the money by itself", calls[0].body.payment?.capture === "automatic");
   ok("the sum is ours, in paise", o.amount === 4900 && calls[0].body.amount === 4900);
   ok("Razorpay is told nothing of the question or the birth", !/1990|steadier|Pune/.test(JSON.stringify(calls)));
   await p.evaluate(({ id, s }) => window.__order.handler({ razorpay_payment_id: "pay_1", razorpay_signature: s }), { id: o.id, s: sign(KEY.RAZORPAY_KEY_SECRET, `${o.id}|pay_1`) });
@@ -77,8 +78,9 @@ try {
   const r2 = await ask("1993-03-03"); await pay(r2, "pay_3"); sql(`UPDATE questions SET paid_at = ${Date.now() - 49 * 3600e3} WHERE payment_id = 'pay_3'`);
   const hour = () => fetch(base + "/cdn-cgi/handler/scheduled?cron=17+*+*+*+*"), state = async () => (await post("/api/answer", { token: r2.body.token })).body.status;
   down = true; await hour(); ok("Razorpay down: the refund waits", (await state()) === "refunding"); down = false; await hour(); ok("and goes through the next hour", (await state()) === "refunded");
-  const keys = calls.filter((x) => x.path.includes("pay_3")).map((x) => x.key); ok("with the same key, so it can never be paid twice", keys.length === 2 && keys[0] === keys[1]);
+  const keys = calls.filter((x) => x.path === "/v1/payments/pay_3/refund").map((x) => x.key); ok("with the same key, so it can never be paid twice", keys.length === 2 && keys[0] === keys[1]);
   const lost = JSON.stringify({ event: "order.paid", payload: { payment: { entity: { id: "pay_lost", amount: 4900 } }, order: { entity: { id: "order_unknown", notes: { site: "astroganit" } } } } }); await post("/api/razorpay", lost, { "x-razorpay-signature": sign(KEY.RAZORPAY_WEBHOOK_SECRET, lost) }); ok("paid for a forgotten question: money back", calls.at(-1).path.includes("pay_lost"));
+  const r3 = await ask("1995-05-05"); sql(`UPDATE questions SET created = ${Date.now() - 3600e3} WHERE status = 'new' AND order_id = (SELECT order_id FROM questions ORDER BY created DESC LIMIT 1)`); await hour(); ok("a payment nobody told us about is found", (await post("/api/answer", { token: r3.body.token })).body.status === "paid");
   for (const k of [4, 5, 6]) { await ask("1994-04-04"); await pay(null, "pay_" + k); sql(`UPDATE questions SET status = 'answered', closed_at = ${Date.now()} WHERE payment_id = 'pay_${k}'`); }
   ok("after three in a month we stop selling", (await ask("1994-04-04")).body.error === "enough");
   sql(`UPDATE questions SET closed_at = ${Date.now() - 181 * 864e5}`); await hour(); ok("old questions are forgotten, with their voices", sql("SELECT (SELECT count(*) FROM questions WHERE status <> 'new') + (SELECT count(*) FROM voices) AS n")[0].n === 0);
