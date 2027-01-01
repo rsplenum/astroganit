@@ -1,0 +1,6 @@
+---
+import { PURPOSES } from "@astroganit/engine";
+import Muhurta from "../../components/Muhurta.astro";
+export const getStaticPaths = () => PURPOSES.map((p) => ({ params: { id: p.id } }));
+---
+<Muhurta lang="en" id={Astro.params.id!} />

@@ -1,0 +1,7 @@
+---
+import { PURPOSES } from "@astroganit/engine";
+import Muhurta from "../../../components/Muhurta.astro";
+import { has, OTHERS } from "../../../i18n/languages.ts";
+export const getStaticPaths = () => OTHERS.filter((l) => has(l.code, "muhurta")).flatMap((l) => PURPOSES.map((p) => ({ params: { lang: l.code, id: p.id } })));
+---
+<Muhurta lang={Astro.params.lang!} id={Astro.params.id!} />

@@ -1,0 +1,6 @@
+---
+import Muhurta from "../../../components/Muhurta.astro";
+import { has, OTHERS } from "../../../i18n/languages.ts";
+export const getStaticPaths = () => OTHERS.filter((l) => has(l.code, "muhurta")).map((l) => ({ params: { lang: l.code } }));
+---
+<Muhurta lang={Astro.params.lang!} />

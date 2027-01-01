@@ -1,0 +1,68 @@
+---
+import Ad from "./Ad.astro";
+import Town from "./Town.astro";
+import Base from "../layouts/Base.astro";
+import { day, iso, shift } from "../i18n/format.ts";
+import { href, keepsFeasts, language, nameOf } from "../i18n/languages.ts";
+import { feasts, home, mine } from "../i18n/feasts.ts";
+import { words } from "../i18n/words.ts";
+import { townOf } from "../i18n/towns.ts";
+import { eph } from "../lib/server.ts";
+import { coming, kept, solarLine, yearOf } from "../lib/feast.ts";
+import { fill, local, monthOf, work } from "../lib/today.ts";
+interface Props { lang: string }
+const { lang } = Astro.props, me = language(lang), W = words(lang), w = W.w, en = lang === "en";
+// Drawn once when the site is built, for the main town of this language, so the page is whole before any script runs. The browser then draws the reader's own day.
+const spot = townOf(lang), d = (await work(eph, spot))!, h = fill(d, W, Date.now()), town = nameOf(spot, lang), t = d.p.tithi[0];
+const names = feasts(lang), show = (f: { regions: string[] }) => keepsFeasts(lang) && mine(f.regions, lang), all = [...(await yearOf(eph, spot, d.date.year)), ...(await yearOf(eph, spot, d.date.year + 1))];
+const facts = [`${w.tithi ?? "Tithi"}: ${local.paksha(t.note!, W)} ${local.tithi(t, W)}`, `${w.nakshatra ?? "Nakshatra"}: ${local.nakshatra(d.p.nakshatra[0], W)}`, monthOf(d.p, W)].join(", ");
+const title = en ? "Today's panchang for your town, free | AstroGanit" : `${w.panchang ?? "Panchang"}, ${day(d.date, W)} | AstroGanit`;
+---
+<Base lang={lang} path="" title={title} description={en ? "Today's tithi, nakshatra, Rahu Kalam, good hours and festivals for your own town, in 23 languages. Free birth chart, matching and dosha check. Worked out from NASA's planet tables." : `${facts}. ${w.sunrise ?? ""} ${w.sunset ?? ""}`.trim()}>
+  <section class="sky" aria-label={w.today ?? undefined}>
+    <div class="above"><div><div id="d-head" set:html={h["d-head"]} /><p id="d-solar" class="solar" set:html={await solarLine(eph, d.date, spot, W)} /><p id="d-feast" class="kept" set:html={kept(all, W, names, show, d.date)} /></div><div class="chips"><Town lang={lang} name={town} />
+      <div class="days"><button id="day-back" type="button" aria-label={day(shift(d.date, -1), W)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg></button><label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.500h16M8 3.500V7m8-3.500V7" /></svg><input id="day-pick" type="date" min="1851-01-01" max="2148-12-31" value={iso(d.date)} aria-label="Date" /></label><button id="day-next" type="button" aria-label={day(shift(d.date, 1), W)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></button></div></div></div>
+    <div id="d-wheel" set:html={h["d-wheel"]} />
+    <div class="below">
+      <p id="d-now" class="now" aria-live="polite" set:html={h["d-now"]} />
+      <ul id="d-rise" class="rises" set:html={h["d-rise"]} />
+      <button id="share" type="button" class="btn sun"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m-4 4 4-4 4 4M5 13v6h14v-6" /></svg>{en ? "Share" : <span class="sr-only" lang="en">Share</span>}</button>
+    </div>
+  </section>
+  <p class="wrap error mt-6" id="d-error" role="alert"></p>
+
+  <div class="wrap two">
+    <section><h2 class="sr-only">{w.panchang ?? "Panchang"}</h2><dl id="d-limbs" set:html={h["d-limbs"]} /></section>
+    <section class="hours">
+      {en && <h2>Hours to avoid for new starts</h2>}<ul id="d-avoid" set:html={h["d-avoid"]} />
+      {en && <h2>Good hours</h2>}<ul id="d-good" set:html={h["d-good"]} />
+    </section>
+  </div>
+  <div class="wrap"><Ad lang={lang} slot="today" /></div>
+
+  <slot />
+
+  {keepsFeasts(lang) && <section class="wrap part">
+    <h2><a class="plain" href={href(lang, "festivals")}>{w.festival ?? <span lang="en">Festivals</span>}</a></h2>
+    <ul id="d-coming" class="coming" set:html={coming(all, W, names, show, d.date, 6)} />
+  </section>}
+
+  <section class="wrap part">
+    <h2>{w.rashi ?? "Rashi"}</h2>
+    {en && <p class="lead">Each dot is a planet, filled where it is held to help that Moon sign today. The same is true for one person in twelve, so take it as weather. <a href="/kundli">Find your Moon sign</a></p>}
+    <div id="d-signs" class="signs" set:html={h["d-signs"]} />
+  </section>
+
+  <section class="wrap part">
+    <h2>{lang === "ta" ? W.gowri!.title : w.choghadiya ?? "Choghadiya"}</h2>
+    <div class="two hours"><div><h3>{en ? "Day" : <svg viewBox="0 0 24 24" class="glyph" role="img" aria-label={w.sun ?? "☀"}><circle cx="12" cy="12" r="4.5" /><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2" /></svg>}</h3><ul id="d-day" set:html={h["d-day"]} /></div><div><h3>{en ? "Night" : <svg viewBox="0 0 24 24" class="glyph" role="img" aria-label={w.moon ?? "☾"}><path d="M19 14.5A8 8 0 1 1 9.5 5a6.500 6.500 0 0 0 9.500 9.500Z" /></svg>}</h3><ul id="d-night" set:html={h["d-night"]} /></div></div>
+    <details class="more-hours"><summary>{w.hora ?? "Hora"}{en && ": each hour belongs to a planet, in turn"}</summary><div class="two hours"><ul id="d-hora-1" set:html={h["d-hora-1"]} /><ul id="d-hora-2" set:html={h["d-hora-2"]} /></div></details>
+    {en && <details class="more-hours"><summary>The southern almanac: Gowri, durmuhurta, varjyam</summary><ul class="hours" id="d-south" set:html={h["d-south"]} /><div class="two hours"><ul id="d-gowri-1" set:html={h["d-gowri-1"]} /><ul id="d-gowri-2" set:html={h["d-gowri-2"]} /></div></details>}
+  </section>
+
+  <script type="application/json" id="words" set:html={JSON.stringify({ W, town: spot, names, own: home(lang) }).replace(/</g, "\\u003c")} />
+</Base>
+<script>
+  import { start } from "../lib/living.ts";
+  start();
+</script>

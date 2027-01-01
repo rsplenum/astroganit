@@ -1,0 +1,73 @@
+---
+import Base from "../layouts/Base.astro";
+import rarity from "../../../../packages/engine/src/rarity.json";
+const FEARED = [["mangal", "Mangal dosha, from the ascendant, Moon or Venus"], ["pitra", "Pitra dosha"], ["grahan", "Grahan yoga"], ["moola", "Ganda Moola star"], ["gandanta", "Gandanta"], ["kaalsarp", "Kaal Sarp yoga"]] as const, pct = (x: number) => Math.round(x * 100);
+const checks = [
+  ["Sun, Moon and planets to Saturn", "0.18 arcseconds", "Swiss Ephemeris, 240 moments from 1850 to 2149"],
+  ["Uranus, Neptune, Pluto (shown, not read)", "0.6 arcseconds", "the same"],
+  ["Lahiri ayanamsa", "0.14 arcseconds", "the same"],
+  ["Ascendant, up to 2050", "0.15 arcseconds", "the same"],
+  ["Sunrise and sunset", "9 seconds", "the same"],
+  ["Divisional charts, eight-fold points, period lords, sahams", "No difference in 12 charts", "PyJHora, an independent program, wherever both follow the same rule. We differ by choice in D2, in the eight-fold points of the Moon and Venus, and in two of the 22 sahams for some night births"],
+];
+---
+<Base title="How the chart is worked out, and its limits | AstroGanit" description="Where the planet positions come from, how closely they agree with other software, which school each calculation follows, and what a chart cannot tell you.">
+  <article class="wrap pt-10 grid gap-14">
+    <header><h1>How it is worked out</h1><p class="mt-4 text-lg">The same birth always gives the same chart and the same words. No artificial intelligence writes or changes any of it.</p></header>
+    <section><h2>From birth to reading</h2>
+      <ol class="mt-5 grid gap-5 max-w-3xl">
+        {[["The moment", "Your clock time becomes one exact instant, using the time-zone history of the place: summer time and wartime clocks. Before standard time began (1906 in India), it is the town's own time, from its longitude."],
+          ["The sky", "Planets are placed from NASA's own tables, the ones used to fly spacecraft, seen from the centre of the Earth."],
+          ["The zodiac", "Jyotish measures from the fixed stars, so the ayanamsa is subtracted. We use Lahiri, India's official standard, unless you choose another."],
+          ["The chart", "Houses are whole signs counted from the one rising. From these come the divisional charts, periods, strengths and yogas, each by its written rule."],
+          ["The reading", "For each part of life the engine weighs its house, that house's lord, its natural planet and its divisional chart. You see every item it weighed, for and against. The total is then compared with 20,000 other births."]].map(([t, d], i) => (
+          <li class="grid grid-cols-[2.2rem_1fr] gap-x-3"><span class="font-display text-2xl font-bold" aria-hidden="true">{i + 1}</span><div><h3>{t}</h3><p class="mt-1">{d}</p></div></li>))}
+      </ol>
+    </section>
+    <section><h2>How closely it agrees with others</h2><p class="mt-3">We compared the results with two established programs. An arcsecond is one part in 3,600 of a degree; the ascendant moves 15 of them each second.</p>
+      <dl class="mt-5 max-w-3xl">{checks.map(([what, off, whom]) => <div class="border-t-[1.5px] border-line py-3 grid gap-x-6 sm:grid-cols-[1fr_15rem]"><dt class="font-semibold">{what}</dt><dd class="font-semibold tabular-nums sm:text-right">{off.startsWith("No") ? off : `within ${off}`}</dd><dd class="text-soft">against {whom}</dd></div>)}</dl>
+      <p class="mt-4">Charts can be cast for births from 1851 to 2148.</p>
+    </section>
+    <section id="festivals"><h2>How festival dates are fixed</h2>
+      <p class="mt-3">A festival belongs to a tithi, and a tithi seldom begins at sunrise, so it often touches two days. Each rite has its hour: Diwali's is after sunset, Ganesh Chaturthi's is midday, Shivaratri's is midnight. The festival falls on the day whose hour the tithi holds. We work that out for your own town, by the rules of the Dharma Sindhu and the Nirnaya Sindhu, and each festival's page shows the tithi, the hour and the rule.</p>
+      <p class="mt-3">We compared our Delhi dates with the central government's holiday lists for 2003, 2013, 2014 and 2016 to 2027: 281 of 291 agree. We had seen those lists while writing the rules, so this is a check, not a blind test. Where two readings are honest, the page gives both dates.</p>
+      <p class="mt-3">Tamil solar dates follow the Thirukanitha reckoning, from the true Sun. Temples that keep the older Vakya almanac can differ by a day.</p>
+    </section>
+    <section id="muhurta"><h2>How good days are chosen</h2>
+      <p class="mt-3">A day is offered when its star, tithi and weekday are all on the list for that purpose in Muhurta Chintamani. Then its hours are cut: Rahu Kalam, Bhadra and the hard yogas come out, and what is left is what you see. A wedding or a house move also needs the right month, and there India does not agree with itself:</p>
+      <dl class="mt-5 max-w-3xl">{[["North, West and Odisha", "No weddings in the four months of Vishnu's rest, nor while the Sun is in Sagittarius or Pisces."],
+        ["Telugu and Kannada", "None in Ashadha, Bhadrapada and Pushya. Shravana, which the north leaves empty, is a favourite."],
+        ["Tamil", "None in Aadi, Purattasi and Margazhi. Sundays are taken."],
+        ["Kerala", "None in Karkidakam, Kanni and Dhanu. Chingam is a favourite."],
+        ["Bengal and Assam", "None in Bhadra, Ashwin, Kartik, Poush and Chaitra. The hours are after dark."]].map(([t, d]) => <div class="border-t-[1.5px] border-line py-3 grid gap-x-6 sm:grid-cols-[13rem_1fr]"><dt class="font-semibold">{t}</dt><dd>{d}</dd></div>)}</dl>
+      <p class="mt-4">We laid these months against printed lists from all five regions, 231 wedding dates in all. None falls in a month we leave empty. On single days we are stricter than print: of 64 northern days we give for 2027, 58 are on the printed list, and that list has 37 more, because it takes more tithis and allows Bhadra. So a day missing here may still be in your family's almanac.</p>
+    </section>
+    <section id="poruthams"><h2>Two ways to match</h2>
+      <p class="mt-3">Most of India adds eight tests into 36 points, and 18 is the usual line. Tamil and Malayalam families ask ten questions of the two birth stars and do not add them up. We do both. Where printed lists of the ten disagree, as they do for some counts of the star and the sign, we say “allowed” and not yes or no.</p>
+    </section>
+    <section><h2>Where the schools differ</h2><p class="mt-3">These are choices, not errors. Another program may choose differently.</p>
+      <dl class="mt-5 grid gap-4 max-w-3xl">
+        {[["Rahu and Ketu", "Mean node. You can switch to the true node, which can stand nearly two degrees away and lies in a different sign in about 3 charts in 100."],
+          ["A year in the periods", "365.25 days."],
+          ["Sunrise", "The first edge of the Sun, with the air's bending allowed for."],
+          ["Ashtakavarga of Moon and Venus", "Varahamihira's table. Parashara's printed editions differ in a few places."],
+          ["Scorpio and Aquarius in the Jaimini system", "Each has two lords; we take the stronger. Schools weigh strength in different orders."],
+          ["No birth time", "Houses are counted from the Moon. The day is cut where the Moon changed star, one part is read, and you can choose the other. Dates of periods are left out."],
+          ["Kaal Sarp", "Reported because people ask. It is not found in the oldest texts, and we say so."]].map(([t, d]) => <div><dt class="font-display text-xl font-semibold">{t}</dt><dd>{d}</dd></div>)}
+      </dl>
+    </section>
+    <section id="doshas"><h2>How we counted the doshas</h2><div class="mt-4 grid gap-4">
+      <p>We cast {rarity.births.toLocaleString("en-IN")} charts at random moments from 1940 to 2020, at random places between the equator and 55° north, and looked in each for six combinations people are warned about. In {pct(rarity.dosha.any.raised)} charts of every 100, at least one is present. After the exceptions the tradition itself allows, {pct(rarity.dosha.any.stands)} of every 100 still have one standing.</p>
+      <dl class="max-w-3xl">{FEARED.map(([k, n]) => <div class="border-t-[1.5px] border-line py-2 flex justify-between gap-6"><dt class="font-semibold">{n}</dt><dd class="tabular-nums">{pct(rarity.dosha[k].raised)} in 100</dd></div>)}</dl>
+      <p>What nearly everyone has cannot be what sets one person's life apart.</p></div></section>
+    <section id="limits"><h2>What a chart can and cannot tell you</h2>
+      <div class="mt-4 grid gap-4">
+        <p>The astronomy here can be checked, and is right to a fraction of an arcsecond. The interpretation is a tradition: a careful, very old language for thinking about character and time. Controlled tests have not found that astrologers can predict events or match charts to people better than chance.</p>
+        <p>So we say “favours” and “asks for care”, never “will happen”. We do not speak of death, disease, pregnancy, court results or prices. Do not use a reading to decide about medicine, money or law.</p>
+        <p>If a reading worries you, put it down. If you are in distress, talk to someone you trust or to a local helpline.</p>
+      </div>
+    </section>
+    <section><h2>Your birth details</h2><p class="mt-3">They stay in this browser, and in the address of your reading so that you can bookmark it. The part of the address after the # is not sent to our server by your browser. Anyone you send the link to can see those details. “Forget these details” at the foot of a reading removes them from this browser; the address stays in your history until you clear that too.</p><p class="mt-3">Two things do reach our server, as they would for any file you open: the first two letters of the town you type, to fetch that part of the town list, and which ten-year block of the planet tables you need.</p></section>
+    <section><h2>Credits</h2><p class="mt-3">Planet positions from the JPL DE440 ephemeris (NASA/JPL-Caltech). Star places from ESA's Hipparcos catalogue. Towns and time zones from GeoNames, CC BY 4.0. Town names in Indian languages from Wikidata, CC0. Names of days, months and hours from Unicode CLDR. Swiss Ephemeris and PyJHora were used only to check our results; no part of either is in this site.</p></section>
+  </article>
+</Base>

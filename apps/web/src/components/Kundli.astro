@@ -1,0 +1,16 @@
+---
+import Base from "../layouts/Base.astro";
+import BirthForm from "./BirthForm.astro";
+import { words } from "../i18n/words.ts";
+interface Props { lang: string }
+const { lang } = Astro.props, W = words(lang), w = W.w, name = w.kundli ?? w.horoscope ?? "Kundli";
+---
+<Base lang={lang} path="kundli" title={`${name} | AstroGanit`} description={[name, w.lagna, w.rashi, w.nakshatra, w.dasha, w.dateOfBirth, w.placeOfBirth].filter(Boolean).join(", ")}>
+  <section id="ask" class="wrap pt-10 max-w-xl!"><h1 class="text-4xl! mb-6">{name}</h1><BirthForm id="me" lang={lang} button={name} /></section>
+  <section id="out" class="wrap pt-8" hidden></section>
+  <script type="application/json" id="words" set:html={JSON.stringify(W).replace(/</g, "\\u003c")} />
+</Base>
+<script>
+  import { start } from "../lib/chart.ts";
+  start();
+</script>

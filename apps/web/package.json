@@ -1,0 +1,37 @@
+{
+  "name": "@astroganit/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare-data": "node scripts/copy-data.mjs && node scripts/fonts.mjs",
+    "dev": "npm run prepare-data && astro dev",
+    "build": "npm run prepare-data && astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astroganit/engine": "*",
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/anek-bangla": "^6.0.0",
+    "@fontsource-variable/anek-devanagari": "^6.0.0",
+    "@fontsource-variable/anek-gujarati": "^6.0.0",
+    "@fontsource-variable/anek-gurmukhi": "^6.0.0",
+    "@fontsource-variable/anek-kannada": "^6.0.0",
+    "@fontsource-variable/anek-latin": "^6.0.3",
+    "@fontsource-variable/anek-malayalam": "^6.0.0",
+    "@fontsource-variable/anek-odia": "^6.0.0",
+    "@fontsource-variable/anek-tamil": "^6.0.0",
+    "@fontsource-variable/anek-telugu": "^6.0.0",
+    "@fontsource-variable/noto-naskh-arabic": "^6.0.1",
+    "@fontsource-variable/noto-nastaliq-urdu": "^6.0.1",
+    "@fontsource-variable/noto-sans-meetei-mayek": "^6.0.1",
+    "@fontsource-variable/noto-sans-ol-chiki": "^6.0.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.7",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "subset-font": "^2.10.0",
+    "wrangler": "^4.177.0"
+  }
+}

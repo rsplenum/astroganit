@@ -1,0 +1,142 @@
+{
+ "source": "NASA/JPL DE440s",
+ "jd0": 2396758.5,
+ "chunkDays": 3648,
+ "chunks": 30,
+ "qArcsec": 0.01,
+ "qKm": 10,
+ "bodies": [
+  {
+   "name": "sun",
+   "days": 16,
+   "lon": 9,
+   "lat": 3,
+   "dist": 0
+  },
+  {
+   "name": "moon",
+   "days": 4,
+   "lon": 11,
+   "lat": 10,
+   "dist": 6
+  },
+  {
+   "name": "mercury",
+   "days": 8,
+   "lon": 10,
+   "lat": 9,
+   "dist": 0
+  },
+  {
+   "name": "venus",
+   "days": 16,
+   "lon": 11,
+   "lat": 11,
+   "dist": 0
+  },
+  {
+   "name": "mars",
+   "days": 32,
+   "lon": 13,
+   "lat": 11,
+   "dist": 0
+  },
+  {
+   "name": "jupiter",
+   "days": 32,
+   "lon": 10,
+   "lat": 8,
+   "dist": 0
+  },
+  {
+   "name": "saturn",
+   "days": 32,
+   "lon": 10,
+   "lat": 7,
+   "dist": 0
+  },
+  {
+   "name": "uranus",
+   "days": 64,
+   "lon": 12,
+   "lat": 8,
+   "dist": 0
+  },
+  {
+   "name": "neptune",
+   "days": 64,
+   "lon": 12,
+   "lat": 8,
+   "dist": 0
+  },
+  {
+   "name": "pluto",
+   "days": 64,
+   "lon": 12,
+   "lat": 9,
+   "dist": 0
+  }
+ ],
+ "slow": {
+  "q": 0.5,
+  "bodies": [
+   {
+    "name": "jupiter",
+    "days": 64,
+    "lon": 12,
+    "lat": 0,
+    "dist": 0
+   },
+   {
+    "name": "saturn",
+    "days": 64,
+    "lon": 11,
+    "lat": 0,
+    "dist": 0
+   }
+  ]
+ },
+ "worstFitArcsec": {
+  "sun": [
+   0.028,
+   0.1576
+  ],
+  "moon": [
+   0.0308,
+   0.0312,
+   23.1257
+  ],
+  "mercury": [
+   0.0305,
+   0.0289
+  ],
+  "venus": [
+   0.0281,
+   0.0269
+  ],
+  "mars": [
+   0.0375,
+   0.0304
+  ],
+  "jupiter": [
+   0.0405,
+   0.0304
+  ],
+  "saturn": [
+   0.0315,
+   0.0278
+  ],
+  "uranus": [
+   0.0367,
+   0.0348
+  ],
+  "neptune": [
+   0.0378,
+   0.0323
+  ],
+  "pluto": [
+   0.0356,
+   0.038
+  ]
+ }
+}

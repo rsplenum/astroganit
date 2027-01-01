@@ -1,0 +1,89 @@
+---
+import "../styles/global.css";
+import { EVERYWHERE, has, href, inLanguage, language, LANGUAGES } from "../i18n/languages.ts";
+import { words } from "../i18n/words.ts";
+interface Props { title: string; description: string; index?: boolean; lang?: string; /** The page without its language: "", "festivals", "kundli". */ path?: string; image?: string; /** Languages this page exists in, when not all. */ alternates?: string[] }
+const { description, index = true, lang = "en", image = `/share/${lang}.png`, alternates } = Astro.props;
+const here = Astro.url.pathname.replace(/(\.html|\/)$/, "") || "/";
+const path = Astro.props.path ?? here.slice(1);
+const me = language(lang), W = words(lang), w = W.w, everywhere = EVERYWHERE.includes(path.split("/")[0]);
+// Where a language still lacks the word, the link is shown in English: a page nobody can reach is worse than a foreign label.
+const PLAIN: Record<string, string> = { "": "Panchang", festivals: "Festivals", kundli: "Kundli", dosha: "Dosha", match: "Match", muhurta: "Good days" };
+const nav = ([["", w.panchang], ["festivals", w.festival], ["kundli", w.kundli], ["dosha", lang === "en" ? "Dosha check" : w.dosha], ["match", W.match?.title], ["muhurta", lang === "en" ? "Good days" : w.muhurta], ...(lang === "en" ? [["ask", "Ask"]] : [])] as [string, string | null | undefined][]).filter(([p, x]) => (p === "ask" ? x : has(lang, p))).map(([p, x]) => [p, x || PLAIN[p], !x] as [string, string, boolean]);
+const canonical = new URL(here, Astro.site);
+// Languages that share a script share many words, so the title also names the language.
+const title = lang === "en" ? Astro.props.title : Astro.props.title.replace(/AstroGanit$/, `AstroGanit ${me.native}`);
+---
+<!doctype html>
+<html lang={lang} dir={me.dir}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {everywhere && LANGUAGES.filter((l) => has(l.code, path) && (!alternates || alternates.includes(l.code))).map((l) => <link rel="alternate" hreflang={l.code} href={new URL(href(l.code, path), Astro.site)} />)}
+    {!index && <meta name="robots" content="noindex" />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(image, Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#f5b90a" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icon-180.png" />
+    <link rel="manifest" href="/app.webmanifest" />
+    <script is:inline>
+      try { const t = localStorage.getItem("ag.theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
+    </script>
+  </head>
+  <body>
+    <a href="#main" class="sr-only focus:not-sr-only" lang="en">Skip to content</a>
+    <header class="top">
+      <div class="wrap">
+        <a href={href(lang)} class="brand" lang="en">AstroGanit</a>
+        <button id="lang-open" type="button" class="chip" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" /></svg><span>{me.native}</span></button>
+        <nav aria-label={lang === "en" ? "Main" : "AstroGanit"}>
+          <ul>{nav.map(([to, label, plain]) => <li><a href={href(lang, to)} lang={plain ? "en" : undefined} aria-current={path.split("/")[0] === to ? "page" : undefined}>{label}</a></li>)}</ul>
+        </nav>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer>
+      <div class="wrap">
+        {lang === "en" && <p>Jyotish is a tradition of interpretation. It is offered for reflection, and is no substitute for a doctor, lawyer or financial adviser. <a href="/method#limits">What a chart can and cannot tell you</a></p>}
+        <p lang="en" dir="ltr"><a href="/method">How it is worked out</a>, <a href="/privacy">Privacy</a>, <a href="/terms">Terms and refunds</a>. Planets: NASA/JPL DE440. Places: <a href="https://www.geonames.org/">GeoNames</a>, CC BY 4.0. <button id="theme" type="button">Theme: auto</button></p>
+      </div>
+    </footer>
+    <dialog id="lang-box" class="sheet" aria-label="Language">
+      <form method="dialog"><button class="shut" aria-label={w.close ?? "Close"}>✕</button></form>
+      <ul class="langs">{LANGUAGES.map((l) => <li><a href={inLanguage(l.code, alternates && !alternates.includes(l.code) ? "festivals" : path)} lang={l.code} dir={l.dir} hreflang={l.code} aria-current={l.code === lang ? "true" : undefined}>{l.native}</a></li>)}</ul>
+    </dialog>
+    <script>
+      // A reader whose browser is set to another of our languages is offered it once, beside the language button.
+      {
+        const button = document.getElementById("lang-open")!, list = document.getElementById("lang-box")!;
+        let picked = null; try { picked = localStorage.getItem("ag.lang"); } catch {}
+        list.addEventListener("click", (e) => { const a = (e.target as Element).closest("a"); if (a) try { localStorage.setItem("ag.lang", a.lang); } catch {} });
+        const wanted = document.documentElement.lang === "en" && !picked ? navigator.languages.map((l) => l.split("-")[0]).find((l) => l !== "en" && list.querySelector(`a[hreflang="${l}"]`)) : null;
+        if (wanted) { const a = list.querySelector(`a[hreflang="${wanted}"]`)!.cloneNode(true) as HTMLAnchorElement; a.className = "chip offer"; button.before(a); }
+      }
+      const root = document.documentElement, b = document.getElementById("theme")!, order = ["auto", "light", "dark"];
+      const now = () => root.dataset.theme ?? "auto", show = () => (b.textContent = "Theme: " + now());
+      b.addEventListener("click", () => {
+        const next = order[(order.indexOf(now()) + 1) % 3];
+        if (next === "auto") delete root.dataset.theme; else root.dataset.theme = next;
+        try { next === "auto" ? localStorage.removeItem("ag.theme") : localStorage.setItem("ag.theme", next); } catch {}
+        show();
+      });
+      show();
+      const box = document.getElementById("lang-box") as HTMLDialogElement;
+      document.getElementById("lang-open")!.addEventListener("click", () => box.showModal());
+      // A tap outside a sheet closes it.
+      for (const d of document.querySelectorAll("dialog")) d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
+    </script>
+  </body>
+</html>

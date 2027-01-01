@@ -1,0 +1,38 @@
+---
+import Base from "../layouts/Base.astro";
+import BirthForm from "./BirthForm.astro";
+import { num } from "../i18n/format.ts";
+import { words } from "../i18n/words.ts";
+import rarity from "../../../../packages/engine/src/rarity.json";
+interface Props { lang: string }
+const { lang } = Astro.props, W = words(lang), w = W.w, en = lang === "en", share = Math.round(rarity.dosha.any.raised * 100);
+const title = en ? "Dosha check: Mangal dosha, Kaal Sarp and Sade Sati, free | AstroGanit" : [w.mangalDosha, w.kaalSarp, w.sadeSati].filter(Boolean).join(", ") + " | AstroGanit";
+---
+<Base lang={lang} path="dosha" title={title} description={en ? `${share} in 100 people have at least one feared dosha. See whether you have Mangal dosha, Kaal Sarp or Sade Sati, what cancels it and how common it is, free, before you pay for a remedy.` : [w.mangalDosha, w.kaalSarp, w.sadeSati, w.dateOfBirth, w.placeOfBirth].filter(Boolean).join(", ")}>
+  <section class="slab">
+    <div class="wrap two py-10 mt-0! items-start">
+      <div>
+        {en ? <><h1>Told you have a dosha?</h1><p class="mt-4 text-xl">So do {share} people in 100. Check yours free, before you pay anyone to remove it.</p></>
+          : <h1 class="text-4xl!">{[w.mangalDosha, w.kaalSarp, w.sadeSati].filter(Boolean).join(", ") || <span lang="en">Dosha</span>}</h1>}
+        <svg class="crowd" viewBox="0 0 400 170" role="img" aria-label={`${share} / 100`}>
+          {Array.from({ length: 100 }, (_, i) => <path class={i < share ? "has" : "not"} d={`M${(i % 20) * 20 + 10} ${Math.floor(i / 20) * 34 + 4}a4.500 4.500 0 1 1 0 9a4.500 4.500 0 1 1 0-9Zm-7 24v-5a7 7 0 0 1 14 0v5Z`} />)}
+        </svg>
+        <p class="text-3xl font-bold" dir="ltr">{num(share, W)} / {num(100, W)}</p>
+        {en && <p class="max-w-[52ch]">We cast {rarity.births.toLocaleString("en")} births and looked for the six combinations people are most often warned about. Only {100 - share} in 100 had none. <a href="/method#doshas">How we counted</a></p>}
+      </div>
+      <div class="bg-raise text-ink p-5 sm:p-7"><BirthForm id="me" lang={lang} button={en ? "Check my chart" : w.dosha ?? w.kundli ?? "Check"} /></div>
+    </div>
+  </section>
+  <section class="wrap part" id="found" hidden></section>
+  {en && <section class="wrap part two">
+    <div><h2>Before you pay for a remedy</h2>
+      <p class="mt-3">The customary answers to a feared combination are prayer, giving and a family rite. We sell none of them, and no gemstones either. If someone asks a large sum to lift a dosha, ask them first how many people have it.</p></div>
+    <div><h2>If worry is keeping you awake</h2>
+      <p class="mt-3">A chart cannot treat anxiety or low mood, and people are trained to help with both. In India call <a href="tel:14416" class="font-bold">14416</a>, Tele-MANAS, free, day and night, run by the Ministry of Health. It answers in 20 languages.</p></div>
+  </section>}
+  <script type="application/json" id="words" set:html={JSON.stringify(W).replace(/</g, "\\u003c")} />
+</Base>
+<script>
+  import { start } from "../lib/dosha.ts";
+  start();
+</script>

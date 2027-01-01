@@ -1,0 +1,11 @@
+node_modules
+dist
+.astro
+.wrangler
+.dev.vars
+.env*
+*.bsp
+apps/web/public/eph
+apps/web/worker/types.d.ts
+apps/web/.dev.vars
+apps/web/src/fonts

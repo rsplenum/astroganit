@@ -1,0 +1,10 @@
+---
+import { words } from "../i18n/words.ts";
+interface Props { lang: string; name: string }
+const { lang, name } = Astro.props, w = words(lang).w;
+---
+<button id="town-open" type="button" class="chip" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Zm0-8.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5Z" /></svg><span id="town-name" lang={/^[\x20-\x7e]+$/.test(name) ? "en" : lang}>{name}</span></button>
+<dialog id="town-box" class="sheet" aria-label={w.city ?? "Town"}>
+  <form method="dialog"><button class="shut" aria-label={w.close ?? "Close"}>✕</button></form>
+  <div class="relative"><label class="label" for="town-place">{w.city ?? <span lang="en">Town</span>}</label><input class="field" id="town-place" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="town-list" autocomplete="off" spellcheck="false" lang="en" placeholder="Pune, London, Suva" /><div class="list" id="town-list" role="listbox" aria-label={w.place ?? "Places"} hidden></div></div>
+</dialog>
