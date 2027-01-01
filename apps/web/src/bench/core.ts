@@ -14,6 +14,8 @@ const BOARDS: Board[] = [
   { id: "books", name: "Old books", panes: [{ view: "books", o: {} }] },
   { id: "parts", name: "Divisions", panes: [{ view: "divisions", o: {} }, { view: "steady", o: {} }] },
   { id: "power", name: "Strength", panes: [{ view: "strength", o: {} }, { view: "bindus", o: {} }] },
+  { id: "year", name: "Year", panes: [{ view: "annual", o: {} }] },
+  { id: "schools", name: "Other schools", panes: [{ view: "jaimini", o: {} }, { view: "jaimini", o: { as: "padas" } }, { view: "kp", o: {} }, { view: "lalkitab", o: {} }, { view: "pakshi", o: {} }] },
   { id: "sky", name: "Sky", panes: [{ view: "transit", o: {} }, { view: "ask", o: {} }] },
   { id: "fix", name: "Birth time", panes: [{ view: "rectify", o: {} }] }, { id: "yoga", name: "Yoga maker", panes: [{ view: "yoga", o: {} }, { view: "chart", o: {} }] },
 ];

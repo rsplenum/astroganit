@@ -1,12 +1,10 @@
 /** The running year of life from its own chart: lord of the year, Muntha, sixteen yogas, points, periods and months. */
 import { sahams } from "../../../engine/src/deep/sahams.ts";
-import { AS_TARAS, type TajikaYoga } from "./year-words.ts";
+import { AS_TARAS, HOUSE, VERDICT, type TajikaYoga } from "./year-words.ts";
 import { ascendantPeriod, tajikaYear } from "../../../engine/src/deep/tajika.ts";
 import { GRAHAS, type Graha } from "@astroganit/engine";
 import { drawing, type Part } from "../part.ts";
 
-const HOUSE = ["the self", "money and family", "courage, brothers and sisters", "home and mother", "children and learning", "rivals, debts and service", "the partner", "hidden things", "fortune and father", "work and standing", "income and friends", "spending and journeys"];
-const VERDICT: Record<string, [string, string]> = { yes: ["comes of itself", "good"], strained: ["comes with effort", "plain"], through: ["comes through a third person", "good"], broken: ["promised, then spoiled", "hard"], past: ["already passing", "plain"], none: ["no tie this year", "plain"] };
 export const year: Part = {
   id: "year", title: "The running year", sa: "वर्षफलम्",
   lead: "Each year, when the Sun comes back to the very degree of birth, a new chart is cast. The Tajika books read that year from it alone.",

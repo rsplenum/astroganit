@@ -74,3 +74,11 @@
 @media print { .foot, .bar2, .more, .opts, .top, body > footer, .sets { display: none !important; } .scroll { max-height: none; overflow: visible; } #board:has(.only) .pane:not(.only) { display: none; } #board .only { grid-column: 1 / -1; } }
 .keep-io { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; } .keep-io input { position: absolute; width: 1px; height: 1px; opacity: 0; } .keep-io label { cursor: pointer; } .keep-io label:focus-within { outline: 3px solid var(--mark); }
 #bench textarea { width: 100%; min-height: 9rem; background: var(--raise); color: var(--ink); border: 1.5px solid var(--edge); padding: 0.6rem; font: inherit; }
+.side { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.5rem 2rem; } .side.wide { grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); } .pane .two.wide.even { grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 0.35rem 1.2rem; } .facts dt { color: var(--soft); } .plain-list { display: grid; gap: 0.4rem; } .plain-list li { max-width: 42rem; }
+.meter { display: inline-block; width: 5rem; height: 0.55rem; margin-inline-end: 0.5rem; background: linear-gradient(var(--mark), var(--mark)) no-repeat 0 0 / var(--v) 100%, color-mix(in srgb, var(--line) 55%, transparent); }
+.home { background: var(--pick); padding: 0 0.35rem; } .sw { display: inline-block; width: 0.8rem; height: 0.8rem; margin-inline-end: 0.4rem; vertical-align: -0.05rem; }
+.bird { display: grid; gap: 0.45rem; margin-top: 0.7rem; } .bird > div { display: grid; grid-template-columns: 12rem 1fr; gap: 0 0.8rem; align-items: center; } .bird > div > div { display: flex; gap: 1px; } .bird i { height: 1.9rem; min-width: 0; overflow: hidden; } .bird small { font-style: normal; font-size: 0.72rem; padding-inline-start: 0.2rem; color: #1c1b5a; background: #ffffffb8; } @media (max-width: 48rem) { .bird > div { grid-template-columns: 1fr; } .bird small { font-size: 0.6rem; } }
+.nw { white-space: nowrap; }
+/* A small screen needs its height for the chart, so here the site's menu is one line that slides. */
+@media (max-width: 48rem) { body:has(#bench) header nav ul { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } body:has(#bench) header nav li { flex: none; } }
