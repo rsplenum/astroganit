@@ -1,6 +1,6 @@
 /** The workbench: births kept on this device, boards of panes, and a rail under them that is the whole life. Moving the needle on the rail moves every pane that follows time. */
 import { dayFacts, DAY_MS, GRAHA_NAMES, jdFromMs, makeChart, NAKSHATRAS, resolveCivil, SIGNS, townOffset, vimshottari, subPeriods, running, GRAHAS, type Graha, type Settings } from "@astroganit/engine";
-import { eph, esc, fromHash, recall, toHash, wire, type Birth } from "../lib/birth.ts";
+import { eph, esc, fromHash, recall, toHash, when, wire, type Birth } from "../lib/birth.ts";
 import type { Style } from "../lib/draw.ts";
 import { HUE, type Ctx, type Kept, type Names, type Opts, type View } from "./view.ts";
 import { VIEWS, type ViewId } from "./views/index.ts";
@@ -167,5 +167,7 @@ export function start() {
   document.querySelectorAll<HTMLInputElement>("[data-bring]").forEach((i) => i.addEventListener("change", async () => { const f = i.files?.[0], said = i.closest(".keep-io")!.nextElementSibling!; if (f) said.textContent = await bring(f); i.value = ""; }));
   $("today").addEventListener("click", () => go(Date.now()));
   document.addEventListener("click", (e) => { for (const d of document.querySelectorAll<HTMLDetailsElement>(".more[open]")) if (!d.contains(e.target as Node)) d.open = false; });
-  void show(T.open);
+  // A birth handed over by another page opens here; the same one is never kept twice.
+  const given = fromHash(location.hash); if (given) history.replaceState(null, "", location.pathname);
+  void show(given ? (T.births.find((k) => toHash(k.birth) === toHash(given)) ?? add(when(given), given)).id : T.open);
 }
