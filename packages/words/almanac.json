@@ -1333,7 +1333,9 @@
     "guru-nanak-jayanti": "குருநானக் ஜெயந்தி",
     "puthandu": "தமிழ்ப் புத்தாண்டு",
     "vat-purnima": "வட பூர்ணிமா",
-    "naraka-chaturdashi": "நரக சதுர்த்தசி"
+    "naraka-chaturdashi": "நரக சதுர்த்தசி",
+    "diwali": "லட்சுமி பூஜை",
+    "deepavali-south": "தீபாவளி"
    },
    "solar": {
     "system": "tamil",
@@ -1804,6 +1806,8 @@
     "dev-deepawali": "ദേവ ദീപാവലി",
     "buddha-purnima": "ബുദ്ധപൂർണിമ",
     "onam": "തിരുവോണം",
+    "diwali": "ലക്ഷ്മീപൂജ",
+    "deepavali-south": "ദീപാവലി",
     "kartik-purnima": "കാർത്തിക പൂർണിമ",
     "bahuda-yatra": null
    },

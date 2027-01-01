@@ -19,7 +19,8 @@ export function feasts(lang: string): Names {
     const s = SANSKRIT.festivals[id], name = lang === "en" ? FESTIVALS[id][0] : id in own ? own[id] : found[id]?.[lang] ?? (id === "purnima" ? w.tithis[14] : id === "amavasya" ? w.tithis[15] : s ? carry(s, lang, true) : null);
     if (name) out[id] = plain(name, lang);
   }
-  if (out["vasant-panchami"] === out["saraswati-puja"]) delete out["vasant-panchami"]; // One day under one name, as in Assam.
+  // Two days under one name leave a reader guessing which is theirs, so the day their region keeps has it alone.
+  for (const [drop, keep] of [["vasant-panchami", "saraswati-puja"], ["deepavali-south", "diwali"], ["vinayaka-chaturthi", "ganesh-chaturthi"], ["gu", "kn", "as"].includes(lang) ? ["vat-savitri", "vat-purnima"] : ["vat-purnima", "vat-savitri"]]) if (out[drop] === out[keep]) delete out[drop];
   made.set(lang, out);
   return out;
 }

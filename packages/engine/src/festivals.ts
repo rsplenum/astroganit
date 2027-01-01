@@ -490,7 +490,7 @@ export async function festivals(eph: Ephemeris, place: Place, from: Ymd, to: Ymd
     if (p.held === "neither") { const n = a.dayOf(c.s) + 1; if (c.s > dawn(n) && c.s < a.day(n).rise) p = { ...p, n, took: "first" }; }
     const bath: [number, number] = [Math.min(dawn(p.n), a.day(p.n).rise - GHATI), a.day(p.n).rise];
     add("naraka-chaturdashi", "festival", [], "naraka-chaturdashi", p, c, M, { muhurta: bath });
-    add("deepavali-south", "festival", [...SOUTH, "KL", "PY", "TN"], "naraka-chaturdashi", p, c, M, { muhurta: bath });
+    add("deepavali-south", "festival", ["KL", "PY", "TN"], "naraka-chaturdashi", p, c, M, { muhurta: bath });
     const two = a.pick(x, "lakshmi-puja", { both: "second", neither: "second" }), thin = two.held === "both" && x.e - a.day(two.n).set <= GHATI;
     const text = thin ? two.n - 1 : two.n, last = a.dayOf(x.e), d = a.day(last), next = span(30), long = x.e > d.rise + 0.75 * (d.set - d.rise) && next.e - next.s > 1;
     add("diwali", "festival", [], "pradosh", a.pick(x, "pradosh"), x, M, { also: [[text, "lakshmi-puja"], ...(long ? [[last, "lakshmi-puja-long"] as [number, RuleId]] : [])] });

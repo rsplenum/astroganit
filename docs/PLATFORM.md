@@ -15,6 +15,14 @@ Three things make it worth coming to:
 ## How it earns
 
 <!-- money -->
+| Visits a month | Advertisements, a month | Questions answered | To him, a month | What the site might sell for |
+|---|---:|---:|---:|---:|
+| 1 lakh | ₹25,500 to ₹68,500 | 50 | ₹2,000 | ₹6.6 lakh to ₹17.9 lakh |
+| 5 lakh | ₹1.3 lakh to ₹3.4 lakh | 250 | ₹10,000 | ₹33.1 lakh to ₹89.9 lakh |
+| 20 lakh | ₹5.1 lakh to ₹13.7 lakh | 600 | ₹24,000 | ₹1.3 crore to ₹3.6 crore |
+| 1 crore | ₹25.5 lakh to ₹68.5 lakh | 600 | ₹24,000 | ₹6.7 crore to ₹18.0 crore |
+
+One question at ₹49: ₹7.47 is GST once registered, ₹1.16 is Razorpay's, and ₹40.37 is left. At 6 minutes an answer that is about ₹400 an hour for him.
 <!-- /money -->
 
 What this says:

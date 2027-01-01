@@ -66,6 +66,7 @@ const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile:
     if (!img || !(await readFile(join(root, img)).catch(() => null))) faults.push(`${f}: no picture`);
     if (lang && LANGUAGES.includes(lang)) { const nav = h.match(/<nav.*?<\/nav>/s)[0]; for (const p of ["festivals", "kundli", "dosha", "match", "muhurta"]) if (pages.some((x) => x === `${lang}/${p}.html` || x === `${lang}/${p}/index.html`) && !nav.includes(`/${lang}/${p}"`)) faults.push(`${f}: menu does not reach ${p}`); }
   }));
+  const named = new Map(); for (const f of pages.filter((f) => /festivals\/./.test(f))) { const k = f.split("/")[0] + " " + (await readFile(join(root, f), "utf8")).match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1].replace(/<[^>]+>/g, "").trim(); if (named.has(k)) faults.push(`${f}: same name as ${named.get(k)}`); named.set(k, f); }
   ok(`pages: ${faults.length} faults: ${faults.slice(0, 5).join("; ")}`, !faults.length && pages.length > 2000);
 }
 await Promise.all([

@@ -99,7 +99,7 @@ export const FESTIVALS: Record<string, [name: string, about: string, rite?: stri
   "govatsa-dwadashi": ["Govatsa Dwadashi", "The cow and her calf are worshipped. In Maharashtra, Vasubaras opens Diwali.", "Evening puja"],
   dhanteras: ["Dhanteras", "Metal is bought, a lamp is set for Yama, and Dhanvantari is remembered.", "Evening puja"],
   "naraka-chaturdashi": ["Naraka Chaturdashi", "An oil bath before sunrise, for Krishna's killing of Naraka.", "Bath before dawn"],
-  "deepavali-south": ["Deepavali in the south", "Oil bath, new clothes and crackers before sunrise, a day before or on the day of the north's Diwali.", "Bath before dawn"],
+  "deepavali-south": ["Deepavali in Tamil Nadu and Kerala", "Oil bath, new clothes and crackers before sunrise, on the day of Diwali elsewhere or the day before.", "Bath before dawn"],
   diwali: ["Diwali", "Lakshmi is worshipped after sunset on the new Moon, and lamps are lit.", "Lakshmi puja"],
   "kali-puja": ["Kali Puja", "Bengal worships Kali at midnight on the night of Diwali.", "Midnight puja"],
   "govardhan-puja": ["Govardhan Puja", "A hill of food for Krishna, who held up Govardhan."],
