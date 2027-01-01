@@ -1,5 +1,5 @@
 // Cuts each Indian typeface down to the letters our words really use, so a phone on a slow line gets a page in its own script quickly.
-// Every word outside English comes from packages/words/names, so the letters found there are all that can appear.
+// Every word outside English comes from packages/words or from the town lists, so the letters found there are all that can appear.
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
@@ -14,6 +14,10 @@ const FONTS = [
 const files = (await readdir(words).catch(() => [])).filter((f) => f.endsWith(".json")), used = new Set();
 const gather = (x) => { if (typeof x === "string") for (const c of x) used.add(c.codePointAt(0)); else if (x && typeof x === "object") for (const [k, v] of Object.entries(x)) if (k !== "sources" && k !== "source") gather(v); };
 for (const f of files) gather(JSON.parse(await readFile(new URL(f, words), "utf8")));
+const more = new URL("../", words), geo = new URL("public/geo/", here);
+for (const f of await readdir(more)) if (f.endsWith(".json")) gather(JSON.parse(await readFile(new URL(f, more), "utf8")));
+for (const f of await readdir(geo)) if (f.startsWith("n-")) gather(JSON.parse(await readFile(new URL(f, geo), "utf8")));
+for (const f of [new URL("sanskrit.ts", more), new URL("src/i18n/languages.ts", here), new URL("src/i18n/towns.ts", here)]) gather(await readFile(f, "utf8"));
 // Nothing to do when neither the words nor this file has changed.
 const mark = createHash("sha256").update([...used].sort().join()).update(await readFile(new URL(import.meta.url))).digest("hex").slice(0, 16);
 if ((await readFile(new URL("fonts.css", out), "utf8").catch(() => "")).includes(mark)) process.exit(0);

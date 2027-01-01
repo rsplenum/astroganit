@@ -38,8 +38,8 @@ export const language = (code: string) => LANGUAGES.find((l) => l.code === code)
 /** Pages that exist in every language. The rest are in English only until a person has written them in the others. */
 export const EVERYWHERE = ["", "festivals", "kundli", "dosha", "match", "muhurta"];
 /** Words for matching and for good days are still wanted in these five, so they have neither page rather than half of one. */
-const FEWER = ["sd", "ks", "brx", "mni", "sat"];
-export const has = (lang: string, path: string) => { const p = path.split("/")[0]; return EVERYWHERE.includes(p) && !(p === "festivals" && lang === "mni") && !(["match", "muhurta"].includes(p) && FEWER.includes(lang)); };
+const FEWER = ["sd", "ks", "brx", "mni", "sat"], NO_DOSHA = [...FEWER, "doi"];
+export const has = (lang: string, path: string) => { const p = path.split("/")[0]; return EVERYWHERE.includes(p) && !(p === "festivals" && lang === "mni") && !(["match", "muhurta"].includes(p) && FEWER.includes(lang)) && !(p === "dosha" && NO_DOSHA.includes(lang)); };
 export const speaking = (path: string) => LANGUAGES.filter((l) => has(l.code, path)).map((l) => l.code);
 export const href = (lang: string, path = "") => (lang === "en" ? "/" + path : "/" + lang + (path ? "/" + path : ""));
 /** No festival has a name in Manipuri in our sources yet, so that language has no festival pages rather than empty ones. */

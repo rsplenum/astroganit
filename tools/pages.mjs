@@ -41,7 +41,10 @@ async function person(name, options, run, allowed = null) {
   try { await run(page, asked); } catch (e) { bad.push(`${name}: ${e.message.split("\n").slice(0, 3).join(" ")}`); if (shots) await page.screenshot({ path: `${shots}/fail-${name}.png` }); }
   await ctx.close();
 }
-const fits = async (page, name) => ok(`${name}: scrolls sideways at ${page.viewportSize().width}`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+const fits = async (page, name) => {
+  ok(`${name}: scrolls sideways at ${page.viewportSize().width}`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  const off = await page.evaluate(() => [...document.querySelectorAll("svg text")].filter((t) => { const r = t.getBoundingClientRect(); return r.width && (r.left < -1 || r.right > innerWidth + 1); }).map((t) => t.textContent)); ok(`${name}: words off the edge of a drawing: ${off.join(", ")}`, !off.length);
+};
 const shot = async (page, name) => { if (shots) await page.screenshot({ path: `${shots}/${name}.png`, fullPage: true }); };
 async function birth(page, id, b) {
   await page.fill(`#${id}-day`, b.d); await page.selectOption(`#${id}-month`, b.m); await page.fill(`#${id}-year`, b.y);
@@ -54,6 +57,17 @@ ok(`22 languages besides English, not ${LANGUAGES.length}`, LANGUAGES.length ===
 const A = { d: "15", m: "8", y: "1985", t: "06:45", p: "varanasi" }, B = { d: "2", m: "11", y: "1988", t: "21:10", p: "new york" };
 const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" }, desk = { viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" };
 
+// What a search engine and a phone's share sheet read: a title of its own, a picture, and a menu that reaches every page of its language.
+{
+  const titles = new Map(), pages = (await readdir(root, { recursive: true })).filter((f) => f.endsWith(".html") && !/^(desk|answer)/.test(f)), faults = [];
+  await Promise.all(pages.map(async (f) => {
+    const h = await readFile(join(root, f), "utf8"), t = h.match(/<title>([^<]*)/)?.[1] ?? "", img = h.match(/og:image" content="https?:\/\/[^/]+\/([^"]+)"/)?.[1], lang = f.match(/^([a-z]{2,3})\.html$/)?.[1];
+    if (!t || /^ \||undefined|null/.test(t)) faults.push(`${f}: title "${t}"`); if (titles.has(t)) faults.push(`${f}: same title as ${titles.get(t)}`); titles.set(t, f);
+    if (!img || !(await readFile(join(root, img)).catch(() => null))) faults.push(`${f}: no picture`);
+    if (lang && LANGUAGES.includes(lang)) { const nav = h.match(/<nav.*?<\/nav>/s)[0]; for (const p of ["festivals", "kundli", "dosha", "match", "muhurta"]) if (pages.some((x) => x === `${lang}/${p}.html` || x === `${lang}/${p}/index.html`) && !nav.includes(`/${lang}/${p}"`)) faults.push(`${f}: menu does not reach ${p}`); }
+  }));
+  ok(`pages: ${faults.length} faults: ${faults.slice(0, 5).join("; ")}`, !faults.length && pages.length > 2000);
+}
 await Promise.all([
   person("reading-phone", { ...phone, permissions: [] }, async (page, asked) => {
     await page.goto(base + "/kundli"); await page.waitForSelector("#sky svg"); await fits(page, "chart form"); await shot(page, "form-phone");
@@ -144,7 +158,7 @@ await Promise.all([
     ok("dosha: six doshas and sade sati are answered", (await page.locator(".dosha").count()) === 7); ok("dosha: birth details left the device", !asked.some((u) => /1985|Varanasi/i.test(u.split("#")[0]))); ok("dosha: something is sold", !/₹|buy|gemstone for/i.test((await page.innerText("#main")).replace(/\/ask/g, "")));
   }),
   ...LANGUAGES.map((l) => person(`language ${l}`, phone, async (page) => {
-    for (const p of ["", "/dosha", "/kundli", ...(l === "mni" ? [] : ["/festivals", "/festivals/ekadashi"])]) {
+    for (const p of ["", ...(["sd", "ks", "brx", "mni", "sat", "doi"].includes(l) ? [] : ["/dosha"]), "/kundli", ...(l === "mni" ? [] : ["/festivals", "/festivals/ekadashi"])]) {
       await page.addInitScript(() => localStorage.setItem("ag.me", "d=1985-08-15&t=06:45&p=Varanasi%2C+India&la=25.317&lo=83.013&z=Asia%2FKolkata"));
       await page.goto(`${base}/${l}${p}`); if (p === "/kundli") await page.waitForSelector("svg .frame"); if (!p) await page.waitForFunction(() => document.getElementById("d-now").innerText.trim());
       if (p === "/festivals") ok(`${l}: fewer than ten festivals in a year`, (await page.locator(".feasts a").count()) >= (["sd", "ks"].includes(l) ? 8 : 10)); if (p === "/festivals/ekadashi") ok(`${l}: no picture of why`, (await page.locator("#f-strip svg").count()) === 1);
@@ -161,6 +175,10 @@ await Promise.all([
     await page.selectOption("#g-custom", "north"); await page.waitForFunction(() => /Chaturmas/.test(document.getElementById("g-list").innerText)); const all = await page.locator("#g-list li").count(); await page.selectOption("#g-star", "0"); await page.waitForFunction((n) => document.querySelectorAll("#g-list li").length < n, all); ok("muhurta: a birth star leaves no day", (await page.locator("#g-list li").count()) > 5);
     await page.click("#year-next"); await page.waitForFunction(() => document.getElementById("g-year").textContent === "2028"); ok("muhurta: stray value on the page", !/undefined|NaN|Invalid|null/.test(await page.innerText("#main")));
     await page.click("#town-open"); await page.locator("#town-place").pressSequentially("chennai"); await page.locator("#town-list [role=option]").first().click(); await page.waitForFunction(() => document.getElementById("g-custom").value === "tamil"); await page.click("#town-open"); await page.locator("#town-place").pressSequentially("tromso"); await page.locator("#town-list [role=option]").first().click(); await page.waitForFunction(() => /Troms/.test(document.getElementById("town-name").innerText) && (document.getElementById("g-error").innerText || document.querySelectorAll("#g-list li").length));
+  }),
+  person("offer", { ...phone, viewport: { width: 360, height: 740 }, locale: "ta-IN" }, async (page) => {
+    await page.goto(base + "/match"); ok("offer: a Tamil phone is not offered Tamil", (await page.locator(".offer").innerText()) === "தமிழ்"); ok("offer: the top bar breaks into more lines", await page.evaluate(() => Math.abs(document.querySelector(".offer").getBoundingClientRect().top - document.getElementById("lang-open").getBoundingClientRect().top) < 4)); await fits(page, "offer"); await shot(page, "offer");
+    await page.click("#lang-open"); await page.click("#lang-box a[hreflang=en]"); await page.waitForLoadState(); ok("offer: still offered after English was chosen", (await page.locator(".offer").count()) === 0);
   }),
   person("match by star", phone, async (page) => {
     // Rohini for the groom and Pushya for the bride, by hand: 0 + 1 + 1.5 + 2 + 0.5 + 5 + 7 + 8 points, and the twenty-fourth star from hers.

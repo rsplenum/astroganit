@@ -3,8 +3,8 @@
 Short and current. History is in git; decisions are in [DECISIONS.md](DECISIONS.md); the plan in force is [PLATFORM.md](PLATFORM.md).
 
 ## State, 1 January 2027
-- A free site in English and the 22 scheduled languages: the living day, festivals, birth chart, dosha check, matching, good days. 2,255 pages. Nothing is on a public address.
-- Matching and good days are in 17 of the 22; Sindhi, Kashmiri, Bodo, Manipuri and Santali lack the words.
+- A free site in English and the 22 scheduled languages: the living day, festivals, birth chart, dosha check, matching, good days. 2,248 pages. Nothing is on a public address.
+- Matching and good days are in 17 of the 22; Sindhi, Kashmiri, Bodo, Manipuri and Santali lack the words, and with Dogri have no dosha page. Where a menu word is missing the link is in English.
 - The paid question (₹49, Razorpay) works from end to end against a stand-in for Razorpay. It stays closed until its keys are set.
 - Advertisements are wired and switched off until an AdSense id is set. The build stops if one is put beside birth details.
 - To try it on a phone: `node tools/preview.mjs FOLDER` packs a copy that opens inside a private artifact.
@@ -34,6 +34,9 @@ Short and current. History is in git; decisions are in [DECISIONS.md](DECISIONS.
 - Anything in the address is untrusted, and the reading's address holds the birth details: section links must not change it.
 - Births before standard time (1906 in India) use the town's own time: pass the longitude to `resolveCivil`.
 - With no birth time nothing may rest on the ascendant or the Moon's exact degree. `timed(chart)` tells you; a test holds it.
+- Share pictures and home-screen icons are drawn by `node tools/pictures.mjs` after a build; run it when the look or a menu word changes, then build again.
+- The site's address is `SITE_URL` at build time. Without it, links for search engines point to an example address.
+- Inside an SVG, left stays left even in Urdu (`svg text` in `global.css`).
 - Inline `style=` in generated HTML is refused by the content policy. Draw bars as SVG.
 - `ONLY="^match" node tools/pages.mjs` runs part of the browser walk.
 

@@ -95,6 +95,8 @@
   .top ul { display: flex; flex-wrap: wrap; gap: 0 1.1rem; }
   .top nav a { display: block; padding: 0.3rem 0; font-weight: 600; text-decoration: none; border-bottom: 3px solid transparent; }
   .top nav a:hover, .top nav a[aria-current] { border-color: currentColor; }
+  .offer { margin-inline-start: auto; text-decoration: none; background: var(--day-ink); color: var(--day); border-color: var(--day-ink); } .top .wrap:has(.offer) { column-gap: 0.5rem; }
+  @media (max-width: 40rem) { .offer + .chip span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
   .chip { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; padding: 0.2rem 0.9rem; border: 2px solid currentColor; border-radius: 99px; font-weight: 600; cursor: pointer; }
   .chip svg, .btn svg, .rises svg { width: 1.35rem; height: 1.35rem; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   body > footer { margin-top: 5rem; border-top: 2px solid var(--line); color: var(--soft); }
@@ -176,6 +178,8 @@
   .wheel .moon { fill: #2f2e78; stroke: var(--day-ink); stroke-width: 2; } .wheel .lit { fill: #fff8df; }
   .wheel .hand { stroke: var(--day-ink); stroke-width: 2.5; stroke-linecap: round; } .wheel .hand.n { stroke: var(--night-ink); }
   .wheel .here { fill: #fff8df; stroke: var(--day-ink); stroke-width: 5; } .wheel .here.n { stroke: var(--day); }
+  /* Inside a drawing, left is left in every script, or the words at an edge run off it. Dates still read from the right. */
+  svg text { direction: ltr; } [dir="rtl"] .strip text.day { direction: rtl; }
   .wheel text { font-family: var(--font-body); fill: var(--day-ink); } .wheel text.n { fill: var(--night-ink); }
   .wheel .name { font-weight: 700; text-anchor: middle; } .wheel .hour { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
   .mark { display: inline-block; width: 0.8rem; height: 0.8rem; flex: none; border-radius: 50%; border: 2px solid currentColor; }
