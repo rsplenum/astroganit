@@ -6,6 +6,10 @@ dist
 .env*
 *.bsp
 apps/web/public/eph
+apps/web/public/press
+apps/web/src/press.json
+__pycache__
+*.whl
 apps/web/worker/types.d.ts
 apps/web/.dev.vars
 apps/web/src/fonts

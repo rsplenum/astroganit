@@ -1,0 +1,175 @@
+// The look of the report. Every part uses these and nothing else, so the whole reads as one book.
+// White paper, indigo ink, red for what a scribe wrote in red: titles, verse numbers and the double rules down both margins.
+// The rules run off the top and bottom of every page, so on a screen they join from first page to last like the paper roll a birth chart was written on.
+#let neel = rgb("#1c1b5a")
+#let kumkum = rgb("#b81a36")
+#let haldi = rgb("#f5b90a")
+#let patta = rgb("#14614a")
+#let soft = rgb("#5d5c86")
+#let line-c = rgb("#cfcee2")
+#let wash = rgb("#f3f2fa")
+#let gold-wash = rgb("#fff1c4")
+#let red-wash = rgb("#fbe9ec")
+#let green-wash = rgb("#e3f2ec")
+// Only the scripts that were loaded are named, or the typesetter warns at every word.
+#import "fonts.typ": others
+#let serif = ("Tiro Devanagari Sanskrit", "Anek Latin", ..others)
+#let sans = ("Anek Latin", ..others)
+#let W = 174mm // the width between the rules
+
+#let rails = {
+  for x in (10mm, 11.1mm) { place(top + left, dx: x, line(angle: 90deg, length: 297mm, stroke: 0.5pt + kumkum)); place(top + right, dx: -x, line(angle: 90deg, length: 297mm, stroke: 0.5pt + kumkum)) }
+}
+#let running = state("running", "")
+#let book(title: "", footer: "", body) = {
+  set document(title: title, author: "AstroGanit")
+  set page(paper: "a4", margin: (x: 18mm, top: 20mm, bottom: 20mm), background: rails, footer-descent: 7mm, footer: context {
+    set text(font: sans, size: 7.5pt, fill: soft)
+    grid(columns: (1fr, auto, 1fr), footer, running.get(), align(right, text(fill: neel, weight: 600, size: 9pt, counter(page).display())))
+  })
+  set text(font: serif, size: 10pt, fill: neel, lang: "en", fallback: true)
+  set par(leading: 0.68em, spacing: 0.95em)
+  show heading: set text(font: sans, fill: neel, weight: 800)
+  show heading.where(level: 2): it => block(above: 9mm, below: 3.2mm, sticky: true, text(size: 14pt, it.body))
+  show heading.where(level: 3): it => block(above: 5mm, below: 2mm, sticky: true, text(size: 10.5pt, weight: 600, it.body))
+  show link: set text(fill: neel)
+  body
+}
+/// Opens a part: the Sanskrit name in red, the English one beside it, and a line on how to read what follows.
+#let part(sa, en, lead, id: none) = {
+  pagebreak(weak: true)
+  running.update(en)
+  [#heading(level: 1, outlined: true, bookmarked: true, {
+    set text(font: serif, weight: 400, size: 25pt)
+    block(below: 5.2mm, text(fill: kumkum, sa)); block(above: 0mm, below: 4.6mm, text(font: sans, weight: 800, size: 17pt, en))
+  }) #if id != none { label("part-" + id) }]
+  if lead != "" { block(width: 128mm, below: 7mm, text(size: 11pt, lead)) }
+}
+/// Small labels and figures.
+#let lab(x, fill: soft, size: 7.5pt) = text(font: sans, size: size, fill: fill, x)
+#let fig(x, size: 8.5pt, weight: 400, fill: neel) = text(font: sans, size: size, weight: weight, fill: fill, number-width: "tabular", x)
+#let dim(x) = text(fill: soft, x)
+#let red(x) = text(fill: kumkum, x)
+#let green(x) = text(fill: patta, x)
+#let good(x) = text(fill: patta, weight: 600, x)
+#let bad(x) = text(fill: kumkum, weight: 600, x)
+#let tone(t, x) = if t == "good" { good(x) } else if t == "hard" { bad(x) } else { text(weight: 600, x) }
+/// A table of figures. `cols` are widths, `head` the titles in red, `rows` lists of cells; `mark` shades rows by number.
+#let chart-table(cols, head, rows, align: left, size: 8.5pt, mark: (), pad: 1.25mm, repeat: true) = {
+  set text(font: sans, size: size, number-width: "tabular")
+  set par(leading: 0.5em)
+  let n = head.len()
+  table(
+    columns: cols, align: align, inset: (x: 1.1mm, y: pad), stroke: none,
+    fill: (x, y) => if (y - 1) in mark { gold-wash },
+    table.hline(stroke: 0.9pt + neel),
+    table.header(repeat: repeat, ..head.map(h => text(fill: kumkum, weight: 600, size: size - 0.6pt, h))),
+    table.hline(stroke: 0.4pt + neel),
+    ..rows.enumerate().map(((i, r)) => (..r.map(c => if c == none { [] } else if type(c) in (int, float) { str(c) } else { c }), ..if i < rows.len() - 1 { (table.hline(stroke: 0.3pt + line-c),) })).flatten(),
+    table.hline(stroke: 0.9pt + neel),
+  )
+}
+/// Label and value pairs in a column.
+#let facts(list, cols: (26mm, 1fr), size: 9pt) = grid(columns: cols, row-gutter: 2mm, column-gutter: 2mm, ..list.map(((a, b)) => (lab(a, size: size - 1.2pt), fig(b, size: size))).flatten())
+/// A Sanskrit verse as the old books set it, with its place in red.
+#let verse(sa, where, size: 11pt) = block(breakable: false, above: 2.5mm, below: 2.5mm, {
+  text(font: serif, size: size, sa.split("\n").join(linebreak())); h(2mm); text(fill: kumkum, font: sans, size: 7.5pt, where)
+})
+/// Text with its reasons beside it in a narrow column.
+#let beside(main, side, w: 52mm) = grid(columns: (1fr, w), column-gutter: 7mm, main, { set text(font: sans, size: 8pt, fill: soft); set par(leading: 0.55em, spacing: 0.7em); side })
+/// A bar from 0 to `max`, with an optional mark.
+#let bar(v, max, w: 30mm, h: 2.2mm, fill: neel, at: none) = box(width: w, height: h, baseline: -0.1mm, {
+  place(rect(width: 100%, height: 100%, fill: wash)); place(rect(width: calc.min(1, calc.max(0, v / max)) * 100%, height: 100%, fill: fill))
+  if at != none { place(dx: at / max * w, line(angle: 90deg, length: h + 1mm, stroke: 0.8pt + kumkum), dy: -0.5mm) }
+})
+/// Shade for a count between lo and hi: red wash when low, white in the middle, green wash when high.
+#let heat(v, lo, hi) = { let t = (v - lo) / calc.max(0.0001, hi - lo); if t < 0.5 { color.mix((rgb("#f4b9c3"), (0.5 - t) * 2 * 100%), (white, t * 2 * 100%)) } else { color.mix((rgb("#a9d8c5"), (t - 0.5) * 2 * 100%), (white, (1 - t) * 2 * 100%)) } }
+
+/// Puts something at a point, whatever its size.
+#let at(x, y, body, w: 30mm, h: 10mm, to: center + horizon) = place(top + left, dx: x - if to.x == center { w / 2 } else if to.x == right { w } else { 0mm }, dy: y - h / 2, box(width: w, height: h, align(to, body)))
+/// Each planet keeps one colour all through: the ones tradition gives them, thinned so that ink reads on top.
+#let hue = (Su: rgb("#ffc2a1"), Mo: rgb("#dbe5f4"), Ma: rgb("#f4a2a9"), Me: rgb("#b5ddb0"), Ju: rgb("#ffd95e"), Ve: rgb("#f6dcec"), Sa: rgb("#9aa4da"), Ra: rgb("#bdb7cc"), Ke: rgb("#dcc4a4"))
+/// Years down the page, one column for each way of counting. `cols`: (title, w, bands: ((a, b, label, colour key), ...)); `from`, `to` in years of age.
+#let timeline(cols, from, to, height, years: (), now: none, now-label: "now", gutter: 1.6mm, scale-w: 17mm) = {
+  let y(a) = (calc.clamp(a, from, to) - from) / (to - from) * height
+  let total = cols.map(c => c.w).sum() + gutter * cols.len() + scale-w
+  block(width: total, height: height + 9mm, breakable: false, {
+    for (a, label) in years { place(dx: 0mm, dy: 9mm + y(a), line(length: total, stroke: 0.3pt + line-c)); at(0mm, 9mm + y(a), box(fill: white, outset: (right: 1mm), text(font: sans, size: 7.5pt, fill: soft, label)), w: scale-w, h: 5mm, to: left + horizon) }
+    let x = scale-w
+    for c in cols {
+      place(dx: x, dy: 0mm, box(width: c.w, height: 8mm, align(left + bottom, { set par(leading: 0.35em); text(font: sans, size: 7.5pt, weight: 600, fill: kumkum, c.title) })))
+      for b in c.bands { let (a0, a1, label, key) = (b.at(0), b.at(1), b.at(2), b.at(3)); if a1 > from and a0 < to {
+        let h = y(a1) - y(a0); let col = hue.at(key, default: if key == "red" { rgb("#f4b9c3") } else if key == "green" { rgb("#a9d8c5") } else { wash })
+        place(dx: x, dy: 9mm + y(a0), rect(width: c.w, height: h, fill: col, stroke: 0.35pt + white))
+        if h > 1.75mm { let sz = calc.min(c.at("size", default: 8pt), h * 0.78); at(x + 1mm, 9mm + y(a0) + h / 2, text(font: sans, size: sz, weight: c.at("weight", default: 400), label), w: c.w - 1.2mm, h: 4mm, to: left + horizon) }
+      } }
+      x += c.w + gutter
+    }
+    if now != none and now > from and now < to { place(dx: 0mm, dy: 9mm + y(now), line(length: total, stroke: 1pt + kumkum)); at(0mm, 9mm + y(now), box(fill: kumkum, inset: (x: 1mm, y: 0.6mm), text(font: sans, size: 7.5pt, weight: 600, fill: white, now-label)), w: scale-w, h: 5mm, to: left + horizon) }
+  })
+}
+
+// ---- The birth chart, drawn in the three ways of India ----
+#let G = ("Su", "Mo", "Ma", "Me", "Ju", "Ve", "Sa", "Ra", "Ke")
+#let n-mid = ((200, 92), (100, 34), (34, 102), (100, 192), (34, 302), (100, 372), (200, 292), (300, 372), (366, 302), (300, 192), (366, 102), (300, 34))
+#let n-num = ((200, 178), (100, 80), (81, 100), (181, 200), (81, 300), (100, 320), (200, 223), (300, 320), (319, 300), (219, 200), (319, 100), (300, 80))
+#let n-kind = ("open", "down", "left", "open", "left", "up", "open", "up", "right", "open", "right", "down")
+#let s-at = ((0, 1), (0, 2), (0, 3), (1, 3), (2, 3), (3, 3), (3, 2), (3, 1), (3, 0), (2, 0), (1, 0), (0, 0))
+#let e-mid = ((200, 72), (92, 32), (30, 92), (66, 206), (30, 306), (92, 372), (200, 340), (308, 372), (370, 306), (334, 206), (370, 92), (308, 32))
+#let e-num = ((200, 14), (26, 12), (16, 125), (66, 146), (16, 279), (26, 390), (200, 281), (374, 390), (383, 279), (334, 146), (383, 125), (374, 12))
+#let south-sizes = (17, 17, 16, 14, 13, 12, 10.5, 9.5, 9)
+/// `ch`: (asc, signs, deg?, retro?, extra?); `L`: names. `extra` is a dictionary from sign to a list of short marks (special points).
+#let kundli(ch, L, style: "north", size: 62mm, degrees: true, rubric: none) = {
+  let u = size / 400
+  let here(s) = G.filter(g => ch.signs.at(g, default: -1) == s)
+  let marks(s) = ch.at("extra", default: (:)).at(str(s), default: ())
+  let deg = ch.at("deg", default: none)
+  let tag(g, sz) = { set text(font: sans, size: sz * u, weight: 600); L.tag.at(g); if degrees and deg != none and g in deg { text(weight: 400, size: 0.72em, baseline: -0.18em, str(deg.at(g))) }; if ch.at("retro", default: (:)).at(g, default: false) { text(fill: kumkum, size: 0.62em, baseline: -0.3em)[R] } }
+  let put(list, ms, x, y, kind) = {
+    let items = list.map(g => (sz) => tag(g, sz)) + ms.map(m => (sz) => text(font: sans, size: sz * 0.72 * u, fill: soft, m))
+    let k = items.len(); if k == 0 { return }
+    let one = kind in ("left", "right"); let wide = kind in ("down", "up"); let two = not one and k > (if wide { 1 } else { 3 }); let rows = if two { calc.ceil(k / 2) } else { k }; let odd = two and calc.odd(k)
+    let size = calc.min(19, if one { 186 / (1.08 * k + 7.0) } else if wide { if two { 190 / (2.16 * (rows - if odd { 1 } else { 0 }) + 7.6) } else { 19 } } else if two { 16 } else { 19 })
+    let step = size * 1.12; let gap = size * 1.75
+    let top = if kind == "down" and two { 10 + size / 2 + (if k == 2 { 9 } else { 0 }) } else if kind == "up" and two { 390 - size / 2 - (if k == 2 { 9 } else { 0 }) - (rows - 1) * step } else { y - (rows - 1) * step / 2 }
+    for (i, f) in items.enumerate() {
+      let j = if odd and kind == "up" { i + 1 } else { i }; let alone = odd and (if kind == "up" { i == 0 } else { i == k - 1 }); let row = if two { calc.floor(j / 2) } else { i }
+      let cx = if one and k > 1 { if kind == "left" { 9 } else { 391 } } else if two and not alone { x + (if calc.odd(j) { gap } else { -gap }) } else { x }
+      at(cx * u, (top + row * step) * u, f(size), w: 200 * u, h: 30 * u, to: (if one and k > 1 { if kind == "left" { left } else { right } } else { center }) + horizon)
+    }
+  }
+  let L1 = 0.75pt + neel; let L2 = 0.45pt + neel
+  box(width: size, height: size, {
+    if style == "north" {
+      place(polygon(fill: gold-wash, (200 * u, 0mm), (300 * u, 100 * u), (200 * u, 200 * u), (100 * u, 100 * u)))
+      place(rect(width: size, height: size, stroke: L1)); place(line(end: (size, size), stroke: L2)); place(line(start: (size, 0mm), end: (0mm, size), stroke: L2))
+      place(polygon(stroke: L2, (200 * u, 0mm), (size, 200 * u), (200 * u, size), (0mm, 200 * u)))
+      for h in range(12) { let s = calc.rem(ch.asc + h, 12); let (x, y) = n-mid.at(h); let (a, b) = n-num.at(h); at(a * u, b * u, text(font: sans, size: 11.5 * u, fill: kumkum, str(s + 1)), w: 40 * u, h: 20 * u); put(here(s), marks(s), x, y, n-kind.at(h)) }
+    } else if style == "south" {
+      let (r0, c0) = s-at.at(ch.asc); place(dx: c0 * 100 * u, dy: r0 * 100 * u, rect(width: 100 * u, height: 100 * u, fill: gold-wash))
+      place(rect(width: size, height: size, stroke: L1)); place(dx: 100 * u, dy: 100 * u, rect(width: 200 * u, height: 200 * u, stroke: L2))
+      for k in (100, 300) { for a in (0, 300) { place(line(start: (k * u, a * u), end: (k * u, (a + 100) * u), stroke: L2)); place(line(start: (a * u, k * u), end: ((a + 100) * u, k * u), stroke: L2)) } }
+      for a in (0, 300) { place(line(start: (200 * u, a * u), end: (200 * u, (a + 100) * u), stroke: L2)); place(line(start: (a * u, 200 * u), end: ((a + 100) * u, 200 * u), stroke: L2)) }
+      for s in range(12) {
+        let (r, c) = s-at.at(s); let list = here(s); let ms = marks(s); let k = list.len() + ms.len()
+        at((c * 100 + 6) * u, (r * 100 + 11) * u, text(font: sans, size: 10 * u, fill: kumkum, if s == ch.asc { L.lagna } else { str(s + 1) }), w: 88 * u, h: 18 * u, to: left + horizon)
+        let two = k > 3; let rows = if two { calc.ceil(k / 2) } else { k }; let sz = south-sizes.at(calc.min(8, k)); let step = calc.min(20, 76 / calc.max(1, rows))
+        for (i, g) in (list + ms).enumerate() { let row = if two { calc.floor(i / 2) } else { i }; at((c * 100 + 50 + (if two { if calc.odd(i) { 24 } else { -24 } } else { 0 })) * u, (r * 100 + 58 + (row - (rows - 1) / 2) * step) * u, if i < list.len() { tag(g, sz) } else { text(font: sans, size: sz * 0.72 * u, fill: soft, g) }, w: 100 * u, h: 20 * u) }
+      }
+    } else {
+      let cell = (((133, 0), (267, 0), (267, 133), (133, 133)), ((0, 0), (133, 0), (133, 133)), ((0, 0), (133, 133), (0, 133)), ((0, 133), (133, 133), (133, 267), (0, 267)), ((0, 267), (133, 267), (0, 400)), ((133, 267), (133, 400), (0, 400)), ((133, 267), (267, 267), (267, 400), (133, 400)), ((267, 267), (400, 400), (267, 400)), ((267, 267), (400, 267), (400, 400)), ((267, 133), (400, 133), (400, 267), (267, 267)), ((267, 133), (400, 0), (400, 133)), ((267, 0), (400, 0), (267, 133)))
+      place(polygon(fill: gold-wash, ..cell.at(ch.asc).map(((x, y)) => (x * u, y * u))))
+      place(rect(width: size, height: size, stroke: L1))
+      for k in (133, 267) { place(line(start: (k * u, 0mm), end: (k * u, size), stroke: L2)); place(line(start: (0mm, k * u), end: (size, k * u), stroke: L2)) }
+      for (a, b) in (((0, 0), (133, 133)), ((400, 0), (267, 133)), ((0, 400), (133, 267)), ((400, 400), (267, 267))) { place(line(start: (a.at(0) * u, a.at(1) * u), end: (b.at(0) * u, b.at(1) * u), stroke: L2)) }
+      for s in range(12) {
+        let list = here(s); let ms = marks(s); let k = list.len() + ms.len(); let (x, y) = e-mid.at(s); let (a, b) = e-num.at(s); let corner = calc.rem(s, 3) != 0; let two = corner and k > 1 or k > 4; let rows = if two { calc.ceil(k / 2) } else { k }
+        at(a * u, b * u, text(font: sans, size: 10.5 * u, fill: kumkum, str(s + 1)), w: 30 * u, h: 16 * u)
+        let sz = if corner { calc.min(14, 64 / calc.max(1, rows)) } else { calc.min(17, 96 / calc.max(1, rows)) }; let step = sz * 1.1; let gap = if corner { 21 } else { 28 }
+        for (i, g) in (list + ms).enumerate() { let row = if two { calc.floor(i / 2) } else { i }; at((x + (if two { if calc.odd(i) { gap } else { -gap } } else { 0 })) * u, (y + (row - (rows - 1) / 2) * step) * u, if i < list.len() { tag(g, if two { calc.min(sz, 12.5) } else { sz }) } else { text(font: sans, size: sz * 0.72 * u, fill: soft, g) }, w: 90 * u, h: 20 * u) }
+      }
+    }
+  })
+}
+/// A chart with its name under it.
+#let titled(ch, L, name, note: none, style: "north", size: 54mm, degrees: false) = block(breakable: false, { kundli(ch, L, style: style, size: size, degrees: degrees); v(-1.2mm); text(font: sans, size: 9pt, weight: 600, name); if note != none { linebreak(); lab(note) } })
