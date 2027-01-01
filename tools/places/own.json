@@ -1,0 +1,95 @@
+{
+ "hi": {
+  "mumbai": "मुंबई",
+  "thiruvananthapuram": "तिरुवनंतपुरम",
+  "imphal": "इंफाल"
+ },
+ "mr": {
+  "bengaluru": "बेंगळुरू",
+  "ahmedabad": "अहमदाबाद",
+  "imphal": "इंफाळ",
+  "panjim": "पणजी"
+ },
+ "bn": {
+  "new delhi": "নয়াদিল্লি"
+ },
+ "gu": {
+  "pune": "પુણે",
+  "bengaluru": "બેંગલુરુ",
+  "thiruvananthapuram": "તિરુવનંતપુરમ"
+ },
+ "te": {
+  "varanasi": "వారణాసి",
+  "kolkata": "కోల్‌కతా",
+  "pune": "పుణె",
+  "bhubaneswar": "భువనేశ్వర్",
+  "amritsar": "అమృత్‌సర్",
+  "dumka": "దుమ్కా",
+  "guwahati": "గువాహటి"
+ },
+ "ta": {
+  "hyderabad": "ஹைதராபாத்",
+  "jaipur": "ஜெய்ப்பூர்",
+  "bhubaneswar": "புவனேஸ்வர்",
+  "srinagar": "ஸ்ரீநகர்",
+  "jammu": "ஜம்மு",
+  "bengaluru": "பெங்களூரு",
+  "delhi": "டெல்லி",
+  "new delhi": "புது டெல்லி",
+  "pune": "புனே",
+  "ujjain": "உஜ்ஜைன்"
+ },
+ "kn": {
+  "ahmedabad": "ಅಹಮದಾಬಾದ್",
+  "ujjain": "ಉಜ್ಜಯಿನಿ",
+  "thiruvananthapuram": "ತಿರುವನಂತಪುರಂ",
+  "dumka": "ದುಮ್ಕಾ",
+  "darbhanga": "ದರ್ಭಾಂಗಾ"
+ },
+ "ml": {
+  "delhi": "ഡൽഹി",
+  "new delhi": "ന്യൂഡൽഹി",
+  "pune": "പുണെ",
+  "guwahati": "ഗുവാഹത്തി"
+ },
+ "or": {
+  "thiruvananthapuram": "ତିରୁବନନ୍ତପୁରମ",
+  "guwahati": "ଗୁଆହାଟି",
+  "varanasi": "ବାରାଣସୀ"
+ },
+ "pa": {
+  "pune": "ਪੁਣੇ",
+  "thiruvananthapuram": "ਤਿਰੂਵਨੰਤਪੁਰਮ",
+  "guwahati": "ਗੁਹਾਟੀ",
+  "bengaluru": "ਬੈਂਗਲੁਰੂ"
+ },
+ "ur": {
+  "gandhidham": "گاندھی دھام",
+  "kolkata": "کولکاتا",
+  "ujjain": "اجین",
+  "bhubaneswar": "بھونیشور",
+  "bengaluru": "بنگلورو"
+ },
+ "as": {
+  "varanasi": "বাৰাণসী",
+  "delhi": "দিল্লী",
+  "pune": "পুণে"
+ },
+ "sa": {
+  "bengaluru": "बेङ्गलूरु",
+  "varanasi": "वाराणसी",
+  "hyderabad": "हैदराबाद्",
+  "amritsar": "अमृतसरः",
+  "guwahati": "गुवाहाटी"
+ },
+ "gom": {
+  "mumbai": "मुंबय",
+  "panaji": "पणजी",
+  "pune": "पुणें",
+  "delhi": "दिल्ली",
+  "margao": "मडगांव",
+  "amritsar": "अमृतसर",
+  "kolkata": "कोलकाता",
+  "panjim": "पणजी"
+ }
+}

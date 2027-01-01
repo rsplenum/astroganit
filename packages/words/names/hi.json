@@ -33,11 +33,11 @@
   "भरणी",
   "कृत्तिका",
   "रोहिणी",
-  "मॄगशिरा",
+  "मृगशिरा",
   "आर्द्रा",
   "पुनर्वसु",
   "पुष्य",
-  "अश्लेशा",
+  "आश्लेषा",
   "मघा",
   "पूर्वाफाल्गुनी",
   "उत्तराफाल्गुनी",
@@ -53,8 +53,8 @@
   "श्रवण",
   "धनिष्ठा",
   "शतभिषा",
-  "पूर्व भाद्रपद",
-  "उत्तर भाद्रपद",
+  "पूर्वाभाद्रपद",
+  "उत्तराभाद्रपद",
   "रेवती"
  ],
  "tithis": [
@@ -258,7 +258,7 @@
   "price": "कीमत",
   "free": null,
   "search": "खोजें",
-  "share": "साझेदारी",
+  "share": null,
   "print": "छापें",
   "close": "बंद करें",
   "back": "पीछे",
@@ -306,11 +306,11 @@
   "nakshatras[1]": "hi.wikipedia.org: पञ्चाङ्गम्",
   "nakshatras[2]": "hi.wikipedia.org: पञ्चाङ्गम्",
   "nakshatras[3]": "hi.wikipedia.org: पञ्चाङ्गम्",
-  "nakshatras[4]": "hi.wikipedia.org: पञ्चाङ्गम्",
+  "nakshatras[4]": "hi.wikipedia.org title (Wikidata sitelink)",
   "nakshatras[5]": "hi.wikipedia.org: पञ्चाङ्गम्",
   "nakshatras[6]": "hi.wikipedia.org: पञ्चाङ्गम्",
   "nakshatras[7]": "hi.wikipedia.org: पञ्चाङ्गम्",
-  "nakshatras[8]": "hi.wikipedia.org: पञ्चाङ्गम्",
+  "nakshatras[8]": "hi.wikipedia.org: Wikidata label/title of Ashlesha; drift fix",
   "nakshatras[9]": "hi.wikipedia.org: पञ्चाङ्गम्",
   "nakshatras[10]": "hi.wikipedia.org: पञ्चाङ्गम्",
   "nakshatras[11]": "hi.wikipedia.org: पञ्चाङ्गम्",
@@ -326,8 +326,8 @@
   "nakshatras[21]": "hi.wikipedia.org: पञ्चाङ्गम्",
   "nakshatras[22]": "hi.wikipedia.org: पञ्चाङ्गम्",
   "nakshatras[23]": "hi.wikipedia.org: पञ्चाङ्गम्",
-  "nakshatras[24]": "hi.wikipedia.org: पञ्चाङ्गम्",
-  "nakshatras[25]": "hi.wikipedia.org: पञ्चाङ्गम्",
+  "nakshatras[24]": "Wikidata label and hi.wikipedia.org title",
+  "nakshatras[25]": "Wikidata label and hi.wikipedia.org title",
   "nakshatras[26]": "hi.wikipedia.org: पञ्चाङ्गम्",
   "tithis[0]": "hi.wikipedia.org: पञ्चाङ्गम्",
   "tithis[1]": "hi.wikipedia.org: पञ्चाङ्गम्",
@@ -486,7 +486,6 @@
   "ui.answer": "Wikidata Q1920566",
   "ui.price": "Wikidata Q160151",
   "ui.search": "message catalogue: GNOME/Ubuntu evolution",
-  "ui.share": "message catalogue: GNOME/Ubuntu xdg-user-dirs",
   "ui.print": "message catalogue: GNOME/Ubuntu balsa",
   "ui.close": "message catalogue: GNOME/Ubuntu evince",
   "ui.back": "message catalogue: GNOME/Ubuntu deja-dup",
@@ -523,7 +522,8 @@
   "ui.kaalSarp",
   "ui.degree",
   "ui.house",
-  "ui.navamsha"
+  "ui.navamsha",
+  "ui.share"
  ],
  "missingWhy": {
   "ritus[0]": "no human-written source found or checked",
@@ -547,6 +547,7 @@
   "ui.kaalSarp": "no human-written source found or checked",
   "ui.degree": "no human-written source found or checked",
   "ui.house": "no human-written source found or checked",
-  "ui.navamsha": "no human-written source found or checked"
+  "ui.navamsha": "no human-written source found or checked",
+  "ui.share": "not the almanac's word for the thing (deity, plural, bracketed or wrong sense); left empty"
  }
 }

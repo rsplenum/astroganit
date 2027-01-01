@@ -1,0 +1,6 @@
+---
+import Festivals from "../../../components/Festivals.astro";
+import { keepsFeasts, OTHERS } from "../../../i18n/languages.ts";
+export const getStaticPaths = () => OTHERS.filter((l) => keepsFeasts(l.code)).map((l) => ({ params: { lang: l.code } }));
+---
+<Festivals lang={Astro.params.lang!} />

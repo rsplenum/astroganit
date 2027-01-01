@@ -275,7 +275,7 @@
   "share": "শেয়ার করুন",
   "print": "মুদ্রণ",
   "close": "বন্ধ",
-  "back": "পূর্ববর্তী",
+  "back": null,
   "next": "পরবর্তী",
   "previous": "পূর্ববর্তী",
   "map": "মানচিত্র",
@@ -501,7 +501,6 @@
   "ui.share": "message catalogue: GNOME/Ubuntu xdg-user-dirs",
   "ui.print": "message catalogue: GNOME/Ubuntu gtk20",
   "ui.close": "message catalogue: GNOME/Ubuntu deja-dup",
-  "ui.back": "message catalogue: GNOME/Ubuntu gimp20-std-plug-ins",
   "ui.next": "message catalogue: GNOME/Ubuntu evolution",
   "ui.previous": "message catalogue: GNOME/Ubuntu gnome-software",
   "ui.map": "Wikidata Q4006",
@@ -549,7 +548,8 @@
   "ui.shakaSamvat",
   "ui.degree",
   "ui.house",
-  "ui.navamsha"
+  "ui.navamsha",
+  "ui.back"
  ],
  "missingWhy": {
   "solarMonths[0]": "no human-written source found or checked",
@@ -589,6 +589,7 @@
   "ui.shakaSamvat": "no human-written source found or checked",
   "ui.degree": "no human-written source found or checked",
   "ui.house": "no human-written source found or checked",
-  "ui.navamsha": "no human-written source found or checked"
+  "ui.navamsha": "no human-written source found or checked",
+  "ui.back": "not the almanac's word for the thing (deity, plural, bracketed or wrong sense); left empty"
  }
 }

@@ -1,5 +1,7 @@
 /** English and the 22 languages of the Eighth Schedule. `ads` follows Google's own list: ad code may not be put on a page in a language it does not support (support.google.com/adsense/answer/9727). */
-export interface Town { place: string; lat: number; lon: number; zone: string }
+export interface Town { place: string; lat: number; lon: number; zone: string; /** The town as written in a language, where known. */ names?: Record<string, string> }
+/** The town's short name, in the reader's own letters where we have them. */
+export const nameOf = (t: Town, lang: string) => t.names?.[lang] ?? t.place.split(",")[0];
 export interface Language { code: string; native: string; en: string; dir: "ltr" | "rtl"; ads: boolean; town: Town }
 const IN = "Asia/Kolkata", at = (place: string, lat: number, lon: number, zone = IN): Town => ({ place, lat, lon, zone });
 const L = (code: string, native: string, en: string, ads: boolean, town: Town, dir: "ltr" | "rtl" = "ltr"): Language => ({ code, native, en, dir, ads, town });
@@ -20,7 +22,7 @@ export const LANGUAGES: Language[] = [
   L("mai", "मैथिली", "Maithili", false, at("Darbhanga, Bihar, India", 26.152, 85.897)),
   L("sa", "संस्कृतम्", "Sanskrit", false, at("Ujjain, Madhya Pradesh, India", 23.182, 75.776)),
   L("ne", "नेपाली", "Nepali", false, at("Kathmandu, Bagmati Province, Nepal", 27.702, 85.321, "Asia/Kathmandu")),
-  L("kok", "कोंकणी", "Konkani", false, at("Mumbai, Maharashtra, India", 19.073, 72.883)),
+  L("kok", "कोंकणी", "Konkani", false, at("Panjim, Goa, India", 15.496, 73.826)),
   L("sd", "سنڌي", "Sindhi", false, at("Gandhidham, Gujarat, India", 23.083, 70.133), "rtl"),
   L("ks", "کٲشُر", "Kashmiri", false, at("Srinagar, Jammu and Kashmir, India", 34.086, 74.806), "rtl"),
   L("doi", "डोगरी", "Dogri", false, at("Jammu, Jammu and Kashmir, India", 32.735, 74.862)),
@@ -33,4 +35,6 @@ export const language = (code: string) => LANGUAGES.find((l) => l.code === code)
 /** Pages that exist in every language. The rest are in English only until a person has written them in the others. */
 export const EVERYWHERE = ["", "festivals", "kundli", "dosha"];
 export const href = (lang: string, path = "") => (lang === "en" ? "/" + path : "/" + lang + (path ? "/" + path : ""));
-export const inLanguage = (lang: string, path: string) => href(lang, EVERYWHERE.includes(path) ? path : "");
+/** No festival has a name in Manipuri in our sources yet, so that language has no festival pages rather than empty ones. */
+export const keepsFeasts = (lang: string) => lang !== "mni";
+export const inLanguage = (lang: string, path: string) => href(lang, EVERYWHERE.includes(path.split("/")[0]) && (keepsFeasts(lang) || !path.startsWith("festivals")) ? path : "");

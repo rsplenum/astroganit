@@ -1,13 +1,13 @@
 ---
 import "../styles/global.css";
-import { EVERYWHERE, href, inLanguage, language, LANGUAGES } from "../i18n/languages.ts";
+import { EVERYWHERE, href, inLanguage, keepsFeasts, language, LANGUAGES } from "../i18n/languages.ts";
 import { words } from "../i18n/words.ts";
-interface Props { title: string; description: string; index?: boolean; lang?: string; /** The page without its language: "", "festivals", "kundli". */ path?: string; image?: string }
-const { title, description, index = true, lang = "en", image } = Astro.props;
+interface Props { title: string; description: string; index?: boolean; lang?: string; /** The page without its language: "", "festivals", "kundli". */ path?: string; image?: string; /** Languages this page exists in, when not all. */ alternates?: string[] }
+const { title, description, index = true, lang = "en", image, alternates } = Astro.props;
 const here = Astro.url.pathname.replace(/(\.html|\/)$/, "") || "/";
 const path = Astro.props.path ?? here.slice(1);
 const me = language(lang), w = words(lang).w, everywhere = EVERYWHERE.includes(path.split("/")[0]);
-const nav = ([["", w.panchang], ["festivals", w.festival], ["kundli", w.kundli], ["dosha", lang === "en" ? "Dosha check" : w.mangalDosha], ...(lang === "en" ? [["match", "Match"], ["muhurta", "Good days"], ["ask", "Ask"]] : [])] as [string, string | null][]).filter((x) => x[1]);
+const nav = ([["", w.panchang], ["festivals", keepsFeasts(lang) ? w.festival : null], ["kundli", w.kundli], ["dosha", lang === "en" ? "Dosha check" : w.dosha], ...(lang === "en" ? [["match", "Match"], ["muhurta", "Good days"], ["ask", "Ask"]] : [])] as [string, string | null][]).filter((x) => x[1]);
 const canonical = new URL(here, Astro.site);
 ---
 <!doctype html>
@@ -18,7 +18,7 @@ const canonical = new URL(here, Astro.site);
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {everywhere && LANGUAGES.map((l) => <link rel="alternate" hreflang={l.code} href={new URL(href(l.code, path), Astro.site)} />)}
+    {everywhere && LANGUAGES.filter((l) => !alternates || alternates.includes(l.code)).map((l) => <link rel="alternate" hreflang={l.code} href={new URL(href(l.code, path), Astro.site)} />)}
     {!index && <meta name="robots" content="noindex" />}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -49,7 +49,7 @@ const canonical = new URL(here, Astro.site);
     </footer>
     <dialog id="lang-box" class="sheet" aria-label="Language">
       <form method="dialog"><button class="shut" aria-label={w.close ?? "Close"}>✕</button></form>
-      <ul class="langs">{LANGUAGES.map((l) => <li><a href={inLanguage(l.code, path)} lang={l.code} dir={l.dir} hreflang={l.code} aria-current={l.code === lang ? "true" : undefined}>{l.native}</a></li>)}</ul>
+      <ul class="langs">{LANGUAGES.map((l) => <li><a href={inLanguage(l.code, alternates && !alternates.includes(l.code) ? "festivals" : path)} lang={l.code} dir={l.dir} hreflang={l.code} aria-current={l.code === lang ? "true" : undefined}>{l.native}</a></li>)}</ul>
     </dialog>
     <script>
       const root = document.documentElement, b = document.getElementById("theme")!, order = ["auto", "light", "dark"];

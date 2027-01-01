@@ -94,10 +94,11 @@ for (const lang of asked.length ? asked : ALL) {
 }
 if (existsSync(dir + 'festivals.json')) {
   const f = JSON.parse(readFileSync(dir + 'festivals.json', 'utf8'));
-  for (const [id, e] of Object.entries(f)) {
-    if (e.qid !== null && !/^Q\d+$/.test(e.qid)) bad.push(`festival ${id}: bad qid`);
-    if (Object.keys(e.names).length && !e.source) bad.push(`festival ${id}: no source`);
-    for (const [lang, v] of Object.entries(e.names)) {
+  const srcFile = dir + 'festivals.sources.json';
+  const src = existsSync(srcFile) ? JSON.parse(readFileSync(srcFile, 'utf8')) : {};
+  for (const [id, names] of Object.entries(f)) {
+    if (!src[id]) bad.push(`festival ${id}: no source`);
+    for (const [lang, v] of Object.entries(names)) {
       if (!LANG_SCRIPT[lang]) bad.push(`festival ${id}: unknown language ${lang}`);
       else checkString(lang, `festival.${id}`, v);
     }

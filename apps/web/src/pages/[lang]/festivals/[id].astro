@@ -1,0 +1,8 @@
+---
+import Festival from "../../../components/Festival.astro";
+import { feasts } from "../../../i18n/feasts.ts";
+import { keepsFeasts, OTHERS } from "../../../i18n/languages.ts";
+// A page exists in a language only where that language has a name for the day.
+export const getStaticPaths = () => OTHERS.filter((l) => keepsFeasts(l.code)).flatMap((l) => ["ekadashi", ...Object.keys(feasts(l.code))].filter((id) => !id.startsWith("sankranti-")).map((id) => ({ params: { lang: l.code, id } })));
+---
+<Festival lang={Astro.params.lang!} id={Astro.params.id!} />

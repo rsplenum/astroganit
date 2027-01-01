@@ -52,7 +52,16 @@ let zones: Promise<string[]> | undefined;
 /** Letters that do not come apart into a plain letter and a mark, so that "tromso" finds Tromsø and "lodz" finds Łódź. */
 const PLAIN: Record<string, string> = { ø: "o", ł: "l", đ: "d", ð: "d", ħ: "h", ı: "i", ß: "ss", æ: "ae", œ: "oe", þ: "th", ŋ: "n", ə: "a", ɖ: "d", ƙ: "k", ɓ: "b", ɗ: "d" };
 export const fold = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^\p{ASCII}]/gu, (c) => PLAIN[c] ?? "").replace(/[^a-z0-9 ]/g, "").trim();
-const deva = (s: string) => /^[\u0900-\u097f]/.test(s.trim());
+/** Town names in the letters of each Indian language, in one file per language, loaded only when it is needed. */
+interface Own { regions: Record<string, string>; towns: Row[] }
+const WRITTEN: [RegExp, string, string[]][] = [[/^[\u0900-\u097f]/, "hi", ["hi", "mr", "ne", "mai", "kok", "sa"]], [/^[\u0980-\u09ff]/, "bn", ["bn", "as"]], [/^[\u0a00-\u0a7f]/, "pa", []], [/^[\u0a80-\u0aff]/, "gu", []], [/^[\u0b00-\u0b7f]/, "or", []], [/^[\u0b80-\u0bff]/, "ta", []], [/^[\u0c00-\u0c7f]/, "te", []], [/^[\u0c80-\u0cff]/, "kn", []], [/^[\u0d00-\u0d7f]/, "ml", []], [/^[\u0600-\u06ff]/, "ur", ["ur", "sd", "ks"]], [/^[\u1c50-\u1c7f]/, "sat", []]];
+const LISTED = ["hi", "mr", "ne", "mai", "kok", "sa", "bn", "as", "pa", "gu", "or", "ta", "te", "kn", "ml", "ur", "sd", "ks", "sat"];
+const here = () => document.documentElement.lang;
+/** The lists to look in for what was typed: the page's own language first, then the largest one in the same letters. */
+const scripts = (s: string) => { const w = WRITTEN.find(([r]) => r.test(s.trim())); return w ? [...new Set([...(w[2].includes(here()) ? [here()] : []), w[1]])] : []; };
+const own = async (lang: string) => (LISTED.includes(lang) ? ((await file("n-" + lang)) as unknown as Own | null) : null);
+/** A town's name in the page's language, or null where the list has none. */
+export async function nativeTown(t: { lat: number; lon: number }): Promise<string | null> { return (await own(here()))?.towns?.find((r) => r[3] === t.lat && r[4] === t.lon)?.[7] ?? null; }
 /** One file of towns, by its first two letters; null when it did not load. */
 async function file(f: string): Promise<Row[] | null> {
   if (!files.has(f)) files.set(f, fetch(`/geo/${f}.json`).then((r) => { if (r.ok) return r.json(); if (r.status === 404) return []; throw 0; }));
@@ -60,13 +69,14 @@ async function file(f: string): Promise<Row[] | null> {
 }
 /** Towns for what was typed, best first: a whole name, now or in the past, then the start of one; larger towns first within each. "kota, raj" narrows by region or country. */
 async function search(q: string): Promise<{ hits: Row[]; sure: Row | null; failed?: boolean }> {
-  const [town, ...rest] = q.split(","), hindi = deva(town), k = hindi ? town.trim() : fold(town), more = rest.map(fold).filter(Boolean);
-  if (hindi ? k.length < 2 : !/^[a-z0-9][a-z0-9 ]/.test(k)) return { hits: [], sure: null };
-  const rows = await file(hindi ? "hi" : k.slice(0, 2).replace(" ", "_"));
+  const [town, ...rest] = q.split(","), lists = scripts(town), native = lists.length > 0, k = native ? town.trim().normalize("NFC") : fold(town), more = rest.map(fold).filter(Boolean);
+  if (native ? k.length < 2 : !/^[a-z0-9][a-z0-9 ]/.test(k)) return { hits: [], sure: null };
+  let rows = native ? null : await file(k.slice(0, 2).replace(" ", "_"));
+  for (const l of lists) { const o = await own(l); if (o?.towns) { const hit = o.towns.filter((r) => r[7]!.startsWith(k)); rows = [...(rows ?? []), ...hit]; if (hit.length) break; } }
   if (!rows) return { hits: [], sure: null, failed: true };
   const best = new Map<string, { r: Row; rank: number }>();
   for (const r of rows) {
-    const name = hindi ? "" : fold(r[0]), old = r[7] ? (hindi ? r[7] : fold(r[7])) : "", rank = name === k || old === k ? 0 : name.startsWith(k) || (old && old.startsWith(k)) ? 1 : -1;
+    const name = native ? "" : fold(r[0]), old = r[7] ? (native ? r[7] : fold(r[7])) : "", rank = name === k || old === k ? 0 : name.startsWith(k) || (old && old.startsWith(k)) ? 1 : -1;
     if (rank < 0 || !more.every((m) => [r[1], r[2]].some((x) => fold(x).split(/[ ]+/).some((_, i, w) => w.slice(i).join(" ").startsWith(m))))) continue;
     const id = r[3] + "," + r[4], had = best.get(id);
     if (!had || rank < had.rank) best.set(id, { r, rank });
@@ -116,10 +126,15 @@ export function wirePlace(id: string, chose: (p: Place) => void = () => {}, last
     hits = found.hits; sure = found.sure; at = -1;
     if (place.value.trim().length < 2) return open(false);
     if (!hits.length) return say(found.failed ? "The list of towns did not load. Check your connection and type it again." : "No town by that name. Try the nearest larger town.");
+    const mother = await own(here());
+    if (mine !== turn) return;
     list.replaceChildren(...hits.map((r, i) => {
-      const o = document.createElement("div"), typed = place.value.split(",")[0];
+      const o = document.createElement("div"), typed = place.value.split(",")[0], n = mother?.towns?.find((x) => x[3] === r[3] && x[4] === r[4])?.[7];
       o.setAttribute("role", "option"); o.id = `${id}-o${i}`;
-      o.textContent = label(r) + (r[7] && !fold(r[0]).startsWith(fold(typed) || "?") ? ` (${r[7]})` : "");
+      if (n) o.append(Object.assign(document.createElement("b"), { textContent: n }), mother!.regions[r[1]] ? `, ${mother!.regions[r[1]]} ` : " ");
+      const latin = document.createElement("span"); latin.lang = "en";
+      latin.textContent = n ? r[0] : label(r) + (r[7] && !fold(r[0]).startsWith(fold(typed) || "?") ? ` (${r[7]})` : "");
+      o.append(latin);
       o.addEventListener("mousedown", (e) => { e.preventDefault(); void pick(r); });
       return o;
     }));

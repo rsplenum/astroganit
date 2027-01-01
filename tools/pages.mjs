@@ -2,15 +2,16 @@
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { execSync } from "node:child_process";
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { extname, join } from "node:path";
 
 const root = new URL("../apps/web/dist/", import.meta.url).pathname, shots = process.env.SHOTS;
 const type = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".bin": "application/octet-stream", ".woff2": "font/woff2", ".woff": "font/woff" };
 // The headers every page gets in production, read from the file Cloudflare reads.
 const headers = Object.fromEntries((await readFile(join(root, "_headers"), "utf8")).split(/\n(?=\/)/)[0].split("\n").filter((l) => /^ {2}/.test(l)).map((l) => [l.slice(2, l.indexOf(":")), l.slice(l.indexOf(":") + 2)]));
+const moved = Object.fromEntries((await readFile(join(root, "_redirects"), "utf8")).split("\n").filter(Boolean).map((l) => l.split(/\s+/)));
 const server = createServer(async (q, r) => {
-  const p = decodeURIComponent(new URL(q.url, "http://x").pathname);
+  const p = decodeURIComponent(new URL(q.url, "http://x").pathname); if (moved[p]) { r.writeHead(302, { location: moved[p] }); return r.end(); }
   // As Cloudflare serves static files: one address for each page, and a redirect from the others.
   const one = p.replace(/(\/index)?(\.html|\/)$/, "") || "/"; if (one !== p) { r.writeHead(307, { location: one }); return r.end(); }
   for (const f of [p === "/" ? "index.html" : p, p + ".html"]) {
@@ -140,9 +141,10 @@ await Promise.all([
     ok("dosha: six doshas and sade sati are answered", (await page.locator(".dosha").count()) === 7); ok("dosha: birth details left the device", !asked.some((u) => /1985|Varanasi/i.test(u.split("#")[0]))); ok("dosha: something is sold", !/₹|buy|gemstone for/i.test((await page.innerText("#main")).replace(/\/ask/g, "")));
   }),
   ...LANGUAGES.map((l) => person(`language ${l}`, phone, async (page) => {
-    for (const p of ["", "/dosha", "/kundli"]) {
+    for (const p of ["", "/dosha", "/kundli", ...(l === "mni" ? [] : ["/festivals", "/festivals/ekadashi"])]) {
       await page.addInitScript(() => localStorage.setItem("ag.me", "d=1985-08-15&t=06:45&p=Varanasi%2C+India&la=25.317&lo=83.013&z=Asia%2FKolkata"));
       await page.goto(`${base}/${l}${p}`); if (p === "/kundli") await page.waitForSelector("svg .frame"); if (!p) await page.waitForFunction(() => document.getElementById("d-now").innerText.trim());
+      if (p === "/festivals") ok(`${l}: fewer than ten festivals in a year`, (await page.locator(".feasts a").count()) >= (["sd", "ks"].includes(l) ? 8 : 10)); if (p === "/festivals/ekadashi") ok(`${l}: no picture of why`, (await page.locator("#f-strip svg").count()) === 1);
       await fits(page, `${l}${p}`); ok(`${l}${p}: stray value`, !/undefined|NaN|\[object/.test(await page.innerText("body"))); if (!p || p === "/kundli") await shot(page, `${l}${p.replace("/", "-")}`);
     }
     const ads = (await page.content()).includes("adsbygoogle"); ok(`${l}: an advertisement beside a birth`, !ads);
@@ -154,11 +156,24 @@ await Promise.all([
     await page.fill("#m-place", ""); await page.locator("#m-place").pressSequentially("tromso"); await page.locator("#m-list [role=option]").first().click(); await page.waitForFunction(() => /Troms/.test(document.getElementById("days").innerText) || /pole/.test(document.getElementById("days").innerText));
   }),
   person("method", { ...desk, colorScheme: "light" }, async (page) => { await page.goto(base + "/method"); await shot(page, "method-desk"); await page.goto(base); await page.click("#theme"); await page.click("#theme"); await page.reload(); ok("theme forgotten", /dark/.test(await page.innerText("#theme"))); }),
-  person("links", desk, async (page) => {
-    const seen = new Set(), todo = ["/"];
-    while (todo.length) { const at = todo.pop(); if (seen.has(at)) continue; seen.add(at); const res = await page.request.get(base + at); ok(`broken link ${at}`, res.ok()); for (const [, h] of (await res.text()).matchAll(/href="(\/[^"#]*)/g)) if (!extname(h)) todo.push(h); }
-    ok("site has fewer than five pages", seen.size >= 5);
+  person("festivals", phone, async (page, asked) => {
+    await page.clock.setFixedTime(new Date("2027-01-01T07:00:00Z")); await page.goto(base + "/festivals"); await fits(page, "festivals"); await shot(page, "festivals-phone");
+    const on = async (name) => page.locator(".feasts li", { has: page.locator(`.nm:text-is("${name}")`) }).first().innerText();
+    // As the central government's own list for 2027 has them.
+    for (const [name, day] of [["Maha Shivaratri", 6], ["Holi", 23], ["Janmashtami", 24], ["Diwali", 29]]) ok(`festivals: ${name} 2027 is not on the ${day}th: ${(await on(name)).split("\n")[0]}`, (await on(name)).startsWith(String(day)));
+    await page.selectOption("#state", "KL"); await page.waitForFunction(() => /Onam/.test(document.getElementById("l-list").innerText) && !/Lohri/.test(document.getElementById("l-list").innerText));
+    await page.click("#year-next"); await page.waitForFunction(() => document.getElementById("l-year").textContent === "2028" && /Onam/.test(document.getElementById("l-list").innerText));
+    await page.goto(base + "/festivals/diwali"); ok("diwali: no day, picture or rule", /29 October 2027/.test(await page.innerText("#f-head")) && (await page.locator("#f-strip svg .hour-box.on").count()) === 1 && /The rule/.test(await page.innerText("#f-why"))); await fits(page, "diwali"); await shot(page, "diwali-phone");
+    await page.click("#town-open"); await page.locator("#town-place").pressSequentially("toronto"); await page.locator("#town-list [role=option]").first().click(); await page.waitForFunction(() => /In Toronto/.test(document.getElementById("f-why").innerText)); ok("diwali: Toronto has no day of its own", /(28|29) October 2027/.test(await page.innerText("#f-head"))); ok("festivals: stray value", !/undefined|NaN|null|\[object/.test(await page.innerText("#main")));
+    await page.goto(base + "/te/festivals/diwali"); await page.click("#town-open"); await page.locator("#town-place").pressSequentially("విజయవాడ"); await page.locator("#town-list [role=option]").first().click(); await page.waitForFunction(() => document.getElementById("town-name").innerText === "విజయవాడ"); await page.goto(base + "/te"); await page.waitForFunction(() => document.getElementById("town-name").innerText === "విజయవాడ");
+    ok("festivals: something was fetched from another site", asked.every((u) => u.startsWith(base) || /^(data|blob):/.test(u)));
   }),
+  (async () => {
+    // Every link on every built page, read from disk: a link must lead to a page that exists.
+    const files = (await readdir(root, { recursive: true })).filter((f) => f.endsWith(".html")), have = new Set(files.map((f) => "/" + f.replace(/(^|\/)index\.html$|\.html$/, ""))), broken = new Map();
+    for (const f of files) for (const [, h] of (await readFile(join(root, f), "utf8")).matchAll(/<a [^>]*href="(\/[^"#?]*)/g)) if (!extname(h) && !have.has(decodeURI(h)) && !moved[h]) broken.set(h, f);
+    ok(`broken links: ${[...broken].slice(0, 8).map(([h, f]) => `${h} on ${f}`).join(", ")}`, !broken.size); ok(`only ${files.length} pages`, files.length > 1500);
+  })(),
 ]);
 await browser.close(); server.close();
 if (bad.length) { console.log(bad.join("\n")); process.exit(1); }

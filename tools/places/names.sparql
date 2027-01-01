@@ -1,0 +1,6 @@
+# Run once per language and country at query.wikidata.org/sparql, asking for text/csv. Files are named <language>-<country>.csv, such as te-Q668.csv.
+# Languages: hi bn mr te ta gu ur kn or ml pa as mai sa ne gom sd ks mni sat for India (Q668); ne mai hi for Nepal (Q837); bn for Bangladesh (Q902); ur sd for Pakistan (Q843); ta for Sri Lanka (Q854).
+SELECT ?g ?l WHERE { ?c wdt:P17 wd:Q668; wdt:P1566 ?g; rdfs:label ?l. FILTER(LANG(?l)="te") }
+
+# states.csv
+SELECT ?en ?k ?l WHERE { VALUES ?t { wd:Q12443800 wd:Q467745 } ?c wdt:P31 ?t; rdfs:label ?en, ?l. FILTER NOT EXISTS { ?c wdt:P576 ?x } FILTER(LANG(?en)="en") BIND(LANG(?l) AS ?k) FILTER(?k IN ("hi","bn","mr","te","ta","gu","ur","kn","or","ml","pa","as","mai","sa","ne","gom","sd","ks","brx","mni","sat")) }

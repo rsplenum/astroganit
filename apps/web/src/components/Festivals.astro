@@ -1,0 +1,39 @@
+---
+/** A year of festivals for one town: the region's own first, all of India at a tap. */
+import Ad from "./Ad.astro";
+import Town from "./Town.astro";
+import Base from "../layouts/Base.astro";
+import { feasts, home, mine } from "../i18n/feasts.ts";
+import { num, today } from "../i18n/format.ts";
+import { keepsFeasts, language, LANGUAGES, nameOf } from "../i18n/languages.ts";
+import { words } from "../i18n/words.ts";
+import { townOf } from "../i18n/towns.ts";
+import { listing, yearOf } from "../lib/feast.ts";
+import { eph } from "../lib/server.ts";
+import cldr from "../../../../packages/words/cldr.json";
+interface Props { lang: string }
+const { lang } = Astro.props, me = language(lang), W = words(lang), w = W.w, en = lang === "en", names = feasts(lang), spot = townOf(lang), now = today(spot), year = now.year, town = nameOf(spot, lang);
+const all = await yearOf(eph, spot, year), own = home(lang), india = (cldr.india as Record<string, string>)[lang];
+const STATES = { AP: "Andhra Pradesh", AS: "Assam", BR: "Bihar", CG: "Chhattisgarh", DL: "Delhi", GA: "Goa", GJ: "Gujarat", HR: "Haryana", HP: "Himachal Pradesh", JK: "Jammu and Kashmir", JH: "Jharkhand", KA: "Karnataka", KL: "Kerala", MP: "Madhya Pradesh", MH: "Maharashtra", OD: "Odisha", PB: "Punjab", RJ: "Rajasthan", TN: "Tamil Nadu", TG: "Telangana", TR: "Tripura", UP: "Uttar Pradesh", UK: "Uttarakhand", WB: "West Bengal" };
+const title = en ? `Hindu festivals ${year}: dates for your town, and why each falls there | AstroGanit` : `${w.festival ?? "Festivals"} ${num(year, W)} | AstroGanit`;
+---
+<Base lang={lang} path="festivals" title={title} alternates={LANGUAGES.filter((l) => keepsFeasts(l.code)).map((l) => l.code)} description={en ? `Every Hindu festival, fast and Ekadashi of ${year} worked out for your own town from the sky, with the rule that fixes each date and the other dates some almanacs give.` : `${w.festival ?? ""} ${num(year, W)}, ${w.panchang ?? "Panchang"}. ${W.tithis[10]}, ${W.tithis[14]}, ${W.tithis[15]}.`}>
+  <section class="band">
+    <div class="wrap above">
+      <div><h1>{w.festival ?? <span lang="en">Festivals</span>} <span id="l-year">{num(year, W)}</span></h1>{en && <p class="sub">Dates follow the sky over your town. Tap a day to see why it falls there.</p>}</div>
+      <div class="chips"><Town lang={lang} name={town} />
+        <div class="days"><button id="year-back" type="button" aria-label={String(year - 1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg></button><button id="year-next" type="button" aria-label={String(year + 1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></button></div>
+        {en ? <select id="state" class="field chip-field" aria-label="State"><option value="">All of India</option>{Object.entries(STATES).map(([c, n]) => <option value={c}>{n}</option>)}</select>
+          : own && india && <div class="days words" role="group"><button type="button" data-view="mine" aria-pressed="true">{me.native}</button><button type="button" data-view="all" aria-pressed="false">{india}</button></div>}
+      </div>
+    </div>
+  </section>
+  <p class="wrap error mt-6" id="l-error" role="alert"></p>
+  <div class="wrap year" id="l-list" set:html={listing(all, W, names, (f) => mine(f.regions, lang), now)} />
+  <div class="wrap"><Ad lang={lang} slot="festivals" /></div>
+  <script type="application/json" id="words" set:html={JSON.stringify({ W, names, town: spot, year, own }).replace(/</g, "\\u003c")} />
+</Base>
+<script>
+  import { list } from "../lib/feast-live.ts";
+  list();
+</script>

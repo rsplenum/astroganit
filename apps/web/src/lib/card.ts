@@ -1,5 +1,6 @@
 /** Today as a picture to send on WhatsApp, 1080 by 1350, drawn on this device from the same shapes as the page. */
 import { clock, day, span, weekday } from "../i18n/format.ts";
+import { nameOf } from "../i18n/languages.ts";
 import type { Words } from "../i18n/words.ts";
 import { holding, local, monthOf, type Day } from "./today.ts";
 import { quarters, wheel } from "./wheel.ts";
@@ -13,8 +14,8 @@ export async function card(d: Day, w: Words, line?: string): Promise<HTMLCanvasE
   const c = document.createElement("canvas"), x = c.getContext("2d")!, { p } = d, W = 1080, H = 1350, mid = 712, k = 2.16, rtl = w.dir === "rtl", near = rtl ? W - 64 : 64, far = rtl ? 64 : W - 64;
   c.width = W; c.height = H;
   const family = getComputedStyle(document.body).fontFamily, font = (weight: number, size: number) => `${weight} ${size}px ${family}`;
-  const now = Date.now(), ms = now >= p.sunrise && now < p.nextSunrise ? now : p.sunrise, t = holding(p.tithi, ms), n = holding(p.nakshatra, ms), tn = local.tithi(t, w), nn = local.nakshatra(n, w), town = d.town.place.split(",")[0];
-  const rahu = p.avoid.find((s) => s.name === "Rahu Kalam")!, all = [w.weekdays.join(), w.months.join(), w.lunarMonths.join(), tn, nn, w.times.rahu, w.pakshas.shukla, w.pakshas.krishna, w.w.sunrise, w.w.sunset, w.am, w.pm, clock(ms, d.town, w), line, town, "AstroGanit 0123456789:"].join("");
+  const now = Date.now(), ms = now >= p.sunrise && now < p.nextSunrise ? now : p.sunrise, t = holding(p.tithi, ms), n = holding(p.nakshatra, ms), tn = local.tithi(t, w), nn = local.nakshatra(n, w), town = nameOf(d.town, w.lang);
+  const rahu = p.avoid.find((s) => s.name === "Rahu Kalam")!, all = [w.weekdays.join(), w.months.join(), w.lunarMonths.join(), tn, nn, w.times.rahu, w.pakshas.shukla, w.pakshas.krishna, w.w.sunrise, w.w.sunset, (w.periods ?? []).map((x) => x[1]).join(""), clock(ms, d.town, w), line, town, "AstroGanit 0123456789:"].join("");
   await Promise.all([400, 600, 800].map((q) => document.fonts.load(font(q, 40), all)));
   x.direction = rtl ? "rtl" : "ltr"; x.fillStyle = DAY; x.fillRect(0, 0, W, mid); x.fillStyle = NIGHT; x.fillRect(0, mid, W, H - mid);
   const say = (s: string, px: number, py: number, weight: number, size: number, colour: string, align: CanvasTextAlign = "start", room = W - 128) => { x.font = font(weight, size); while (x.measureText(s).width > room && size > 18) x.font = font(weight, (size -= 2)); x.fillStyle = colour; x.textAlign = align; x.fillText(s, px, py); };
@@ -38,6 +39,6 @@ export async function send(d: Day, w: Words, line?: string) {
   const c = await card(d, w, line), blob = await new Promise<Blob>((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error("no picture"))), "image/png")), name = `panchang-${d.date.year}-${d.date.month}-${d.date.day}.png`, file = new File([blob], name, { type: "image/png" });
   if (navigator.canShare?.({ files: [file] }) && matchMedia("(pointer: coarse)").matches) { try { await navigator.share({ files: [file] }); return; } catch (e) { if ((e as Error).name === "AbortError") return; } }
   const box = document.createElement("dialog"), img = new Image(), a = document.createElement("a"), shut = document.createElement("button"), url = URL.createObjectURL(blob);
-  box.className = "sheet picture"; img.src = url; img.alt = ""; img.width = 1080; img.height = 1350; a.href = url; a.download = name; a.className = "btn"; a.textContent = w.w.share && w.lang !== "en" ? w.w.share : "Save picture"; shut.className = "shut"; shut.textContent = "✕"; shut.setAttribute("aria-label", w.w.close ?? "Close");
+  box.className = "sheet picture"; img.src = url; img.alt = ""; img.width = 1080; img.height = 1350; a.href = url; a.download = name; a.className = "btn"; a.innerHTML = w.lang === "en" ? "Save picture" : `<svg viewBox="0 0 24 24" role="img" aria-label="Save"><path d="M12 4v11m-4-4 4 4 4-4M5 17v3h14v-3"/></svg>`; shut.className = "shut"; shut.textContent = "✕"; shut.setAttribute("aria-label", w.w.close ?? "Close");
   shut.addEventListener("click", () => box.close()); box.addEventListener("close", () => { URL.revokeObjectURL(url); box.remove(); }); box.append(shut, img, a); document.body.append(box); box.showModal();
 }

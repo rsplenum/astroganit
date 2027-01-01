@@ -7,7 +7,7 @@ const Tag = button ? "form" : "div";
 <Tag class="grid gap-4" data-birth={id} novalidate={button ? true : undefined}>
   {legend && <h2 class="text-2xl!">{legend}</h2>}
   <fieldset>
-    <legend class="label">{w.dateOfBirth ?? w.date ?? <span lang="en">Date of birth</span>}</legend>
+    <legend class="label">{w.dateOfBirth ?? <span lang="en">Date of birth</span>}</legend>
     <div class="flex flex-wrap gap-2">
       <input class="field w-[4.2rem]!" id={`${id}-day`} inputmode="numeric" maxlength="2" placeholder={w.day ?? "Day"} aria-label={w.day ?? "Day"} autocomplete="bday-day" />
       <select class="field w-auto! grow basis-24 min-w-0" id={`${id}-month`} aria-label={w.month ?? "Month"} autocomplete="bday-month">

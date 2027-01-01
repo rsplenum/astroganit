@@ -1,0 +1,7 @@
+---
+import Festival from "../../components/Festival.astro";
+import { feasts } from "../../i18n/feasts.ts";
+// A Sankranti page is made for Makara alone; the other eleven entries of the Sun stay in the list.
+export const getStaticPaths = () => ["ekadashi", ...Object.keys(feasts("en"))].filter((id) => !id.startsWith("sankranti-")).map((id) => ({ params: { id } }));
+---
+<Festival lang="en" id={Astro.params.id!} />

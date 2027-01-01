@@ -93,7 +93,7 @@
   "वज्र",
   "सिद्धि",
   "व्यतिपात",
-  "वरीयन",
+  null,
   "परीघ",
   "शिव",
   "सिद्ध",
@@ -101,7 +101,7 @@
   "शुभ",
   "शुक्ल",
   "ब्रह्म",
-  "एन्द्र",
+  null,
   "वैधृति"
  ],
  "karanas": [
@@ -264,7 +264,7 @@
   "back": "मागे",
   "next": "पुढे",
   "previous": "मागील",
-  "map": "मंच",
+  "map": null,
   "start": "सुरू करा",
   "end": "समाप्त",
   "percent": "टक्का",
@@ -362,7 +362,6 @@
   "yogas[14]": "mr.wikipedia.org: पंचांग",
   "yogas[15]": "mr.wikipedia.org: पंचांग",
   "yogas[16]": "mr.wikipedia.org: पंचांग",
-  "yogas[17]": "mr.wikipedia.org: पंचांग",
   "yogas[18]": "mr.wikipedia.org: पंचांग",
   "yogas[19]": "mr.wikipedia.org: पंचांग",
   "yogas[20]": "mr.wikipedia.org: पंचांग",
@@ -370,7 +369,6 @@
   "yogas[22]": "mr.wikipedia.org: पंचांग",
   "yogas[23]": "mr.wikipedia.org: पंचांग",
   "yogas[24]": "mr.wikipedia.org: पंचांग",
-  "yogas[25]": "mr.wikipedia.org: पंचांग",
   "yogas[26]": "mr.wikipedia.org: पंचांग",
   "karanas[0]": "mr.wikipedia.org: पंचांग",
   "karanas[1]": "mr.wikipedia.org: पंचांग",
@@ -477,7 +475,6 @@
   "ui.back": "message catalogue: GNOME/Ubuntu evince",
   "ui.next": "message catalogue: GNOME/Ubuntu gimp20-std-plug-ins",
   "ui.previous": "message catalogue: GNOME/Ubuntu gimp20-std-plug-ins",
-  "ui.map": "message catalogue: GNOME/Ubuntu gimp20",
   "ui.start": "message catalogue: GNOME/Ubuntu evolution",
   "ui.end": "message catalogue: GNOME/Ubuntu evolution",
   "ui.percent": "Wikidata Q11229",
@@ -523,7 +520,10 @@
   "ui.shakaSamvat",
   "ui.degree",
   "ui.house",
-  "ui.navamsha"
+  "ui.navamsha",
+  "ui.map",
+  "yogas[17]",
+  "yogas[25]"
  ],
  "missingWhy": {
   "pakshas.shukla": "no human-written source found or checked",
@@ -565,6 +565,9 @@
   "ui.shakaSamvat": "no human-written source found or checked",
   "ui.degree": "no human-written source found or checked",
   "ui.house": "no human-written source found or checked",
-  "ui.navamsha": "no human-written source found or checked"
+  "ui.navamsha": "no human-written source found or checked",
+  "ui.map": "not the almanac's word for the thing (deity, plural, bracketed or wrong sense); left empty",
+  "yogas[17]": "not the almanac's word for the thing (deity, plural, bracketed or wrong sense); left empty",
+  "yogas[25]": "not the almanac's word for the thing (deity, plural, bracketed or wrong sense); left empty"
  }
 }

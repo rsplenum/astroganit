@@ -111,6 +111,28 @@
   .langs a { display: block; padding: 0.6rem 0.5rem; font-size: 1.25rem; font-weight: 600; text-decoration: none; }
   .langs a:hover { text-decoration: underline; }
   .langs a[aria-current] { background: var(--mark); color: #1c1b5a; }
+  /* Festivals */
+  .band { background: var(--day); color: var(--day-ink); } .band .above { padding: 1.25rem 0 1.5rem; gap: 1rem 2rem; } .band .sub.plain { font-weight: 400; max-width: 46ch; }
+  .chip-field { width: auto; min-height: 2.75rem; border-radius: 99px; border-color: currentColor; background: transparent; color: inherit; font-weight: 600; padding-inline: 0.9rem; } .chip-field option { color: #1c1b5a; background: #fff; }
+  .days.words button { padding-inline: 0.9rem; font-weight: 600; } .days button[aria-pressed="true"] { background: var(--day-ink); color: var(--day); }
+  .year { margin-top: 2rem; } .month { margin-bottom: 2.5rem; break-inside: avoid; }
+  .month summary { border-bottom: 3px solid var(--ink); padding-bottom: 0.25rem; } .month:not([open]) { margin-bottom: 1rem; } .month:not([open]) summary { border-bottom-color: var(--line); } .month:not([open]) h2 { color: var(--soft); }
+  .feasts li { display: grid; grid-template-columns: 2.6rem 3.2rem 1fr; align-items: baseline; gap: 0 0.5rem; padding: 0.3rem 0; border-bottom: 1.5px solid var(--line); }
+  html:not([lang="en"]) .feasts li { grid-template-columns: 2.6rem 4.3rem 1fr; }
+  .feasts b { font-size: 1.6rem; line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums; } .feasts a { display: block; padding: 0.3rem 0; text-decoration: none; } .feasts a:hover .nm { text-decoration: underline; } .feasts .wk, .feasts .rs { color: var(--soft); } .feasts .nm { font-weight: 600; font-size: 1.15rem; margin-inline-end: 0.4rem; } .feasts .rs { font-size: 0.95rem; white-space: nowrap; }
+  .feasts .next { background: var(--mark); color: #1c1b5a; margin-inline: -0.6rem; padding-inline: 0.6rem; } .feasts .next :is(.wk, .rs) { color: inherit; } .feasts .past { opacity: 0.55; }
+  .moons { display: flex; flex-wrap: wrap; gap: 0.1rem 1.1rem; margin-top: 0.6rem; font-variant-numeric: tabular-nums; } .moons a { display: inline-block; padding-block: 0.3rem; color: var(--soft); }
+  .feast { display: grid; gap: 2rem 4rem; margin-top: 1.75rem; } .when-big { font-size: clamp(2.1rem, 8.5vw, 3.6rem); font-weight: 800; line-height: 1.05; } .feast .wd { font-weight: 600; font-size: 1.15rem; }
+  .strip { width: 100%; max-width: 40rem; height: auto; display: block; margin-top: 1.25rem; overflow: visible; } .strip text { font-family: var(--font-body); font-size: 12.5px; fill: var(--ink); font-variant-numeric: tabular-nums; }
+  .strip .sun { fill: var(--day); } .strip .dark { fill: #1c1b5a; } .strip .edge { stroke: var(--ground); stroke-width: 3; } .strip .tithi { fill: #fff6dc; stroke: #1c1b5a; stroke-width: 1.5; } .strip text.in { fill: #1c1b5a; text-anchor: middle; font-weight: 600; font-size: 13.5px; }
+  .strip .hour-box { fill: none; stroke: #a3172f; stroke-width: 1.5; stroke-dasharray: 3 3; } .strip .hour-box.on { fill: rgb(163 23 47 / 0.55); stroke-dasharray: none; stroke-width: 2; }
+  .strip .entry { fill: #a3172f; stroke: #a3172f; stroke-width: 2.5; } .strip .day { text-anchor: middle; font-size: 13.5px; fill: var(--soft); } .strip .day.on { font-weight: 700; fill: #1c1b5a; } .strip .pick { fill: var(--mark); }
+  .because { max-width: 40rem; margin-top: 1rem; } .because p + p { margin-top: 0.7rem; } .because .src { color: var(--soft); white-space: nowrap; } .also { border-inline-start: 5px solid var(--mark); padding-inline-start: 0.8rem; }
+  .facts div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 1.5rem; padding: 0.55rem 0; border-bottom: 1.5px solid var(--line); } .facts dd { font-weight: 600; font-variant-numeric: tabular-nums; } .facts div:first-child dd { font-size: 1.25rem; }
+  .years { width: 100%; font-variant-numeric: tabular-nums; } .years :is(th, td) { text-align: start; padding: 0.5rem 1rem 0.5rem 0; border-bottom: 1.5px solid var(--line); font-weight: 400; } .years th { font-weight: 600; } .years td:last-child { text-align: end; padding-inline-end: 0; } .years :is(th, td) b { white-space: nowrap; } html[lang="en"] .years td:last-child { white-space: nowrap; }
+  .feast h2 { margin-top: 2rem; }
+  .kept { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; } .kept:empty { display: none; } .kept a { background: #a3172f; color: #fff; font-weight: 600; text-decoration: none; padding: 0.3rem 0.8rem; } .kept a:hover { text-decoration: underline; }
+  .coming { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 0 2.5rem; } .coming a { display: grid; padding: 0.7rem 0; border-bottom: 1.5px solid var(--line); text-decoration: none; } .coming b { font-size: 1.35rem; font-weight: 800; line-height: 1.2; } .coming a:hover .nm { text-decoration: underline; } .plain { text-decoration: none; } .plain:hover { text-decoration: underline; }
   /* The day: yellow above the horizon, indigo below it. */
   .sky { display: grid; grid-template-columns: minmax(0, 1fr); }
   .above { background: var(--day); color: var(--day-ink); padding: 1rem 1.25rem 0.5rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.75rem; }
@@ -146,11 +168,12 @@
   .limb { border-top: 2px solid var(--line); padding: 0.7rem 0; } .limb:first-child { border-top: 0; }
   .limb dt { font-weight: 600; } .limb dt span { font-weight: 400; color: var(--soft); }
   .limb dd { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; } .limb dd:nth-of-type(1) b { font-size: 1.5rem; line-height: 1.25; }
-  .when { font-variant-numeric: tabular-nums; text-align: end; white-space: nowrap; }
+  .when { font-variant-numeric: tabular-nums; text-align: end; }
+  .two > *, .hours li > * { min-width: 0; }
   .hours h2 { font-size: 1.35rem; margin-top: 1.4rem; } .hours h2:first-child { margin-top: 0; } .hours h3 { margin-top: 0.75rem; }
   .hours li { display: flex; align-items: center; gap: 0.7rem; padding: 0.45rem 0; } .hours ul + ul { border-top: 2px solid var(--line); }
   .grow { flex: 1; }
-  .signs { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.6rem, 1fr)); gap: 0.9rem 1.25rem; margin-top: 1.25rem; align-items: start; }
+  .signs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(9.6rem, 42vw), 1fr)); gap: 0.9rem 1.25rem; margin-top: 1.25rem; align-items: start; }
   .sign summary { padding: 0.4rem 0; border-top: 3px solid var(--ink); } .sign.eighth summary { border-color: var(--care); } .sign b { display: block; font-size: 1.15rem; line-height: 1.3; }
   .dots { display: flex; gap: 0.25rem; margin-top: 0.3rem; } .signs i { width: 0.7rem; height: 0.7rem; border-radius: 50%; border: 2px solid var(--soft); flex: none; } .signs i.good { background: var(--good); border-color: var(--good); }
   .sign li { display: flex; align-items: center; gap: 0.5rem; } .sign li b { display: inline; font-size: 1rem; }
@@ -180,6 +203,7 @@
   .sheet { margin: auto; width: 40rem; border-top-width: 8px; padding: 2rem; }
   .two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .reply { position: sticky; top: 1.5rem; }
   .sky { grid-template: "wheel above" 1fr "wheel below" 1fr / min(50vw, 38rem) 1fr; }
+  .year { columns: 3 20rem; column-gap: 3.5rem; } .feast { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } .band .above { padding: 1.75rem 0 2rem; align-items: flex-end; align-content: normal; } .band .above > div { flex-basis: auto !important; }
   #d-wheel { grid-area: wheel; } .wheel { width: min(50vw, 38rem); } .above { grid-area: above; padding: 2rem 2.5rem; align-content: flex-end; } .below { grid-area: below; padding: 2rem 2.5rem; align-content: start; }
 }
 @media (min-width: 72rem) { .sky { grid-template-columns: calc((100vw - 72rem) / 2 + 36rem) 1fr; } #d-wheel { justify-items: end; } .wheel { width: 36rem; } .above > div { flex-basis: 100%; } }

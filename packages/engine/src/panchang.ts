@@ -34,7 +34,9 @@ export interface Panchang {
   tithi: Span[]; nakshatra: Span[]; yoga: Span[]; karana: Span[];
   paksha: string; month: { amanta: string; purnimanta: string; extra: boolean }; shaka: number; vikram: number;
   sunSign: string; moonSign: string; ayana: "Uttarayana" | "Dakshinayana"; ritu: string;
-  avoid: Span[]; good: Span[]; choghadiya: Slot[]; hora: { lord: Graha; start: number; end: number }[];
+  avoid: Span[]; good: Span[]; choghadiya: Slot[];
+  /** Hours the South keeps. Durmuhurta: the day's spoilt fifteenths. Varjyam and amrita: the poisoned and the sweet part of each star the Moon passes. Gowri: the Tamil eighths. */
+  durmuhurta: Span[]; varjyam: Span[]; amrita: Span[]; gowri: Slot[]; hora: { lord: Graha; start: number; end: number }[];
 }
 
 /** Lunar month from the new Moon that opened it. */
@@ -48,6 +50,15 @@ function lunarMonth(eph: Ephemeris, jdUT: number, s: Settings) {
   // A month in which the Sun changes no sign is extra (adhika) and borrows the next month's name.
   return { index: (a + 1) % 12, extra: a === b, start, next };
 }
+
+// Muhurta Chintamani names the lords of each weekday's spoilt hours; these are their places among the fifteen of the day, or of the night.
+const DUR: [day: number[], night: number[]][] = [[[14], []], [[9, 12], []], [[4], [7]], [[8], []], [[6, 12], []], [[4, 9], []], [[1, 2], []]];
+// Where varjyam and amrita begin in each star, in sixtieths of the Moon's stay. Each lasts four.
+const VARJYAM = [50, 24, 30, 40, 14, 21, 30, 20, 32, 30, 20, 18, 21, 20, 14, 14, 10, 14, 20, 24, 20, 10, 10, 18, 16, 24, 30];
+const AMRITA = [42, 48, 54, 52, 38, 35, 54, 44, 56, 54, 44, 42, 45, 44, 38, 38, 34, 38, 44, 48, 44, 34, 34, 42, 40, 48, 54];
+// Gowri: seven names turn from the weekday (four further on at night), and the poison eighth is put in: by day always where Rahu Kalam falls.
+export const GOWRI = ["Uthi", "Amirdha", "Rogam", "Laabam", "Dhanam", "Sugam", "Soram", "Visham"];
+const RAHU = [8, 2, 7, 5, 6, 4, 3], VISHAM_NIGHT = [4, 5, 3, 8, 2, 7, 6];
 
 /** Panchang for a civil date at a place. Returns null inside the polar circles on days with no sunrise. */
 export async function panchang(eph: Ephemeris, date: { year: number; month: number; day: number }, lat: number, lon: number, zone: string, settings: Partial<Settings> = {}): Promise<Panchang | null> {
@@ -88,6 +99,14 @@ export async function panchang(eph: Ephemeris, date: { year: number; month: numb
     const day = k < 8, j = k % 8, name = day ? DAY[(d0 + j) % 7] : NIGHT[(n0 + j) % 7], a = day ? sunrise : sunset, w = (day ? D : N) / 8;
     return { name, good: GOOD.includes(name), start: ms(a + j * w), end: ms(a + (j + 1) * w) };
   });
+  const fifteenths = (from: number, len: number, which: number[]) => which.map((k): Span => ({ name: "Durmuhurta", start: ms(from + (len * (k - 1)) / 15), end: ms(from + (len * k) / 15) }));
+  const [dd, dn] = DUR[weekday], dur = [...fifteenths(sunrise, D, dd), ...fifteenths(sunset, N, dn)].reduce<Span[]>((a, x) => (a.length && Math.abs(a.at(-1)!.end - x.start) < 1000 ? [...a.slice(0, -1), { ...a.at(-1)!, end: x.end }] : [...a, x]), []);
+  const gowri: Slot[] = Array.from({ length: 16 }, (_, k) => {
+    const day = k < 8, j = k % 8, v = (day ? RAHU : VISHAM_NIGHT)[weekday] - 1, name = GOWRI[j === v ? 7 : (weekday + (day ? 0 : 4) + j - (j > v ? 1 : 0)) % 7], a = day ? sunrise : sunset, w = (day ? D : N) / 8;
+    return { name, good: !["Rogam", "Soram", "Visham"].includes(name), start: ms(a + j * w), end: ms(a + (j + 1) * w) };
+  });
+  const stars = spans(mo, NAK, 13.1764, 27, (i) => String(i));
+  const within = (table: number[], name: string) => stars.map((x): Span => { const L = x.end - x.start, a = x.start + (L * table[Number(x.name)]) / 60; return { name, start: a, end: a + L / 15 }; }).filter((x) => x.end > ms(sunrise) && x.start < ms(nextSunrise));
   const H: Graha[] = ["Su", "Ve", "Me", "Mo", "Sa", "Ju", "Ma"], h0 = H.indexOf(VARAS[weekday][2] as Graha);
   const hora = Array.from({ length: 24 }, (_, k) => {
     const day = k < 12, j = k % 12, a = day ? sunrise : sunset, w = (day ? D : N) / 12;
@@ -101,7 +120,7 @@ export async function panchang(eph: Ephemeris, date: { year: number; month: numb
     weekday, vara: VARAS[weekday][0], sunrise: ms(sunrise), sunset: ms(sunset), nextSunrise: ms(nextSunrise),
     moonrise: rise !== null && rise < nextSunrise ? ms(rise) : null, moonset: set !== null && set < nextSunrise ? ms(set) : null,
     tithi,
-    nakshatra: spans(mo, NAK, 13.1764, 27, (i) => NAKSHATRAS[i].en),
+    nakshatra: stars.map((x) => ({ ...x, name: NAKSHATRAS[Number(x.name)].en })),
     yoga: spans(y, NAK, 14.1624, 27, (i) => YOGAS_27[i], (i) => (HARD_YOGAS.includes(i) ? "held to be hard" : undefined)),
     karana: spans(e, 6, 12.1908, 60, karanaName, (i) => (karanaName(i) === "Vishti" ? "Bhadra: avoid new starts" : undefined)),
     paksha: paksha(at.tithi),
@@ -110,7 +129,7 @@ export async function panchang(eph: Ephemeris, date: { year: number; month: numb
     sunSign: SIGNS[signOf(at.sun)].en, moonSign: SIGNS[signOf(at.moon)].en,
     ayana: sunTrop >= 9 || sunTrop <= 2 ? "Uttarayana" : "Dakshinayana",
     ritu: ["Vasanta (spring)", "Grishma (summer)", "Varsha (rains)", "Sharad (autumn)", "Hemanta (early winter)", "Shishira (late winter)"][Math.floor(mod(sunTrop + 1, 12) / 2)],
-    avoid: [eighth([8, 2, 7, 5, 6, 4, 3][weekday], "Rahu Kalam"), eighth([5, 4, 3, 2, 1, 7, 6][weekday], "Yamaganda"), eighth([7, 6, 5, 4, 3, 2, 1][weekday], "Gulika Kalam")],
-    good, choghadiya, hora,
+    avoid: [eighth(RAHU[weekday], "Rahu Kalam"), eighth([5, 4, 3, 2, 1, 7, 6][weekday], "Yamaganda"), eighth([7, 6, 5, 4, 3, 2, 1][weekday], "Gulika Kalam")],
+    good, choghadiya, hora, durmuhurta: dur, varjyam: within(VARJYAM, "Varjyam"), amrita: within(AMRITA, "Amrita"), gowri,
   };
 }
