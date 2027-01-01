@@ -8,7 +8,7 @@ import { feasts, home, mine } from "../i18n/feasts.ts";
 import { words } from "../i18n/words.ts";
 import { townOf } from "../i18n/towns.ts";
 import { eph } from "../lib/server.ts";
-import { coming, kept, yearOf } from "../lib/feast.ts";
+import { coming, kept, solarLine, yearOf } from "../lib/feast.ts";
 import { fill, local, monthOf, work } from "../lib/today.ts";
 interface Props { lang: string }
 const { lang } = Astro.props, me = language(lang), W = words(lang), w = W.w, en = lang === "en";
@@ -20,7 +20,7 @@ const title = en ? "Today's panchang for your town, free | AstroGanit" : `${w.pa
 ---
 <Base lang={lang} path="" title={title} description={en ? "Today's tithi, nakshatra, Rahu Kalam, good hours and festivals for your own town, in 23 languages. Free birth chart, matching and dosha check. Worked out from NASA's planet tables." : `${facts}. ${w.sunrise ?? ""} ${w.sunset ?? ""}`.trim()}>
   <section class="sky" aria-label={w.today ?? undefined}>
-    <div class="above"><div><div id="d-head" set:html={h["d-head"]} /><p id="d-feast" class="kept" set:html={kept(all, W, names, show, d.date)} /></div><div class="chips"><Town lang={lang} name={town} />
+    <div class="above"><div><div id="d-head" set:html={h["d-head"]} /><p id="d-solar" class="solar" set:html={await solarLine(eph, d.date, spot, W)} /><p id="d-feast" class="kept" set:html={kept(all, W, names, show, d.date)} /></div><div class="chips"><Town lang={lang} name={town} />
       <div class="days"><button id="day-back" type="button" aria-label={day(shift(d.date, -1), W)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg></button><label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.500h16M8 3.500V7m8-3.500V7" /></svg><input id="day-pick" type="date" min="1851-01-01" max="2148-12-31" value={iso(d.date)} aria-label="Date" /></label><button id="day-next" type="button" aria-label={day(shift(d.date, 1), W)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></button></div></div></div>
     <div id="d-wheel" set:html={h["d-wheel"]} />
     <div class="below">

@@ -1,5 +1,5 @@
 /** The words of one language, as a page needs them. They come from packages/words, where each has a human source; a gap is filled with the Sanskrit term carried into the language's own script by rule, and only where that cannot be done with the name in Latin letters. */
-import { GOWRI, MONTHS, NAKSHATRAS, SIGNS, TITHIS, YOGAS_27, type Graha } from "@astroganit/engine";
+import { GOWRI, MONTHS, NAKSHATRAS, SIGNS, TITHIS, YOGAS_27, type SolarSystem, type Graha } from "@astroganit/engine";
 import { carry, SANSKRIT } from "../../../../packages/words/sanskrit.ts";
 import almanac from "../../../../packages/words/almanac.json";
 import hours from "../../../../packages/words/cldr.json";
@@ -9,7 +9,7 @@ type Maybe = string | null;
 export interface Words {
   lang: string; dir: "ltr" | "rtl"; digits: string | null; periods: [number, string][] | null; and: string;
   grahas: Record<Graha, string>; short: Record<Graha, string>; rashis: string[]; nakshatras: string[]; tithis: string[]; yogas: string[]; karanas: string[];
-  weekdays: string[]; weekdaysShort: string[]; months: string[]; monthsShort: string[]; lunarMonths: string[]; solarMonths: string[] | null;
+  weekdays: string[]; weekdaysShort: string[]; months: string[]; monthsShort: string[]; lunarMonths: string[]; /** The region's own solar calendar, its months from the Sun in Mesha, for the languages that count by one. */ solar: { system: SolarSystem; months: string[]; note?: string } | null;
   pakshas: { shukla: string; krishna: string }; ritus: string[]; choghadiya: string[]; times: Record<"rahu" | "yama" | "gulika" | "abhijit" | "brahma" | "vijaya" | "dur" | "varjyam" | "amrita", string>;
   /** Tamil readers divide the day by Gowri, not by choghadiya: the eight names and the heading. */
   gowri: { title: string; names: string[] } | null;
@@ -58,7 +58,7 @@ export function words(lang: string): Words {
     grahas, short: lang === "en" ? (Object.fromEntries(G.map((g) => [g, g])) as Record<Graha, string>) : shorten(grahas, lang),
     rashis: list("rashis", SIGNS.map((s) => s.en)), nakshatras: list("nakshatras", NAKSHATRAS.map((n) => n.en)), tithis: list("tithis", [...TITHIS, "Amavasya"]), yogas: list("yogas", YOGAS_27), karanas: list("karanas", KARANAS_11),
     weekdays: list("weekdays", EN.weekdays), weekdaysShort: list("weekdaysShort", EN.weekdays.map((d) => d.slice(0, 3))), months: list("gregorianMonths", EN.months), monthsShort: list("gregorianMonthsShort", EN.months.map((m) => m.slice(0, 3))),
-    lunarMonths: list("lunarMonths", MONTHS), solarMonths: f.solarMonths?.every((x: Maybe) => x) ? f.solarMonths : null,
+    lunarMonths: list("lunarMonths", MONTHS), solar: f.solar ?? null,
     pakshas: { shukla: f.pakshas?.shukla ?? own(SANSKRIT.pakshas.shukla) ?? "Shukla", krishna: f.pakshas?.krishna ?? own(SANSKRIT.pakshas.krishna) ?? "Krishna" }, ritus: list("ritus", EN.ritus), choghadiya: CHOG_KEYS.map((k, i) => f.choghadiya?.[k] ?? own((SANSKRIT.choghadiya as any)[k], true) ?? CHOGHADIYA[i]),
     times: Object.fromEntries(Object.entries(EN.times).map(([k, v]) => [k, f.times?.[k] ?? own((SANSKRIT.times as any)[k], true) ?? v])) as Words["times"],
     gowri: lang === "ta" || lang === "en" ? { title: f.gowri?.title ?? "Gowri", names: GOWRI.map((g) => f.gowri?.[g.toLowerCase()] ?? g) } : null,

@@ -1,5 +1,5 @@
 /** Festival pages as HTML, from the engine's list and one language's words. The same code runs when the site is built and again in the browser for the reader's own town. */
-import { FESTIVAL_RULES, festivals, jdFromMs, msFromJd, NAKSHATRAS, resolveCivil, riseSet, type Ephemeris, type Festival, type Part, type Ymd } from "@astroganit/engine";
+import { FESTIVAL_RULES, festivals, jdFromMs, msFromJd, NAKSHATRAS, resolveCivil, riseSet, solarDate, type Ephemeris, type Festival, type Part, type Ymd } from "@astroganit/engine";
 import { clock, day, iso, num, shift, span, today, weekday } from "../i18n/format.ts";
 import { href, nameOf, type Town } from "../i18n/languages.ts";
 import type { Names } from "../i18n/feasts.ts";
@@ -32,8 +32,12 @@ const halfOf = (i: number, w: Words) => (i < 15 ? w.pakshas.shukla : w.pakshas.k
 const enters = (s: number, w: Words) => (w.lang === "en" ? `Sun enters ${w.rashis[s]}` : `${w.rashis[s]} ${w.w.sankranti ?? ""}`.trim());
 const rests = (f: Festival, w: Words) => (f.tithi ? (f.tithi.index === 14 || f.tithi.index === 29 ? "" : halfOf(f.tithi.index, w) + " ") + tithiOf(f.tithi.index, w) : f.star ? w.nakshatras[f.star.index] : f.why.sankranti ? enters(f.why.sankranti.sign, w) : "");
 
+/** Two days under one name, such as Vasant Panchami and Saraswati Puja in Assamese, are written once. */
+const once = (all: Festival[], names: Names) => { const seen = new Set<string>(); return all.filter((f) => { const k = num3(f.date) + (names[f.id] ?? f.id); return seen.has(k) ? false : seen.add(k); }); };
+
 // ---- The list of a year
 export function listing(all: Festival[], w: Words, names: Names, show: (f: Festival) => boolean, now: Ymd): string {
+  all = once(all, names);
   const first = all.find((f) => num3(f.date) >= num3(now) && !small(f) && names[f.id] && show(f));
   return w.months.map((month, m) => {
     const here = all.filter((f) => f.date.month === m + 1 && names[f.id] && show(f)), big = here.filter((f) => !small(f)), little = new Map<string, Festival[]>(), dates = [...new Set(big.map((f) => f.date.day))].map((d) => big.filter((f) => f.date.day === d));
@@ -42,10 +46,16 @@ export function listing(all: Festival[], w: Words, names: Names, show: (f: Festi
     return here.length ? `<details class="month"${here.some((f) => num3(f.date) >= num3(now)) || all.every((f) => num3(f.date) < num3(now)) ? " open" : ""}><summary><h2>${esc(month)}</h2></summary><ol class="feasts">${dates.map((l) => `<li class="${l.includes(first!) ? "next" : num3(l[0].date) < num3(now) ? "past" : ""}"><b>${num(l[0].date.day, w)}</b><span class="wk">${esc(wd(l[0].date, w, true))}</span><div>${l.map((f) => `<a href="${href(w.lang, "festivals/" + f.id)}"><span class="nm">${esc(names[f.id])}</span>${f.tithi || f.star ? ` <span class="rs">${esc(rests(f, w))}</span>` : ""}</a>`).join("")}</div></li>`).join("")}</ol><ul class="moons">${moon}</ul></details>` : "";
   }).join("");
 }
+/** The day in the region's own solar calendar: ১৬ পৌষ ১৪৩৩, ധനു 17, 1202. Tamil almanacs are of two schools, so the school is named. */
+export async function solarLine(eph: Ephemeris, d: Ymd, t: Town, w: Words): Promise<string> {
+  if (!w.solar) return "";
+  const s = await solarDate(eph, d, t, w.solar.system), m = w.solar.months[s.month], n = num(s.day, w);
+  return esc(s.era === "bangabda" || s.era === "bhaskarabda" ? `${n} ${m} ${num(s.year, w)}` : s.era === "kollam" ? `${m} ${n}, ${num(s.year, w)}` : s.era === "thiruvalluvar" ? `${m} ${n}` : `${n} ${m}`) + (w.solar.note ? ` <small>${esc(w.solar.note)}</small>` : "");
+}
 /** What a day is, for the heading of that day: its festivals and fasts. */
-export const kept = (all: Festival[], w: Words, names: Names, show: (f: Festival) => boolean, d: Ymd) => all.filter((f) => num3(f.date) === num3(d) && f.kind !== "sankranti" && names[f.id] && show(f) && f.id !== "purnima" && f.id !== "amavasya").map((f) => `<a href="${href(w.lang, "festivals/" + f.id)}">${esc(names[f.id])}</a>`).join(" ");
+export const kept = (all: Festival[], w: Words, names: Names, show: (f: Festival) => boolean, d: Ymd) => once(all, names).filter((f) => num3(f.date) === num3(d) && f.kind !== "sankranti" && names[f.id] && show(f) && f.id !== "purnima" && f.id !== "amavasya").map((f) => `<a href="${href(w.lang, "festivals/" + f.id)}">${esc(names[f.id])}</a>`).join(" ");
 /** The next few for the home page. */
-export const coming = (all: Festival[], w: Words, names: Names, show: (f: Festival) => boolean, from: Ymd, n: number) => all.filter((f) => num3(f.date) >= num3(from) && !small(f) && names[f.id] && show(f)).slice(0, n)
+export const coming = (all: Festival[], w: Words, names: Names, show: (f: Festival) => boolean, from: Ymd, n: number) => once(all, names).filter((f) => num3(f.date) >= num3(from) && !small(f) && names[f.id] && show(f)).slice(0, n)
   .map((f) => `<li><a href="${href(w.lang, "festivals/" + f.id)}"><b>${esc(day(f.date, w, false))}</b><span class="nm">${esc(names[f.id])}</span></a></li>`).join("");
 
 // ---- Why this day: the strip
@@ -92,9 +102,11 @@ export function strip(eph: Ephemeris, f: Festival, t: Town, w: Words): string {
   const x = (ms: number) => { const i = Math.max(0, days.findLastIndex((d) => d.rise <= ms)), d = days[i]; return Math.max(0, Math.min(W, (i + (ms - d.rise) / (d.next - d.rise)) * step)); }, n1 = (v: number) => v.toFixed(1);
   const band = days.map((d, i) => `<path class="sun" d="M${n1(i * step)} 50H${n1(x(d.set))}V90H${n1(i * step)}Z"/><path class="dark" d="M${n1(x(d.set))} 50H${n1((i + 1) * step)}V90H${n1(x(d.set))}Z"/>`).join("") + days.slice(1).map((_, i) => `<path class="edge" d="M${n1((i + 1) * step)} 44V112"/>`).join("");
   const hours = part ? days.flatMap((d) => { const h = hourOf(part, d); if (!h || h[1] < t0 || h[0] > t1) return []; const on = num3(d.date) === num3(f.date); return [`<path class="hour-box${on ? " on" : ""}" d="M${n1(x(h[0]))} 17H${n1(Math.max(x(h[1]), x(h[0]) + 5))}V90H${n1(x(h[0]))}Z"/>`]; }).join("") : "";
-  const label = (ms: number, edge: number) => `${clock(ms, t, w)}`, l = x(from), r = x(to), tight = over && r - l < 150;
-  const bar = over ? `<path class="tithi" d="M${n1(l)} 20H${n1(r)}V42H${n1(l)}Z"/><text class="in" x="${n1((l + r) / 2)}" y="35.500">${esc(rests(f, w))}</text>${from >= t0 ? `<text x="${n1(tight ? Math.min(l, 250) : l + 1)}" y="12" text-anchor="${tight && l > 90 ? "end" : "start"}"${tight && l > 90 ? ` dx="-2"` : ""}>${label(from, l)}</text>` : ""}${to <= t1 ? `<text x="${n1(tight ? Math.max(r, 90) : r - 1)}" y="12" text-anchor="${tight && r < 270 ? "start" : "end"}"${tight && r < 270 ? ` dx="2"` : ""}>${label(to, r)}</text>` : ""}`
-    : `<path class="entry" d="M${n1(l)} 20V98"/><circle class="entry" cx="${n1(l)}" cy="31" r="9"/><text x="${n1(l)}" y="12" text-anchor="${l < 60 ? "start" : l > 300 ? "end" : "middle"}">${label(from, l)}</text>`;
+  const label = (ms: number) => clock(ms, t, w), l = x(from), r = x(to), tight = over && r - l < 150;
+  // The name stands in the longer clear stretch of its bar, beside the hour that decides and never under it.
+  const mark = part ? hourOf(part, days.find((d) => num3(d.date) === num3(f.date))!) : null, m0 = mark ? x(mark[0]) : l, m1 = mark ? Math.max(x(mark[1]), m0 + 5) : l, word = rests(f, w), room = [...word].length * 7, clear = m1 <= l || m0 >= r ? [l, r] : m0 - l > r - m1 ? [l, m0] : [m1, r], mid = clear[1] - clear[0] > Math.min(room, 110) ? (clear[0] + clear[1]) / 2 : (l + r) / 2;
+  const bar = over ? `<path class="tithi" d="M${n1(l)} 20H${n1(r)}V42H${n1(l)}Z"/><text class="in" x="${n1(mid)}" y="35.500">${esc(word)}</text>${from >= t0 ? `<text x="${n1(tight ? Math.min(l, 250) : l + 1)}" y="12" text-anchor="${tight && l > 90 ? "end" : "start"}"${tight && l > 90 ? ` dx="-2"` : ""}>${label(from)}</text>` : ""}${to <= t1 ? `<text x="${n1(tight ? Math.max(r, 90) : r - 1)}" y="12" text-anchor="${tight && r < 270 ? "start" : "end"}"${tight && r < 270 ? ` dx="2"` : ""}>${label(to)}</text>` : ""}`
+    : `<path class="entry" d="M${n1(l)} 20V98"/><circle class="entry" cx="${n1(l)}" cy="31" r="9"/><text x="${n1(l)}" y="12" text-anchor="${l < 60 ? "start" : l > 300 ? "end" : "middle"}">${label(from)}</text>`;
   const names = days.map((d, i) => { const on = num3(d.date) === num3(f.date), c = n1((i + 0.5) * step); return `${on ? `<path class="pick" d="M${n1(i * step + 2)} 96H${n1((i + 1) * step - 2)}V134H${n1(i * step + 2)}Z"/>` : ""}<text class="day${on ? " on" : ""}" x="${c}" y="111">${esc(wd(d.date, w, days.length > 2))}</text><text class="day${on ? " on" : ""}" x="${c}" y="128">${esc(day(d.date, w, false))}</text>`; }).join("");
   return `<svg class="strip" viewBox="0 0 360 136" role="img" aria-label="${esc(rests(f, w))}: ${esc(day(today(t, from), w))} ${clock(from, t, w)}${over ? ` – ${esc(day(today(t, to), w))} ${clock(to, t, w)}` : ""}">${band}${bar}${hours}${names}</svg>`;
 }
@@ -115,9 +127,13 @@ export function because(f: Festival, t: Town, w: Words): string {
 }
 
 // ---- One festival
+/** A stretch of time that breaks only after its dash, for narrow columns. */
+const tied = (s: string) => s.split(" – ").map((x) => x.replace(/ /g, "\u00a0")).join("\u00a0– ");
+/** "Saphala", on a page already headed Ekadashi. */
+const bare = (name: string, w: Words) => { const i = name.lastIndexOf(" "), last = name.slice(i + 1); return i > 0 && (w.lang === "en" || last.slice(0, 2) === w.tithis[10].slice(0, 2)) ? name.slice(0, i) : name; };
 export interface About { rite?: string; about?: string }
 export function page(eph: Ephemeris, id: string, all: Festival[], t: Town, w: Words, names: Names, about: About, now: Ymd): Record<string, string> {
-  const list = all.filter((f) => belongs(f, id)), f = list.find((x) => num3(x.date) >= num3(now)) ?? list.at(-1), en = w.lang === "en";
+  const list = all.filter((f) => belongs(f, id)).map((x) => (about.rite ? x : { ...x, muhurta: null })), f = list.find((x) => num3(x.date) >= num3(now)) ?? list.at(-1), en = w.lang === "en";
   if (!f) return { "f-head": "", "f-strip": "", "f-facts": "", "f-why": "", "f-years": "" };
   const days = Math.round((Date.UTC(f.date.year, f.date.month - 1, f.date.day) - Date.UTC(now.year, now.month - 1, now.day)) / 864e5);
   const row = (k: string, v: string) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`, far = (ms: number) => { const d = today(t, ms); return d.day === f.date.day && d.month === f.date.month ? "" : `, ${esc(day(d, w, false))}`; };
@@ -129,6 +145,6 @@ export function page(eph: Ephemeris, id: string, all: Festival[], t: Town, w: Wo
   return {
     "f-head": `<p class="wd">${esc(wd(f.date, w))}${en && days >= 0 ? `, ${days === 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`}` : ""}</p><p class="when-big">${esc(day(f.date, w))}</p>${sub ? `<p class="sub">${esc(sub)}</p>` : ""}`,
     "f-strip": strip(eph, f, t, w), "f-facts": facts, "f-why": (en ? because(f, t, w) : "") + also,
-    "f-years": rows.map((x) => `<tr><th scope="row">${esc(yearly(id) ? (id === "ekadashi" ? names[x.id] ?? "" : w.lunarMonths[x.tithi!.month]) : num(x.date.year, w))}</th><td><b>${esc(day(x.date, w, yearly(id) && x.date.year !== now.year))}</b>, ${esc(wd(x.date, w, true))}</td><td>${x.why.part === "moonrise" && x.why.moonrise ? clock(x.why.moonrise, t, w) : x.muhurta ? (x.muhurta.end - x.muhurta.start > 12 * 36e5 ? clock(x.muhurta.start, t, w) : span(x.muhurta, t, w)) : ""}</td></tr>`).join(""),
+    "f-years": rows.map((x) => `<tr><th scope="row">${esc(yearly(id) ? (id === "ekadashi" ? bare(names[x.id] ?? "", w) : w.lunarMonths[x.tithi!.month]) : num(x.date.year, w))}</th><td><b>${esc(day(x.date, w, yearly(id) && x.date.year !== now.year))}</b>, ${esc(wd(x.date, w, true))}</td><td>${x.why.part === "moonrise" && x.why.moonrise ? clock(x.why.moonrise, t, w) : x.muhurta ? (x.muhurta.end - x.muhurta.start > 12 * 36e5 ? tied(clock(x.muhurta.start, t, w)) : tied(span(x.muhurta, t, w))) : ""}</td></tr>`).join(""),
   };
 }

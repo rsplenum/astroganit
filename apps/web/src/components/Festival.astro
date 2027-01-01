@@ -18,7 +18,7 @@ const name = titleOf(id, W, names)!, [, about, rite] = FESTIVALS[id] ?? ["", "Th
 const h = page(eph, id, all, spot, W, names, { about, rite }, now), n = (d: { year: number; month: number; day: number }) => d.year * 1e4 + d.month * 100 + d.day, next = all.find((f) => belongs(f, id) && n(f.date) >= n(now))!;
 const title = en ? (yearly(id) ? `${name} ${now.year}: all dates and times for your town | AstroGanit` : `${name} ${next.date.year}: ${W.weekdays[weekday(next.date)]} ${day(next.date, W, false)}, time for your town and why this date | AstroGanit`) : `${name} ${next.date.year}: ${day(next.date, W)} | AstroGanit`;
 // The same festival in other cities: the hour moves with the sunset, and now and then the day itself.
-const CITIES = ["en", "bn", "ta", "te", "kn", "gu", "mr", "pa"].map((c) => language(c).town), mumbai: Place = language("kok").town;
+const CITIES = ["en", "bn", "ta", "te", "kn", "gu", "mr", "pa"].map((c) => language(c).town), mumbai: Place = { place: "Mumbai, Maharashtra, India", lat: 19.073, lon: 72.883, zone: "Asia/Kolkata" };
 const others = en && next.muhurta && !yearly(id) ? await Promise.all([CITIES[0], mumbai, ...CITIES.slice(1)].map(async (t) => ({ t, f: (await yearOf(eph, t, next.date.year)).find((f) => f.id === id) }))) : [];
 const more = LANGUAGES.filter((l) => l.code !== lang && keepsFeasts(l.code) && titleOf(id, words(l.code), feasts(l.code)));
 ---
@@ -42,7 +42,7 @@ const more = LANGUAGES.filter((l) => l.code !== lang && keepsFeasts(l.code) && t
       <div class="scroll"><table class="years"><tbody id="f-years" set:html={h["f-years"]} /></table></div>
     </section>
   </div>
-  {others.length > 0 && <section class="wrap part"><h2>{name} {next.date.year} in other cities</h2><div class="scroll"><table class="years"><tbody>{others.map(({ t, f }) => f && <tr><th scope="row">{t.place.split(",")[0]}</th><td><b>{day(f.date, W, false)}</b></td><td>{f.why.part === "moonrise" && f.why.moonrise ? clock(f.why.moonrise, t, W) : f.muhurta && span(f.muhurta, t, W)}</td></tr>)}</tbody></table></div></section>}
+  {others.length > 0 && <section class="wrap part"><h2>{name} {next.date.year} in other cities</h2><div class="scroll"><table class="years"><tbody>{others.map(({ t, f }) => f && <tr><th scope="row">{t.place.split(",")[0]}</th><td><b>{day(f.date, W, false)}</b></td><td>{f.why.part === "moonrise" && f.why.moonrise ? clock(f.why.moonrise, t, W) : f.muhurta && span(f.muhurta, t, W).replace(/ (am|pm)/g, "\u00a0$1")}</td></tr>)}</tbody></table></div></section>}
   <div class="wrap"><Ad lang={lang} slot="festival" /></div>
   <p class="wrap part"><a class="btn" href={href(lang, "festivals")}>{en ? "All festivals" : w.festival ?? "Festivals"}</a></p>
   <script type="application/json" id="words" set:html={JSON.stringify({ W, names: id === "ekadashi" ? Object.fromEntries(Object.entries(names).filter(([k]) => k.endsWith("-ekadashi"))) : { [id]: name }, town: spot, id, about, rite, built: now }).replace(/</g, "\\u003c")} />

@@ -1,7 +1,7 @@
 /** Today's page in the browser: the reader's own town, the wheel moving with the clock, and the picture to send. */
 import { eph } from "./birth.ts";
 import { fill, slotLine, wheelSvg, work, type Date3, type Day } from "./today.ts";
-import { coming, kept, yearOf } from "./feast.ts";
+import { coming, kept, solarLine, yearOf } from "./feast.ts";
 import { wireTown } from "./town.ts";
 import { day, iso, shift, today } from "../i18n/format.ts";
 import type { Town } from "../i18n/languages.ts";
@@ -28,6 +28,9 @@ export function start() {
   /** The festivals come after the day itself is on the page: a year of them takes a slow phone a moment. */
   const show = (f: { regions: string[] }) => !f.regions.length || !own || f.regions.includes("jain") || f.regions.some((r) => own.includes(r));
   async function feasts(my: number, at: Date3) {
+    const solar = await solarLine(eph, at, mine, W);
+    if (my !== turn) return;
+    $("d-solar").innerHTML = solar;
     if (!document.getElementById("d-coming")) return;
     const all = [...(await yearOf(eph, mine, at.year))];
     if (my !== turn) return;

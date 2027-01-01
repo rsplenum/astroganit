@@ -1,5 +1,5 @@
 {
- "source": "Unicode CLDR 49.1.0, cldr-dates-full, dayPeriods format abbreviated, with the hours from supplemental dayPeriods; the name of India from cldr-localenames-full. Telugu and Kannada hours changed by us: CLDR calls 5 pm afternoon and 5 am night, where almanacs in both languages print the evening word at sunset and the morning word before sunrise. For a native reader to confirm",
+ "source": "Unicode CLDR 49.1.0, cldr-dates-full, dayPeriods format abbreviated, with the hours from supplemental dayPeriods; the name of India from cldr-localenames-full. Telugu and Kannada hours changed by us: CLDR calls 5 pm afternoon and 5 am night, where almanacs in both languages print the evening word at sunset and the morning word before sunrise. For a native reader to confirm. Set by hand, for a reader of each language to sign: the whole of or and as, which CLDR leaves out, and ta from 16 on, where CLDR's word for dusk is not one people use for clock time.",
  "periods": {
   "hi": [
    [
@@ -127,11 +127,7 @@
     "மாலை"
    ],
    [
-    18,
-    "அந்தி மாலை"
-   ],
-   [
-    21,
+    19,
     "இரவு"
    ]
   ],
@@ -307,6 +303,54 @@
    [
     20,
     "रात"
+   ]
+  ],
+  "or": [
+   [
+    0,
+    "ରାତି"
+   ],
+   [
+    4,
+    "ସକାଳ"
+   ],
+   [
+    12,
+    "ଅପରାହ୍ନ"
+   ],
+   [
+    18,
+    "ସନ୍ଧ୍ୟା"
+   ],
+   [
+    20,
+    "ରାତି"
+   ]
+  ],
+  "as": [
+   [
+    0,
+    "ৰাতি"
+   ],
+   [
+    4,
+    "পুৱা"
+   ],
+   [
+    12,
+    "দুপৰীয়া"
+   ],
+   [
+    14,
+    "আবেলি"
+   ],
+   [
+    18,
+    "সন্ধিয়া"
+   ],
+   [
+    20,
+    "ৰাতি"
    ]
   ]
  },

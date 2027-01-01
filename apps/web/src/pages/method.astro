@@ -28,6 +28,11 @@ const checks = [
       <dl class="mt-5 max-w-3xl">{checks.map(([what, off, whom]) => <div class="border-t-[1.5px] border-line py-3 grid gap-x-6 sm:grid-cols-[1fr_15rem]"><dt class="font-semibold">{what}</dt><dd class="font-semibold tabular-nums sm:text-right">{off.startsWith("No") ? off : `within ${off}`}</dd><dd class="text-soft">against {whom}</dd></div>)}</dl>
       <p class="mt-4">Charts can be cast for births from 1851 to 2148.</p>
     </section>
+    <section id="festivals"><h2>How festival dates are fixed</h2>
+      <p class="mt-3">A festival belongs to a tithi, and a tithi seldom begins at sunrise, so it often touches two days. Each rite has its hour: Diwali's is after sunset, Ganesh Chaturthi's is midday, Shivaratri's is midnight. The festival falls on the day whose hour the tithi holds. We work that out for your own town, by the rules of the Dharma Sindhu and the Nirnaya Sindhu, and each festival's page shows the tithi, the hour and the rule.</p>
+      <p class="mt-3">We compared our Delhi dates with the central government's holiday lists for 2003, 2013, 2014 and 2016 to 2027: 281 of 291 agree. We had seen those lists while writing the rules, so this is a check, not a blind test. Where two readings are honest, the page gives both dates.</p>
+      <p class="mt-3">Tamil solar dates follow the Thirukanitha reckoning, from the true Sun. Temples that keep the older Vakya almanac can differ by a day.</p>
+    </section>
     <section><h2>Where the schools differ</h2><p class="mt-3">These are choices, not errors. Another program may choose differently.</p>
       <dl class="mt-5 grid gap-4 max-w-3xl">
         {[["Rahu and Ketu", "Mean node. You can switch to the true node, which can stand nearly two degrees away and lies in a different sign in about 3 charts in 100."],

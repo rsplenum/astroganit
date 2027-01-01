@@ -46,6 +46,7 @@ test("years in dispute: the day, the rule, and the other reading", async () => {
   expect(await look(2026, "maha-navami")).toEqual(["10-20", "navami-midday", "10-19", "maha-navami"]);
   expect(await look(2025, "chhath")).toEqual(["10-27", "chhath", "10-28", "udaya-later"]);
   expect(await look(2026, "govardhan-puja")).toEqual(["11-09", "pratipada-evening", "11-10", "bali-pratipada"]);
+  expect(await look(2022, "dhanteras")).toEqual(["10-22", "pradosh", "10-23", "pradosh-later"]);
   expect(await look(2026, "bali-pratipada")).toEqual(["11-10", "bali-pratipada", "11-09", "pratipada-evening"]);
   expect((await look(2027, "makar-sankranti")).slice(0, 3)).toEqual(["01-15", "makara-punya", "01-14"]);
 }, 30_000);
