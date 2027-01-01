@@ -1,5 +1,7 @@
 # Is it worth building?
 
+> **1 January 2027:** this was the first study, of a paid practice. The owner has since chosen a free platform: see [PLATFORM.md](PLATFORM.md). The market, the law and the sources here still hold.
+
 Feasibility report, 31 December 2026, after two rounds of criticism ([what changed and why](REVIEWS.md)).
 
 ## The answer

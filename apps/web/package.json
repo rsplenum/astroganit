@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "prepare-data": "node scripts/copy-data.mjs",
+    "prepare-data": "node scripts/copy-data.mjs && node scripts/fonts.mjs",
     "dev": "npm run prepare-data && astro dev",
     "build": "npm run prepare-data && astro build",
     "preview": "astro preview",
@@ -27,13 +27,12 @@
     "@fontsource-variable/noto-nastaliq-urdu": "^6.0.1",
     "@fontsource-variable/noto-sans-meetei-mayek": "^6.0.1",
     "@fontsource-variable/noto-sans-ol-chiki": "^6.0.1",
-    "@fontsource/eczar": "^5.0.0",
-    "@fontsource/mukta": "^5.0.0",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.5.7",
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
+    "subset-font": "^2.10.0",
     "wrangler": "^4.177.0"
   }
 }

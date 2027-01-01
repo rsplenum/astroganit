@@ -23,3 +23,10 @@ A dated log to search, not a law book. New evidence, or the owner, reopens any l
 | JYO-6 | 2026-12-31 | With no birth time: one stretch of the day is read, the other is offered, and period dates are left out | The first version assumed noon, which gave the wrong star in 1 case in 4 | Claude |
 | SAFE-1 | 2026-12-31 | A link's place name is never shown; our own list names the spot | A link could otherwise put any message on our page | Claude |
 | AI-1 | 2026-12-31 | AI may explain engine facts, never work out or add one | Owner's rule that numbers come only from code | Owner's standing rule |
+| PLAT-1 | 2027-01-01 | A free platform for everybody, paid for by advertisements. Replaces MONEY-1, 3, 4, 6 and 7 | The knowledge belongs to everybody; rivals live on worry; a large free site can be sold | Owner |
+| PLAT-2 | 2027-01-01 | A paid question costs about a tenth of the going rate: ₹49, by Razorpay | So that nobody is kept out by price. The engine prepares the case, which is why it can be so low | Owner; the figure is Claude's |
+| PLAT-3 | 2027-01-01 | English and all 22 scheduled languages, with no machine writing in any of them | Names, numbers and drawings are right in every language today; sentences wait for a native reader's signature | Owner; the method is Claude's |
+| PLAT-4 | 2027-01-01 | The website is made right first; the Android app comes last | The app carries the same pages | Owner |
+| PLAT-5 | 2027-01-01 | No advertisement on a page that holds birth details, a question or an answer | Google's code can read the page it runs on. The build stops if one is placed there | Claude |
+| PLAT-6 | 2027-01-01 | Unanswered in 48 hours means refunded by itself; at most 3 questions in 30 days for one chart | Trust, and worry must not become a habit we earn from | Claude |
+| PLAT-7 | 2027-01-01 | A paid question asks for no name, phone or email; the answer opens with a private link | What is not kept cannot leak | Claude |

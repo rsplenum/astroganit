@@ -1,5 +1,7 @@
 # How to build it
 
+> **1 January 2027:** replaced by [PLATFORM.md](PLATFORM.md). Kept for what the engine covers and for the checks before taking money.
+
 31 December 2026, after two rounds of criticism. The reasons are in the [feasibility report](FEASIBILITY.md).
 
 ## The idea in one paragraph
