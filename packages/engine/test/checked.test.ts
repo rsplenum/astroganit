@@ -212,3 +212,16 @@ test("Phaladeepika read whole against its Sanskrit: the conditions that were wro
   }
   expect(n.heavy).toBeGreaterThan(10); expect(n.sad).toBeGreaterThan(10);
 });
+test("Jataka Bharanam read whole against its scans: sides of the sky, sets of planets and houses as the verses give them", async () => {
+  const J = (await import("../src/books/jabharana.ts")).RULES, at = (v: string) => J.filter((r) => r.at === v), sky = (asc: number, put: Partial<Record<Graha, [number, number?]>>) => { const c = births[0], p = Object.fromEntries(GRAHAS.map((g) => { const [s, d] = put[g] ?? [1]; return [g, { ...c.p[g], sign: s, lon: s * 30 + (d ?? 15), deg: d ?? 15 }]; })) as Chart["p"]; return new Kit({ ...c, ascSign: asc, asc: asc * 30 + 15, p, signs: Object.fromEntries(GRAHAS.map((g) => [g, p[g].sign])) as Chart["signs"] }); };
+  const fires = (k: Kit, v: string, says = /./) => at(v).some((r) => says.test(r.says) && r.when(k));
+  // 59.46: Rahu rising, the hard planets below the horizon and the gentle ones above, and not the other way round.
+  expect(fires(sky(0, { Ra: [0], Ke: [6], Su: [2], Ma: [3], Sa: [4], Mo: [8], Me: [9], Ju: [9], Ve: [10] }), "59.46")).toBe(true);
+  expect(fires(sky(0, { Ra: [0], Ke: [6], Su: [8], Ma: [9], Sa: [10], Mo: [2], Me: [3], Ju: [4], Ve: [3] }), "59.46")).toBe(false);
+  // 79.29 Mars, Moon, Saturn in the 10th, 4th, 2nd. 59.37: each set of three stands with the Moon.
+  expect([fires(sky(0, { Ma: [9], Mo: [3], Sa: [1] }), "79.29"), fires(sky(0, { Ma: [1], Mo: [3], Sa: [9] }), "79.29")]).toEqual([true, false]);
+  expect([fires(sky(0, { Su: [4], Me: [4], Ju: [4], Mo: [4] }), "59.37"), fires(sky(0, { Su: [4], Me: [4], Ju: [4], Mo: [8] }), "59.37")]).toEqual([true, false]);
+  // 17.20: in the 6th a hard planet wounds; one that a gentle planet joins leaves only a mark.
+  expect([fires(sky(0, { Ma: [5], Ju: [0] }), "17.20", /^A wound or scar\.$/), fires(sky(0, { Ma: [5], Ju: [5] }), "17.20", /^A wound or scar\.$/), fires(sky(0, { Ma: [5], Ju: [5] }), "17.20", /mole/)]).toEqual([true, false, true]);
+  expect(at("66.18").map((r) => r.says).join()).toMatch(/Without good sense/); expect(at("48.6").map((r) => r.says).join()).toMatch(/with modesty/);
+});
