@@ -151,7 +151,7 @@ add("5.46", "character", "hard conduct", "Greedy, set on evil deeds and own ends
 // 5.47 to 5.50: the five ages of a planet by its sign, which colour its period.
 const AGES: [string, string, string, string, string, (k: Kit, g: Graha) => boolean][] = [
   ["5.47", "Bala", "good", "fortune character", "a friend's sign: its period is a child, and brings happiness and good nature", (k, g) => k.befriended(g) && !k.own(g)],
-  ["5.47", "Kumari", "good", "fortune character", "its root sign: its period is a girl, and brings happiness and good nature", (k, g) => k.root(g)],
+  ["5.47", "Kumari", "good", "fortune character", "its root sign: its period is as a maiden's age, and brings happiness and good nature", (k, g) => k.root(g)],
   ["5.48", "Yuvaraja", "good", "work fame", "exaltation: its period is a crown prince in his youth, and makes one a lord of land", (k, g) => k.exalted(g) && !k.root(g)],
   ["5.48", "Vriddha", "hard", "health wealth", "a foe's sign: its period is old, and brings sickness and growing debt", (k, g) => k.inFoeSign(g)],
   ["5.49", "Marana", "hard death", "longevity wealth", "its fall: its period is called death, and brings death or ruinous spending", (k, g) => k.fallen(g)],
@@ -176,34 +176,7 @@ add("8.9", "marriage", "hard conduct", AT + "the union was coarse, with anger an
 add("8.9", "marriage", "good birth", AT + "the union was tender, as the science of love teaches.", (k) => { const g = [...new Set([...k.in(7, "As", fair(k)), ...fairOn(k, k.at(7))])]; return hit(k, g.length >= 2 && !k.in(7, "As", bad(k)).length && !badOn(k, k.at(7)).length, g, "no hard planet touches the seventh"); });
 add("8.12", "children", "good birth", AT + "the child forms, for Venus, the Sun, Mars and the Moon hold their own navamsas in growing houses.", (k) => hit(k, (["Ve", "Su", "Ma", "Mo"] as Graha[]).every((g) => k.navOwn(g) && k.upachaya(g)), ["Ve", "Su", "Ma", "Mo"]));
 add("8.12", "children", "good birth", AT + "the child forms, for a strong Jupiter stands in the first, fifth or ninth.", (k) => hit(k, k.able("Ju") && k.trikona("Ju"), ["Ju"]));
-const SEX: [string, string, (k: Kit) => Hit][] = [
-  ["8.14", "a male child", (k) => hit(k, (["As", "Mo", "Ju", "Su"] as X[]).every((x) => k.odd(x) && k.nav(x) % 2 === 0), ["Mo", "Ju", "Su"], `${rising(k)}`, "all in odd signs and odd navamsas")],
-  ["8.14", "a female child", (k) => hit(k, (["As", "Mo", "Ju", "Su"] as X[]).every((x) => !k.odd(x) && k.nav(x) % 2 === 1), ["Mo", "Ju", "Su"], `${rising(k)}`, "all in even signs and even navamsas")],
-  ["8.15", "a male child, from a strong Jupiter and Sun in odd signs", (k) => hit(k, (["Ju", "Su"] as Graha[]).every((g) => k.odd(g) && k.able(g)), ["Ju", "Su"])],
-  ["8.15", "a female child, from a strong Venus, Moon and Mars in even signs", (k) => hit(k, (["Ve", "Mo", "Ma"] as Graha[]).every((g) => !k.odd(g) && !k.unable(g)), ["Ve", "Mo", "Ma"])],
-  ["8.16", "twin boys", (k) => hit(k, (["Su", "Ju"] as Graha[]).every((g) => [2, 8].includes(k.sign(g)) && k.touch("Me", g)), ["Su", "Ju", "Me"])],
-  ["8.16", "twin girls", (k) => hit(k, (["Ve", "Mo", "Ma"] as Graha[]).every((g) => [5, 11].includes(k.sign(g)) && k.touch("Me", g)), ["Ve", "Mo", "Ma", "Me"])],
-  ["8.17", "a male child, from Saturn in an odd house other than the first", (k) => hit(k, [3, 5, 7, 9, 11].includes(k.h("Sa")), ["Sa"])],
-];
-for (const [at, who, when] of SEX) add(at, "self", "mixed birth", `${AT}${who}.`, when);
-const NEUTER: [string, string, (k: Kit) => Hit][] = [
-  ["8.18", "Sun and Moon face each other from odd signs", (k) => hit(k, k.odd("Su") && k.h("Mo", "Su") === 7, ["Su", "Mo"])],
-  ["8.18", "strong Mercury and Saturn look at each other from odd signs", (k) => hit(k, k.odd("Me") && k.odd("Sa") && k.sees("Me", "Sa") && k.sees("Sa", "Me"), ["Me", "Sa"])],
-  ["8.19", "Mars looks at the Sun in an even sign", (k) => hit(k, !k.odd("Su") && k.sees("Ma", "Su"), ["Ma", "Su"])],
-  ["8.19", "Mars looks at the Moon rising in an odd sign", (k) => hit(k, oddAs(k) && k.h("Mo") === 1 && k.sees("Ma", "Mo"), ["Ma", "Mo"])],
-  ["8.20", "Mars looks at Mercury in an odd sign and the Moon in an even one", (k) => hit(k, k.odd("Me") && !k.odd("Mo") && k.sees("Ma", "Me") && k.sees("Ma", "Mo"), ["Ma", "Me", "Mo"])],
-  ["8.20", "ascendant, Moon and Mercury hold odd signs and odd navamsas, seen by Venus and Saturn", (k) => hit(k, (["As", "Mo", "Me"] as X[]).every((x) => k.odd(x) && k.nav(x) % 2 === 0) && (["Ve", "Sa"] as Graha[]).every((g) => (["As", "Mo", "Me"] as X[]).some((x) => k.sees(g, x))), ["Mo", "Me", "Ve", "Sa"], rising(k))],
-];
-for (const [at, why, when] of NEUTER) add(at, "self health", "hard birth", `${AT}the child is neither man nor woman, for ${why}.`, when);
-add("8.21", "siblings", "mixed birth", AT + "twins, a boy and a girl: ascendant and Moon in even signs, seen by a strong planet.", (k) => { const g = SEVEN.filter((x) => k.able(x) && x !== "Mo" && k.sees(x, "As") && k.sees(x, "Mo")); return hit(k, !oddAs(k) && !k.odd("Mo") && g.length, ["Mo", ...g], rising(k)); });
-add("8.22", "siblings", "mixed birth", AT + "twins, a boy and a girl: Moon and Venus in even signs; Jupiter, Mars, Mercury and the ascendant in odd ones.", (k) => hit(k, !k.odd("Mo") && !k.odd("Ve") && oddAs(k) && (["Ju", "Ma", "Me"] as Graha[]).every((g) => k.odd(g)), ["Mo", "Ve", "Ju", "Ma", "Me"], rising(k)));
-add("8.22", "siblings", "mixed birth", AT + "twins, a boy and a girl: Jupiter, Mars and Mercury strong in dual signs.", (k) => hit(k, (["Ju", "Ma", "Me"] as Graha[]).every((g) => k.mode(g) === 2 && !k.unable(g)), ["Ju", "Ma", "Me"]));
-/** Mercury in one navamsa looks at the ascendant and at two or more planets, all of them in the given navamsas. */
-const triplet = (own: number, others: number[]) => (k: Kit) => { const g = but(SEVEN, "Me").filter((x) => others.includes(k.nav(x)) && k.touch("Me", x)); return hit(k, k.nav("Me") === own && others.includes(k.nav("As")) && k.sees("Me", "As") && g.length >= 1, ["Me", ...g], `the ascendant in the navamsa of ${k.signName(k.nav("As"))}`, `Mercury in the navamsa of ${k.signName(own)}`); };
-add("8.23", "siblings", "mixed birth", AT + "three children, two boys and a girl.", triplet(2, DUAL));
-add("8.24", "siblings", "mixed birth", AT + "three children, two girls and a boy.", triplet(5, DUAL));
-add("8.25", "siblings", "mixed birth", AT + "three boys.", triplet(2, [2, 8]));
-add("8.26", "siblings", "mixed birth", AT + "three girls.", triplet(5, [5, 11]));
+// 8.13 to 8.26 tell whether the child is a boy, a girl, neither, or which of twins: never told here (India's PCPNDT Act, 1994), so not written down as rules.
 // 8.27 and 8.28: who stands for the parents, and where they fare well
 const KIN: [Graha, boolean, boolean, Topic, string][] = [["Su", true, true, "father", "father"], ["Sa", false, true, "father", "father"], ["Ve", true, false, "mother", "mother"], ["Mo", false, false, "mother", "mother"],
   ["Sa", true, true, "family", "father's brother"], ["Su", false, true, "family", "father's brother"], ["Mo", true, false, "family", "mother's sister"], ["Ve", false, false, "family", "mother's sister"]];
@@ -625,12 +598,12 @@ table(`
 16.15|Su Ve Sa|rivals learning|hard|Anxious from fear of enemies, without honour, art or poetry.|conduct health|Bad in conduct and leprous.
 16.16|Mo Ma Me|family work|hard|Without friends and kin, living on others.|conduct|Does evil and behaves basely.
 16.17|Mo Ma Ju|marriage character|mixed|Bent in body, handsome, liked by women, fierce in anger.|conduct|Runs after women and steals.
-16.18|Mo Ma Ve|travel health|hard|Fond of wandering and afraid of cold.|women family marriage|Son of a woman without character, and husband of one.
+16.18|Mo Ma Ve|travel health|hard|Fond of wandering and afraid of cold.
 16.19|Mo Ma Sa|fame character|hard|Petty, uneven and hated by people.|death mother|Loses the mother in childhood.
 16.20|Mo Me Ju|wealth fame children siblings|good|Rich, healthy, eloquent, brilliant, widely famous, with many children and brothers.
 16.21|Mo Me Ve|learning wealth|mixed|Polished by learning, gentle, and greedy for money.|conduct|Base in conduct for all his learning.
 16.22|Mo Me Sa|health mind fame|mixed|Unwell, crippled in limb, yet wise, eloquent, well honoured and a ruler.
-16.23|Mo Ju Ve|learning mother fortune|good|Son of a virtuous mother, wise, versed in the arts, widely read, good and fortunate.
+16.23|Mo Ju Ve|learning mother fortune|good|Born to a good mother; wise, versed in the arts, widely read, good and fortunate.
 16.24|Mo Ju Sa|learning health work|good|Sees the heart of the sciences, free from sickness, head of many villages, keeps company with older women.
 16.25|Mo Ve Sa|learning work|good|By good deeds born among writers, readers of books, family priests and astrologers.
 16.26|Ma Me Ju|learning work marriage|good|A fine poet, a ruler, with a good wife, busy for others' good and skilled in music.
@@ -638,7 +611,7 @@ table(`
 16.28|Ma Me Sa|travel health|hard|A servant, dark-eyed, living away from home, with disease of the mouth, fond of merry company.
 16.29|Ma Ju Ve|children fortune marriage|good|Dear to the ruler, with good children and much pleasure from women, a joy to all people.
 16.30|Ma Ju Sa|work health|mixed|Approved by the ruler, wounded in body, blamed by friends, without pity.|conduct|Base in conduct.
-16.31|Ma Ve Sa|travel fortune|hard|Without happiness and always away from home.|women family marriage|Son of a woman without character, and husband of one.
+16.31|Ma Ve Sa|travel fortune|hard|Without happiness and always away from home.
 16.32|Me Ju Ve|fame rivals work|good|Well built, has destroyed his enemies, a ruler, fortunate, of wide fame and true speech.
 16.33|Me Ju Sa|work wealth marriage|good|Has position, money and power; wise, with many pleasures, content with his own wife, steady and fortunate.
 16.34|Me Ve Sa|learning character|mixed|Talkative, uneven, versed in the arts, attached to his own country.|conduct marriage|A rogue and a liar who goes after others' wives.
@@ -843,7 +816,7 @@ table(`
 30.22|Mo9|fortune children wealth|good|Serves gods and forefathers, has comfort, wealth, sense and children, and pleases the eyes of young women.
 30.23|Mo10|work wealth character|good|Never cast down, busy in work, succeeds in what he begins, rich, pure, very strong, brave and generous.
 30.24|Mo11|gains children longevity|good|Rich, with many children, long life and good servants; high-minded, sharp, brave and bright.
-30.25|Mo12|health rivals|hard|Disliked, petty, lazy, always humbled, with trouble in the eyes.|birth|Fallen, crippled, and not his father's son.
+30.25|Mo12|health rivals|hard|Disliked, petty, lazy, always humbled, with trouble in the eyes.|birth|Fallen, crippled, and not his father's child.
 30.26|Ma1|character health|mixed|Cruel, daring, stubborn, proud and brave, well built, wounded in body, restless.|death longevity|Short-lived.
 30.27|Ma2|wealth learning family|hard|Poor, content with bad food, plain of face, leaning on bad people, without learning.
 30.28|Ma3|character fame siblings|mixed|Brave, unassailable, cheerful, a vessel of every virtue, famous, but without brothers.
@@ -951,7 +924,7 @@ table(`
 31.19|Su Ve 4|home work|hard|Serves others, burns with grief, hated by people and poor.
 31.20|Su Ve 7|marriage wealth travel|hard|Humbled by women, without money, large of body, disliked, wanders in hills and forests.
 31.21|Su Ve 10|work learning wealth|good|Given to business and law, a king's minister, skilled in sciences and arts, with wealth, vehicles and comfort.
-31.22|Su Sa 1|character|hard|Of low livelihood and always unclean of mind.|birth mother|Son of a woman of ill name, and sinful.
+31.22|Su Sa 1|character|hard|Of low livelihood and always unclean of mind.
 31.23|Su Sa 4|home wealth|hard|Low, marked by poverty and humbled even by his own kin.
 31.24|Su Sa 7|marriage wealth|hard|Slow, lazy and unlucky, left by wife and money, fond of hunting and very foolish.
 31.25|Su Sa 10|work travel wealth|hard|A hireling in foreign lands; the money he sometimes earns from a ruler is stolen by thieves.
@@ -969,12 +942,12 @@ table(`
 31.37|Mo Ju 10|learning fame wealth|good|Has learning, charity, wealth, honour and fame, gentle, long-armed, and all bow to him.
 31.38|Mo Ve 1|self marriage|mixed|Lovely in body, approved by elders, with garlands, clothes and scents.|conduct marriage|Takes joy in courtesans.
 31.39|Mo Ve 4|home marriage wealth|good|Happy with women, earns by travel on water, dear to people, rich in pleasures.
-31.40|Mo Ve 7|marriage children|mixed|Attached to many young women, not rich and without many sons; father of daughters, intelligent, with a ruler's ways.
+31.40|Mo Ve 7|marriage children|mixed|Attached to many young women, not rich, intelligent, with a ruler's ways.
 31.41|Mo Ve 10|work fame|good|Honour, command and wealth are his; a king's minister, famous, patient, with many people.
 31.42|Mo Sa 1|character work|hard|A servant, harsh, greedy, low, sleepy and lazy.|conduct|Wicked and sinful.
 31.43|Mo Sa 4|work home|good|Lives by water, pearls, gems, ships or digging; foremost, and approved by people.
 31.44|Mo Sa 7|fame marriage|mixed|A great man of cities, villages and towns, honoured by the ruler, without a wife.
-31.45|Mo Sa 10|rivals fame work|good|Crushes enemies with many horses, famous, a ruler of men.|birth mother|Son of a woman of ill name.
+31.45|Mo Sa 10|rivals fame work|good|Crushes enemies with many horses, famous, a ruler of men.
 31.47|Ma Me 1|work character|mixed|Violent, skilled in work with fire, labours at metals, a messenger and keeper of secrets.
 31.48|Ma Me 4|home family wealth|mixed|Without kin but with friends, with money, food, pleasures and vehicles, turned away by his own people.
 31.49|Ma Me 7|travel marriage work|hard|Wanders from country to country, does others' work, humbled by low people, fond of dispute.|loss marriage|The first wife dies.
@@ -1005,7 +978,7 @@ table(`
 31.74|Me Sa 10|rivals work wealth|good|Has quieted every enemy, rich in his own people, friends, vehicles and money, honours Brahmins, teachers and gods.
 31.75|Ju Ve 1|self work|good|Of beautiful body and a ruler; even one of a Brahmin family is obliging and equal to a king.
 31.76|Ju Ve 4|home rivals wealth|good|Has quieted every enemy, rich in his own people, friends, vehicles and money, honours Brahmins, teachers and gods.
-31.77|Ju Ve 7|marriage wealth fame|good|With a good wife, jewels and money, father of daughters, happy and famous, with fine vehicles and pleasures.
+31.77|Ju Ve 7|marriage wealth fame|good|With a good wife, jewels and money, happy and famous, with fine vehicles and pleasures.
 31.78|Ju Ve 10|work wealth fame|good|Lord of the earth, with honour, command and wide wealth, many servants, much money and good character.
 31.79|Ju Sa 1|character wealth learning|mixed|Proud and lazy, harsh, well born, learned, given to money, a little happy, and wicked.
 31.80|Ju Sa 4|home health work|good|A king's minister, healthy, rising by victory, with kin and friends, rich in affection and happy.
@@ -1044,7 +1017,7 @@ table(`
 32.12|Su Sa|fortune work fame|good|Head of a country, town or guild, famous, wise, virtuous, rich, a treasurer given to saving.
 32.13|Mo Ma|fortune work|good|Leads an army, prosperous, or a minister, with many kinds of comfort and well liked.
 32.14|Mo Me|fortune home mind|good|Enjoys the best houses and beds, brilliant, patient as the earth and very intelligent.
-32.15|Mo Ve|fortune wealth children|mixed|Rich, busy in work, brave, without sons.|conduct marriage|Has other men's wives.
+32.15|Mo Ve|fortune wealth children|mixed|Rich, busy in work, brave, without children.|conduct marriage|Has other men's wives.
 32.16|Mo Sa|fortune travel character|mixed|Full of pride, long-lived, fond of foreign lands, given to dispute, untruthful, short of virtue.
 32.17|Ma Me|fortune learning character|good|Very wise, of excellent character and qualities, learned, true to his word, well dressed.
 32.18|Ma Ve|fortune wealth learning travel|mixed|Rich and learned, goes abroad, full of goodness, very able, and cruel.
@@ -1091,7 +1064,7 @@ table(`
 32.56|Su Mo Sa|fortune work rivals|hard|Strong, fierce in conduct, a servant of others, hated by people.
 32.57|Su Ma Me|fortune character travel|mixed|Sweet of speech, angry as a snake, set on battle, harsh, lives away from home.
 32.58|Su Ma Ju|fortune marriage|good|Always active, worships gods and forefathers, has a good wife and many virtues.
-32.59|Su Ma Ve|fortune character|hard|Fond of quarrel, well born, unsteady and disliked.|conduct|Dishonours girls.
+32.59|Su Ma Ve|fortune character|hard|Fond of quarrel, well born, unsteady and disliked.
 32.60|Su Ma Sa|fortune father character|hard|Daring, very petty, hated by people, fond of lies, cruel.|loss father|Fatherless in childhood.
 32.61|Su Me Ju|fortune wealth work|good|Blessed with fortune and money, well liked, dear to the ruler, well dressed and very steady.
 32.62|Su Me Ve|fortune self rivals|good|Bright and handsome, his enemies worn away, equal to a ruler and a man of substance.
@@ -1125,7 +1098,7 @@ table(`
 32.90|Su Ma Me Ju|fortune marriage|good|Worships gods and forefathers, with a good wife and many virtues.
 32.91|Su Ma Me Ve|fortune rivals wealth|mixed|Harsh, well liked, daring, without money, his means eaten up by enemies.
 32.92|Su Ma Me Sa|fortune wealth|hard|His treasure is lost and he is always wretched.|conduct marriage|Given to others' wives.
-32.93|Su Ma Ju Ve|fortune rivals|hard|Hated by people, tormented by thirst, unsteady of mind.|conduct|Dishonours girls.
+32.93|Su Ma Ju Ve|fortune rivals|hard|Hated by people, tormented by thirst, unsteady of mind.
 32.94|Su Ma Ju Sa|fortune character|mixed|Without comfort, always active, fierce, valiant and of great strength.
 32.95|Su Me Ju Ve|fortune wealth work|good|A person of the best sort, with money, gold and power.
 32.96|Su Me Ju Sa|fortune rivals|hard|Without money, hated, does low work.|conduct marriage|Sinful, given to others' wives.
@@ -1207,7 +1180,7 @@ table(`
 33.50|Su Ma Me Ju|work character|good|Brave, wounded in body, generous, busy in every work.
 33.51|Su Ma Me Ve|work|mixed|Makes garlands, writes, or works at painting.
 33.52|Su Ma Me Sa|work wealth|good|Has money, vehicles and elephants.
-33.53|Su Me Ju Ve|work children|good|Gentle, with excellent sons and ploughland, even if the livelihood itself is despised.
+33.53|Su Me Ju Ve|work children|good|Gentle, with excellent children and ploughland, even if the livelihood itself is despised.
 33.54|Su Me Ju Sa|work character|hard|Skilled in tricks and cruel.|conduct|Given to cheating others.
 33.55|Su Me Ve Sa|work|good|Hard, well liked, eloquent and given to ploughing.
 33.56|Su Ju Ve Sa|work travel|mixed|Lives away from home and is active in many ways.
@@ -1295,26 +1268,23 @@ add("34.27", "children", "good", "Twice as many children as the navamshas passed
 add("34.27", "children", "hard", "Children come with trouble: the navamsa of the fifth is a hard planet's and hard planets look at the house.", (k) => { const g = badOn(k, k.at(5)); return hit(k, inPart(k, 5, ...HARSH) && g.length, g, navWord(k, 5)); }, { kind: "division" });
 const fifth = (k: Kit) => k.at(5);
 const quiet = (k: Kit, s: number, ...gs: Graha[]) => gs.every((g) => !k.sees(g, s));
-add("34.28", "children", "mixed birth", "A son raised on his wife by a kinsman: the fifth is in Saturn's sign and part, seen by Mercury and not by Jupiter, Mars or the Sun.", (k) => hit(k, LORDS[fifth(k)] === "Sa" && inPart(k, 5, "Sa") && k.sees("Me", fifth(k)) && quiet(k, fifth(k), "Ju", "Ma", "Su"), ["Me"], k.putLord(5), navWord(k, 5)));
-add("34.28", "children", "mixed birth", "A son raised on his wife by a kinsman: the fifth is in Mercury's sign and part, seen by Saturn and not by Jupiter, Mars or the Sun.", (k) => hit(k, LORDS[fifth(k)] === "Me" && inPart(k, 5, "Me") && k.sees("Sa", fifth(k)) && quiet(k, fifth(k), "Ju", "Ma", "Su"), ["Sa"], k.putLord(5), navWord(k, 5)));
-add("34.29", "children", "mixed", "An adopted son: the fifth is Saturn's sign, holds Saturn, and the Moon looks at it.", (k) => hit(k, k.h("Sa") === 5 && k.own("Sa") && k.sees("Mo", "Sa"), ["Sa", "Mo"]));
-add("34.29", "children", "mixed", "A son got by purchase: the fifth is Mercury's sign, holds Mercury, and the Moon looks at it.", (k) => hit(k, k.h("Me") === 5 && k.own("Me") && k.sees("Mo", "Me"), ["Me", "Mo"]));
-add("34.30", "children", "mixed", "A grown boy taken as a son: Saturn is in the fifth, which falls in a seventh part of Mars, and no other planet looks.", (k) => { const s = vargaSign(7, mod(k.lon("As") + 120, 360)); return hit(k, k.h("Sa") === 5 && LORDS[s] === "Ma" && !k.seenBy("Sa").length, ["Sa"], `seventh part of the fifth: ${k.signName(s)}`); }, { kind: "division" });
-add("34.31", "children", "hard birth", "A son born of the lowest: the Sun is in the fifth, which falls in Saturn's part, and Mars looks at it.", (k) => hit(k, k.h("Su") === 5 && inPart(k, 5, "Sa") && k.sees("Ma", "Su"), ["Su", "Ma"], navWord(k, 5)), { kind: "division" });
+add("34.28", "children", "mixed birth", "A child raised on his wife by a kinsman: the fifth is in Saturn's sign and part, seen by Mercury and not by Jupiter, Mars or the Sun.", (k) => hit(k, LORDS[fifth(k)] === "Sa" && inPart(k, 5, "Sa") && k.sees("Me", fifth(k)) && quiet(k, fifth(k), "Ju", "Ma", "Su"), ["Me"], k.putLord(5), navWord(k, 5)));
+add("34.28", "children", "mixed birth", "A child raised on his wife by a kinsman: the fifth is in Mercury's sign and part, seen by Saturn and not by Jupiter, Mars or the Sun.", (k) => hit(k, LORDS[fifth(k)] === "Me" && inPart(k, 5, "Me") && k.sees("Sa", fifth(k)) && quiet(k, fifth(k), "Ju", "Ma", "Su"), ["Sa"], k.putLord(5), navWord(k, 5)));
+add("34.29", "children", "mixed", "An adopted child: the fifth is Saturn's sign, holds Saturn, and the Moon looks at it.", (k) => hit(k, k.h("Sa") === 5 && k.own("Sa") && k.sees("Mo", "Sa"), ["Sa", "Mo"]));
+add("34.29", "children", "mixed", "A child got by purchase: the fifth is Mercury's sign, holds Mercury, and the Moon looks at it.", (k) => hit(k, k.h("Me") === 5 && k.own("Me") && k.sees("Mo", "Me"), ["Me", "Mo"]));
+add("34.30", "children", "mixed", "A grown child adopted: Saturn is in the fifth, which falls in a seventh part of Mars, and no other planet looks.", (k) => { const s = vargaSign(7, mod(k.lon("As") + 120, 360)); return hit(k, k.h("Sa") === 5 && LORDS[s] === "Ma" && !k.seenBy("Sa").length, ["Sa"], `seventh part of the fifth: ${k.signName(s)}`); }, { kind: "division" });
+add("34.31", "children", "hard birth", "A child born of the lowest: the Sun is in the fifth, which falls in Saturn's part, and Mars looks at it.", (k) => hit(k, k.h("Su") === 5 && inPart(k, 5, "Sa") && k.sees("Ma", "Su"), ["Su", "Ma"], navWord(k, 5)), { kind: "division" });
 const lone = (k: Kit, g: Graha, by: Graha) => k.sees(by, g) && k.seenBy(g).length === 1;
-add("34.32", "children", "hard birth", "A son secretly got: the Moon is in the fifth in a navamsa of Mars, seen by Saturn alone.", (k) => hit(k, k.h("Mo") === 5 && LORDS[k.nav("Mo")] === "Ma" && lone(k, "Mo", "Sa"), ["Mo", "Sa"]), { kind: "division" });
-add("34.33", "children", "mixed birth", "Takes in a son cast off by his parents: Mars is in the fifth in a part of Saturn, seen by the Sun.", (k) => hit(k, k.h("Ma") === 5 && LORDS[k.nav("Ma")] === "Sa" && k.sees("Su", "Ma"), ["Ma", "Su"]), { kind: "division" });
-add("34.34", "children", "mixed birth", "A son by a wife who had been married before: the Moon in Saturn's part is in the fifth with Saturn, seen by Venus and the Sun.", (k) => hit(k, every(k, ["Mo", "Sa"], [5]) && LORDS[k.nav("Mo")] === "Sa" && k.sees("Ve", "Mo") && k.sees("Su", "Mo"), ["Mo", "Sa", "Ve", "Su"]), { kind: "division" });
-add("34.35", "children", "mixed birth", "A son born to an unmarried girl: the Moon is in the seventh or the fifth, joined or seen by the Sun.", (k) => hit(k, [5, 7].includes(k.h("Mo")) && k.touch("Su", "Mo"), ["Mo", "Su"]));
-add("34.36", "children", "mixed birth", "A son by a bride already with child: the fifth is in a part of the Sun or the Moon, holds both, and Venus alone looks.", (k) => hit(k, every(k, ["Su", "Mo"], [5]) && inPart(k, 5, "Su", "Mo") && lone(k, "Su", "Ve"), ["Su", "Mo", "Ve"], navWord(k, 5)), { kind: "division" });
-add("34.37", "children", "hard", "Without a son: strong hard planets hold the fifth in a hard planet's sign, unseen by gentle ones.", (k) => { const g = k.in(5, "As", bad(k)).filter((x) => k.able(x)); return hit(k, g.length && HARSH.includes(k.lord(5)) && !fairOn(k, fifth(k)).length, g); });
+add("34.32", "children", "hard birth", "A child secretly got: the Moon is in the fifth in a navamsa of Mars, seen by Saturn alone.", (k) => hit(k, k.h("Mo") === 5 && LORDS[k.nav("Mo")] === "Ma" && lone(k, "Mo", "Sa"), ["Mo", "Sa"]), { kind: "division" });
+add("34.33", "children", "mixed birth", "Takes in a child cast off by its parents: Mars is in the fifth in a part of Saturn, seen by the Sun.", (k) => hit(k, k.h("Ma") === 5 && LORDS[k.nav("Ma")] === "Sa" && k.sees("Su", "Ma"), ["Ma", "Su"]), { kind: "division" });
+add("34.34", "children", "mixed birth", "A child by a wife who had been married before: the Moon in Saturn's part is in the fifth with Saturn, seen by Venus and the Sun.", (k) => hit(k, every(k, ["Mo", "Sa"], [5]) && LORDS[k.nav("Mo")] === "Sa" && k.sees("Ve", "Mo") && k.sees("Su", "Mo"), ["Mo", "Sa", "Ve", "Su"]), { kind: "division" });
+add("34.35", "children", "mixed birth", "A child born before marriage: the Moon is in the seventh or the fifth, joined or seen by the Sun.", (k) => hit(k, [5, 7].includes(k.h("Mo")) && k.touch("Su", "Mo"), ["Mo", "Su"]));
+add("34.36", "children", "mixed birth", "A child already on the way at the wedding: the fifth is in a part of the Sun or the Moon, holds both, and Venus alone looks.", (k) => hit(k, every(k, ["Su", "Mo"], [5]) && inPart(k, 5, "Su", "Mo") && lone(k, "Su", "Ve"), ["Su", "Mo", "Ve"], navWord(k, 5)), { kind: "division" });
+add("34.37", "children", "hard", "Without a child: strong hard planets hold the fifth in a hard planet's sign, unseen by gentle ones.", (k) => { const g = k.in(5, "As", bad(k)).filter((x) => k.able(x)); return hit(k, g.length && HARSH.includes(k.lord(5)) && !fairOn(k, fifth(k)).length, g); });
 add("34.38", "children", "mixed birth", "Children by servant women: the fifth falls in a navamsa of Venus and Venus looks at it.", (k) => hit(k, inPart(k, 5, "Ve") && k.sees("Ve", fifth(k)), ["Ve"], navWord(k, 5)), { kind: "division" });
-add("34.39", "children", "good", "Mostly daughters: the fifth is in a part of Venus or the Moon, and one of them joins or sees it.", (k) => { const g = k.touching(fifth(k), ["Ve", "Mo"]); return hit(k, inPart(k, 5, "Ve", "Mo") && g.length, g, navWord(k, 5)); }, { kind: "division" });
-add("34.39", "children", "good", "Mostly daughters: the fifth is an even sign in an even navamsa.", (k) => hit(k, fifth(k) % 2 === 1 && houseNav(k, 5) % 2 === 1, [], k.putLord(5), navWord(k, 5)), { kind: "division" });
-add("34.39", "children", "good", "Mostly sons: the fifth is an odd sign in an odd navamsa, untouched by Venus and the Moon.", (k) => hit(k, fifth(k) % 2 === 0 && houseNav(k, 5) % 2 === 0 && !k.touching(fifth(k), ["Ve", "Mo"]).length, [], k.putLord(5), navWord(k, 5)), { kind: "division" });
 add("34.40", "children family", "hard loss", "The line ends with him: the Moon is in the tenth, Venus in the seventh, and hard planets in the fourth.", (k) => { const g = k.in(4, "As", bad(k)); return hit(k, k.h("Mo") === 10 && k.h("Ve") === 7 && g.length, ["Mo", "Ve", ...g]); });
-add("34.41", "children", "hard loss", "Each son is lost as he is born: Mars is in the fifth, and neither Jupiter nor Venus looks.", (k) => hit(k, k.h("Ma") === 5 && quiet(k, fifth(k), "Ju", "Ve"), ["Ma"]));
-add("34.41", "children", "hard loss", "The first son is lost: Mars is in the fifth, seen by Jupiter or Venus.", (k) => { const g = k.seenBy("Ma"); return hit(k, k.h("Ma") === 5 && (g.includes("Ju") || g.includes("Ve")) && g.length < 6, ["Ma", ...g.filter((x) => x === "Ju" || x === "Ve")]); });
+add("34.41", "children", "hard loss", "Each child is lost at birth: Mars is in the fifth, and neither Jupiter nor Venus looks.", (k) => hit(k, k.h("Ma") === 5 && quiet(k, fifth(k), "Ju", "Ve"), ["Ma"]));
+add("34.41", "children", "hard loss", "The first child is lost: Mars is in the fifth, seen by Jupiter or Venus.", (k) => { const g = k.seenBy("Ma"); return hit(k, k.h("Ma") === 5 && (g.includes("Ju") || g.includes("Ve")) && g.length < 6, ["Ma", ...g.filter((x) => x === "Ju" || x === "Ve")]); });
 add("34.42", "children wealth family", "hard", "Without money, people or comfort: hard planets hold the fifth.", (k) => { const g = k.in(5, "As", bad(k)); return hit(k, g.length && !k.in(5, "As", fair(k)).length, g); }, { kind: "house" });
 add("34.42", "health", "hard illness", "Crippled in body: Mars holds the fifth.", (k) => hit(k, k.h("Ma") === 5, ["Ma"]), { kind: "house" });
 add("34.42", "health", "hard illness", "The body burns with diseases: Saturn holds the fifth.", (k) => hit(k, k.h("Sa") === 5, ["Sa"]), { kind: "house" });
@@ -1341,9 +1311,9 @@ add("34.50", "marriage", "hard death", "The wife dies: Mars in the seventh is se
 for (const h of [7, 5, 9]) add("34.51", "marriage health", "hard", `The wife has a bodily defect: Mars and Venus are together in the ${h === 7 ? "seventh" : h === 5 ? "fifth" : "ninth"}.`, (k) => hit(k, every(k, ["Ma", "Ve"], [h]), ["Ma", "Ve"]));
 add("34.52", "health marriage", "hard illness", "Husband and wife each have one eye: the Sun and the Moon hold the twelfth and the sixth.", (k) => hit(k, [6, 12].includes(k.h("Su")) && k.h("Mo") === 18 - k.h("Su"), ["Su", "Mo"]));
 add("34.53", "marriage children", "hard women", "The wife is barren: Saturn rises, Venus is in the seventh at the seam of two signs, and the fifth has no gentle planet.", (k) => hit(k, k.h("Sa") === 1 && k.h("Ve") === 7 && gandanta(k, "Ve") && !k.in(5, "As", fair(k)).length, ["Sa", "Ve"]));
-add("34.54", "marriage children", "hard loss", "Without wife or sons: hard planets hold the first, twelfth and seventh, and the thin Moon the fifth.", (k) => hit(k, filled(k, bad(k), [1, 12, 7]) && k.h("Mo") === 5 && thin(k), ["Mo", ...some(k, bad(k), [1, 7, 12])]));
+add("34.54", "marriage children", "hard loss", "Without wife or children: hard planets hold the first, twelfth and seventh, and the thin Moon the fifth.", (k) => hit(k, filled(k, bad(k), [1, 12, 7]) && k.h("Mo") === 5 && thin(k), ["Mo", ...some(k, bad(k), [1, 7, 12])]));
 add("34.55", "marriage", "hard conduct", "Husband and wife are both unfaithful: Venus is in the seventh, in a part of Saturn or Mars, and seen by them.", (k) => hit(k, k.h("Ve") === 7 && inPart(k, 7, "Sa", "Ma") && (k.sees("Ma", "Ve") || k.sees("Sa", "Ve")), ["Ve", ...k.seenBy("Ve", ["Ma", "Sa"])], navWord(k, 7)), { kind: "division" });
-add("34.56", "marriage children", "hard", "Without wife or sons: Mercury and Venus are in the seventh, and no gentle planet looks.", (k) => hit(k, every(k, ["Me", "Ve"], [7]) && !fairOn(k, seventh(k)).length, ["Me", "Ve"]));
+add("34.56", "marriage children", "hard", "Without wife or children: Mercury and Venus are in the seventh, and no gentle planet looks.", (k) => hit(k, every(k, ["Me", "Ve"], [7]) && !fairOn(k, seventh(k)).length, ["Me", "Ve"]));
 add("34.56", "marriage", "mixed", "Marries late in life: Mercury and Venus are in the seventh, seen by a gentle planet.", (k) => { const g = fairOn(k, seventh(k)); return hit(k, every(k, ["Me", "Ve"], [7]) && g.length, ["Me", "Ve", ...g]); });
 add("34.57", "marriage wealth", "good", "Much prosperity: the Moon is in the seventh with Venus, Jupiter or Mercury.", (k) => { const g = k.with("Mo", KIND); return hit(k, k.h("Mo") === 7 && g.length, ["Mo", ...g]); });
 // gains: the eleventh

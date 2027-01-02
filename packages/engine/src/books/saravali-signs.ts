@@ -207,7 +207,7 @@ const MOON: Block[] = [
   ] },
   { ch: 23, g: "Mo", signs: [TAURUS], rows: [
     [8, "", "+", "self character fame", "Broad-chested with thick curly hair, very generous, famous, handsome, with a bull's eyes and a swan's walk, graceful in step and patient."],
-    [8, "", "~", "children wealth self", "Has mostly daughters, is driven by desire, enjoys comfort in the middle and end of life, and has a mark on the side, face or back."],
+    [8, "", "~", "children wealth self", "Is driven by desire, enjoys comfort in the middle and end of life, and has a mark on the side, face or back."],
     [9, "Su", "+", "wealth work", "A farmer who works very hard, rich in servants and cattle, and very wealthy, with money lent out."],
     [10, "Ma", "-", "marriage mother", "Full of desire, loses spouse and friends over another woman, steals women's hearts, and is not good for the mother."],
     [11, "Me", "+", "learning character", "Wise, skilled in the rules of speech, cheerful, dear to all beings, with qualities beyond compare."],
@@ -242,7 +242,7 @@ const MOON: Block[] = [
   { ch: 23, g: "Mo", signs: [LEO], rows: [
     [30, "", "~", "character self", "Big-boned, broad in face and neck, with small tawny eyes and thin hair; generous, sharp, brave, eats meat, and looks at everything gravely."],
     [30, "", "~", "mother marriage travel", "Obedient to the mother, loves forests, hills and towns, and dislikes women."],
-    [30, "", "-", "children", "Has no son.", "loss"],
+    [30, "", "-", "children", "Has no child.", "loss"],
     [30, "", "-", "health", "Suffers from hunger and thirst, and from pains of the stomach and teeth.", "illness"],
     [31, "Su", "~", "fame character", "A rival to kings, of outstanding qualities and high position, brave and well known, but given to wrong."],
     [32, "Ma", "+", "work wealth marriage children", "An army commander, fierce, with a fine spouse, children, money and vehicles, and among the best of men."],
@@ -254,7 +254,7 @@ const MOON: Block[] = [
   ] },
   { ch: 23, g: "Mo", signs: [VIRGO], rows: [
     [37, "", "+", "self learning character", "Long-armed, graceful, with fine teeth, eyes and ears; learned, a teacher, kind in speech, truthful and pure, steady and merciful to living things."],
-    [37, "", "~", "children travel marriage", "Delights in foreign lands, is patient and fortunate, fond of women, and has mostly daughters."],
+    [37, "", "~", "children travel marriage", "Delights in foreign lands, is patient, fortunate and fond of women."],
     [38, "Su", "~", "work fame marriage", "Keeps the king's treasury, famous, true to his word, notable in work, but without a spouse."],
     [39, "Ma", "~", "learning wealth mother", "A master of crafts, famous, rich, trained and steady, but unlucky for the mother."],
     [40, "Me", "+", "learning rivals", "Knows astrology and poetry, wins every dispute and quarrel, and is exceedingly skilled."],
@@ -369,7 +369,7 @@ const MOON_NAVAMSHA: Block[] = [
     [10, "Su", "~", "self health", "Thin in body, but sound and unhurt."],
     [10, "Ma", "~", "wealth character", "Skilled in guarding other people's money, and very greedy."],
     [11, "Sa", "-", "rivals", "Does what should not be done, and suffers from violence, prison and disputes.", "loss"],
-    [11, "Ve", "-", "marriage", "Is disliked by women, or is like one who is neither man nor woman.", "conduct"],
+    [11, "Ve", "-", "marriage", "Is disliked by women.", "conduct"],
     [12, "Ju", "+", "work fame", "A king's minister, or a king."],
     [12, "Me", "-", "character travel", "Sleeps a great deal, is always on the road, and does wrong."],
   ] },
@@ -423,7 +423,7 @@ const MARS: Block[] = [
     [9, "", "~", "character home wealth", "Impatient, fierce and brave, takes charge of other people's money and children, and likes forests, cattle stations and meat."],
     [9, "", "-", "marriage", "The first wife dies.", "death"],
     [10, "", "~", "work character", "Kills snakes and wild animals, is full of courage, ready for work and well built, but gains no fruit of good deeds."],
-    [10, "", "-", "children", "Has no son.", "loss"],
+    [10, "", "-", "children", "Has no child.", "loss"],
   ] },
   { ch: 25, g: "Ma", signs: [VIRGO], rows: [
     [11, "", "+", "fame wealth learning", "Honoured by good people, very rich, fond of love and song, gentle, kind in speech and learned, with many expenses and little valour."],
@@ -465,7 +465,7 @@ const MARS: Block[] = [
   ] },
   { ch: 25, g: "Ma", signs: OF.Ma, rows: [
     [25, "Su", "+", "wealth marriage children work", "Has money, spouse and children; a king's minister, a judge or commander, famous, a generous ruler."],
-    [26, "Mo", "-", "mother family health", "Without a mother, without friends, disliked by his own people, wounded in body, jealous, and fond of girls.", "loss"],
+    [26, "Mo", "-", "mother family health", "Without a mother, without friends, disliked by his own people, wounded in body, jealous, and fond of young women.", "loss"],
     [27, "Me", "-", "character", "Skilled at taking other people's money, untruthful, devoted to desire, and disliked.", "conduct"],
     [27, "Me", "-", "marriage", "Is partner to a courtesan.", "women"],
     [28, "Ju", "+", "father mother wealth learning", "Wise, pleasant, well liked, dear to mother and father, rich, and a matchless master."],
@@ -631,7 +631,7 @@ const MERCURY: Block[] = [
     [56, "Mo", "+", "work wealth", "A writer, very delicate, trusted and esteemed, with comforts and great wealth."],
     [57, "Ma", "~", "work", "A scribe, or chief over guilds, hired men, towns, or even thieves and forest people."],
     [58, "Ju", "+", "learning work", "Of good memory, mind and family, handsome, nobly learned, a king's minister, keeper of the treasury or scribe."],
-    [59, "Ve", "+", "learning wealth work", "Teaches girls and boys to write, is rich, delicate and brave."],
+    [59, "Ve", "+", "learning wealth work", "Teaches children to write, is rich, delicate and brave."],
     [60, "Sa", "-", "work character", "Keeps to forts and forests, eats much, behaves badly, is very unclean, and fails in every work."],
   ] },
   { ch: 26, g: "Me", signs: OF.Sa, rows: [
@@ -849,7 +849,7 @@ const VENUS: Block[] = [
   ] },
   { ch: 28, g: "Ve", signs: [CANCER], rows: [
     [43, "Su", "+", "marriage wealth", "The spouse is hard-working, pure of body, a ruler's child, quick to anger, and rich."],
-    [44, "Mo", "+", "children mother", "Has a stepmother, a daughter first and then many children, and is happy, well liked and graceful."],
+    [44, "Mo", "+", "children mother", "Has a stepmother and many children, and is happy, well liked and graceful."],
     [45, "Ma", "~", "learning wealth family marriage", "Versed in the fine arts, very rich and well liked, makes relatives prosper, but is pained on account of women."],
     [46, "Me", "~", "marriage learning family", "Has a learned spouse, is happy, rich and wise, but always grieved on account of relatives."],
     [47, "Ju", "+", "wealth children family", "Has servants, money, children, vehicles, pleasures, relatives and friends, and is dear to the king."],
@@ -915,7 +915,6 @@ const SATURN: Block[] = [
     [11, "", "~", "work children wealth", "Lives on other people's food, has few advisers, knows nothing of crafts or stories, acts unfitly, yet has fine children and money."],
     [11, "", "-", "character", "Like a eunuch, very deceitful, and fond of courtesans.", "conduct"],
     [12, "", "~", "work character", "Without money, helps others, is devoted to work, and looks before he acts."],
-    [12, "", "-", "marriage character", "Ruins young girls.", "conduct"],
   ] },
   { ch: 29, g: "Sa", signs: [LIBRA], rows: [
     [13, "", "+", "wealth travel fame", "Intent on wealth, fine in speech, gains honour and money by travel abroad, a ruler or well taught, his money safe with his own people."],

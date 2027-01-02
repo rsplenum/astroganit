@@ -16,7 +16,7 @@
     chart-table((30mm, 14mm, 1fr), ("Yoga", "", "How it is made"), ps.map(p => (text(weight: 600, p.at(0)), if p.at(1) == "helps" { green(p.at(1)) } else { red(p.at(1)) }, p.at(2))), size: 7.9pt) }
   if d.says.len() > 0 {
     [== What the book says of this year]
-    block(below: 3.5mm)[Tajika Nilakanthi holds #d.rules statements about a year of life. These are the ones this year's chart meets.]
+    block(below: 3.5mm)[Tajika Nilakanthi holds #big(d.rules) statements about a year of life. These are the ones this year's chart meets.]
     let head(p) = { line(length: 100%, stroke: 0.5pt + neel); v(0.8mm); text(font: serif, size: 12.5pt, p.n); h(1fr); if p.good + p.hard > 0 { weigh((p.good, p.hard)) } }
     spread(d.says.map(p => (head: head(p), units: p.lines.map(says.with(size: 9.2pt)))), lead: 5mm, under: 2.6mm)
     if d.shut > 0 { v(2mm); lab([#d.shut lines on illness, death or disgrace are left out.]) }

@@ -72,7 +72,7 @@ page("Me", [
   [8, "fame wealth marriage", "+ Known at home and in other lands, gains treasure from the ruler or by trade, and has play and affection in love. || death+ Lives a hundred years."],
   [9, "fortune mind character", "+ Righteous and very wise, initiated in rites or bathed in the Ganges, a sun that lights up the family, mighty through the ruler, and a check on foul tongues."],
   [10, "work fame father", "+ Says little and gains much; worthy of respect, with the father's wealth, and with power to reward and to punish as a just ruler does."],
-  [11, "gains self children", "+ Gain, charm and freedom from debt; can give well at a daughter's wedding and send the learned away content."],
+  [11, "gains self children", "+ Gain, charm and freedom from debt; can give well at a wedding in the family and send the learned away content."],
   [12, "home rivals wealth", "+ The learned come to the house, enemies take fright in battle, and no rogue gets to enjoy the store of gold."],
 ]);
 page("Ju", [

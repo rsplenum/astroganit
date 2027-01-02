@@ -20,6 +20,8 @@
 #let rails = {
   for x in (10mm, 11.1mm) { place(top + left, dx: x, line(angle: 90deg, length: 297mm, stroke: 0.5pt + kumkum)); place(top + right, dx: -x, line(angle: 90deg, length: 297mm, stroke: 0.5pt + kumkum)) }
 }
+/// A whole number with its commas: 27,839 and 1,20,000.
+#let big(n) = { let t = str(n); if t.len() < 4 { t } else { let head = t.slice(0, -3); let out = (t.slice(-3),); while head.len() > 2 { out.push(head.slice(-2)); head = head.slice(0, -2) }; if head != "" { out.push(head) }; out.rev().join(",") } }
 #let running = state("running", "")
 #let book(title: "", footer: "", lang: "en", body) = {
   set document(title: title, author: "AstroGanit")
@@ -168,8 +170,8 @@
       for a in (0, 300) { place(line(start: (200 * u, a * u), end: (200 * u, (a + 100) * u), stroke: L2)); place(line(start: (a * u, 200 * u), end: ((a + 100) * u, 200 * u), stroke: L2)) }
       for s in range(12) {
         let (r, c) = s-at.at(s); let list = here(s); let ms = marks(s); let k = list.len() + ms.len()
-        at((c * 100 + 6) * u, (r * 100 + 11) * u, text(font: sans, size: 10 * u, fill: kumkum, if s == ch.asc { L.lagna } else { str(s + 1) }), w: 88 * u, h: 18 * u, to: left + horizon)
-        let two = k > 3; let rows = if two { calc.ceil(k / 2) } else { k }; let sz = south-sizes.at(calc.min(8, k)); let step = calc.min(20, 76 / calc.max(1, rows))
+        at((c * 100 + 6) * u, (r * 100 + 11) * u, text(font: sans, size: if most > 19 { 15 * u } else { 10 * u }, fill: kumkum, if s == ch.asc { L.lagna } else { str(s + 1) }), w: 88 * u, h: 18 * u, to: left + horizon)
+        let two = k > 3; let rows = if two { calc.ceil(k / 2) } else { k }; let small = most > 19; let step = calc.min(if small { 30 } else { 20 }, 76 / calc.max(1, rows)); let sz = if small { calc.min(if two { 23 } else { 28 }, step * 0.95) } else { south-sizes.at(calc.min(8, k)) }
         for (i, g) in (list + ms).enumerate() { let row = if two { calc.floor(i / 2) } else { i }; at((c * 100 + 50 + (if two { if calc.odd(i) { 24 } else { -24 } } else { 0 })) * u, (r * 100 + 58 + (row - (rows - 1) / 2) * step) * u, if i < list.len() { tag(g, sz) } else { text(font: sans, size: sz * 0.72 * u, fill: soft, g) }, w: 100 * u, h: 20 * u) }
       }
     } else {
@@ -180,9 +182,9 @@
       for (a, b) in (((0, 0), (133, 133)), ((400, 0), (267, 133)), ((0, 400), (133, 267)), ((400, 400), (267, 267))) { place(line(start: (a.at(0) * u, a.at(1) * u), end: (b.at(0) * u, b.at(1) * u), stroke: L2)) }
       for s in range(12) {
         let list = here(s); let ms = marks(s); let k = list.len() + ms.len(); let (x, y) = e-mid.at(s); let (a, b) = e-num.at(s); let corner = calc.rem(s, 3) != 0; let two = corner and k > 1 or k > 4; let rows = if two { calc.ceil(k / 2) } else { k }
-        at(a * u, b * u, text(font: sans, size: 10.5 * u, fill: kumkum, str(s + 1)), w: 30 * u, h: 16 * u)
-        let sz = if corner { calc.min(14, 64 / calc.max(1, rows)) } else { calc.min(17, 96 / calc.max(1, rows)) }; let step = sz * 1.1; let gap = if corner { 21 } else { 28 }
-        for (i, g) in (list + ms).enumerate() { let row = if two { calc.floor(i / 2) } else { i }; at((x + (if two { if calc.odd(i) { gap } else { -gap } } else { 0 })) * u, (y + (row - (rows - 1) / 2) * step) * u, if i < list.len() { tag(g, if two { calc.min(sz, 12.5) } else { sz }) } else { text(font: sans, size: sz * 0.72 * u, fill: soft, g) }, w: 90 * u, h: 20 * u) }
+        at(a * u, b * u, text(font: sans, size: if most > 19 { 14 * u } else { 10.5 * u }, fill: kumkum, str(s + 1)), w: 30 * u, h: 16 * u)
+        let small = most > 19; let sz = if corner { calc.min(if small { 19 } else { 14 }, 64 / calc.max(1, rows)) } else { calc.min(if small { 25 } else { 17 }, 96 / calc.max(1, rows)) }; let step = sz * 1.1; let latin = L.at("lang", default: "en") == "en"; let gap = if corner { if small and latin { 16 } else { 21 } } else { 28 }
+        for (i, g) in (list + ms).enumerate() { let row = if two { calc.floor(i / 2) } else { i }; at((x + (if two { if calc.odd(i) { gap } else { -gap } } else { 0 })) * u, (y + (row - (rows - 1) / 2) * step) * u, if i < list.len() { tag(g, if two { calc.min(sz, if corner and small and latin { 15.5 } else if small and not corner { 18 } else { 12.5 }) } else { sz }) } else { text(font: sans, size: sz * 0.72 * u, fill: soft, g) }, w: 90 * u, h: 20 * u) }
       }
     }
   })

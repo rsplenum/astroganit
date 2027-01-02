@@ -1,6 +1,6 @@
 #import "../kit.typ": *
 #let show-part(d, D) = {
-  [Of #d.rules rules drawn from the books, #d.held combinations hold here. #if d.left > 0 [#d.left statements about death, illness or disgrace are not printed. An astrologer may ask for them.]]
+  [Of #big(d.rules) rules drawn from the books, #d.held combinations hold here. #if d.left > 0 [#big(d.left) statements about death, illness or disgrace are not printed. An astrologer may ask for them.]]
   v(4mm)
   for y in d.list {
     block(breakable: false, above: 6.5mm, {

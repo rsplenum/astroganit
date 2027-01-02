@@ -196,7 +196,7 @@ per("Su", "9.7", "family wealth fame", "loss-[wealth children marriage] Its peri
 per("Su", "9.8", "learning wealth", "+ Its period brings love of learning, arts and poetry, farms, cattle, grain, and money through cousins.", "Su sign Ge");
 per("Su", "9.9", "fame wealth", "+ Its period brings fame and money from rulers. || loss-[family] Parted from father and relatives. || - Ruled by women, goes without food, and is sharp of speech.", "Su sign Cn");
 per("Su", "9.10", "wealth work fame family", "+ Its period brings every kind of wealth, a ruler's standing, farms, great fame, and life with partner and children, in forts and forests.", "Su sign Le");
-per("Su", "9.11", "wealth fame children", "+ Its period brings income through cattle, the learned and temples, daughters, and fame across the world.", "Su sign Vi");
+per("Su", "9.11", "wealth fame children", "+ Its period brings income through cattle, the learned and temples, children, and fame across the world.", "Su sign Vi");
 per("Su", "9.12", "travel", "loss-[wealth children marriage] Its period ruins farm, children, friends, money and partner. || - Goes to foreign lands, in fear of thieves and fire.", low("Su"));
 per("Su", "9.13", "wealth marriage", "+ Its period brings money from rulers and the comforts of it. || - Grief from a partner's hostility. || conduct- Gains by cheating others.", rose("Su"));
 per("Su", "9.14", "mind family", "- Its period brings listlessness in everything, danger from poison, water and weapons, and no way to reach the parents.", "Su sign Sc");
@@ -230,7 +230,7 @@ per("Mo", "10.24", "character wealth learning", "- Its period makes the person j
 per("Mo", "10.25", "work wealth mind", "- Its period brings low work, heavy debts and a changeable mind. || conduct- Keeps bad company in love. || illness- Disease of the lower bowel and stomach.", "Mo sign Aq");
 per("Mo", "10.26", "rivals", "- Its period sets a powerful person against this one, and brings loss. || illness- Trouble of the teeth, eyes and ears. || loss-[family] Partner and children leave.", "Mo sign Aq; Mo vargottama");
 per("Mo", "10.27", "wealth family rivals travel", "+ Its period brings money from river and sea, cattle, life with partner and children, victory over enemies, good sense and much travel.", "Mo sign Pi");
-per("Mo", "10.28", "wealth children", "+ Its period brings hoarded wealth, comforts and daughters. || illness- Harm to a limb. || loss-[mother father] Loses the parents early.", "Mo sign Pi; Mo vargottama");
+per("Mo", "10.28", "wealth children", "+ Its period brings hoarded wealth, comforts and children. || illness- Harm to a limb. || loss-[mother father] Loses the parents early.", "Mo sign Pi; Mo vargottama");
 per("Mo", "10.29", "fame character learning", "+ Its period ripens old wishes, and makes the person chief among own people, clever, strong, good and very learned.", "Mo vargottama");
 per("Mo", "10.30", "wealth", "+ Its period brings money from every side.", full, "Mo in 12");
 per("Mo", "10.30", "wealth", "- What its period would bring shrinks day by day.", waning, "Mo in 12 | Mo foe | Mo fallen");
@@ -313,7 +313,7 @@ per("Ve", "14.2", "learning character", "+ Its period brings knowledge of the se
 per("Ve", "14.3", "wealth marriage children work", "+ Its period brings skill in buying and selling, cattle, children, wealth, the family property, and a name for good qualities.");
 per("Ve", "14.4", "siblings children", "illness- Its period brings ailments of wind, phlegm and bile. || - Great worry through brothers and children, and the hate of low people. || conduct- To be pitied for leaving the right path.");
 per("Ve", "14.6", "marriage travel", "+ Its period brings pleasure from the partner, and the favour of a princess. || loss-[wealth fame] Money and honour are lost. || ~[travel character] On the move, impatient, lordly, and living on little.", "Ve sign Ar");
-per("Ve", "14.7", "wealth learning marriage children", "+ Its period brings farms, cattle, a partner, daughters, wide learning, generous gifts and the ruler's favour.", "Ve sign Ta");
+per("Ve", "14.7", "wealth learning marriage children", "+ Its period brings farms, cattle, a partner, children, wide learning, generous gifts and the ruler's favour.", "Ve sign Ta");
 per("Ve", "14.8", "work wealth travel", "+ Its period brings much activity, zeal, wealth, a love of strange tales and life abroad.", "Ve sign Ge");
 per("Ve", "14.9", "work marriage wealth", "+ Its period keeps the person at work, of good character, with many ways of living. || ~[marriage] Two partners.", "Ve sign Cn");
 per("Ve", "14.10", "wealth mind", "+ Its period brings money through a distinguished woman, and good sense. || - Eyes others' money, has few children, and loses cattle.", "Ve sign Le");
@@ -592,7 +592,7 @@ for (const line of `
 21.33|Ve 2|wealth character|+ Careful, wealthy, cheerful of face and kind.
 21.34|Ve 3|wealth|- Without wealth or luxury. || conduct- Joins low company for pleasure.
 21.34|Ve 4|fortune character family|+ Happy, kind and forgiving, with partner and children.
-21.35|Ve 5|work learning children|+ A ruler's minister or a leader, learned, with daughters.
+21.35|Ve 5|work learning children|+ A ruler's minister or a leader, learned, with children.
 21.35|Ve 6|rivals|+ Without enemies. || conduct- Cunning. || illness- Sickly. || loss-[wealth children] Wealth and children are lost.
 21.36|Ve 7|marriage|~ Carried away by passion, dislikes friends, and is close to chief persons.
 21.36|Ve 8|family|~ Of mixed nature but cheerful, with partner and children. || illness- Sickly.
@@ -888,12 +888,12 @@ fortune character|+ Lucky, self-respecting, full of spirit and very brave. || - 
 b.as("sign");
 const ZODIAC = "Ar Ta Ge Cn Le Vi Li Sc Sg Cp Aq Pi".split(" ");
 `self character siblings|+ Liked and respected by people, wise and brave, eldest among the brothers, with cattle. || - Changeable, quick to anger, miserly, a wanderer with many expenses and few children, troubled by relatives. || ~[self] Round eyes, a crooked walk, and eats little.
-self fortune mind|+ Happy from mid-life to the end, strong, wise, forgiving, an able speaker, fond of the partner, with many daughters. || loss-[children family] Left by children and relatives. || ~[self] Tall, with full thighs and face.
+self fortune mind|+ Happy from mid-life to the end, strong, wise, forgiving, an able speaker, fond of the partner, with many children. || loss-[children family] Left by children and relatives. || ~[self] Tall, with full thighs and face.
 self mind marriage|+ As handsome as the god of love, clear of voice, witty, generous and brave, fond of the partner, music and food. || - Changeable, self-willed, at odds with relatives, with few children. || conduct- Fond of betting, and either cold or very hot in love.
 mind wealth learning|+ Very clever, strong and happy, above the relatives, reads the stars, has many houses, and gains wealth through rulers. || -[wealth] Wealth declines. || illness- Ailments of wind. || conduct- Has children in secret.
 character wealth mother|+ Deep, wise, good and kind, fearless at work, very wealthy, stronger than enemies, and dear to the mother. || - Cunning, stubborn, quick to anger but not for long, away from own people, with few children. || ~[self] Broad of face, lean and lovely.
-mind character|+ Very clever, good, sweet of speech and comfortable, with more daughters than sons, and a beautiful face. || - Dirty, changeable, with little wealth; eyes others' money. || death+ Lives long, and ends in peace.
-character work wealth|+ Good, broad-minded, smiling, wise and rich, an expert trader, and helpful to relatives. || - Distressed, and without sons. || ~[self] Slight of body, fond of drink; named after a god, and the last child of the family.
+mind character|+ Very clever, good, sweet of speech and comfortable, with a beautiful face. || - Dirty, changeable, with little wealth; eyes others' money. || death+ Lives long, and ends in peace.
+character work wealth|+ Good, broad-minded, smiling, wise and rich, an expert trader, and helpful to relatives. || loss- Distressed, and without children. || ~[self] Slight of body, fond of drink; named after a god, and the last child of the family.
 character learning|+ A poet, skilled in argument, strong, dear to the ruler. || - Without teachers, at odds with relatives, and close to low people. || illness- Sickly as a child, with trouble of the veins. || conduct- Does bad deeds. || death- Life is short, and its end is not peaceful. || ~[self] Honey-coloured eyes and a long face.
 learning character self|+ Beautiful, deeply learned, self-controlled, strong, good and honoured by scholars. || - Many enemies, falling wealth, heavy expenses, miserly, and not kind to the children. || death+ Lives very long. || loss-[family] Without partner or children.
 work character|+ Expert, very brave, of pure nature, and dear to people, above all to older women. || - Without money in mid-life, a changeable wanderer, with many troubles, some through the children. || illness- Rheumatism, and a weakness of the senses. || ~[self] Short.
@@ -902,7 +902,7 @@ self marriage travel|+ Beautiful, strong of speech, winning in love, and lives i
 
 // ================================================================ 30. the rising navamsa
 `character health|- Mischievous and without peace. || illness- Weak of sight, full of bile. || conduct- Given to desire.|12, 2, 50 and 65
-mind character|+ Wise, strong and fond of pleasures, with many daughters. || ~[self] A big belly, a long face, moving eyes and an awkward walk.|22, 10, 23 and 72
+mind character|+ Wise, strong and fond of pleasures, with many children. || ~[self] A big belly, a long face, moving eyes and an awkward walk.|22, 10, 23 and 72
 self learning mind|+ Bright of looks, eloquent, skilled in the sciences, modest, very clever and fond of pleasures. || - Changeable, and without a partner.|16, 24, 34, 63 and 40
 wealth travel family|+ Wealthy, helps relatives, and is bent on living in foreign lands. || - Quick to anger, and swayed by own people. || ~[self] Odd of body, with a crooked look.|18, 22, 21, 72 and 80
 learning character|+ Knows everything in the world, strong and very self-respecting. || - Lives where no people are, and is grieved. || ~[self] A thin belly and weak teeth.|20, 10, 30 and 60

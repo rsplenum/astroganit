@@ -18,6 +18,6 @@ export const combinations: Part = {
     // Those without a name are laid out by the matter they speak of, the fullest matter first.
     const unnamed = s.lines.filter((l) => l.rule.kind === "yoga" && !l.rule.name && (x.pick.grave || l.rule.topics[0] !== "longevity")), matters = Object.keys(MATTER).map((t) => ({ t, l: unnamed.filter((l) => l.rule.topics[0] === t) })).filter((m) => m.l.length).sort((a, b) => b.l.length - a.l.length);
     const quiet = matters.map(({ t, l }) => ({ name: MATTER[t], n: [l.filter((q) => q.rule.tone === "good").length, l.filter((q) => q.rule.tone === "hard").length], said: alike([...l].sort((a, b) => (a.rare ?? 1) - (b.rare ?? 1))).map(({ line, also }) => ({ text: line.rule.says, tone: line.rule.tone, because: line.because, where: [...new Set([line, ...also].map((q) => cite(q.rule)))].join("; "), how: howRare(line.rare), hold: holds(line.hold, s.rise) })) }));
-    return { list: out, quiet, held: out.length + unnamed.length, left: s.left, rules: s.rules };
+    return { list: out, quiet, held: out.length + unnamed.length, left: s.shut.filter((r) => r.kind !== "period").length, rules: s.rules };
   },
 };

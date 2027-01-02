@@ -2,7 +2,7 @@
 #let dots(c, w, k: 1.25mm) = box(width: w, { set align(left); for (n, f) in ((c.at(0), patta), (c.at(1), rgb("#b9b8d6")), (c.at(2), kumkum)) { for i in range(n) { box(width: k, height: k, fill: f); h(k * 0.28, weak: false) } } })
 #let show-part(d, D) = {
   if d.say != "" { block(width: 140mm, text(size: 14pt, { set par(leading: 0.6em); d.say })) }
-  [#d.total statements from #d.books.len() sources hold in this chart. They are printed in full on the pages of the planets and the combinations.]
+  [#big(d.total) statements from #d.books.len() sources hold in this chart. They are printed in full on the pages of the planets and the combinations.]
   if d.split != "" { v(1mm); d.split }
   v(2mm)
   lab[The bar sets the whole row against twenty thousand other births, because some books praise nearly everyone. The red line is the middle.]

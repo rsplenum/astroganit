@@ -103,7 +103,7 @@ w("16.7", "children", "loss-[children] A child comes only with difficulty.", "L9
 w("16.8", "children", "loss-[children] A child comes only with difficulty.", "L5 in bad | L5 fallen | L5 foe; H5 touch hard");
 w("16.9", "children", "birth~[children] A child may be adopted.", "H5 host Me/Sa", (k) => say(k.touch("Sa", k.at(5)), "Saturn is on the fifth house", "Sa") || say(k.more.gulika === k.at(5), "Gulika is in the fifth house"));
 w("16.10", "family", "birth~ Brought up by more than one mother or father.", "Mo in 1 from Su", (k) => say(k.nav("Su") === k.nav("Mo"), "Sun and Moon hold the same ninth part", "Su", "Mo"));
-w("16.11", "children", "birth~[children] A son by adoption.", "L5 in 12; L1 Mo able", (k) => say(k.in(5).length >= 6, `${k.names(k.in(5))} are all in house 5`, ...k.in(5)));
+w("16.11", "children", "birth~[children] A child by adoption.", "L5 in 12; L1 Mo able", (k) => say(k.in(5).length >= 6, `${k.names(k.in(5))} are all in house 5`, ...k.in(5)));
 w("16.12", "children", "+ Many children.", "H5 seen Me Ju Ve; Me Ju Ve able; L5 able");
 w("16.16", "children", "+ Good fortune through children.", "L5 exalted; L5 in 2 5 9; L5 touch Ju");
 w("16.17", "children", "conduct-[children] A child may fall into low ways.", "L5 fallen; H5 lone soft", (k) => { const g = k.in(5, "As", k.hards); return say(g.length >= 3, `${k.names(g)} are in house 5`, ...g); });
@@ -113,10 +113,10 @@ w("16.20", "children", "+ A child is born at 40.", "Ju in 9; Ve in 9 from Ju | L
 w("16.21", "children", "loss-[children] Grief for a child at 32.", "Ra in 5; L5 with hard; Ju fallen");
 w("16.22", "children", "loss-[children] Grief for a child at 36 or 43.", "H5 with hard", (k) => { const g = k.in(5, "Ju", k.hards); return say(g.length, `${k.names(g)} in house 5 from Jupiter`, ...g, "Ju"); });
 w("16.23", "children", "loss-[children] Grief for a child at 56.", "L1 fallen", (k) => say(k.more.gulika === k.c.ascSign, "Gulika is in the ascendant", k.lord(1)));
-w("16.25", "children", "+ A very large family, with as many as ten sons.", "H4 with hard; H6 with hard; L5 deep; L5 with L1; Ju with soft");
-w("16.26", "children", "+ A very large family, with as many as nine sons.", "Ju deep; L2 with Ra; L9 in 9");
-w("16.27", "children", "+ A large family, with as many as eight sons.", "Ju in 5 9; L5 able; L2 in 10");
-w("16.28", "children", "+ A large family, with as many as seven sons, twins among them.", "Sa in 9; L5 in 5");
+w("16.25", "children", "+ A very large family, with as many as ten children.", "H4 with hard; H6 with hard; L5 deep; L5 with L1; Ju with soft");
+w("16.26", "children", "+ A very large family, with as many as nine children.", "Ju deep; L2 with Ra; L9 in 9");
+w("16.27", "children", "+ A large family, with as many as eight children.", "Ju in 5 9; L5 able; L2 in 10");
+w("16.28", "children", "+ A large family, with as many as seven children, twins among them.", "Sa in 9; L5 in 5");
 w("16.29", "children", "loss~[children] Six children, of whom three may not live.", "L2 L5 in 5");
 w("16.31", "children marriage", "loss~[children marriage] A child comes by a later marriage.", "H5 with hard; Sa in 5 from Ju");
 w("16.32", "children", "loss-[children] Children may not live. || death+ Lives long.", "H5 with hard; Sa in 5 from Ju; L1 in 2; L5 with Ma");
@@ -359,7 +359,7 @@ L(72, "wealth character", "- Always spending on bad habits, and sour toward the 
 // The 7th lord.
 L(73, "character", "~ Sharp-eyed but unsteady. || conduct- Runs after others' partners. || illness- Wind ailments.");
 L(74, "marriage wealth", "~ Money comes through marriage; slow to finish things. || conduct~[marriage] Has many partners.");
-L(75, "children", "loss-[children] Children may not live; at times a daughter is born, and with care a son survives.");
+L(75, "children", "loss-[children] Children may not live; with care one survives.");
 L(76, "character mind", "+ Loves the truth, wise and righteous. || women-[marriage] The husband or wife goes their own way. || illness- Trouble with the teeth.");
 L(77, "character wealth", "+ Respected, with every good quality, always cheerful, and master of every kind of wealth.");
 L(78, "marriage", "- Quarrels in marriage; quick to anger and seldom happy. || illness-[marriage] The husband or wife is often unwell.");
