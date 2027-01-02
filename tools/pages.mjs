@@ -233,6 +233,16 @@ await Promise.all([
   }),
   person("engine", desk, async (page) => { await page.goto(base + "/engine"); await birth(page, "me", A); await page.click("button[type=submit]"); await page.waitForFunction(() => document.querySelector("main").innerText.length > 2000, null, { timeout: 40_000 }); await fits(page, "engine"); }),
   person("workbench", desk, async (page) => { await page.goto(base + "/workbench#d=1985-08-15&t=06:45&p=Varanasi&la=25.317&lo=83.01&z=Asia/Kolkata"); await page.locator(".pane svg, main svg").first().waitFor({ timeout: 30_000 }); await page.waitForTimeout(1500); await fits(page, "workbench"); }),
+  // What was opened once opens again with the internet gone, and works out a new answer; what was not says so.
+  person("away", phone, async (page) => {
+    await page.goto(base + "/kundli"); await page.waitForFunction(async () => (await caches.keys()).length && (await (await caches.open("kept-1")).match("/offline")), null, { timeout: 12000 });
+    await page.goto(base + "/hi"); await page.waitForTimeout(1500); await page.goto(base + "/kundli"); await page.waitForTimeout(1500);
+    await page.context().setOffline(true);
+    await page.goto(base + "/hi"); ok("offline, today's page in Hindi still opens", await page.locator("#d-head h1").count() === 1);
+    await page.goto(base + "/kundli#d=1990-04-14&t=06%3A25&p=Pune%2C+Maharashtra%2C+India&lat=18.5196&lon=73.8554&z=Asia%2FKolkata"); await page.waitForTimeout(1500); ok("offline, a chart is still worked out", await page.locator("svg.kundli, .kundli svg").count() > 0);
+    await page.goto(base + "/dosha"); await page.waitForTimeout(600); ok("offline, a page never opened says so and lists the rest", /No internet/.test(await page.locator("h1").textContent()) && await page.locator("#here a").count() >= 2);
+    await page.context().setOffline(false);
+  }, /ERR_INTERNET_DISCONNECTED|Failed to load resource/),
   // Every pane of the workbench, on a desk and on a phone: nothing may stick out of its box or lie over its neighbour.
   ...[["bench-desk", desk], ["bench-phone", phone]].map(([name, screen]) => person(name, screen, async (page) => {
     const ids = [...(await readFile(new URL("../apps/web/src/bench/views/index.ts", import.meta.url), "utf8")).matchAll(/^  ([a-z]+): v\(/gm)].map((m) => m[1]), found = [];

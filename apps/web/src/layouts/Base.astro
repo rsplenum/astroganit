@@ -86,6 +86,11 @@ const title = lang === "en" ? Astro.props.title : Astro.props.title.replace(/Ast
       document.getElementById("lang-open")!.addEventListener("click", () => box.showModal());
       // A tap outside a sheet closes it.
       for (const d of document.querySelectorAll("dialog")) d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
+      // What has been opened opens again without the internet. On a first visit the worker came after the files, so it is told which they were.
+      if (import.meta.env.PROD && "serviceWorker" in navigator) addEventListener("load", async () => {
+        const first = !navigator.serviceWorker.controller; try { await navigator.serviceWorker.register("/sw.js"); } catch { return; }
+        if (first) (await navigator.serviceWorker.ready).active?.postMessage({ keep: [...new Set([location.pathname, ...performance.getEntriesByType("resource").map((e) => e.name).filter((u) => u.startsWith(location.origin))])] });
+      });
     </script>
   </body>
 </html>
