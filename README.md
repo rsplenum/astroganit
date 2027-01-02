@@ -3,7 +3,7 @@
 India's almanac, exact and free, in English and the 22 scheduled languages, and behind it the fullest Jyotish engine we know of.
 
 - **For a household:** the day for any town in the world, a wall calendar to print, festivals with the reason for each date, a birth chart read in plain words, a check for feared doshas, matching and good days.
-- **For an astrologer:** a workbench of 46 panes a printed report of about 96 pages in which every statement names the book and verse it comes from, and a page designer whose page on the screen is the printed page itself. Almost thirty thousand rules, read from 21 books.
+- **For an astrologer:** a workbench of 46 panes, a printed report of about 96 pages in which every statement names the book and verse it comes from, and a page designer whose page on the screen is the printed page itself. Almost thirty thousand rules, read from 21 books.
 - **For a scholar:** sixteen old books verse by verse, the rules taken from them, and a count of how many births each rule fits. Births, years, questions, and what the sky was held to say for rain, crops and prices.
 - **For a programmer:** the whole engine as one JSON answer, from a terminal or a single file.
 
