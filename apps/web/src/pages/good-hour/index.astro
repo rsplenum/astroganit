@@ -1,0 +1,16 @@
+---
+import Base from "../../layouts/Base.astro";
+import { ACTS, GROUPS } from "../../lib/hour.ts";
+import "../../styles/hour.css";
+---
+<Base title={`A good hour for ${ACTS.length} kinds of work, to the minute (muhurta) | AstroGanit`} description="Open a shop, lay a foundation, sign a deal, borrow, sow, hang a door, buy a cow: the good hours for each, to the minute, for your town, with every reason from the old book Kalaprakashika.">
+  <section class="band"><div class="wrap above"><div><h1>A good hour for {ACTS.length} kinds of work</h1><p class="sub plain">Choose what you are about to do. You get the hours, to the minute, and the reasons for and against each.</p></div><div class="chips"><input id="pick" class="field chip-field" type="search" placeholder="borrow, door, harvest" aria-label="Find the work" autocomplete="off" /></div></div></section>
+  <div class="wrap works" id="works">{GROUPS.map(([g, name]) => <section><h2>{name}</h2><ul>{ACTS.filter((a) => a.group === g).map((a) => <li><a href={`/good-hour/${a.id}`}>{a.name}</a></li>)}</ul></section>)}</div>
+  <p class="wrap none" id="no-work" hidden>The book has no chapter on that. Try another word, or see <a href="/muhurta">good days</a>.</p>
+  <div class="wrap part text-soft"><p>The rules are those of <i>Kalaprakashika</i>, a Tamil country book on muhurta, in N. P. Subramania Iyer's English of 1917. For a whole year's good days by your region's custom, see <a href="/muhurta">Good days</a>.</p></div>
+</Base>
+<script>
+  const pick = document.getElementById("pick") as HTMLInputElement, none = document.getElementById("no-work")!;
+  const sift = () => { const q = pick.value.trim().toLowerCase(); let any = false; for (const s of document.querySelectorAll<HTMLElement>("#works section")) { let n = 0; const head = s.querySelector("h2")!.textContent!.toLowerCase().includes(q); for (const li of s.querySelectorAll("li")) { const on = head || li.textContent!.toLowerCase().includes(q); li.hidden = !on; if (on) n++; } s.hidden = !n; any ||= n > 0; } none.hidden = any; };
+  pick.addEventListener("input", sift); sift();
+</script>

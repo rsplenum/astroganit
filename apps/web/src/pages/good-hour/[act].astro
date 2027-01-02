@@ -1,0 +1,39 @@
+---
+/** One act: what the book asks for it, the good hours of the next sixty days in the reader's town, and a check of an hour already chosen. */
+import Ad from "../../components/Ad.astro";
+import Town from "../../components/Town.astro";
+import Base from "../../layouts/Base.astro";
+import { NAKSHATRAS } from "@astroganit/engine";
+import { nameOf } from "../../i18n/languages.ts";
+import { townOf } from "../../i18n/towns.ts";
+import { ACTS, asks } from "../../lib/hour.ts";
+import "../../styles/hour.css";
+export const getStaticPaths = () => ACTS.map((a) => ({ params: { act: a.id } }));
+const a = ACTS.find((x) => x.id === Astro.params.act)!, spot = townOf("en"), pair = a.id === "marriage" || a.id === "nuptials", chapter = a.ref.replace("Kalaprakashika ", ""), low = a.name[0].toLowerCase() + a.name.slice(1);
+const near = ACTS.filter((x) => x.group === a.group && x.id !== a.id), stars = (id: string, name: string) => ({ id, name });
+---
+<Base title={`A good hour to ${low} (muhurta) | AstroGanit`} description={`The good hours to ${low} in the next sixty days, to the minute, for your town and birth star, with every reason for and against from the old book Kalaprakashika.`}>
+  <section class="band"><div class="wrap above"><div><h1>{a.name}</h1><p class="sub plain">Every good hour in the next sixty days, to the minute, with the reasons.</p></div>
+    <div class="chips"><Town lang="en" name={nameOf(spot, "en")} />
+      {(pair ? [stars("star-0", "His birth star"), stars("star-1", "Her birth star")] : [stars("star-0", "Your birth star")]).map((s) => <select id={s.id} class="field chip-field" aria-label={s.name}><option value="">{s.name}</option>{NAKSHATRAS.map((n, i) => <option value={i}>{n.en}</option>)}</select>)}
+      <select id="h-day" class="field chip-field" aria-label="Part of the day"><option value="day">6 am to 9 pm</option><option value="">Any hour</option></select>
+    </div></div></section>
+  <div class="wrap hours-of">
+    <div>
+      <p class="error" id="h-error" role="alert"></p>
+      <div id="h-list" aria-busy="true"><p class="none">Reading the sky, minute by minute.</p></div>
+      <p class="turns"><button id="h-back" class="btn-quiet" type="button" disabled>Earlier</button><button id="h-next" class="btn-quiet" type="button">Next sixty days</button></p>
+    </div>
+    <aside>
+      <form id="h-check" class="ask-hour"><h2>Have an hour in mind?</h2><div class="grid gap-3 mt-3"><label class="label" for="h-when">Day and time</label><input id="h-when" class="field" type="datetime-local" required /><button class="btn" type="submit">Check it</button></div><div id="h-said" aria-live="polite"></div></form>
+      <section class="mt-9"><h2>What the book asks</h2><Fragment set:html={asks(a)} /><p class="mt-4 text-soft">From <i>Kalaprakashika</i>, {chapter.includes(",") || chapter.includes("-") ? "chapters" : "chapter"} {chapter}, in N. P. Subramania Iyer's English of 1917. A good hour is a custom, not a promise. What must be done at once, above all care of the sick, waits for no hour.</p></section>
+    </aside>
+  </div>
+  <div class="wrap"><Ad lang="en" slot="muhurta" /></div>
+  {near.length > 0 && <nav class="wrap part others" aria-label="More like this">{near.map((x) => <a class="btn-quiet" href={`/good-hour/${x.id}`}>{x.name}</a>)}<a class="btn-quiet" href="/good-hour">All {ACTS.length} kinds of work</a></nav>}
+  <script type="application/json" id="words" set:html={JSON.stringify({ id: a.id, town: spot })} />
+</Base>
+<script>
+  import { start } from "../../lib/hour-live.ts";
+  start();
+</script>
