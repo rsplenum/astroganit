@@ -7,6 +7,14 @@
   })
   v(2mm)
   chart-table((auto, 1fr, auto, auto, auto, auto, auto, auto, auto, auto), ("", "Now at", "Star", "From Moon", "From asc.", "Star count", "Points", "All", "Metal", "Until"), d.rows.map(r => (text(weight: 600, r.n), r.at, r.nak, str(r.moon), str(r.asc), if r.good { r.tara } else { red(r.tara) }, r.pts, r.sarva, r.metal, r.until)), size: 8pt)
+  if d.asks.len() > 0 {
+    [== What else the book asks of each]
+    block(below: 3.5mm)[Phaladeepika weighs each passing planet by more than its house: its points, who looks at it, the limb it touches, the stars it strikes, and what it does when its own period is running. Slowest first.]
+    let head(p) = { line(length: 100%, stroke: 0.5pt + neel); v(0.8mm); box(width: 3.2mm, height: 3.2mm, baseline: 0.3mm, fill: hue.at(p.g), stroke: 0.5pt + neel); h(2mm); text(font: serif, size: 12pt, p.n); h(2.5mm); lab(p.sub, size: 8pt); if p.lord { h(2.5mm); text(font: sans, size: 8pt, weight: 700, fill: kumkum)[its period runs] } }
+    spread(d.asks.map(p => (head: head(p), units: p.lines.map(says.with(size: 9.2pt)))), lead: 5mm, under: 2.6mm)
+    if d.shut > 0 { v(2mm); lab([#d.shut lines on illness, death or disgrace are left out.]) }
+    v(3mm)
+  }
   [== Saturn and the Moon, through life]
   let kinds = (("Sade sati", "sade-sati"), ("Fourth", "ardhashtama"), ("Eighth", "ashtama"), ("Seventh, tenth", "kantaka"))
   age-scale(0)
