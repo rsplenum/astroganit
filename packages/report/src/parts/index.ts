@@ -18,6 +18,7 @@ import { periods } from "./periods.ts";
 import { planets } from "./planets.ts";
 import { positions } from "./positions.ts";
 import { reading } from "./reading.ts";
+import { remedies } from "./remedies.ts";
 import { signperiods } from "./signperiods.ts";
 import { sky } from "./sky.ts";
 import { states } from "./states.ts";
@@ -37,6 +38,7 @@ export const PARTS: Part[] = [
   timing,
   told,
   fears,
+  remedies,
   // What the old books say
   concord,
   planets,
@@ -63,7 +65,6 @@ export const PARTS: Part[] = [
   nadi,
   pakshi,
   wheels,
-  // wheels
   // How it was made
   method,
   glossary,
