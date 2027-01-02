@@ -197,7 +197,7 @@ html:is([lang="pa"]) { --font-display: "Anek Latin Variable", "Anek Gurmukhi Var
   /* Inside a drawing, left is left in every script, or the words at an edge run off it. Dates still read from the right. */
   svg text { direction: ltr; } [dir="rtl"] .strip text.day { direction: rtl; }
   .wheel text { font-family: var(--font-body); fill: var(--day-ink); } .wheel text.n { fill: var(--night-ink); }
-  .wheel .name { font-weight: 700; text-anchor: middle; } .wheel .hour { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .wheel .name { font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: var(--day); stroke-width: 9; stroke-linejoin: round; } .wheel .name.n { stroke: var(--night); } .wheel .hour { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
   .mark { display: inline-block; width: 0.8rem; height: 0.8rem; flex: none; border-radius: 50%; border: 2px solid currentColor; }
   .mark.good { background: var(--good); border-color: var(--good); } .mark.rahu { background: var(--stop); border-color: var(--stop); border-radius: 0; } .below .mark.good { background: var(--ok-n); border-color: var(--ok-n); }
   .two { display: grid; gap: 2rem 4rem; margin-top: 2.25rem; }
