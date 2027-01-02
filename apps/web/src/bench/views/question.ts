@@ -2,6 +2,8 @@ import { dayFacts, GRAHAS, type Graha } from "@astroganit/engine";
 import { KP_QUESTIONS, kpHorary } from "@astroganit/engine/deep/kp-deep.ts";
 import { moment } from "@astroganit/engine/deep/moment.ts";
 import * as P from "@astroganit/engine/deep/prashna.ts";
+import { Kit } from "@astroganit/engine/books/kit.ts";
+import { consultQuestion } from "@astroganit/engine/books/prasna.ts";
 import { kundli } from "../../lib/draw.ts";
 import { drawing, esc, table, th, type Ctx, type Opts, type View } from "../view.ts";
 
@@ -34,7 +36,11 @@ export const VIEW: View = {
       + table(["", ""], [{ cells: ["The asker", `${n(t.asker)}, lord of the ascendant`] }, { cells: [esc(m.name), t.same ? `${n(t.matter)} too, lord of the ${th(m.house)}` : `${n(t.matter)}, lord of the ${th(m.house)}`] }, ...(t.pair ? [{ cells: ["Between them", t.pair.yogas.length ? t.pair.yogas.map((y) => `<b>${y.name}</b>: ${esc(y.evidence)}`).join("<br>") : "No yoga"] }] : []), ...t.moon.map((p) => ({ cells: [`${n("Mo")} and ${n(p.a === "Mo" ? p.b : p.a)}`, p.yogas.length ? p.yogas.map((y) => `<b>${y.name}</b>: ${esc(y.evidence)}`).join("<br>") : "No yoga"] })),
         { cells: ["Who sees whom", t.sights.length ? t.sights.map((s) => esc(P.sentence(s.says))).join("<br>") : "No meeting of the kinds the book lists"] }, { cells: ["How much of it", `${{ 0.25: "A quarter", 0.5: "Half", 0.75: "Three quarters", 1: "The whole" }[t.share]}: ${esc(t.shareWhy)}`] }, { cells: ["Was, is, will be", `${t.past.map(n).join(", ") || "none"}; ${t.now.map(n).join(", ") || "none"}; ${t.coming.map(n).join(", ") || "none"}`] }, ...(t.hurt.length ? [{ cells: ["What hurts it", esc(P.sentence(t.hurt.join("; ")))] }] : []),
         ...(t.when && !m.grave ? [{ cells: ["When", `${t.when.degrees.toFixed(1)} degrees to go: about ${Math.max(1, Math.round(t.when.degrees))} ${t.when.unit}${t.when.days ? `. By the planets' own motion, ${t.when.days} days` : ""}`] }] : [])]) + `<p class="soft cap">Prashna Tantra of Nilakantha, Kashi, sixteenth century.</p>`);
-    if (as === "marga") return side(marga() + fit);
+    if (as === "marga") {
+      const held = consultQuestion({ k: new Kit(c), arudha: touch === undefined ? null : touch - 1, matter: m.id }), grave = o.grave === "1", dark = held.filter((h) => h.rule.grave), open = held.filter((h) => grave || !h.rule.grave);
+      const part = (name: string, l: typeof held) => (l.length ? `<h3>${name}</h3><ul class="verses">${l.map((h) => `<li class="${h.rule.tone}"><p class="says">${esc(h.rule.says)}</p><p class="why">${[...new Set(h.reason.because)].map(esc).join("; ")}</p><p class="from">Prasna Marga ${esc(h.rule.at)}</p></li>`).join("")}</ul>` : "");
+      return side(marga()) + (dark.length ? `<label class="tick cap"><input type="checkbox" data-grave${grave ? " checked" : ""}><span>Show the ${dark.length} that speak of death, illness and loss</span></label>` : "") + `<div class="scroll">${part(`On this matter: ${esc(m.name.toLowerCase())}`, open.filter((h) => h.rule.about.includes(m.id)))}${part("On every question", open.filter((h) => !h.rule.about.includes(m.id)))}</div>` + fit;
+    }
     if (as === "kp") return side(!kpq ? `<p>Krishnamurti's list has no rule for this. Choose another matter.</p>` : !kp ? `<p>Think of the matter, and write the first number that comes, from 1 to ${most.toLocaleString("en-IN")}.</p>` : m.grave ? `<p>Shown, not judged.</p>` : `<div class="verdict ${kp.verdict.verdict === "promised" ? "yes" : ""}"><p class="big">${ANSWER[KP[kp.verdict.verdict!]][0]}</p><p>The sub lord of the ${th(kp.verdict.cusp)} cusp is ${n(kp.verdict.subLord)}. It speaks for ${kp.verdict.signifies.map((s) => s.house).filter((h, i, l) => l.indexOf(h) === i).sort((p, q) => p - q).join(", ") || "no house"}${kp.verdict.delay ? ", and it is late" : ""}.</p></div>`
       + table(["Best speakers", ""], [{ cells: ["Ruling planets", kp.ruling?.planets.map(n).join(", ") ?? ""] }, { cells: ["When all agree", kp.windows.filter((w) => w.whole).slice(0, 4).map((w) => `<button type="button" class="go" data-go="${w.start}">${x.date(w.start)}</button>`).join(", ") || "not within three years"] }]) + `<p class="soft cap">Houses wanted: ${kpq.want.join(", ")}. Against: ${kpq.against.join(", ")}.</p>`);
     if (as === "eight") {
@@ -48,6 +54,7 @@ export const VIEW: View = {
     return side(head + (rows.length ? table(["School", "Answer", "Why"], rows.map((r) => ({ cells: [r.school, `<b>${ANSWER[r.answer][0]}</b>`, esc(P.sentence(r.why))] }))) : "") + (touch === undefined && !m.grave ? `<p class="soft cap">Choose a sign above to hear Prasna Marga too${kpq && !kp ? ", and write a number for Krishnamurti" : ""}.</p>` : "") + fit);
   },
   wire(el, x, o, set) {
+    el.querySelector("[data-grave]")?.addEventListener("change", (e) => set({ grave: (e.target as HTMLInputElement).checked ? "1" : "" }));
     el.querySelector("[data-fine]")?.addEventListener("change", (e) => set({ fine: (e.target as HTMLInputElement).checked ? "1" : "", n249: "" }));
     el.querySelectorAll<HTMLInputElement>("[data-num]").forEach((i) => i.addEventListener("change", () => set({ [i.dataset.num!]: i.value })));
     el.querySelectorAll<HTMLElement>("[data-go]").forEach((b) => b.addEventListener("click", () => x.go(Number(b.dataset.go))));
