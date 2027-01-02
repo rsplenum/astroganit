@@ -23,7 +23,9 @@ const audits: [string, number, number, string][] = [
   ["Every rule from Jataka Bharanam", 2160, 23, "1.1 in 100"],
   ["Rules from Jataka Parijata and Laghu Jataka", 617, 21, "3.4 in 100. One chapter of Jataka Parijata, the eighth, is still to be written down"],
   ["Every rule from Hora Sara", 1532, 127, "8 in 100. An \"or\" read as \"and\", a house left out, or a condition let go; eight printed lists of years had lost or changed a number"],
-  ["Every rule from Sarvartha Chintamani", 1598, 182, "11 in 100, by far the worst. Its verses join two or three planets in one word, and our rules had been content with any one of them"],
+  ["Every rule from Bhavartha Ratnakara", 1061, 3, "0.3 in 100, against the translation of 1947, since no printing with readable Sanskrit could be found"],
+  ["Every rule from Uttara Kalamrita", 823, 195, "24 in 100. The edition first used is misprinted: one house missing from a verse had changed 68 rules, and one tie misread in another, 68 more. A clearer printing settled both"],
+  ["Every rule from Sarvartha Chintamani", 1598, 182, "11 in 100. Its verses join two or three planets in one word, and our rules had been content with any one of them"],
 ];
 ---
 <Base title="How the chart is worked out, and its limits | AstroGanit" description="Where the planet positions come from, how closely they agree with other software, which school each calculation follows, and what a chart cannot tell you.">
@@ -46,7 +48,7 @@ const audits: [string, number, number, string][] = [
     <section id="wrong"><h2>How often our rules are wrong</h2><div class="mt-3 grid gap-4">
       <p>A rule from an old book passes through two hands before it reaches you: someone reads the verse, and someone turns it into arithmetic. Either can slip. So we give the rule and its verse to a second reader, who has not seen how the first one worked, and count what comes back wrong.</p>
       <dl class="max-w-3xl">{audits.map(([what, read, wrong, more]) => <div class="border-t-[1.5px] border-line py-3 grid gap-x-6 sm:grid-cols-[1fr_15rem]"><dt class="font-semibold">{what}</dt><dd class="font-semibold tabular-nums sm:text-right">{wrong} wrong of {read.toLocaleString("en-IN")}</dd><dd class="text-soft">{more}</dd></div>)}</dl>
-      <p>Each one found was put right, and its whole kind was searched for. Seven books have now been read whole. The others must still hold some: about one rule in a hundred where the first work was careful, and as many as one in ten where it was not. That is why every line in the workbench and the report carries its verse number, so you can open the book and judge for yourself.</p>
+      <p>Each one found was put right, and its whole kind was searched for. Nine books have now been read whole. The others must still hold some: about one rule in a hundred where the first work was careful, one in ten where it was not, and one in four where the printed book itself was bad. That is why every line in the workbench and the report carries its verse number, so you can open the book and judge for yourself.</p>
       <p>Both readers were machines. A working Jyotishi has yet to go through them. The same is true of the Hindi and English meanings under the old verses: they were written by machine from the Sanskrit, and a check compares the planets, signs, houses and numbers in all three, but no person has read them yet.</p></div>
     </section>
     <section id="festivals"><h2>How festival dates are fixed</h2>

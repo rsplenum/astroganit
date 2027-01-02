@@ -2,7 +2,7 @@
 
 Written by `node tools/coverage.mjs` from the code. Do not edit by hand.
 
-**29,810 rules: 27,741 for a birth from 18 books, 58 period systems, 44 ayanamsas, 17 house systems, 46 workbench panes, a report of 34 parts.**
+**29,906 rules: 27,837 for a birth from 18 books, 58 period systems, 44 ayanamsas, 17 house systems, 46 workbench panes, a report of 34 parts.**
 
 ## Rules from the books
 Each rule names its chapter and verse. "Left out" counts rules on death, illness, ruin and slurs: written down, and shown only to an astrologer who switches them on.
@@ -17,9 +17,9 @@ Each rule names its chapter and verse. "Left out" counts rules on death, illness
 | Saravali | Kalyana Varma | 1,946 | 1,370 | 611 |
 | Jataka Tattva | Mahadeva | 1,580 | 1,247 | 614 |
 | Hora Sara | Prithuyashas | 1,521 | 659 | 682 |
-| Bhavartha Ratnakara | Ramanuja | 1,061 | 310 | 544 |
+| Bhavartha Ratnakara | Ramanuja | 1,129 | 314 | 598 |
 | Laghu Parashari | after Parashara | 969 | 35 | 139 |
-| Uttara Kalamrita | Kalidasa | 823 | 88 | 127 |
+| Uttara Kalamrita | Kalidasa | 851 | 88 | 144 |
 | Brihat Jataka | Varahamihira | 764 | 158 | 187 |
 | Bhrigu Sutras | after Bhrigu | 675 | 535 | 249 |
 | Jataka Parijata | Vaidyanatha | 572 | 339 | 339 |

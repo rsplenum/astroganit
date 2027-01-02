@@ -38,7 +38,7 @@ type Slot = string | { of: Graha[]; is: (k: Kit, g: Graha) => Found };
 const slot = (s: Slot) => (typeof s !== "string" ? s : s[0] === "L" ? { of: SEVEN, is: (k: Kit, g: Graha) => say(k.lord(+s.slice(1)) === g, k.putLord(+s.slice(1)), g) } : { of: [s as Graha], is: (k: Kit, g: Graha) => say(true, k.put(g), g) });
 const LORDS12 = ["Ma", "Ve", "Me", "Mo", "Su", "Me", "Ve", "Ma", "Ju", "Sa", "Sa", "Ju"];
 const could = (x: Slot, y: Slot, m: Graha, a: Graha) => typeof x !== "string" || typeof y !== "string" || x[0] !== "L" || y[0] !== "L" || LORDS12.some((_, s) => LORDS12[mod(s + +x.slice(1) - 1, 12)] === m && LORDS12[mod(s + +y.slice(1) - 1, 12)] === a);
-const CANNOT = new Set(["9.1.8 L9 Ju", "11.5 L7 Su", "11.5 L7 Mo", "11.5 L9 Su", "10.3 L2 Su-Me", "10.3 L2 Su-Ve", "10.3 L2 Mo-Su", "10.3 L2 Mo-Me", "10.3 L2 Mo-Ve", "10.10 L8 Su-Me", "10.13 * Su-Me", "10.13 * Me-Su", "10.14 * Su-Me", "10.14 * Me-Su", "10.14 * Ra-Ke", "10.14 * Ke-Ra"]);
+const CANNOT = new Set(["9.1.8 L9 Ju", "11.5 L7 Su", "11.5 L7 Mo", "11.5 L9 Su", "10.3 L2 Su-Me", "10.3 L2 Su-Ve", "10.3 L2 Mo-Su", "10.3 L2 Mo-Me", "10.3 L2 Mo-Ve", "10.9 L6 Su-Ve", "10.9 L6 Mo-Me", "10.10 L8 Su-Me", "10.13 * Su-Me", "10.13 * Me-Su", "10.14 * Su-Me", "10.14 * Me-Su", "10.14 * Ra-Ke", "10.14 * Ke-Ra"]);
 function per(v: string, topics: string, text: string, slots: Slot[], ...c: Part[]) {
   b.as("period"); const [x, y] = slots.map(slot), own = slots.length === 2 && slots[0] === slots[1];
   for (const m of x.of) for (const a of y ? (own ? [m] : y.of.filter((g) => g !== m && could(slots[0], slots[1], m, g))) : [null]) if (!CANNOT.has(`${v} ${typeof slots[0] === "string" ? slots[0] : "*"} ${m}${a ? "-" + a : ""}`)) b.put(v, topics, text, when([(k) => x.is(k, m), ...(y && a ? [(k: Kit) => y.is(k, a)] : []), ...c]), { lords: a ? [m, a] : [m] });
@@ -372,7 +372,7 @@ w("8.3", "fortune", "+ Fortunate: six planets stand in three signs, two and two.
 w("8.4", "fortune wealth", "~ Not very fortunate, but has some wealth.", (k) => { const g: Graha[] = ["Mo", "Me", "Ju", "Ve"], s = g.map((x) => k.seenBy(x, k.hards)); return say(g.every((x) => k.soft(x)) && s.every((x) => x.length), `each gentle planet is seen by a hard one: ${g.map((x, i) => `${k.name(x)} by ${k.names(s[i])}`).join("; ")}`, ...g, ...s.flat()); });
 w("8.5", "fortune gains", "+ Fortunate.", hardIn(3, 6, 11));
 for (const [g, t, what] of [["Su", "self father", "self and father"], ["Mo", "mother home", "mother and home"], ["Ma", "siblings", "brothers and sisters"], ["Ju", "wealth children work gains", "wealth, children, work and gains"], ["Ve", "marriage", "marriage"], ["Sa", "rivals longevity", "the houses it stands for, the sixth and eighth"]]) { b.as("house"); b.put("8.6", t, `+ Fortunate in ${what}: the planet that stands for them is in the twelfth.`, when([`${g} in 12`])); }
-per("8.8", "home wealth", "+ Its own sub-period in its period brings elephants: the means and mounts of the great.", ["Sa", "Sa"], "L4 Ve L9 in 9 11; L4 Ve L9 touch Sa");
+per("8.8", "home wealth", "+ Its own sub-period in its period brings elephants: the means and mounts of the great.", ["Sa", "Sa"], "L4 Ve L7 L9 in 9 11; L4 Ve L7 L9 touch Sa");
 const throne = (k: Kit): Found => { const t = k.lord(10), g = [1, 9, 4].map((h) => k.lord(h)); return say([10, 1, 7].includes(k.h(t)) && g.every((x) => k.joined(x, t)), `the lords of the ascendant, ninth, fourth and tenth, ${k.names([...new Set([...g, t])])}, are together in house ${k.h(t)}`, t, ...g); };
 per("8.10", "work fame fortune", "+ Its period sets the person on a throne, very fortunate and widely famous.", [any(SEVEN, (k, g) => [1, 9, 4].some((h) => k.lord(h) === g))], throne);
 w("8.11", "fortune fame", "+ Fortunate and famous.", (k) => { const g = GRAHAS.filter((x) => k.exalted(x) && [5, 9].includes(k.h(x))); return say(g.length, g.map((x) => `${k.put(x)}, exalted`).join("; "), ...g); });
@@ -439,6 +439,7 @@ per("10.6", "fortune", "- Its period turns harmful, for it stands with the secon
 per("10.7", "", "death- Its own sub-period in its period can end life.", ["L8", "L8"]);
 per("10.7", "", END, ["L6", "L8"]);
 per("10.8", "", END, ["L8", inHard(6)]);
+per("10.9", "", END, ["L6", any(GRAHAS, (k, g) => k.h(g) === 8 && g !== k.lord(8))]);
 per("10.10", "", END, ["L8", any(GRAHAS, (k, g) => g !== k.lord(8) && (k.sees(k.lord(8), g) || (g !== k.lord(6) && k.joined(g, k.lord(6)))))]);
 per("10.11", "", END, [inHard(8), "L6"]);
 per("10.12", "", END, [inHard(6), "L8"]);
@@ -460,6 +461,7 @@ per("11.3", "", "death- Its own sub-period in its period can end life.", ["L8", 
 per("11.4", "fortune", "- Its period takes good fortune away.", ["L10"], tied("L3", "L10"));
 per("11.4", "fortune", "+ Its period brings good fortune.", ["L3"], tied("L3", "L10"));
 for (const h of ["L5", "L7", "L9"]) per("11.5", "travel release", GANGES, [h], "L5 in 5; L7 in 7; L9 in 9");
+per("11.6", "wealth", "+ Its period brings wealth by the person's own effort.", [any(GRAHAS, (k, g) => [1, 7].includes(k.h(g)))]);
 per("11.13", "work fame", "+ Its period raises the person to power.", ["Ve"], "Ve Ju sign Sc");
 per("11.14", "fortune", "+ Its period is highly favourable.", ["Me"], tied("Su", "Me"));
 per("11.14", "fortune", PLAIN, ["Su"], tied("Su", "Me"));
@@ -498,7 +500,11 @@ w("12.5", "fame wealth", "+ Fame and plenty.", "Ra in 4 5 10 11");
 b.as("lord");
 for (const g of ["Mo", "Me", "Ju", "Ve"] as Graha[]) b.put("12.6", "fortune", "- A gentle planet turns harmful by ruling an angle.", when([(k) => say(k.soft(g), `${k.name(g)} is gentle`, g), rulesOf(g, [4, 7, 10])]));
 for (const g of ["Su", "Ma", "Sa"] as Graha[]) b.put("12.6", "work fame", "+ A hard planet raises the person to power by ruling or holding an angle.", when([(k) => { const r = k.rules(g).filter((x) => [1, 4, 7, 10].includes(x)); return say(r.length || k.kendra(g), r.length ? `${k.name(g)} rules the ${r.map((x) => ORDINAL[x]).join(" and ")}` : k.put(g), g); }]));
-KARAKA.forEach(([, t, what], i) => { if (i !== 7) w("12.7", t, `- The house of ${what} is spoiled by Saturn.`, `Sa in ${i + 1} | H${i + 1} seen Sa`); });
+KARAKA.forEach(([, t, what], i) => { if (i !== 7) w("12.7", t, `- The house of ${what} is spoiled by Saturn.`, i === 2 || i === 8 ? `Sa in ${i + 1}` : `Sa in ${i + 1} | H${i + 1} seen Sa`); });
+for (const i of [2, 8]) w("12.8", KARAKA[i][1], `+ The house of ${KARAKA[i][2]} gains strength from Saturn's look.`, `H${i + 1} seen Sa`);
+w("12.9", "mind character", "- Dull, and leans on others.", "Mo in 1", (k) => say(!k.waxing, "the Moon is waning", "Mo"));
+w("12.9", "wealth character", "+ Rich, and of good character.", "Mo in 1", (k) => say(k.waxing, "the Moon is growing", "Mo"));
+w("12.10", "fortune", "+ Fortunate.", "Mo Ma in 1 | Mo Ma in 8");
 w("12.10", "home wealth", "+ Comes to own land and houses.", one("Ma", "L4"));
 w("12.11", "home wealth", "+ Comes to own cattle and other tame animals.", "Ju L4 in 4", one("Ju", "L4"));
 KARAKA.forEach(([g, t, what], i) => w("12.12", t, `${i === 7 ? "death" : ""}- The house of ${what} gives bad results: it, its lord or the planet that stands for it is hemmed in by hard planets.`, (k) => { const s = k.at(i + 1), l = k.lord(i + 1), x = [...(k.hemmed(s) ? [`${k.signName(s)}, house ${i + 1},`] : []), ...(k.hemmed(l) ? [k.putLord(i + 1)] : []), ...(k.hemmed(g) ? [k.put(g)] : [])]; return say(x.length, `between hard planets: ${x.join("; ")}`, l, g); }));
@@ -528,9 +534,9 @@ export const RULES: BookRule[] = b.done();
 
 /*
  * Left out, and why.
- * Lost pages (77, 94 and part of 102 in both scans): 9.1.1, 11.6 to 11.12, 12.8, 12.9. 9.1.2 to 9.1.6 are read from the editor's own summary of them, and 12.10 from his note.
+ * Lost pages (77 and 94 in both scans): 9.1.1, the end of 11.6, and 11.7 to 11.12. 9.1.2 to 9.1.6 are read from the editor's own summary of them.
  * Unclear: 1.12.3 (which yoga it lessens is not said), 6.8 and 6.9 (counts partners by planets, and how is not plain), 9.1.7 (Jupiter as tenth lord in the third acts "as its lord", effect not stated).
  * 1.4.7 prints Saturn in the tenth and names Brihat Jataka as its source, where the planet is the Sun; kept as printed.
- * Method, not a result: 3.1, 11.24, 12.16, 13.7, 13.12 to 13.14 and 14 (dignities). Not a matter of one chart: 10.19 (the children's periods). Said twice in the book: 9.1.17, 9.2.5, 9.2.6, 10.9.
+ * Method, not a result: 3.1, 11.24, 12.16, 13.7, 13.12 to 13.14 and 14 (dignities). Not a matter of one chart: 10.19 (the children's periods). Said twice in the book: 9.1.17, 9.2.5, 9.2.6.
  * By our own rule: 1.12.4 (more children of one sex), the part of 2.4.8 and 5.4 that turns on caste, and the part of 6.13 that abuses a wife.
  */

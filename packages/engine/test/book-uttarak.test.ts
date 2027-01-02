@@ -23,8 +23,8 @@ const said = (k: Kit, at: string) => RULES.filter((r) => r.at === at && r.when(k
 const RARE = new Set(["uttarak.1.4.29a", "uttarak.1.4.29b"]);
 /** Met in fewer than one birth in 4,000: a sky made for each. In these made-up skies the Sun is always just past noon. */
 const MADE: [string, string, Graha[]?][] = [["uttarak.1.4.29c", "Ar; Su Li; Li", ["Mo", "Ma", "Me", "Ju", "Ve", "Sa"]], ["uttarak.1.4.30b", "Ge; Ju Cn, Ma Cp, Su Pi; Aq"], ["uttarak.1.4.30c", "Ge; Ju Cn, Sa Cp, Su Pi; Aq"]];
-/** The text says these of every chart: whose results Saturn and Mars give in each other's periods. And Mercury is never far from the Sun. */
-const ALWAYS = /^uttarak\.(2\.89[a-d]|1\.6\.25(f|ax))$/;
+/** The text says these of every chart: whose results Saturn and Mars give in each other's periods. And 1.6.25 itself counts nine of the twelve places as good. */
+const ALWAYS = /^uttarak\.(2\.89[a-d]|1\.6\.25[a-z]+)$/;
 const HAND: [at: string, sky: string, yes: RegExp, no?: RegExp][] = [
   ["1.3.6", "Ar; Ju Ve Me Ar; Ta", /^Lives long/],
   ["1.3.6", "Ar; Ju Ve Me Vi; Ta", /^A short life/],
@@ -44,6 +44,10 @@ const HAND: [at: string, sky: string, yes: RegExp, no?: RegExp][] = [
   ["1.6.24", "Ta; Sa Le; Ar", /very good/],
   ["2.80", "Le; Ma Ar; Ta", /very great good/],
   ["2.80", "Sg; Ma Ar; Ta", /only an angle or only a trine/],
+  ["1.1.10", "Le; Su Ar, Mo Ta; Vi", /another village/], ["1.1.10", "Vi; Su Ta, Mo Ge; Li", /home village/], ["1.1.10", "Ar; Su Sg, Mo Ta; Ta", /on the road/],
+  ["2.83", "Ge; Sa Ju Pi; Ta", /one of them also rules the 8th/],
+  ["2.102", "Ar; Ve Ra Le; Ta", /fortune wanes/],
+  ["2.102", "Ar; Ve Le, Ra Vi; Ta", /^$/],
   ["2.89", "Ar; Ma Cn, Mo Ar, Su Le; Ge", /Rises like a ruler/],
   ["2.90", "Ar; Su Ju Le; Ge", /the Sun and Jupiter together bring a rise/],
   ["2.94", "Sc; Su Mo Le; Ge", /the Sun and the Moon together bring a rise/],

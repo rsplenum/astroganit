@@ -2,7 +2,7 @@
  * Uttara Kalamrita, the parts that judge a birth chart. `at` is kanda.chapter.verse for the first kanda ("1.4.22"), and "2.verse" for the second, which the text does not
  * divide. In chapter 6 a result often runs over two half verses; the number is that of the verse in which it ends.
  *
- * Read from P. S. Sastri's edition of 1994, whose Sanskrit cannot be read in the scan; the second kanda was compared with Laghu Parashari, which says most of the same.
+ * Read from P. S. Sastri's edition of 1994 and, for the Sanskrit, from the scan of his Hindi edition; the second kanda was compared with Laghu Parashari, which says most of the same.
  * "Favourable" of a period lord is read as strong and out of the 6th, 8th and 12th; "unfavourable" as weak, or in one of those houses without strength.
  * Gentle and hard are by nature, unless a line speaks of the houses a planet rules. Rahu and Ketu have the signs the book gives them in 1.6.21.
  */
@@ -44,9 +44,9 @@ const KARAKA: Record<number, Graha> = { 2: "Ju", 3: "Ma", 4: "Mo", 5: "Ju", 7: "
 // ================================================================ Kanda 1, chapter 1: the birth itself
 as("yoga");
 const away = (mode: number) => (k: Kit): Found => say([8, 9].includes(k.h("Su")) && k.mode("Su") === mode && !k.sees("Mo", "As") && k.h("Mo") !== 1, `${k.put("Su")}; the Moon, in house ${k.h("Mo")}, does not look at the ascendant`, "Su", "Mo");
-w("1.1.10", "father", "birth~[father] The father was away at the birth.", away(0));
-w("1.1.10", "father", "birth~[father] The father was in another village at the birth.", away(1));
-w("1.1.10", "father", "birth~[father] The father was not at the birth, though in the home village.", away(2));
+w("1.1.10", "father", "birth~[father] The father was in another village at the birth.", away(0));
+w("1.1.10", "father", "birth~[father] The father was not at the birth, though in the home village.", away(1));
+w("1.1.10", "father", "birth~[father] The father was on the road at the birth.", away(2));
 w("1.1.10", "self", "birth-[self mother] The birth was a hard one.", "Mo with hard");
 
 // ================================================================ chapter 2: periods by measured strength
@@ -85,7 +85,7 @@ w("1.3.8", "longevity", "death- A very short life, however long a life the rest 
 /** Verse 1: what makes a planet one that raises; verse 2: what spoils it. Nearly every chart has some such pair that is spoilt, so verse 2 is told only by the silence of verse 1. */
 const merit = (k: Kit, g: Graha): string | null => k.exalted(g) ? "is exalted" : k.root(g) ? "is in its root sign" : k.own(g) ? "is at home" : k.befriended(g) ? "is in a friend's sign" : k.kendra(g) && k.vargottama(g) ? "is in an angle and keeps its sign in the ninth part" : k.trikona(g) ? "is in a trine" : gentle(k, g).length || k.cradled(g) ? "has gentle planets about it" : any(k.rules(g), [4, 7, 10]) && any(k.rules(g), [5, 9]) ? "rules an angle and a trine" : null;
 const flaw = (k: Kit, g: Graha): string | null => k.fallen(g) ? "is in its fall" : k.inFoeSign(g) ? "is in a foe's sign" : k.combust(g) ? "is lost in the Sun's light" : k.with(g).some((x) => x === "Su" || x === "Ra" || k.retro(x)) ? "is with the Sun, Rahu or a planet moving back" : hardOn(k, g).length || k.hemmed(g) ? "has hard planets about it" : null;
-const couples = (k: Kit) => SEVEN.flatMap((x, i) => SEVEN.slice(i + 1).filter((y) => k.bound(x, y) && merit(k, x) && merit(k, y)).map((y) => [x, y] as const));
+const couples = (k: Kit) => SEVEN.flatMap((x, i) => SEVEN.slice(i + 1).filter((y) => k.bound(x, y) && ((any(k.rules(x), [1, 4, 7, 10]) && any(k.rules(y), [1, 5, 9])) || (any(k.rules(y), [1, 4, 7, 10]) && any(k.rules(x), [1, 5, 9]))) && merit(k, x) && merit(k, y)).map((y) => [x, y] as const));
 w("1.4.1", "work fame", "+ Great fame, and a place as ruler or head of the administration.", (k) => { const c = couples(k).find(([x, y]) => !flaw(k, x) && !flaw(k, y)); return c ? merge(tied(k, ...c), { text: c.map((g) => `${k.name(g)} ${merit(k, g)}`).join("; "), by: [...c] }) : null; });
 
 /** The 9th and 10th lords, unless one of them rules the 8th or 11th. */
@@ -105,7 +105,7 @@ named("Raja", "1.4.3", "wealth work", RAJA, raja((k, x, y) => [x, y].every((g) =
     return say(x !== y && k.able(x) && k.able(y) && (t || [4, 7, 10].includes(k.h(x, y)) || (k.joined(x, h) && k.joined(y, h))), `${who}${t ? `; ${t}` : [4, 7, 10].includes(k.h(x, y)) ? " and in angles from each other" : ""}`, x, y);
   }));
 /** All of a set stand in the set's own signs, or all look at each other from a friend's sign, home or exaltation. */
-const ring = (k: Kit, set: Graha[], signs: number[]): boolean => { const u = [...new Set(set)]; return u.length > 1 && (u.every((g) => signs.includes(k.sign(g))) || (u.every((g) => k.exalted(g) || k.own(g) || k.befriended(g)) && u.every((g) => u.every((x) => x === g || (k.sees(g, x) && k.sees(x, g)))))); };
+const ring = (k: Kit, set: Graha[], signs: number[]): boolean => { const u = [...new Set(set)]; return u.length > 1 && (u.every((g) => signs.includes(k.sign(g))) || (u.every((g) => k.exalted(g) || k.own(g) || k.befriended(g)) && u.every((g) => u.every((x) => x === g || k.joined(g, x) || (k.sees(g, x) && k.sees(x, g)))))); };
 const set = (h: number[]) => (k: Kit): Found => { const g = h.map((x) => k.lord(x)); return say(ring(k, g, h.map((x) => k.at(x))), h.map((x) => k.putLord(x)).join("; "), ...g); };
 w("1.4.5", "fortune", "+ Prosperity.", (k) => { const l = k.lord(1), n = LORDS[k.nav("As")], h = k.host(l); return say(ring(k, [l, n, h], [k.sign("As"), k.nav("As"), k.sign(l)]), `the lord of the ascendant, ${spot(k, l)}; of the ninth part rising, ${spot(k, n)}; and the first lord's host, ${spot(k, h)}`, l, n, h); });
 w("1.4.5", "home", "+ Horses, elephants and other vehicles.", set([9, 10]));
@@ -182,10 +182,10 @@ for (const g of SEVEN) {
   per("1.4.28", [g], "wealth", "+ The great wealth comes in this planet's period.", rich, (k) => say(money(k).m.includes(g), rulesText(k, g), g));
   per("1.4.28", [g], "wealth rivals", "- In this planet's period the wealth is lost, and debts and enemies press.", robbed, (k) => say([2, 5, 9, 11].some((h) => k.lord(h) === g), rulesText(k, g), g));
 }
-const squared = (k: Kit): Found => say(SEVEN.every((g) => k.kendra(g)), "all seven planets are in angles", ...SEVEN);
+const squared = (k: Kit): Found => say(SEVEN.every((g) => [1, 4, 7, 10, 2, 5, 8, 11].includes(k.h(g))), "all seven planets are in angles and the houses next after them, none in the 3rd, 6th, 9th or 12th", ...SEVEN);
 w("1.4.29", "work", "+ A ruler, or the head of the administration.", squared);
-w("1.4.29", "wealth fame", "+ Wealthy, and praised by good people.", squared, (k) => { const x = k.softs.filter((g) => k.able(g)); return say(x.length, `${k.names(x)} is strong`, ...x); });
-w("1.4.29", "wealth fame", "- Without the wealth and the praise, as the planets have no strength.", squared, (k) => say(!SEVEN.some((g) => k.able(g)), "none of them is strong", ...SEVEN));
+w("1.4.29", "wealth fame", "+ Wealthy, and praised by good people.", squared, (k) => { const x = (["Me", "Ju", "Ve"] as Graha[]).filter((g) => k.soft(g)); return say(k.gap("Su", "Mo") >= 150 && x.every((g) => !hardOn(k, g).length), `the Moon is full or near it, and no hard planet joins or looks at ${k.names(x)}`, "Mo", ...x); });
+w("1.4.29", "wealth fame", "~ Less of the wealth and the praise, as the Moon is not full.", squared, (k) => say(k.gap("Su", "Mo") < 150, "the Moon is not full", "Mo"));
 /** Degrees the heavens have turned since noon, 15 to the hour; 180 is midnight. */
 const past = (k: Kit) => { const E = (23.44 * Math.PI) / 180, ra = (l: number) => { const x = ((l + k.c.ayan) * Math.PI) / 180; return (Math.atan2(Math.sin(x) * Math.cos(E), Math.cos(x)) * 180) / Math.PI; }; return mod(ra(k.c.mc) - ra(k.lon("Su")), 360); };
 const hour = (k: Kit): Found => { const d = past(k), n = d % 180; return k.c.settings.lagna === "moon" ? null : say(n <= 12, `born ${Math.round(n * 4)} minutes after ${d < 180 ? "noon" : "midnight"}`, "Su"); };
@@ -212,12 +212,12 @@ w("1.4.37", "children", LOST, (k) => { const l = [...new Set(SEATS.map((h) => k.
 w("1.4.37", "children", LOST, (k) => say(TRIO.every((g) => SEATS.includes(k.h(g)) && SEATS.includes(k.vh(9, g))), `${TRIO.map((g) => k.put(g)).join("; ")}: in the 2nd, 5th, 9th or 12th in both charts`, ...TRIO));
 w("1.4.37", "children", LOST, "Sa Ju in 2 5 9 12", "Sa with Ju");
 w("1.4.37", "children", "~ Adopts a child.", "H10 touch Sa", "L10 touch Sa");
-w("1.4.38", "marriage", "loss+[marriage] The first partner is not lost.", "Ju in 8 | H8 seen soft");
+w("1.4.38", "marriage", "loss+[marriage] The first partner is not lost.", "H8 with soft | H8 touch Ju");
 const upa = (test: (k: Kit, s: number, hard: Graha[], soft: Graha[]) => boolean) => (k: Kit): Found => { const s = k.pada(12), x = k.inSign(s), h = x.filter((g) => k.hard(g)), f = x.filter((g) => k.soft(g)); return say(x.length && test(k, s, h, f), `the image of the 12th house is ${k.signName(s)} and holds ${k.names(x)}`, ...x); };
 w("1.4.39", "marriage", "+ A beautiful partner of good character. || death+[marriage] The partner lives long.", upa((_, __, h, f) => f.length > 0 && !h.length));
 w("1.4.39", "marriage", "loss-[marriage] Two partners are lost.", upa((k, _, h) => h.some((g) => k.fallen(g))));
 w("1.4.39", "marriage", "~ More than one marriage, and the partners live.", upa((k, s, h) => h.some((g) => k.exalted(g)) && gentle(k, s).length > 0));
-w("1.4.39", "marriage", "~ Does not marry again.", upa((k, s, h) => h.some((g) => k.exalted(g) || k.fallen(g)) && !gentle(k, s).length));
+w("1.4.39", "marriage", "~ Does not marry again.", upa((k, s, h) => h.some((g) => k.exalted(g)) && !gentle(k, s).length));
 const pair = (k: Kit) => [7, 12].map((h) => k.pada(h)), pairText = (k: Kit) => `the images of the 7th and 12th houses are ${pair(k).map((s) => k.signName(s)).join(" and ")}`;
 w("1.4.40", "marriage family", "+ The partner brings happiness and carries the family on. || death+[marriage] The partner lives long.", (k) => { const x = pair(k).map((s) => gentle(k, s)); return say(x.every((g) => g.length) && pair(k).every((s) => !k.inSign(s).some((g) => k.hard(g))), `${pairText(k)}, with ${k.names([...new Set(x.flat())])} on them and no hard planet in them`, ...x.flat()); });
 w("1.4.40", "marriage", "loss-[marriage] Partners are lost, as many as the hard planets there.", (k) => { const x = pair(k).map((s) => k.inSign(s).filter((g) => k.hard(g))); return say(x.every((g) => g.length) && pair(k).every((s) => !gentle(k, s).length), `${pairText(k)}, and hold ${k.names([...new Set(x.flat())])}`, ...x.flat()); });
@@ -229,7 +229,7 @@ w("1.4.42", "wealth learning", "+ Wealthy, a scholar, with many pleasures.", lea
 w("1.4.42", "work", "~ A soldier, a commander or a worker in metal. || conduct- A rogue.", lead("Ma"));
 w("1.4.43", "work", "+ Skilled in sculpture, or a trader in pots, cloth and other goods.", lead("Me"));
 w("1.4.43", "learning", "+ Skilled in rites, and well versed in the Vedas and the studies that go with them.", lead("Ju"));
-w("1.4.43", "longevity", "death+ Lives long. || conduct-[marriage] Affairs with others' partners.", lead("Ve"));
+w("1.4.43", "longevity", "death+ Lives long.", lead("Ve"));
 w("1.4.43", "work", "~ Busy with many kinds of work.", lead("Sa"));
 w("1.4.43", "work", "+ Skilled with poisons and drugs, and in working metal.", first(lead("Ra"), lead("Ke")));
 /** The nth sign from that planet (or from the ascendant's image). */
@@ -251,12 +251,12 @@ const well = (g: Graha) => (k: Kit): Found => say(fit(k, g) && !k.dusthana(g), `
 const ill = (g: Graha) => (k: Kit): Found => say(unfit(k, g) || (k.dusthana(g) && !fit(k, g)), `${k.put(g)}: ${unfit(k, g) ? "without strength" : "in a harmful house"}`, g);
 const PERIOD: [Graha, string, string, string, string, string][] = [
   ["Su", "7", "children learning wealth fame", "+ Children, intelligence, knowledge, power, a way to wealth, fame, happiness and the favour of God.", "wealth work rivals", "- Great trouble, work without fruit, loss of money, worry, enemies and the ruler's displeasure. || illness- Ill health. || death-[father] Danger to the father's life."],
-  ["Mo", "8", "mother home wealth", "+ The mother thrives; tanks are dug; land, gardens, a house, wealth, blessings, happy events and a palanquin.", "wealth mind", "- Want of food, misery, loss of pleasure and money, no learning, a short temper and the dislike of others. || illness- Ill health and fevers."],
+  ["Mo", "8", "mother home wealth", "+ The mother thrives; tanks are dug; land, gardens, a house, wealth, blessings, happy events and a palanquin.", "wealth mind", "- Want of food, misery, loss of pleasure and money, no learning, a short temper and the dislike of others. || illness- Ill health and fevers. || death-[mother] Danger to the mother's life."],
   ["Ma", "9", "home mind wealth rivals siblings", "+ Land, things long wished for, wisdom, a clear mind, courage, money, enemies destroyed, and younger brothers and sisters.", "siblings home work", "- Distress to younger brothers and sisters, quarrels, trouble over land, fire, the government's pressure and the anger of the wise. || illness- Wounds, harm to the eyes and disease."],
   ["Me", "10", "wealth home family", "+ Good clothes, great wealth, more grain, happiness, a home, relatives, success and things wished for.", "travel mind wealth home", "- Journeys abroad, temper, a duller mind, worry from traders, quarrels, danger, and loss of land and money. || loss- Relatives are lost."],
-  ["Ju", "11", "wealth home family", "+ Clothes, endless wealth, grain, standing, happiness, a house, relatives, success, luxury and things wished for.", "work wealth father", "- The ruler's displeasure, worry, lost courage, want of grain and money, trouble from priests and the father's anger. || illness- Disease, and a wasting illness."],
+  ["Ju", "11", "work children wealth home", "+ Charge over many villages, children, wealth, good fortune, good qualities, people who depend on one, horses, palanquins and splendour.", "work wealth father", "- The ruler's displeasure, worry, lost courage, want of grain and money, trouble from priests and the father's anger. || illness- Disease, and a wasting illness."],
   ["Ve", "12", "fortune wealth home", "+ Happiness, prosperity, high position, palanquins, every form of wealth, a mind set on what is right, gold, gardens, horses, music and festivals.", "marriage wealth", "- Fear about the partner, and loss of money. || conduct- Turns base and thievish, and makes grave mistakes. || illness- Disease that comes of many affairs."],
-  ["Sa", "13", "work wealth home mind", "+ Prosperity, good sense, rites performed, land, the headship of a village or town, success in trade and in much else, and constant zeal.", "work", "- The ruler's anger. || loss- Prison, and loss of wealth. || illness- Ailments of the body, lameness and disease. || conduct- Does what is forbidden."],
+  ["Sa", "13", "work wealth home mind", "+ Prosperity, good sense, rites performed, land, the headship of a village or town, success in trade and in much else, and constant zeal.", "work", "- The ruler's anger. || loss- Loss of wealth. || illness- Harm from poison, ailments of the body, lameness and disease. || conduct- Does what is forbidden."],
   ["Ra", "14", "work wealth learning travel", "+ Full prosperity, a high place of authority, right conduct, wealth, knowledge of scripture, pilgrimage, influence and a rise.", "rivals", "- Fear of snakes and poison, danger from weapons and fire, a fall from a tree and torment by enemies. || illness- Ailments of the whole body."],
   ["Ke", "15", "wealth learning rivals", "+ Success, wealth after hard and harsh work, good fortune from a foreign ruler, a start in poetry, and enemies destroyed.", "work", "- Great difficulty, failure, work without profit, loss of position and stubborn folly. || illness- Ulcers, fever in the bones and trembling."],
 ];
@@ -268,7 +268,7 @@ const noLords = (g: Graha, h: number[]) => (k: Kit): Found => say(!h.some((x) =>
 for (const g of N) {
   per("1.6.16", [g], "longevity", "death- This planet's period ends the life.", `${g} in trine`, lordsOn(g, [2, 7]));
   per("1.6.16", [g], "wealth", "+ Wealth. || death+ Long life.", `${g} in 2 7`, lordsOn(g, [1, 5, 9]));
-  per("1.6.16", [g], "longevity", "death- Joined by the lord of its own sign, it brings death in its period.", (k) => say(k.joined(g, k.host(g)), `${k.put(g)}, with its host, ${k.name(k.host(g))}`, g, k.host(g)));
+  per("1.6.16", [g], "longevity", "death- In a house that ends life and joined by the lord of such a house, it brings death in its period.", `${g} in 2 7`, lordsOn(g, [2, 7], true));
   const yoke = first(lordsOn(g, [1, 4, 5, 7, 9, 10], true), (k) => { const o = k.host(g), l = [1, 4, 5, 7, 9, 10].map((h) => k.lord(h)).filter((x) => x !== o && k.joined(x, o)); return say(l.length, `${k.name(o)}, host of ${k.name(g)}, is with ${k.names([...new Set(l)])}, lord of an angle or trine`, g, o, ...l); });
   per("1.6.17", [g], "wealth work", "+ Wealth and power.", `${g} dual`, yoke);
   per("1.6.17", [g], "fortune", "- Little good comes of it. || death-[mother] The mother or one of her family dies.", `${g} dual`, lordsOn(g, BAD));
@@ -279,8 +279,8 @@ for (const g of N) {
   per("1.6.19", [g], "longevity", "death- Brings death.", `${g} in bad`, lordsOn(g, [2, 7, 6, 8, 12], true));
   per("1.6.19", [g], "fortune", "~ Some happiness in its period, at first. || death- In the end its period brings death, by disease, wounds, weapons, water or in prison.", `${g} in bad`, lordsOn(g, [1, 4, 5, 7, 9, 10], true));
   const maker = (k: Kit): Found => { const x = k.with(g, SEVEN).filter((y) => k.able(y) && any(k.rules(y), [1, 4, 7, 10]) && any(k.rules(y), [1, 5, 9])); return say(x.length, x.map((y) => `${k.name(g)} is with ${k.name(y)}, strong, lord of the ${list(k.rules(y))}`).join("; "), g, ...x); };
-  per("1.6.20", [g], "wealth children work home", "+ Wealth, happiness, children, power under the government and the best of vehicles.", `${g} in 1 3 4 7 10`, maker, noLords(g, [2, 7]));
-  per("1.6.20", [g], "wealth", "- Loss of wealth. || death- Death comes in its period.", `${g} in 1 3 4 7 10`, lordsOn(g, [2, 7]));
+  per("1.6.20", [g], "wealth children work home", "+ Wealth, happiness, children, power under the government and the best of vehicles.", `${g} in 1 3 4 7 10 11`, maker, noLords(g, [2, 7]));
+  per("1.6.20", [g], "wealth", "- Loss of wealth. || death- Death comes in its period.", `${g} in 1 3 4 7 10 11`, lordsOn(g, [2, 7]));
   per("1.6.22", [g], "fortune", "+ Gives the good of the house it stands in, whose lord is strong.", (k) => { const o = k.host(g); return say(k.able(o), `${k.put(g)}; its host, ${k.name(o)}, is strong`, g, o); });
   per("1.6.22", [g], "fortune", "- Gives the ill of the house it stands in, whose lord is without strength.", (k) => { const o = k.host(g); return say(k.unable(o), `${k.put(g)}; its host, ${k.name(o)}, is without strength`, g, o); });
 }
@@ -296,7 +296,7 @@ for (const m of GRAHAS) for (const a of GRAHAS) if (m !== a) {
   const nodes = N.includes(m) && N.includes(a), sub = `The sub-period of ${NAME[a]} in the period of ${NAME[m]}`;
   if (!nodes && !(["SuMe", "MeSu"].includes(m + a)) && !(["SuVe", "VeSu", "MeVe", "VeMe"].includes(m + a))) per("1.6.25", [m, a], "fortune", `- ${sub} goes badly, as the two are in harmful places from each other.`, apart(m, a, BAD));
   else if (!nodes) per("1.6.25", [m, a], "fortune", `- ${sub} goes badly, for the one stands next before the other.`, apart(m, a, [12]));
-  if (!nodes) per("1.6.25", [m, a], "fortune", `+ ${sub} brings good and prosperity, as the two are well placed from each other.`, apart(m, a, [1, 2, 3, 4, 5, 7, 9, 10]));
+  if (!nodes) per("1.6.25", [m, a], "fortune", `+ ${sub} brings good and prosperity, as the two are well placed from each other.`, apart(m, a, [1, 2, 3, 4, 5, 7, 9, 10, 11]));
 }
 // "Harmful" and "good" here are by the houses ruled, as verse 24 has just set them out.
 const vile = (h: number[]) => any(h, BAD) && !h.includes(1), kindly = (h: number[]) => any(h, [1, 4, 5, 7, 9, 10]) && !any(h, BAD), yoked = (h: number[]) => any(h, [4, 7, 10]) && any(h, [5, 9]);
@@ -313,7 +313,7 @@ for (const m of SEVEN) for (const a of SEVEN) if (m !== a) {
 const ways = (x: Graha, y: Graha) => [[x, y], [y, x]];
 const sound = (g: Graha) => (k: Kit): Found => say(k.able(g) && !k.dusthana(g), `${k.put(g)}: strong and in a good house`, g);
 for (const p of ways("Ju", "Ve")) {
-  per("1.6.28", p, "work wealth marriage children", "+ The rank of a ruler or minister, wealth, happiness with partner and children, rites, births, a wedding and other good events.", sound("Ju"), sound("Ve"));
+  per("1.6.28", p, "work wealth marriage children", "+ The rank of a ruler or minister, wealth, happiness with partner and children, rites, births, a wedding and other good events.", sound("Ju"), sound("Ve"), "Ju Ve touch soft");
   per("1.6.29", p, "marriage work", "- Hatred from strong priests, and fear of the ruler. || loss-[marriage children] Separation from partner and children. || conduct- Trouble through an affair. || illness- Fear of fits.",
     (k) => say(k.unable("Ju") && k.unable("Ve"), "Jupiter and Venus are both without strength", "Ju", "Ve"), first(apart("Ju", "Ve", [2, 6, 8, 12]), (k) => { const l = BAD.map((h) => k.lord(h)).filter((x) => x !== "Ju" && x !== "Ve" && (k.touch(x, "Ju") || k.touch(x, "Ve"))); return say(l.length, `${k.names([...new Set(l)])}, lord of a harmful house, joins or looks at them`, ...l); }));
 }
@@ -325,7 +325,7 @@ for (const p of ways("Sa", "Ve")) {
   per("1.6.31", p, "fortune", "+ Good results, as one rules a harmful house and the other good ones.", (k) => say(any(k.rules("Ve"), BAD) !== any(k.rules("Sa"), BAD) && !(grand("Ve")(k) && grand("Sa")(k)), `${rulesText(k, "Ve")}; ${rulesText(k, "Sa")}`, "Ve", "Sa"));
   per("1.6.31", p, "fortune", "+ Very good results, as both rule harmful houses.", (k) => say(any(k.rules("Ve"), BAD) && any(k.rules("Sa"), BAD) && !(grand("Ve")(k) && grand("Sa")(k)), `${rulesText(k, "Ve")}; ${rulesText(k, "Sa")}`, "Ve", "Sa"));
 }
-const throne = (k: Kit): Found => { const g: Graha[] = ["Su", "Sa"]; return say(g.every((x) => (k.own(x) || k.exalted(x) || k.navOwn(x)) && !k.fallen(x) && (k.kendra(x) || k.trikona(x) || any(k.rules(x), [1, 4, 5, 7, 9, 10]))), `${k.put("Su")}, and ${k.put("Sa")}: both at home or exalted in the birth chart or the ninth part`, ...g); };
+const throne = (k: Kit): Found => { const g: Graha[] = ["Su", "Sa"]; return say(g.every((x) => (k.own(x) || k.exalted(x) || k.navOwn(x) || k.navExalted(x)) && !k.fallen(x) && (k.kendra(x) || k.trikona(x) || any(k.rules(x), [1, 4, 5, 7, 9, 10]))), `${k.put("Su")}, and ${k.put("Sa")}: both at home or exalted in the birth chart or the ninth part`, ...g); };
 per("1.6.32", ["Sa", "Su"], "work wealth", "+ The ruler's favour, wealth and happiness.", throne);
 per("1.6.32", ["Su", "Sa"], "wealth work", "+ Happiness, wealth and success.", throne);
 for (const p of ways("Su", "Sa")) per("1.6.32", p, "wealth", "- Losses.", (k) => say(["Su", "Sa"].every((g) => k.unable(g as Graha) || any(k.rules(g as Graha), BAD)) && !throne(k), `${rulesText(k, "Su")}, in ${k.signName(k.sign("Su"))}; ${rulesText(k, "Sa")}, in ${k.signName(k.sign("Sa"))}`, "Su", "Sa"));
@@ -333,19 +333,18 @@ for (const p of ways("Ma", "Ju")) {
   per("1.6.33", p, "work wealth children marriage", "+ Rises like a ruler, with pleasures, luxury, happiness, good children who live, weddings and other good events.", sound("Ma"), sound("Ju"), "Ma/Ju touch soft");
   per("1.6.33", p, "work wealth children marriage", "- No rise, no comfort and no good events; the reverse of these.", (k) => say(!k.able("Ma") && !k.able("Ju") && (k.unable("Ma") || k.unable("Ju")), `${k.put("Ma")}, and ${k.put("Ju")}: neither is strong`, "Ma", "Ju"));
 }
-for (const [x, y] of [["Me", "Ju"], ["Ju", "Ve"], ["Ju", "Mo"], ["Mo", "Ve"], ["Ju", "Su"], ["Su", "Ma"], ["Su", "Me"]] as Graha[][]) for (const p of ways(x, y)) per("1.6.34", p, "learning work marriage children", "+ Good deeds, learning, skill in trade, a partner, children and happiness.", sound(x), sound(y));
+for (const [x, y] of [["Me", "Ju"], ["Ve", "Me"], ["Ju", "Mo"], ["Mo", "Ve"], ["Ju", "Su"], ["Su", "Ma"], ["Su", "Me"]] as Graha[][]) for (const p of ways(x, y)) per("1.6.34", p, "learning work marriage children", "+ Good deeds, learning, skill in trade, a partner, children and happiness.", sound(x), sound(y));
 
 // ================================================================ Kanda 2, verses 77 on: planets by the houses they rule (with verses 78 to 89 compare Laghu Parashari)
 as("lord");
 for (const g of ["Mo", "Me", "Ju", "Ve"] as Graha[]) {
-  w("2.79", "fortune", `+ ${cap(NAME[g])}, gentle and lord of a trine, does good from this house.`, `${g} soft`, owns(g, 1, 5, 9), `${g} in 1 4 7 10 2 3 11`);
   w("2.79", "fortune", `- ${cap(NAME[g])}, gentle but lord of an angle, does not give good results.`, `${g} soft`, owns(g, 4, 7, 10), free(g, 1, 5, 9));
 }
+for (const g of SEVEN) w("2.79", "fortune", `+ ${cap(NAME[g])}, lord of a trine, does good.`, owns(g, 1, 5, 9));
 for (const g of ["Su", "Ma", "Sa", "Mo", "Me"] as Graha[]) w("2.79", "fortune", `+ ${cap(NAME[g])}, hard but lord of an angle, does no harm.`, `${g} hard`, owns(g, 4, 7, 10));
-const swap = (k: Kit): Found => { const x = k.lord(8), y = k.lord(12); return x !== y && (k.joined(x, y) || k.exchange(x, y)) ? tied(k, x, y) : null; };
-w("2.79", "fortune", "+ The 8th lord, tied to the 12th lord, gives good results.", swap);
-w("2.79", "wealth fortune", "+ The 12th lord, tied to the 8th lord, gives wealth and good fortune.", swap);
-for (const [g, h] of [["Ma", 8], ["Ve", 8], ["Sa", 12]] as [Graha, number][]) w("2.80", "fortune", `+ ${cap(NAME[g])} does good: it rules the ${ORD[h]}, but the ascendant too.`, owns(g, 1), owns(g, h));
+for (const g of SEVEN) w("2.79", "fortune", `~ ${cap(NAME[g])}, lord of the 2nd or 12th, gives what its company and its other house give.`, owns(g, 2, 12));
+for (const g of ["Ma", "Me", "Ju", "Ve", "Sa"] as Graha[]) w("2.79", "fortune", `- ${cap(NAME[g])}, lord of the 8th, does no good: the 8th is the house of loss to the 9th.`, owns(g, 8), free(g, 1));
+for (const [g, h] of [["Ma", 8], ["Ve", 8]] as [Graha, number][]) w("2.80", "fortune", `+ ${cap(NAME[g])} does good: it rules the ${ORD[h]}, but the ascendant too.`, owns(g, 1), owns(g, h));
 for (const g of ["Ju", "Ve", "Me"] as Graha[]) {
   if (g !== "Me") w("2.80", "fortune", `- ${cap(NAME[g])}, lord of an angle, does no good by it.`, owns(g, 4, 7, 10), free(g, 1, 5, 9));
   per("2.80", [g], "longevity", "death- Lord of an angle and standing in a house that ends life, it ends the life in its period.", owns(g, 4, 7, 10), `${g} in 2 7`);
@@ -354,21 +353,24 @@ for (const g of ["Su", "Mo"] as Graha[]) w("2.80", "longevity", `death+ ${cap(NA
 w("2.80", "fortune", "+ Mars does very great good, as lord of an angle and a trine.", owns("Ma", 4, 10), owns("Ma", 5, 9));
 w("2.80", "fortune", "- Mars does no great good, as it rules only an angle or only a trine.", (k) => say([8, 9, 10].includes(k.c.ascSign), rulesText(k, "Ma"), "Ma"));
 as("yoga");
-const crown = (g: Graha) => (k: Kit): Found => { const l = [...new Set([5, 9].map((h) => k.lord(h)))].filter((x) => [9, 10].includes(k.h(x)) && [9, 10].includes(k.h(g))); return say(l.length, `${k.put(g)}; ${l.map((x) => `${k.put(x)}, lord of the ${list(k.rules(x))}`).join("; ")}`, g, ...l); };
+const crown = (k: Kit): Found => { const x = k.lord(9), y = k.lord(10); return say(x !== y && [x, y].every((g) => [9, 10].includes(k.h(g))), both(k), x, y); };
+w("2.82", "fortune work", "+ The lords of the 9th and 10th hold the 9th and 10th, together or each in the other's: a rise in life.", crown);
+w("2.82", "fortune", "+ Happiness: the lord of the 9th or 10th is tied to the lord of the 5th.", first((k) => tied(k, k.lord(9), k.lord(5)), (k) => tied(k, k.lord(10), k.lord(5))));
 for (const g of N) {
-  w("2.82", "fortune work", `+ ${NAME[g]} and the lord of a trine hold the 9th and 10th: prosperity.`, crown(g));
-  per("2.82", [g], "fortune", "+ Happiness in this planet's period.", first(crown(g), lordsOn(g, [5, 9], true)));
   w("2.83", "fortune", `+ ${NAME[g]}, in an angle or trine and with the lord of one, does good.`, `${g} in angle trine`, lordsOn(g, [1, 4, 5, 7, 9, 10]));
 }
-for (const l of SEVEN) per("2.82", [l], "fortune", "+ Lord of a trine and joined by a node: happiness in its period.", owns(l, 5, 9), `${l} with Ra/Ke`);
-w("2.83", "work fortune", "- The good of the 9th and 10th lords is lost, as the 9th lord also rules the 8th or 12th.", (k) => say(any(k.rules(k.lord(9)), [8, 12]) && tie(k, k.lord(9), k.lord(10)), `${tie(k, k.lord(9), k.lord(10))}; ${rulesText(k, k.lord(9))}`, k.lord(9), k.lord(10)));
-w("2.83", "work fortune", "- The good of the 9th and 10th lords is lost, as the 8th or 12th lord is with them.", (k) => { const x = k.lord(9), y = k.lord(10), l = [8, 12].map((h) => k.lord(h)).filter((z) => z !== x && z !== y && (k.joined(z, x) || k.joined(z, y))), t = tie(k, x, y); return say(t && l.length, `${t}; with them is ${k.names([...new Set(l)])}, lord of the 8th or 12th`, x, y, ...l); });
+for (const l of SEVEN) per("2.82", [l], "fortune", "+ Happiness in this planet's period, as it makes the yoga of the 9th and 10th lords.", owns(l, 9, 10), crown);
+w("2.83", "work fortune", "- The good of the 9th and 10th lords is lost, as one of them also rules the 8th or 11th.", (k) => say([9, 10].some((h) => any(k.rules(k.lord(h)), [8, 11])) && tie(k, k.lord(9), k.lord(10)), `${tie(k, k.lord(9), k.lord(10))}; ${rulesText(k, k.lord(9))}; ${rulesText(k, k.lord(10))}`, k.lord(9), k.lord(10)));
+w("2.83", "work fortune", "- The good of the 9th and 10th lords is lost, as the 8th or 11th lord is with them.", (k) => { const x = k.lord(9), y = k.lord(10), l = [8, 11].map((h) => k.lord(h)).filter((z) => z !== x && z !== y && (k.joined(z, x) || k.joined(z, y))), t = tie(k, x, y); return say(t && l.length, `${t}; with them is ${k.names([...new Set(l)])}, lord of the 8th or 11th`, x, y, ...l); });
+for (const g of SEVEN) per("2.84", [g], "longevity", "death- Lord of the 2nd or 7th, the houses that end life, it can bring the end in its period.", owns(g, 2, 7));
+for (const g of ["Su", "Ma", "Sa", "Ra", "Ke"] as Graha[]) per("2.84", [g], "longevity", "death- A hard planet in the 2nd or 7th, the houses that end life, it can bring the end in its period.", `${g} in 2 7`);
+for (const g of ["Su", "Ma", "Sa", "Ra", "Ke"] as Graha[]) per("2.84", [g], "longevity", "death- A hard planet joined to the lord of the 2nd or 7th, it can bring the end in its period.", `not ${g} in 2 7`, lordsOn(g, [2, 7], true));
 for (const g of SEVEN) per("2.84", [g], "fortune", "- As lord of the 12th, its period brings great sorrow or misfortune.", owns(g, 12), free(g, 1));
-per("2.85", ["Sa"], "longevity", "death- Saturn, more than any other planet, brings death in its period or sub-period.", (k) => { const l = [8, 12, 2, 7].map((h) => k.lord(h)).filter((x) => x !== "Sa" && k.bound("Sa", x)); return l.length ? say(true, `${tie(k, "Sa", l[0])}; ${rulesText(k, l[0])}`, "Sa", l[0]) : null; });
+per("2.85", ["Sa"], "longevity", "death- Saturn, more than any other planet, brings death in its period or sub-period.", (k) => { const l = [2, 7].map((h) => k.lord(h)).filter((x) => x !== "Sa" && k.bound("Sa", x)); return l.length ? say(true, `${tie(k, "Sa", l[0])}; ${rulesText(k, l[0])}`, "Sa", l[0]) : null; });
 for (const m of SEVEN) for (const a of SEVEN) if (m !== a && can(m, a, (x, y) => any(x, [5, 9]) && any(y, [4, 7, 10]))) {
   const c = [owns(m, 5, 9), owns(a, 4, 7, 10)];
-  per("2.86", [m, a], "fortune", `- The sub-period of ${NAME[a]}, lord of an angle, is not good even in the period of ${NAME[m]}, lord of a trine.`, ...c, `${a} untouch soft`);
-  per("2.86", [m, a], "fortune", `+ The sub-period of ${NAME[a]}, lord of an angle, is good in the period of ${NAME[m]}, lord of a trine, since a gentle planet is tied to it.`, ...c, `${a} touch soft`);
+  per("2.86", [m, a], "fortune", `- The sub-period of ${NAME[a]}, lord of an angle, is not good even in the period of ${NAME[m]}, lord of a trine, as the two are not tied.`, ...c, (k) => say(!k.bound(m, a), `${k.put(m)}, and ${k.put(a)}: neither together, nor in each other's signs, nor in each other's sight`, m, a));
+  per("2.86", [m, a], "fortune", `+ The sub-period of ${NAME[a]}, lord of an angle, is good in the period of ${NAME[m]}, lord of a trine, as the two are tied.`, ...c, (k) => tied(k, m, a));
 }
 for (const g of ["Ma", "Ve", "Sa"] as Graha[]) per("2.87", [g], "fortune work", "+ Lord of an angle and a trine, it does good all through its period, even in the parts of planets not tied to it.", owns(g, 4, 7, 10), owns(g, 5, 9));
 for (const m of ["Mo", "Me", "Ju", "Ve"] as Graha[]) for (const a of N) per("2.87", [m, a], "fortune", `+ The sub-period of ${NAME[a]} is good in the period of the gentle ${NAME[m].replace("the ", "")}, as a gentle planet is with ${NAME[a]}.`, `${m} soft`, `${a} with soft`);
@@ -383,11 +385,11 @@ const up = (i: number, g: Graha[]) => (k: Kit): Found => say(k.c.ascSign === i, 
 type Lagna = { at: string; i: number; good?: Graha[]; best?: Graha[]; bad?: Graha[]; kills?: Graha[]; spares?: Graha[]; pairs?: [Graha, Graha, "+" | "-"][] };
 const LAGNA: Lagna[] = [
   { at: "90", i: 0, good: ["Su", "Ju"], bad: ["Me"], kills: ["Ve"], spares: ["Sa"], pairs: [["Su", "Ju", "+"], ["Ju", "Sa", "+"]] },
-  { at: "91", i: 1, good: ["Sa"] },
-  { at: "91", i: 2, bad: ["Su", "Ma", "Ju"], spares: ["Mo"], pairs: [["Su", "Ma", "-"], ["Su", "Ju", "-"], ["Ma", "Ju", "-"]] },
+  { at: "90", i: 1, good: ["Sa", "Su"], bad: ["Ju", "Ve", "Mo"] }, { at: "91", i: 1, best: ["Sa"] },
+  { at: "91", i: 2, bad: ["Su", "Ma", "Ju"], spares: ["Mo"], pairs: [["Ju", "Sa", "+"]] },
   { at: "91", i: 3, good: ["Ju"], bad: ["Me", "Ve"] }, { at: "92", i: 3, best: ["Ma"], spares: ["Su"] },
   { at: "92", i: 4, best: ["Ma", "Ju"], kills: ["Me"], pairs: [["Ju", "Ve", "-"]] },
-  { at: "92", i: 5, good: ["Ve"], bad: ["Ma", "Ju", "Mo"] }, { at: "93", i: 5, kills: ["Ve"] },
+  { at: "92", i: 5, good: ["Ve"], bad: ["Ma", "Ju", "Mo"] }, { at: "93", i: 5, kills: ["Ve"], pairs: [["Me", "Ve", "+"]] },
   { at: "93", i: 6, good: ["Sa", "Me"], bad: ["Ju", "Su", "Ma"], kills: ["Ma"], spares: ["Su", "Ju"], pairs: [["Mo", "Me", "+"]] },
   { at: "94", i: 7, good: ["Mo"], bad: ["Ma", "Me", "Ve"], kills: ["Me"], spares: ["Ju"], pairs: [["Su", "Mo", "+"]] },
   { at: "94", i: 8, best: ["Su", "Ma"], bad: ["Ve"] }, { at: "95", i: 8, kills: ["Me"], spares: ["Ve"], pairs: [["Su", "Me", "+"]] },
@@ -421,7 +423,7 @@ w("2.101", "home fortune", "+ Good vehicles all through life, and prosperity.", 
 w("2.101", "siblings", "loss-[siblings] Brothers or sisters are lost.", "L10 in 1 3 6 7 11");
 w("2.101", "longevity", "death- Dies early.", (k) => { const x = k.in(8).filter((g) => k.fallen(g)); return say(x.length && !x.includes("Ju") && k.h("Ju") !== 8 && !k.sees("Ju", k.at(8)), `${k.names(x)}, in fall, is in the 8th, and Jupiter neither joins nor looks`, ...x); });
 w("2.102", "longevity", "death- A short life.", "L4 seen Mo");
-per("2.102", ["Ke"], "fortune", "- From this planet's period on, fortune wanes.", "Ve Ra in 4");
+per("2.102", ["Ke"], "fortune", "- From this planet's period on, fortune wanes.", "Ve with Ra");
 const modes = (ok: string[], span: string, t: string) => w("2.103", "longevity", `death${t} ${span}`, (k) => { const x = k.lord(1), y = k.lord(8), m = [k.mode(x), k.mode(y)].sort().join(""); return say(ok.includes(m), `the first lord, ${k.name(x)}, is in a ${["movable", "fixed", "dual"][k.mode(x)]} sign and the eighth lord, ${k.name(y)}, in a ${["movable", "fixed", "dual"][k.mode(y)]} one`, x, y); });
 modes(["00", "12"], "A long life.", "+"); modes(["22", "01"], "A life of middling length.", "~"); modes(["11", "02"], "A short life.", "-");
 
@@ -437,7 +439,7 @@ export const RULES: BookRule[] = b.done();
  * 1.4.15: states by degree; the line that gives their result is cut in the scan. 1.4.17: shares of good and ill. 1.4.18, second half: says both that a hard planet in the sign of a house's planet destroys and that it only lessens. 1.4.21: words on aspects, unclear.
  * 1.4.33: how near the aspect must be. 1.4.36, second half: number of boys and girls. 1.4.38, first part: how to read later marriages. 1.4.41: brothers and sisters from ninth parts; the edition finds it does not hold. 1.4.43: caste, within the line on Jupiter.
  * 1.6.16: "any hard planet with the lords of the 2nd, 7th, 5th or 9th" kills; doubtful. 1.6.23 is the rule of 25 in other words. 1.6.27: too general to test.
- * 2.81: strong nodes like lords of harmful houses; the two halves contradict 83. 2.88: nodes between two hard planets, whose periods it names cannot be told apart.
- * 2.91: Taurus, "if alone they do not cause death". 2.92: Leo, Mercury and Venus called good; 2.93: Virgo, the Moon called both harmful and a maker of yoga; 2.96: Pisces, Mars and the Moon called harmful, Venus and Saturn good. In all three the edition goes against Parashara and Laghu Parashari.
+ * 2.81: nodes give the fruit of the house they hold and of its lord, and the lords of an angle and a trine do good when tied: said again in 82 and 83 (Laghu Parashari 13 to 15). 2.88: nodes between two hard planets, whose periods it names cannot be told apart.
+ * 2.91: Taurus, "if alone they do not cause death". 2.92: Leo, Mercury and Venus called good; 2.96: Pisces, Mars and the Moon called harmful, Venus and Saturn good. In both the edition goes against Parashara and Laghu Parashari.
  * 2.102, second half: Venus with a comet. 2.104 and 105: incomplete in the text; 104 judges a birth, 105 only names a yoga.
  */

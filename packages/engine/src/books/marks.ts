@@ -20,7 +20,7 @@ export const alone = (r: Line) => r.tone !== "good" && ALONE.test(r.says);
 export const marked = <T extends Line>(r: T): T => (r.grave ? r : ills(r) ? { ...r, grave: "illness" as const } : alone(r) ? { ...r, grave: "loss" as const } : r);
 /** Never told to anyone of themselves. */
 export const unsaid = (r: Line) => (r.grave === "death" && /\b(own hand|own life|by hanging|noose|by a rope|suicide)\b/i.test(r.says)) || slur(r);
-const SLUR = /\b(wife|wives|wom[ae]n|actress(?:es)?|(?:un)?faithful|unchaste|paramour|prostitutes?|courtesans?|adulterer|lust(?:ful)?|sexual|desires?|partners|another man(?:'s)?|other than the mother's|born of the lowest|fathers another|eunuch|low birth)\b/i;
-const PLAIN = /\b(other (?:men's|people's) wives|others' wives|another's wife|paramour|prostitutes?|courtesans?|adulterer|unfaithful|unchaste|bad wom[ae]n|low wom[ae]n|bad wife|lustful|own organ|low birth|castes?|outcaste?|shudra|chandala)\b/i;
+const SLUR = /\b(wife|wives|wom[ae]n|actress(?:es)?|(?:un)?faithful|unchaste|paramour|prostitutes?|courtesans?|adulterer|lust(?:ful)?|sexual|desires?|partners|another man(?:'s)?|other than the mother's|born of the lowest|fathers another|eunuch|low birth|affairs?|impotent|very passionate|loose (?:in|living|morals)|of loose morals|secret love|the union was)\b/i;
+const PLAIN = /\b(other (?:men's|people's) wives|others' wives|another's wife|paramour|prostitutes?|courtesans?|adulterer|unfaithful|unchaste|bad wom[ae]n|low wom[ae]n|bad wife|lustful|own organ|low birth|(?:love|many) affairs|castes?|outcaste?|shudra|chandala)\b/i;
 /** Chastity, desire, doubtful birth: kept with its verse, said to nobody. Lines on a woman's widowhood are `loss` or `death` and go by those marks. */
 export const slur = (r: Line) => (r.grave === "conduct" || r.grave === "women" || r.grave === "birth") && SLUR.test(r.says) || PLAIN.test(r.says);
