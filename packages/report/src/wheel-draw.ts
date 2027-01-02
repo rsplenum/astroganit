@@ -1,6 +1,6 @@
 /** The old wheels as drawings. Every function gives back one SVG; text is set in the page's own letters, and nothing here works anything out. */
 import { GRAHAS, type Graha } from "@astroganit/engine";
-import { across, CHANNELS, channelOf, FROM_KRITTIKA, moonFire, SBC, sbcLine, sunFire, TORTOISE, type FortReading, type Movers, type SbcCell, type Strike, type WheelPlace } from "../../engine/src/deep/wheels.ts";
+import { clashes, across, CHANNELS, channelOf, FROM_KRITTIKA, moonFire, SBC, sbcLine, sunFire, TORTOISE, type FortReading, type Movers, type SbcCell, type Strike, type WheelPlace } from "../../engine/src/deep/wheels.ts";
 import { JOINED, type Flags } from "../../engine/src/deep/tripataki.ts";
 import { star28 } from "../../engine/src/deep/transit.ts";
 const esc = (t: string) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -77,6 +77,20 @@ export function drawLines(lines: 7 | 5, sky: Movers, s: Said): string {
   const b = Array.from({ length: 28 }, (_, k) => k).filter((k) => FROM_KRITTIKA.indexOf(across(FROM_KRITTIKA[k], lines)) > k).map((k) => { const [x, y] = place(k), [c, d] = place(FROM_KRITTIKA.indexOf(across(FROM_KRITTIKA[k], lines))), hot = [FROM_KRITTIKA[k], across(FROM_KRITTIKA[k], lines)].includes(s.birth); return line(x, y, c, d, hot ? SUN : RULE, hot ? 4 : 1.4); }).join("");
   const star = FROM_KRITTIKA.map((st, k) => { const [x, y, out] = place(k), mine = st === s.birth, g = at.get(st), v = Math.abs(out[1]) > Math.abs(out[0]); return `<circle cx="${x}" cy="${y}" r="${mine ? 8 : 4.2}" fill="${mine ? SUN : INK}"/>${v ? `<text transform="translate(${x + 3} ${y + (out[1] > 0 ? 12 : -9)}) rotate(${out[1] > 0 ? 55 : -55})" font-size="10.5" fill="${INK}"${mine ? ' font-weight="700"' : ""}>${esc(s.nak(st))}</text>` : txt(x + Math.sign(out[0]) * 12, y + 4, s.nak(st), 10.5, { anchor: out[0] > 0 ? "start" : "end", weight: mine ? 700 : 400 })}${g ? discs(x - out[0] * 22, y - out[1] * 22, g, s, 9) : ""}`; }).join("");
   return svg(W, W, b + star, `${lines} lines each way`);
+}
+
+/** Sanghatta: a triangle, nine stars to a side, each joined to its mirror on the other two. Ashvini is at the top; the stars run down the right side, along the foot and up the left. */
+export function drawClash(sky: Movers, s: Said, own: number): string {
+  const W = 620, H = 590, A = [310, 78], B = [552, 497], C = [68, 497], at = new Map<number, Graha[]>(); for (const g of GRAHAS) { const k = Math.floor(sky[g].lon / (360 / 27)); at.set(k, [...(at.get(k) ?? []), g]); }
+  const place = (k: number): [number, number] => { const [p, q] = ([[A, B], [B, C], [C, A]] as const)[Math.floor(k / 9)], f = ((k % 9) + 0.5) / 9; return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f]; }, hot = new Set([own, ...clashes(own)]);
+  let b = line(A[0], A[1], B[0], B[1], INK, 1.6) + line(B[0], B[1], C[0], C[1], INK, 1.6) + line(C[0], C[1], A[0], A[1], INK, 1.6), top = "";
+  for (let k = 0; k < 27; k++) for (const j of clashes(k)) if (j > k) { const [x, y] = place(k), [u, v] = place(j), lit = k === own || j === own; (lit ? (t: string) => (top += t) : (t: string) => (b += t))(line(x, y, u, v, lit ? SUN : RULE, lit ? 4 : 1.3)); }
+  b += top; for (let k = 0; k < 27; k++) {
+    const [x, y] = place(k), side = Math.floor(k / 9), mine = k === own, gs = at.get(k) ?? [], name = s.nak(k), w = mine || hot.has(k) ? 700 : undefined; b += `<circle cx="${x}" cy="${y}" r="${mine ? 8 : 4.2}" fill="${mine ? SUN : INK}"/>`;
+    if (side === 1) b += txt(x, y + 17, name, 10.5, { weight: w, anchor: "end", turn: -38 }) + gs.map((g, i) => disc(x, y - 19 - i * 21, g, s, 10)).join("");
+    else { const d = side ? -1 : 1; b += txt(x + d * 13, y + 2, name, 10.5, { weight: w, anchor: side ? "end" : "start" }) + gs.map((g, i) => disc(x + d * (23 + i * 21), y - 19, g, s, 10)).join(""); }
+  }
+  return svg(W, H, b, "The wheel of nine triangles");
 }
 
 /** Sapta Nadi: the snake of stars through seven channels, south at the top as the book draws it. */

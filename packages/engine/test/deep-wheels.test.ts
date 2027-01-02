@@ -64,3 +64,13 @@ test("five lines: the eight pairs of Muhurta Chintamani 6.56, and the corners of
 test("seven channels: the verses' four stars each", () => { const want = [[2, 15, 16, 1], [3, 14, 17, 0], [4, 13, 18, 26], [5, 12, 19, 25], [6, 11, 20, 24], [7, 10, 27, 23], [8, 9, 21, 22]]; want.forEach((l, i) => l.forEach((s) => expect(W.channelOf(s)).toBe(i))); });
 test("Saturn's figure: 27 stars on nine limbs", () => { const seenL: Record<string, number> = {}; for (let s = 0; s < 27; s++) { const p = W.saturnFigure(c, mid(s)); seenL[p.part.name] = (seenL[p.part.name] ?? 0) + 1; } expect(seenL).toEqual({ mouth: 1, "right hand": 4, "right foot": 3, "left foot": 3, heart: 5, "left hand": 4, head: 3, eyes: 2, "private parts": 2 }); });
 test("the tortoise: three stars to a part", () => { expect(W.landOf(2)).toBe("middle"); expect(W.landOf(5)).toBe("east"); expect(W.landOf(1)).toBe("north-east"); });
+test("Sanghatta: the five lines of the verse, each star with two, and nine triangles in all", () => {
+  for (const [a, b] of [[0, 26], [0, 17], [9, 26], [9, 8], [8, 18]]) { expect(W.clashes(a)).toContain(b); expect(W.clashes(b)).toContain(a); }
+  for (let k = 0; k < 27; k++) { const [p, q] = W.clashes(k); expect(new Set([0, 1, 2].filter((s) => s !== Math.floor(k / 9)))).toEqual(new Set([Math.floor(p / 9), Math.floor(q / 9)])); expect(W.clashes(p)).toContain(k); }
+  // Each line leaves one side and lands on the next: the 27 lines close into four six-sided rounds and one triangle, which is nine triangles laid over one another.
+  const seen = new Set<number>(), sizes: number[] = []; for (let k = 0; k < 27; k++) { if (seen.has(k)) continue; const ring = [k]; seen.add(k); for (let i = 0; i < ring.length; i++) for (const j of W.clashes(ring[i])) if (!seen.has(j)) { seen.add(j); ring.push(j); } sizes.push(ring.length); } expect(sizes.sort()).toEqual([3, 6, 6, 6, 6]); expect(sizes.reduce((s, n) => s + n / 3, 0)).toBe(9);
+});
+test("Sanghatta: a harsh planet on a line is a quarrel, a kind one is not", () => {
+  const at = (star: number) => ({ lon: star * (360 / 27) + 5, speed: 1 }), sky = { Su: at(3), Mo: at(5), Ma: at(4), Me: at(11), Ju: at(26), Ve: at(12), Sa: at(6), Ra: at(1), Ke: at(14) } as W.Movers;
+  expect(W.clash(0, sky)).toMatchObject({ verdict: "peace", struckBy: [{ graha: "Ju", star: 26 }] }); expect(W.clash(0, { ...sky, Sa: at(17) }).verdict).toBe("quarrel");
+});

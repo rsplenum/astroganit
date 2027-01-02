@@ -157,6 +157,22 @@ export function lineHits(star: number, sky: Movers, lines: 7 | 5 = 7): LineHit {
     shadow: harsh.filter((g) => g !== "Mo" && g !== "Me").flatMap((graha) => { const s = at(graha), dir = sky[graha].speed < 0 ? -1 : 1, why = s === star ? ("held" as const) : nth28(s, 1 + dir) === star ? ("next" as const) : nth28(s, 1 - dir) === star ? ("left" as const) : null; return why ? [{ graha, why }] : []; }) };
 }
 
+/* ----------------------------------------------- the clash (Sanghatta) ------------------------------------------- */
+
+/**
+ * Sanghatta, the wheel of nine triangles (NJS, the Sanghatta chapter, 1-15): the 27 stars from Ashvini, nine to a side of a triangle, each joined to its mirror on the other two sides.
+ * The verse lists five of the lines (Ashvini with Revati and Jyeshtha, Magha with Revati and Ashlesha, Ashlesha with Mula); those five fix the rest.
+ */
+export const clashes = (star: number): [number, number] => { const side = Math.floor(star / 9); return ([[17, 26], [17, 35], [26, 35]] as const)[side].map((sum) => sum - star) as [number, number]; };
+export interface Clash { star: number; joined: [number, number]; struckBy: { graha: Graha; star: number; harsh: boolean }[]; verdict: "quarrel" | "peace"; /** What the Moon's own lines say of the day. */ day: string[] }
+/** Harsh planets on a star's two lines mean a quarrel; kind ones or none mean there is none (verses 6 and 9). */
+export function clash(star: number, sky: Movers): Clash {
+  const at = (g: Graha) => nakOf(sky[g].lon).index, harsh = harshNow(sky), joined = clashes(star), struckBy = GRAHAS.filter((g) => joined.includes(at(g))).map((graha) => ({ graha, star: at(graha), harsh: harsh.includes(graha) }));
+  const moon = at("Mo"), lines = clashes(moon), meets = (g: Graha) => lines.includes(at(g)), day: string[] = [];
+  if ((["Sa", "Ma", "Su", "Ra", "Ke"] as const).some(meets)) day.push("The Moon is joined to a harsh planet: a day when quarrels flare (7)."); if (at("Me") === at("Ve") && (moon === at("Me") || meets("Me"))) day.push("The Moon is joined to Mercury and Venus in one star: rain and lightning (13).");
+  if ((["Su", "Sa", "Ra"] as const).every((g) => at(g) === moon || meets(g))) day.push("The Moon, the Sun, Saturn and Rahu hold one line: an overcast day (14)."); return { star, joined, struckBy, verdict: struckBy.some((k) => k.harsh) ? "quarrel" : "peace", day };
+}
+
 /* ------------------------------------------------- seven channels ------------------------------------------------- */
 
 /** Sapta Nadi: the stars threaded to and fro like a snake, four to a channel; read for wind, heat and rain. */

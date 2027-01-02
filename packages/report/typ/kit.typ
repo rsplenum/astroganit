@@ -235,15 +235,15 @@
   }
 }
 /// A drawing from wheel-draw.ts: lines as one picture, words set in the report's own type.
-#let pic(s, w) = {
+#let pic(s, w, least: 0pt) = {
   let u = w / s.w
   block(width: w, height: s.h * u, {
     place(image(bytes(s.svg), format: "svg", width: w, height: s.h * u))
     for t in s.words {
-      let b = text(font: sans, size: t.size * u, fill: rgb(t.fill), weight: if t.bold { 700 } else { 400 }, top-edge: "baseline", bottom-edge: "baseline", t.t)
+      let b = text(font: sans, size: calc.max(t.size * u, least), fill: rgb(t.fill), weight: if t.bold { 700 } else { 400 }, top-edge: "baseline", bottom-edge: "baseline", t.t)
       let side = if t.anchor == "middle" { center } else if t.anchor == "end" { right } else { left }
       let x = t.x * u - if side == center { 40mm } else if side == right { 80mm } else { 0mm }
-      place(dx: x, dy: t.y * u, if t.turn == 0 { box(width: 80mm, height: 0mm, align(side, b)) } else { rotate(t.turn * 1deg, origin: left + top, box(width: 80mm, height: 0mm, align(left, b))) })
+      place(dx: x, dy: t.y * u, if t.turn == 0 { box(width: 80mm, height: 0mm, align(side, b)) } else { rotate(t.turn * 1deg, origin: side + top, box(width: 80mm, height: 0mm, align(side, b))) })
     }
   })
 }
