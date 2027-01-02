@@ -26,6 +26,7 @@ const marks = (k: Kit, at: string) => held(k, at).map((r) => `${r.grave ?? ""}${
 
 /** Skies of kings, of planets high in rank, and some that need Gulika: too rare to wait for. */
 const MADE: [string, Kit][] = [
+  ["3.2.117", sky("Ar; Me Pi 2, Mo Sc, Ma Cn, Sa Ar, Ve Cp 28, Su Aq 12; Ge")],
   ["3.10.72", sky("Ar; Ju Ar, Me Ma Sa Ta; Ge")], ["3.10.94", sky("Ge; Ju Ta, Sa Ar, Su Ge; Le")], ["3.10.95", sky("Ar; Su Ar, Mo Ta, Ma Cp, Ju Cn, Ve Pi, Sa Li; Ar")], ["3.10.102", sky("Vi; Sa Ta, Ma Cp, Me Ju Ve Cp; Sc")],
   ["3.10.113", sky("Ar; Su Le 29, Mo Cn, Ma Ar, Me Vi, Ju Sg, Ve Li 5, Sa Aq; Ta")], ["3.10.114", sky("Ge; Su Ar 5, Me Ta 1, Ve Aq 25, Mo Ju Le, Ma Cn, Sa Li; Ge")],
   ["3.10.125", sky("Ar; Mo Cn, Su Ar, Sa Li; Ge")], ["3.10.126", sky("Cp; Mo Cn, Su Ar, Ma Cp; Ge")], ["3.10.127", sky("Cn; Mo Ju Cn, Sa Li; Ge")], ["3.10.128", sky("Cn; Mo Ju Cn, Ma Cp; Ge")], ["3.10.129", sky("Li; Mo Cn, Sa Li, Ma Cp; Ge")],
@@ -60,7 +61,10 @@ test("nothing fails, facts are always given, and every rule is met", () => {
   const seen = new Map<string, number>();
   for (const k of kits) for (const r of RULES) { const y = r.when(k); if (y) { if (!y.because.length || !y.by.length || y.because.some((x) => !x || /undefined|NaN|null/.test(x))) throw new Error(`${r.id}: ${y.because}`); seen.set(r.id, (seen.get(r.id) ?? 0) + 1); } }
   // What a planet's period brings in general holds for everyone; nothing else may.
-  expect(RULES.filter((r) => r.kind !== "period" && (seen.get(r.id) ?? 0) > BIRTHS * 0.65).map((r) => r.id)).toEqual([]);
+  // These four give two or more ways with "or" (va) between them, so most births have one.
+  const WIDE = /^jtattva\.(3\.2\.124|3\.7\.72|3\.9\.16|3\.10\.10)$/;
+  expect(RULES.filter((r) => r.kind !== "period" && !WIDE.test(r.id) && (seen.get(r.id) ?? 0) > BIRTHS * 0.65).map((r) => r.id)).toEqual([]);
+  expect(RULES.filter((r) => r.kind !== "period" && (seen.get(r.id) ?? 0) > BIRTHS * 0.85).map((r) => r.id)).toEqual([]);
   let left = RULES.filter((r) => !seen.has(r.id) && !MADE.some(([at, k]) => r.at === at && r.when(k)));
   const turn = (x: number) => ((x % 360) + 360) % 360;
   for (let i = 0; i < 120_000 && left.length; i++) {
@@ -99,8 +103,8 @@ test("by hand: enemies, illness and marriage", () => {
   expect(said(sky("Ar; Me Ra Le, Ke Aq; Ge"), "3.6.156")).toEqual(["Trouble from thieves."]); expect(said(sky("Ar; Me Ke Le, Ra Aq; Ge"), "3.6.156")).toEqual(["Trouble from fire."]);
   // 3.7.64: strong planets in the 7th under the look of its lord. For Libra, the Sun exalted and Jupiter with a friend in Aries, Mars looking from Capricorn; not with Mars in Taurus.
   expect(said(sky("Li; Su Ju Ar, Ma Cp; Ge"), "3.7.64")).toEqual(["As many marriages as there are such planets."]); expect(said(sky("Li; Su Ju Ar, Ma Ta; Ge"), "3.7.64")).toEqual([]);
-  // 3.7.68: the 8th lord in the 1st or 7th: twice married. 3.7.145: Venus and the 2nd lord with a hard planet in the 8th: for Leo, Mercury and Mars.
-  expect(said(sky("Ta; Ju Ta; Ge"), "3.7.68")).toEqual(["Marries twice."]); expect(marks(sky("Le; Ve Me Ma Pi; Ge"), "3.7.145")).toBe("loss-"); expect(marks(sky("Le; Ve Me Ju Pi; Ge"), "3.7.145")).toBe("");
+  // 3.7.68: the 8th lord in the 1st or 7th: twice married. 3.7.145: Venus and the 2nd lord in the 8th, and a hard planet looks at her: for Leo, Mercury, and Mars from Virgo.
+  expect(said(sky("Ta; Ju Ta; Ge"), "3.7.68")).toEqual(["Marries twice."]); expect(marks(sky("Le; Ve Me Pi, Ma Vi; Ta"), "3.7.145")).toBe("loss-"); expect(marks(sky("Le; Ve Me Ma Pi; Ta"), "3.7.145")).toBe("");
 });
 test("by hand: the span and the end of life", () => {
   // 3.8.1: the Moon in the 5th, Jupiter in a trine, Mars in the 10th: long life.

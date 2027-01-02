@@ -2,7 +2,7 @@
 
 Written by `node tools/coverage.mjs` from the code. Do not edit by hand.
 
-**29,807 rules: 27,738 for a birth from 18 books, 58 period systems, 44 ayanamsas, 17 house systems, 46 workbench panes, a report of 33 parts.**
+**29,822 rules: 27,753 for a birth from 18 books, 58 period systems, 44 ayanamsas, 17 house systems, 46 workbench panes, a report of 34 parts.**
 
 ## Rules from the books
 Each rule names its chapter and verse. "Left out" counts rules on death, illness, ruin and slurs: written down, and shown only to an astrologer who switches them on.
@@ -10,17 +10,17 @@ Each rule names its chapter and verse. "Left out" counts rules on death, illness
 | Book | Author | Rules | Verses used | Left out of an ordinary reading |
 |---|---|---:|---:|---:|
 | Phaladeepika | Mantreswara | 5,090 | 524 | 1,605 |
-| Sarvartha Chintamani | Venkatesha | 3,756 | 1,462 | 1,622 |
-| Brihat Parashara Hora Shastra | Parashara | 3,164 | 1,424 | 1,366 |
+| Sarvartha Chintamani | Venkatesha | 3,760 | 1,462 | 1,621 |
+| Brihat Parashara Hora Shastra | Parashara | 3,165 | 1,424 | 1,366 |
 | Jatakabharana | Dhundhiraja | 2,165 | 1,376 | 696 |
-| Manasagari | Manasagara | 2,135 | 1,188 | 721 |
+| Manasagari | Manasagara | 2,140 | 1,188 | 722 |
 | Saravali | Kalyana Varma | 1,946 | 1,370 | 611 |
 | Jataka Tattva | Mahadeva | 1,580 | 1,247 | 614 |
 | Hora Sara | Prithuyashas | 1,532 | 658 | 697 |
 | Bhavartha Ratnakara | Ramanuja | 1,061 | 310 | 544 |
 | Laghu Parashari | after Parashara | 969 | 35 | 139 |
 | Uttara Kalamrita | Kalidasa | 823 | 88 | 127 |
-| Brihat Jataka | Varahamihira | 759 | 158 | 186 |
+| Brihat Jataka | Varahamihira | 764 | 158 | 187 |
 | Bhrigu Sutras | after Bhrigu | 675 | 535 | 249 |
 | Jataka Parijata | Vaidyanatha | 573 | 338 | 340 |
 | Common practice | no single old book | 552 | 346 | 106 |
@@ -144,6 +144,7 @@ Named: Rasi (D1), Hora (D2), Drekkana (D3), Chaturthamsa (D4), Saptamsa (D7), Na
 | As the Nadi readers see it | Bhrigu's readers leave the ascendant aside. Each matter has its planet; the planets in line with that one say how it goes, and the year when Jupiter reaches them says when. |
 | By the five birds | The Siddhas of the Tamil country gave every birth one of five birds. Each day and night the bird rules, eats, walks, sleeps and lies dead in turn, and its hours are good or bad for starting things. |
 | On the old wheels | Kings' astrologers laid the stars on drawn wheels before a march. The Narapati Jayacharya of 1175 describes them star by star. Gold marks this birth; the discs are the planets on the day of this report. |
+| The working, line by line | From the clock to the running period, with the numbers on the way. Any line can be done again on a pocket calculator with sines and tangents. |
 | How this was made | Every figure here comes from a fixed calculation. The same birth gives the same report, on any day and any machine. |
 | Words used here |  |
 

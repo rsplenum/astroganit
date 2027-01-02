@@ -27,7 +27,15 @@ function pretend() {
   let keep; try { keep = parent.asked ??= []; } catch { keep = []; }
   const act = async (path, o) => {
     const q = typeof o?.body === "string" ? JSON.parse(o.body) : o?.body, now = Date.now(), x = keep.find((a) => a.token === q?.token), due = (a) => a.paid_at + 48 * 36e5;
-    if (path === "/api/open") return say({ open: true });
+    if (path === "/api/open") return say({ open: true, till: true });
+    if (path.startsWith("/api/pass/")) {
+      let months; try { months = parent.months ??= {}; } catch { months = self.months ??= {}; } const m = months[q?.token], what = path.slice(10);
+      if (what === "buy") { const token = [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, "0")).join(""); months[token] = { left: 0, ends: 0 }; return say({ token, order: "trial", key: "trial", paise: 9900 }); }
+      if (!m) return say({ error: "unknown" }, 404);
+      if (what === "paid") { Object.assign(m, { left: 30, ends: now + 30 * 864e5 }); return say({ ok: true }); }
+      if (what === "see") return m.ends ? say(m) : say({ error: "unpaid" }, 402);
+      if (what === "use") return m.left > 0 ? (m.left--, say(m)) : say({ error: "used" }, 402);
+    }
     if (path === "/api/ask") { const token = [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, "0")).join(""); keep.push({ token, id: token, status: "new", topic: q.topic, question: q.question, birth: q.birth, helped: null }); return say({ token, order: "trial", key: "trial", paise: 4900 }); }
     if (path === "/api/paid") { Object.assign(x, { status: "paid", paid_at: now }); return say({ ok: true }); }
     if (path === "/api/desk/login") return say({ ok: true });
@@ -46,7 +54,7 @@ function pretend() {
     const v = (await file(k + ".json"))[u]; if (k.startsWith("press")) delete got[k + ".json"]; return typeof v === "string" ? new Response(Uint8Array.from(atob(v), (c) => c.charCodeAt(0))) : new Response(JSON.stringify(v));
   };
   self.Razorpay = class { constructor(o) { this.o = o; } open() {
-    const d = document.createElement("dialog"); d.className = "sheet"; d.innerHTML = '<h2>Razorpay opens here</h2><p class="mt-3">This is a trial copy, so no money moves and nothing is sent.</p><p class="mt-6 flex gap-3"><button class="btn" id="yes">Act as if ₹49 was paid</button><button class="btn-quiet" id="no">Close</button></p>';
+    const d = document.createElement("dialog"); d.className = "sheet"; d.innerHTML = '<h2>Razorpay opens here</h2><p class="mt-3">This is a trial copy, so no money moves and nothing is sent.</p><p class="mt-6 flex gap-3"><button class="btn" id="yes">Act as if ₹' + this.o.amount / 100 + ' was paid</button><button class="btn-quiet" id="no">Close</button></p>';
     document.body.append(d); d.showModal(); d.querySelector("#yes").onclick = () => { d.remove(); this.o.handler({ razorpay_payment_id: "trial", razorpay_signature: "trial" }); }; d.querySelector("#no").onclick = () => { d.remove(); this.o.modal.ondismiss(); };
   } };
 }
