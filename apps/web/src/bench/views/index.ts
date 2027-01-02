@@ -4,6 +4,7 @@ const v = (name: string, about: string, group: string, size: "s" | "m" | "l", lo
 export const VIEWS = {
   chart: v("Chart", "Any of 300 divisions, from any point, with today's sky round it", "The chart", "s", () => import("./chart.ts")),
   positions: v("Positions", "Every planet to the minute, with its star, lord and state", "The chart", "m", () => import("./positions.ts")),
+  sky: v("The sky over the birthplace", "The seen half and the unseen half, at birth or at the needle", "The chart", "l", () => import("./sky.ts")),
   divisions: v("All divisions", "The sixteen charts of Parashara side by side, coloured by strength", "The chart", "l", () => import("./divisions.ts")),
   steady: v("How sure is each chart", "How many minutes the birth time can be out before each chart changes", "The chart", "m", () => import("./steady.ts")),
   points: v("Special points", "Gulika, Hora Lagna, Yogi, arrows and shadows, and the nine groups of stars", "The chart", "m", () => import("./points.ts")),

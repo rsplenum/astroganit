@@ -16,7 +16,7 @@ const AYAN = [["lahiri", "Lahiri"], ["trueChitra", "True Chitra"], ["raman", "Ra
         <div class="mb-4"><label class="label" for="name">Name</label><input id="name" class="field" autocomplete="off" maxlength="60" /></div>
         <BirthForm id="me" button="Open the chart" />
       </div>
-      <div><h2 class="text-2xl! mb-3">Kept on this device</h2><ul class="people" data-people></ul><p class="keep-io"><label class="btn-quiet">Bring in a file<input type="file" data-bring accept=".json,.csv,.txt" /></label></p><p data-brought role="status"></p></div>
+      <div><h2 class="text-2xl! mb-3">Kept on this device</h2><ul class="people" data-people></ul><p class="keep-io"><label class="btn-quiet">Bring in a file<input type="file" data-bring multiple accept=".json,.csv,.tsv,.txt,.jhd" /></label></p><p data-brought role="status"></p></div>
     </section>
     <div id="desk" hidden>
       <div class="bar1">
@@ -34,7 +34,7 @@ const AYAN = [["lahiri", "Lahiri"], ["trueChitra", "True Chitra"], ["raman", "Ra
         <div id="rail" role="slider" tabindex="0" aria-label="Move through the life" aria-valuemin="0" aria-valuemax="100"></div>
       </div>
     </div>
-    <dialog id="book" class="sheet" aria-label="Births kept on this device"><form method="dialog"><button class="shut" aria-label="Close">✕</button></form><h2 class="text-2xl! mb-3">Kept on this device</h2><ul class="people" data-people></ul><p class="keep-io"><button id="new" type="button" class="btn">Add a birth</button><button type="button" class="btn-quiet" data-save>Save all to a file</button><label class="btn-quiet">Bring in a file<input type="file" data-bring accept=".json,.csv,.txt" /></label></p><p data-brought role="status"></p></dialog>
+    <dialog id="book" class="sheet" aria-label="Births kept on this device"><form method="dialog"><button class="shut" aria-label="Close">✕</button></form><h2 class="text-2xl! mb-3">Kept on this device</h2><ul class="people" data-people></ul><p class="keep-io"><button id="new" type="button" class="btn">Add a birth</button><button type="button" class="btn-quiet" data-save>Save all to a file</button><label class="btn-quiet">Bring in a file<input type="file" data-bring multiple accept=".json,.csv,.tsv,.txt,.jhd" /></label></p><p data-brought role="status"></p></dialog>
     <dialog id="panes" class="sheet" aria-label="Add a pane"><form method="dialog"><button class="shut" aria-label="Close">✕</button></form><div id="shelf"></div><p class="mt-6"><button id="board-reset" type="button" class="link">Put the boards back as they came</button></p></dialog>
   </div>
   <noscript><p class="wrap">The workbench needs JavaScript, because every chart is worked out on your own device.</p></noscript>

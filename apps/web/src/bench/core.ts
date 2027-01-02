@@ -2,6 +2,7 @@
 import { dayFacts, DAY_MS, GRAHA_NAMES, jdFromMs, makeChart, NAKSHATRAS, resolveCivil, SIGNS, townOffset, vimshottari, subPeriods, running, GRAHAS, type Graha, type Settings } from "@astroganit/engine";
 import { eph, esc, fromHash, recall, toHash, when, wire, type Birth } from "../lib/birth.ts";
 import type { Style } from "../lib/draw.ts";
+import { readBirths } from "@astroganit/engine/files.ts";
 import { HUE, type Ctx, type Kept, type Names, type Opts, type View } from "./view.ts";
 import { VIEWS, type ViewId } from "./views/index.ts";
 
@@ -134,17 +135,18 @@ function saveAll() {
   const a = document.createElement("a"), day = new Date().toISOString().slice(0, 10);
   a.href = URL.createObjectURL(new Blob([JSON.stringify({ astroganit: 1, births: T.births.map(({ name, note, birth }) => ({ name, ...(note ? { note } : {}), ...birth })), boards: T.boards }, null, 1)], { type: "application/json" })); a.download = `astroganit-${day}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
-const num = (v: unknown) => (typeof v === "number" ? v : Number(String(v ?? "").trim() || NaN));
-/** Our own file, or lines of "name, date, time, latitude, longitude, zone, place" with the date as 1990-04-14 and the time as 06:25, or empty when not known. */
-async function bring(f: File): Promise<string> {
-  if (f.size > 4e6) return "That file is too large to hold births.";
-  const t = await f.text(), rows: [string, string, string | undefined][] = [], line = (name: string, d: string, time: string, la: number, lo: number, zone: string, place: string, note?: string) => rows.push([name, new URLSearchParams({ d, t: time, p: place, la: String(la), lo: String(lo), z: zone }).toString(), note]); let boards: Board[] = [];
-  if (/^\s*\{/.test(t)) {
-    try { const j = JSON.parse(t) as { births?: Record<string, unknown>[]; boards?: Board[] }; for (const b of j.births ?? []) line(String(b.name ?? ""), `${b.year}-${p2(num(b.month))}-${p2(num(b.day))}`, b.unknown ? "" : `${p2(num(b.hour))}:${p2(num(b.minute))}`, num(b.lat), num(b.lon), String(b.zone), String(b.place ?? ""), b.note ? String(b.note) : undefined); boards = (Array.isArray(j.boards) ? j.boards : []).filter((b) => b && typeof b.id === "string" && typeof b.name === "string" && Array.isArray(b.panes) && !T.boards.some((x) => x.id === b.id)).map((b) => ({ id: b.id.slice(0, 20), name: b.name.slice(0, 24), panes: b.panes.filter((p) => p && p.view in VIEWS).map((p) => ({ view: p.view, o: Object.fromEntries(Object.entries(p.o ?? {}).filter(([, v]) => typeof v === "string")), ...(p.wide !== undefined ? { wide: p.wide } : {}) })) })); } catch { return "That file could not be read."; }
-  } else for (const l of t.split(/\r?\n/)) { const c = l.split(",").map((x) => x.trim().replace(/^"|"$/g, "")); if (c.length >= 6 && /^\d{4}-\d\d?-\d\d?$/.test(c[1])) line(c[0], c[1].split("-").map((x) => x.padStart(2, "0")).join("-"), c[2] ? c[2].split(":").slice(0, 2).map((x) => x.padStart(2, "0")).join(":") : "", num(c[3]), num(c[4]), c[5], c.slice(6).join(", ")); }
-  let n = 0; for (const [name, h, note] of rows) { const b = fromHash(h); if (b) { add(name, b, note); n++; } }
-  T.boards.push(...boards); keep(); list();
-  return rows.length ? `${n} ${n === 1 ? "birth" : "births"} brought in${n < rows.length ? `; ${rows.length - n} could not be read` : ""}.` : "No births were found in that file. It can be one saved here, or lines of: name, 1990-04-14, 06:25, latitude, longitude, zone such as Asia/Kolkata, place.";
+/** Our own file, a table, or a .jhd. What could not be read is said, line by line. */
+async function bring(files: File[]): Promise<string> {
+  let n = 0; const bad: string[] = [], checks = new Set<string>();
+  for (const f of files) {
+    if (f.size > 4e6) { bad.push(`${f.name}: too large to hold births`); continue; }
+    const t = await f.text(), r = readBirths(t, f.name); if (r.check) checks.add(r.check);
+    for (const b of r.births) { const kept = fromHash(new URLSearchParams({ d: `${b.year}-${p2(b.month)}-${p2(b.day)}`, t: b.hour === null ? "" : `${p2(b.hour)}:${p2(b.minute!)}`, p: b.place, la: String(b.lat), lo: String(b.lon), z: b.zone }).toString()); if (kept) { add(b.name, kept, b.note); n++; } else bad.push(`${b.name || "A birth"}: outside 1851 to 2148`); }
+    bad.push(...r.bad.map((q) => `${files.length > 1 ? f.name + ", " : ""}line ${q.line}: ${q.why}`));
+    if (/^\s*\{/.test(t)) try { const j = JSON.parse(t) as { boards?: Board[] }; T.boards.push(...(Array.isArray(j.boards) ? j.boards : []).filter((b) => b && typeof b.id === "string" && typeof b.name === "string" && Array.isArray(b.panes) && !T.boards.some((x) => x.id === b.id)).map((b) => ({ id: b.id.slice(0, 20), name: b.name.slice(0, 24), panes: b.panes.filter((p) => p && p.view in VIEWS).map((p) => ({ view: p.view, o: Object.fromEntries(Object.entries(p.o ?? {}).filter(([, v]) => typeof v === "string")), ...(p.wide !== undefined ? { wide: p.wide } : {}) })) }))); } catch { /* said above */ }
+  }
+  keep(); list();
+  return [`${n} ${n === 1 ? "birth" : "births"} brought in.`, ...checks, ...(bad.length ? [`Not read: ${bad.slice(0, 5).join("; ")}${bad.length > 5 ? `; and ${bad.length - 5} more` : ""}.`] : []), ...(n ? [] : ["A file can be one saved here, a .jhd from Jagannatha Hora, or a table: name, 1990-04-14, 06:25, latitude, longitude, Asia/Kolkata, place."])].join(" ");
 }
 
 export function start() {
@@ -166,7 +168,7 @@ export function start() {
   r.addEventListener("keydown", (e) => { const by = { ArrowLeft: -1, ArrowRight: 1, PageDown: -365.25, PageUp: 365.25 }[e.key]; if (!by || !X) return; e.preventDefault(); go(X.now + by * (e.shiftKey ? 30.44 : 1) * DAY_MS); });
   $("moment").addEventListener("change", () => { const v = $<HTMLInputElement>("moment").value, m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(v); if (m && X) go(resolveCivil({ year: +m[1], month: +m[2], day: +m[3], hour: +m[4], minute: +m[5] }, X.who.birth.zone, false, X.who.birth.lon).ms); });
   document.querySelector("[data-save]")!.addEventListener("click", saveAll);
-  document.querySelectorAll<HTMLInputElement>("[data-bring]").forEach((i) => i.addEventListener("change", async () => { const f = i.files?.[0], said = i.closest(".keep-io")!.nextElementSibling!; if (f) said.textContent = await bring(f); i.value = ""; }));
+  document.querySelectorAll<HTMLInputElement>("[data-bring]").forEach((i) => i.addEventListener("change", async () => { const f = [...(i.files ?? [])], said = i.closest(".keep-io")!.nextElementSibling!; if (f.length) said.textContent = await bring(f); i.value = ""; }));
   $("today").addEventListener("click", () => go(Date.now()));
   document.addEventListener("click", (e) => { for (const d of document.querySelectorAll<HTMLDetailsElement>(".more[open]")) if (!d.contains(e.target as Node)) d.open = false; });
   // A birth handed over by another page opens here; the same one is never kept twice.

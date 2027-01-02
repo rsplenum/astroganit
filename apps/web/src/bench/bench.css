@@ -93,3 +93,4 @@
 .verses.one { columns: auto; margin-top: 0.3rem; } .told { border-top: 1.5px solid var(--line); padding-top: 0.7rem; margin-top: 0.9rem; } .told:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
 .told h4 { font-size: 1.15rem; } .told h4 i { display: inline-block; width: 0.8rem; height: 0.8rem; border: 1px solid var(--ink); margin-inline-end: 0.3rem; } .told h4 small { font-weight: 400; margin-inline-start: 0.8rem; color: var(--soft); }
 .told .two { margin-top: 0.1rem; gap: 0 1.5rem; } .told .two > * { margin-top: 0; }
+.domes svg { width: 100%; max-width: 34rem; display: block; margin-inline: auto; } .domes figcaption { text-align: center; }

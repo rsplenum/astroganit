@@ -18,6 +18,7 @@ import { planets } from "./planets.ts";
 import { positions } from "./positions.ts";
 import { reading } from "./reading.ts";
 import { signperiods } from "./signperiods.ts";
+import { sky } from "./sky.ts";
 import { states } from "./states.ts";
 import { strength } from "./strength.ts";
 import { timing } from "./timing.ts";
@@ -40,6 +41,7 @@ export const PARTS: Part[] = [
   combinations,
   // Where everything stands
   houses,
+  sky,
   positions,
   divisions,
   states,
