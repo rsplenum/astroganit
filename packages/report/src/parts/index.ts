@@ -5,6 +5,7 @@ import { concord } from "./concord.ts";
 import { divisions } from "./divisions.ts";
 import { fears } from "./fears.ts";
 import { glance } from "./glance.ts";
+import { patrika } from "./patrika.ts";
 import { glossary } from "./glossary.ts";
 import { hours } from "./hours.ts";
 import { houses } from "./houses.ts";
@@ -34,7 +35,7 @@ import { year } from "./year.ts";
 /** In the order they are printed: one line each, so that two people can add a part at once. */
 export const PARTS: Part[] = [
   // The person
-  glance,
+  glance, patrika,
   reading,
   life,
   timing,
