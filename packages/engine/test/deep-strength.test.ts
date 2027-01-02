@@ -229,6 +229,10 @@ test("rays: the example of BPHS 73", async () => {
   const r = S.planetRays(c).planets;
   // Printed raw rays, in rays and sixtieths: Su 5/33, Mo 6/40, Ma 2/22, Me 0/51, Ju 1/30, Ve 6/3, Sa 4/21. Jupiter and Saturn agree; for the rest the rule as printed gives the figures on the left, and the printed ones do not follow from it.
   expect(list("raw", TS.map((g) => r[g].raw), [6.09, 7.33, 2.14, 0.89, 1.5, 6.36, 4.35], 0.02)).toEqual([]);
+  // Why: for the Sun, Moon and Mercury the translator took the odd degrees as sixtieths of a sign, not thirtieths. His Venus is 38/4/32 before the division by six, which makes 6.35 and not 6/3.
+  const slip = (at: number, full: number) => ((Math.floor(at / 30) + (at % 30) / 60) * full) / 6;
+  expect(list("slip", [slip(lon.Su - 190, 10), slip(213 - lon.Mo, 9), slip(345 - lon.Me, 5)], [dm(5, 33), dm(6, 40), dm(0, 51)], 0.02)).toEqual([]);
+  expect(r.Ve.raw).toBeCloseTo((38 + 4 / 60 + 32 / 3600) / 6, 1);
   // The corrections printed with them: Jupiter 1/30 to 1/48, Venus 6/3 to 8/4, Saturn 4/21 to 1/44.
   expect([r.Ju, r.Ve, r.Sa].map((x) => x.factors[0].by)).toEqual([6 / 5, 4 / 3, 2 / 5]);
   expect([r.Ju.rays, r.Sa.rays].map((x) => +x.toFixed(2))).toEqual([1.81, 1.74]);
@@ -261,5 +265,153 @@ describe("the other readings", () => {
     expect(s.planets.map((p) => p.rank)).toEqual([1, 2, 3, 4, 5, 6, 7]);
     expect(s.houses.map((h) => h.rank)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
     expect(s.planets.map((p) => p.g)).toEqual(led.order);
+  });
+});
+
+/* ------------------------------------------ the same rules worked a second time ---------------------------------- */
+
+/** Births the fixture has none like: before 1900, before sunrise, at midnight, far south, far north, on the equator, at an eclipse, in the thick of a war. Year to minute, latitude, longitude, hours from Greenwich. */
+const WIDE = [[1863, 1, 12, 6, 33, 22.57, 88.36, 5.89], [1869, 10, 2, 7, 11, 21.64, 69.6, 4.64], [1879, 3, 14, 11, 30, 48.4, 10, 0.667], [1893, 1, 5, 20, 38, 26.76, 83.37, 5.56], [1901, 6, 21, 2, 10, 64.15, -21.94, -1.46], [1950, 12, 21, 23, 50, -54.8, -68.3, -4],
+  [1968, 3, 20, 12, 0, 0, -78.5, -5], [1981, 9, 13, 1, 30, 28.65, 77.2167, 5.5], [1999, 8, 11, 11, 3, 51.5, 0, 1], [2001, 9, 11, 4, 44, -41.29, 174.78, 12], [2024, 2, 29, 0, 5, -1.29, 36.82, 3], [2099, 7, 4, 15, 15, -33.9, 18.4, 2]] as const;
+type Born = { y: number; c: E.Chart; day: E.DayFacts };
+/** Every part from the rule in the book and the bare longitudes, with no helper of the engine: its own divisions, friendships, means and aspects. */
+function again({ c, day }: Born): Record<T, Record<string, number>> {
+  const lon = (g: T) => c.p[g].lon, turn = (x: number) => x - 360 * Math.floor(x / 360), gap = (a: number, b: number) => Math.min(turn(a - b), turn(b - a)), sign = (x: number) => Math.floor(turn(x) / 30);
+  const LORD: T[] = ["Ma", "Ve", "Me", "Mo", "Su", "Me", "Ve", "Ma", "Ju", "Sa", "Sa", "Ju"], HIGH: Record<T, number> = { Su: 10, Mo: 33, Ma: 298, Me: 165, Ju: 95, Ve: 357, Sa: 200 }, ROOT: Record<T, [number, number]> = { Su: [120, 140], Mo: [33, 60], Ma: [0, 12], Me: [165, 170], Ju: [240, 250], Ve: [180, 195], Sa: [300, 320] };
+  const FRIEND: Record<T, string> = { Su: "+++0+--", Mo: "+00+000", Ma: "+++-+00", Me: "+-0+0+0", Ju: "+++-+-0", Ve: "--0+0++", Sa: "---+0++" }, I = (g: T) => TS.indexOf(g);
+  const inPart = (n: number, x: number) => { const s = sign(x), d = turn(x) % 30, k = Math.floor((d * n) / 30), odd = s % 2 === 0;
+    if (n === 1) return s; if (n === 2) return (d < 15) === odd ? 4 : 3; if (n === 3) return (s + 4 * k) % 12; if (n === 7) return (s + k + (odd ? 0 : 6)) % 12; if (n === 9) return ([0, 9, 6, 3][s % 4] + k) % 12; if (n === 12) return (s + k) % 12;
+    return (odd ? [[5, 0], [10, 10], [18, 8], [25, 2], [30, 6]] : [[5, 1], [12, 5], [20, 11], [25, 9], [30, 7]]).find(([to]) => d < to)![1]; };
+  const points = (g: T, n: number) => { const l = LORD[inPart(n, lon(g))]; if (n === 1 && lon(g) >= ROOT[g][0] && lon(g) < ROOT[g][1]) return 45; if (l === g) return 30; const near = [1, 2, 3, 9, 10, 11].includes((sign(lon(l)) - sign(lon(g)) + 12) % 12); return ({ "+": [7.5, 22.5], "0": [3.75, 15], "-": [1.875, 7.5] } as Record<string, number[]>)[FRIEND[g][I(l)]][near ? 1 : 0]; };
+  const isDay = c.jdUT >= day.sunrise && c.jdUT < day.sunset, share = isDay ? (c.jdUT - day.sunrise) / (day.sunset - day.sunrise) : (c.jdUT - day.sunset) / (day.nextSunrise - day.sunset);
+  const noon = (day.sunrise + day.sunset) / 2, off = Math.abs(c.jdUT - noon), byDay = 60 - 120 * Math.min(off, Math.abs(1 - off)), moon = gap(lon("Mo"), lon("Su")) / 3;
+  const good = (g: T) => g === "Ju" || g === "Ve" || (g === "Mo" && moon >= 24) || (g === "Me" && !(["Su", "Ma", "Sa", "Ra", "Ke"] as const).some((x) => c.signs[x] === c.signs.Me));
+  // Each hour belongs to the sixth weekday lord from the last. The year and month belong to the weekday their first day fell on; day nought of the count was a Sunday.
+  const hour = (day.weekday + 5 * (Math.floor(share * 12) + (isDay ? 0 : 12))) % 7, count = 714402296627 + Math.floor(day.sunrise + c.lon / 360 - 588465.5), third = [["Me", "Su", "Sa"], ["Mo", "Ve", "Ma"]][isDay ? 0 : 1][Math.floor(share * 3)];
+  // Means from the JPL table of 1800-2050, which stands on the fixed stars of 2000, so the ayanamsa of 2000 makes them sidereal.
+  const cent = (c.jdTT - 2451545) / 36525, JPL: Partial<Record<T, [number, number]>> = { Su: [280.46457, 35999.37245], Me: [252.25032, 149472.67411], Ve: [181.9791, 58517.81539], Ma: [355.44657, 19140.30268], Ju: [34.39644, 3034.74613], Sa: [49.95424, 1222.49362] }, mean = (g: T) => turn(JPL[g]![0] + JPL[g]![1] * cent - (c.ayan - 1.39689 * cent));
+  const sight = (g: T, at: number) => { const d = turn(at - lon(g)), rows: [number, number, number][] = [[30, 0, 15], [60, 15, 45], [90, 45, 30], [120, 30, 0], [150, 0, 60], [180, 60, 0]], i = d >= 300 || d < 30 ? -1 : d >= 180 ? 5 : Math.floor(d / 30) - 1, plain = i < 0 ? 0 : rows[i][1] + ((rows[i][2] - rows[i][1]) * (d - rows[i][0])) / (i === 5 ? 120 : 30);
+    const s = Math.floor(d / 30), more = g === "Ma" && (s === 3 || s === 7) ? 15 : g === "Ju" && (s === 4 || s === 8) ? 30 : g === "Sa" && (s === 2 || s === 9) ? 45 : 0; return Math.min(60, plain + more); };
+  const CORNER: Record<T, number> = { Su: c.mc, Ma: c.mc, Mo: c.mc + 180, Ve: c.mc + 180, Me: c.asc, Ju: c.asc, Sa: c.asc + 180 };
+  return Object.fromEntries(TS.map((g, i) => {
+    const d = lon(g) % 30, she = g === "Mo" || g === "Ve", he = ["Su", "Ma", "Ju"].includes(g), even = (s: number) => s % 2 === 1, dec = c.p[g].declination, ayana = Math.max(0, 30 + ((g === "Me" ? Math.abs(dec) : g === "Mo" || g === "Sa" ? -dec : dec) * 60) / 46.9), pak = good(g) || g === "Mo" ? moon : 60 - moon;
+    const inner = g === "Me" || g === "Ve", m = g === "Su" || g === "Mo" ? 0 : mean(inner ? "Su" : g), lean = turn(lon(g) - m + 180) - 180, fast = g === "Su" || g === "Mo" ? 0 : mean(inner ? g : "Su");
+    return [g, { uchcha: 60 - gap(lon(g), HIGH[g]) / 3, sapta: [1, 2, 3, 7, 9, 12, 30].reduce((t, n) => t + points(g, n), 0), oja: [1, 9].filter((n) => even(inPart(n, lon(g))) === she).length * 15, kendradi: [60, 30, 15][(sign(lon(g)) - sign(c.asc) + 12) % 3], drekkana: Math.floor(d / 10) === (he ? 0 : she ? 2 : 1) ? 15 : 0,
+      dig: 60 - gap(lon(g), CORNER[g]) / 3, natonnata: g === "Me" ? 60 : ["Su", "Ju", "Ve"].includes(g) ? byDay : 60 - byDay, paksha: pak, tribhaga: g === "Ju" || g === third ? 60 : 0, abda: (Math.floor(count / 360) * 360) % 7 === i ? 15 : 0, masa: (Math.floor(count / 30) * 30) % 7 === i ? 30 : 0, vara: day.weekday === i ? 45 : 0, hora: hour === i ? 60 : 0, ayana,
+      cheshta: g === "Su" ? ayana : g === "Mo" ? pak : gap(fast, m + lean / 2) / 3, naisargika: (60 * (["Sa", "Ma", "Me", "Ju", "Ve", "Mo", "Su"].indexOf(g) + 1)) / 7, drik: TS.reduce((t, x) => t + (x === g ? 0 : ((good(x) ? 1 : -1) * sight(x, lon(g))) / 4), 0) }];
+  })) as unknown as Record<T, Record<string, number>>;
+}
+const parts = (x: S.StrengthLine): Record<string, number> => ({ uchcha: x.sthana.uchcha.value, sapta: x.sthana.saptavargaja.value, oja: x.sthana.ojayugma.value, kendradi: x.sthana.kendradi.value, drekkana: x.sthana.drekkana.value, dig: x.dig.value, natonnata: x.kala.natonnata.value, paksha: x.kala.paksha.value, tribhaga: x.kala.tribhaga.value,
+  abda: x.kala.abda.value, masa: x.kala.masa.value, vara: x.kala.vara.value, hora: x.kala.hora.value, ayana: x.kala.ayana.value, cheshta: x.cheshta.value, naisargika: x.naisargika, drik: x.drik.value });
+
+describe("births of every kind", () => {
+  const born: Born[] = [];
+  beforeAll(async () => { for (const [y, m, d, h, mi, lat, lon, tz] of WIDE) born.push({ y, ...(await birth(y, m, d, h, mi, lat, lon, tz)) }); });
+  const wide = () => [...born, ...all];
+
+  test("seventeen parts for each planet agree with a second working from the books", () => {
+    // Saturn and Jupiter pull each other up to half a degree off the straight means over two centuries, hence the wider margin for cheshta.
+    const off = wide().flatMap((b) => { const mine = S.shadbalaLedger(b.c, b.day).planets, other = again(b); return TS.flatMap((g) => Object.entries(parts(mine[g])).flatMap(([k, v]) => (near(v, other[g][k], k === "cheshta" ? 0.25 : 1e-6) ? [] : [say(`${b.y} ${g} ${k}`, v, other[g][k])]))); });
+    expect(off).toEqual([]);
+  });
+  test("the total is the sum of the parts and the war, and both Shadbalas of the engine give it", () => {
+    const off = wide().flatMap(({ y, c, day }) => { const l = S.shadbalaLedger(c, day), short = E.shadbala(c, day) as any; return TS.flatMap((g) => { const x = l.planets[g], t = Object.values(parts(x)).reduce((a, b) => a + b, 0) + x.kala.yuddha; return near(t, x.total, 1e-9) && near(x.total, short[g].total, 0.02) && near(x.rupas * 60, x.total, 1e-9) && x.strong === x.total >= S.REQUIRED_VIRUPAS[g] ? [] : [say(`${y} ${g}`, t, x.total)]; }); });
+    expect(off).toEqual([]);
+  });
+  test("bounds: 60 for each part, save ayana by true declination, and the counted marks", () => {
+    const top: Record<string, number> = { sapta: 225, oja: 30, drekkana: 15, abda: 15, masa: 30, vara: 45 };
+    const off = wide().flatMap(({ y, c, day }) => (["ecliptic", "kranti", "khanda", "declination"] as const).flatMap((ayana) => TS.flatMap((g) => Object.entries(parts(S.shadbalaLedger(c, day, { ayana }).planets[g])).flatMap(([k, v]) => {
+      const beyond = Math.abs(c.p[g].declination) > 23.45 && (k === "ayana" || (k === "cheshta" && g === "Su")); // only a planet further from the equator than the Sun ever goes
+      return k === "drik" || (v >= 0 && v <= (top[k] ?? (ayana === "declination" && beyond ? 67 : 60.05))) ? [] : [`${y} ${g} ${k} ${ayana} ${v}`]; }))));
+    expect(off).toEqual([]);
+  });
+  test("one of each: a lord of the year, month, day, hour and third; and day strength and night strength make 60 between them", () => {
+    const off = wide().flatMap(({ y, c, day }) => { const p = S.shadbalaLedger(c, day).planets, held = (k: "abda" | "masa" | "vara" | "hora") => TS.filter((g) => p[g].kala[k].value > 0).length, k = p.Su.kala;
+      return ["abda", "masa", "vara", "hora"].every((x) => held(x as "abda") === 1) && TS.filter((g) => p[g].kala.tribhaga.value).length === 2 && near(k.natonnata.value + p.Mo.kala.natonnata.value, 60, 1e-9) && near(p.Ju.kala.paksha.value + p.Sa.kala.paksha.value, 60, 1e-9) ? [] : [String(y)]; });
+    expect(off).toEqual([]);
+    // The count of days since creation must itself fall on the weekday of the birth.
+    expect(wide().flatMap(({ y, c, day }) => (S.aharganaLords(c, day).ahargana % 7 === day.weekday ? [] : [y]))).toEqual([]);
+  });
+  test("noon and midnight, and the corners of the sky", () => {
+    const { c, day } = all[0], sky = (at: Parameters<typeof S.chartFromPlaces>[1]) => S.chartFromPlaces(c, at), led = (x: E.Chart, o: S.StrengthOptions = {}) => S.shadbalaLedger(x, day, o).planets, moment = (jdUT: number) => led({ ...c, jdUT });
+    const noon = moment((day.sunrise + day.sunset) / 2), night = moment((day.sunrise + day.sunset) / 2 + 0.5), n = (p: ReturnType<typeof led>) => TS.map((g) => Math.round(p[g].kala.natonnata.value * 1e6) / 1e6);
+    expect([n(noon), n(night)]).toEqual([[60, 0, 0, 60, 60, 60, 0], [0, 60, 60, 60, 0, 0, 60]]);
+    const deep: Record<T, number> = { Su: 10, Mo: 33, Ma: 298, Me: 165, Ju: 95, Ve: 357, Sa: 200 }, away = (by: number) => led(sky({ lon: Object.fromEntries(TS.map((g) => [g, deep[g] + by])) }));
+    expect([0, 90, 180, 270].map((by) => TS.map((g) => +away(by)[g].sthana.uchcha.value.toFixed(6)))).toEqual([60, 30, 0, 30].map((v) => Array(7).fill(v)));
+    // Sun and Mars strong in the south, the Moon and Venus in the north, Mercury and Jupiter in the east, Saturn in the west.
+    const at = (on: number) => led(sky({ asc: 100, mc: 10, lon: Object.fromEntries(TS.map((g) => [g, on])) }));
+    expect([10, 190, 100, 280].map((on) => TS.filter((g) => near(at(on)[g].dig.value, 60, 1e-9)).join())).toEqual(["Su,Ma", "Mo,Ve", "Me,Ju", "Sa"]);
+    expect([10, 190, 100, 280].map((on) => TS.filter((g) => near(at(on)[g].dig.value, 0, 1e-9)).join())).toEqual(["Mo,Ve", "Su,Ma", "Sa", "Me,Ju"]);
+    // New moon and full moon.
+    const moon = (by: number) => led(sky({ lon: { Su: 200, Mo: 200 + by } })); expect([0, 180].map((by) => [moon(by).Ju, moon(by).Sa, moon(by).Mo].map((x) => x.kala.paksha.value))).toEqual([[0, 60, 0], [60, 0, 60]]);
+  });
+  test("war: only within a degree, paid by the loser to the victor, and nobody else touched", () => {
+    const { c, day } = born[1], apart = (by: number, o: S.StrengthOptions = {}) => S.shadbalaLedger(S.chartFromPlaces(c, { lon: { Su: 10, Mo: 130, Ma: 50, Me: 15, Ju: 200, Ve: 90, Sa: 200 + by } }), day, o);
+    expect([0.99, 1, 1.01, 359.01, 359].map((by) => apart(by).wars.length)).toEqual([1, 0, 0, 1, 0]);
+    expect([apart(0.5, { victor: "degrees" }).wars[0].victor, apart(-0.5, { victor: "degrees" }).wars[0].victor]).toEqual(["Ju", "Sa"]); // fewer degrees wins, Sripati
+    for (const war of ["gap", "disc"] as const) { const l = apart(0.5, { war }), w = l.wars[0]; expect(w.victor).toBe(c.p.Ju.lat > c.p.Sa.lat ? "Ju" : "Sa"); expect(w.passed).toBeGreaterThan(0); expect(TS.map((g) => l.planets[g].kala.yuddha)).toEqual(TS.map((g) => (g === w.victor ? w.passed : g === w.loser ? -w.passed : 0))); }
+    // No Sun, Moon or node ever fights.
+    expect(S.warsOf(S.chartFromPlaces(c, { lon: { Su: 10, Mo: 10.2, Ra: 10.4, Ma: 10.5, Me: 90, Ju: 150, Ve: 210, Sa: 300 } }))).toEqual([]);
+  });
+  test("least marks of the parts (BPHS 27.34-36): sthana, dig, cheshta, time, ayana in the order of the verse", () => {
+    // Sitaram Jha's and R. C. Sharma's Sanskrit both read sthana-dik-cheshta-samaya-ayana; the Hindi with the first spells out cheshta 50 and time 112. Santhanam's English has the two exchanged.
+    const verse: [T[], number[]][] = [[["Ju", "Me", "Su"], [165, 35, 50, 112, 30]], [["Ve", "Mo"], [133, 50, 30, 100, 40]], [["Ma", "Sa"], [96, 30, 40, 67, 20]]], order = ["sthana", "dig", "cheshta", "kala", "ayana"] as const;
+    const { c, day } = all[2], p = S.shadbalaLedger(c, day).planets, need = (g: T, part: string) => p[g].floors.find((f) => f.part === part)!.need;
+    for (const [who, marks] of verse) for (const g of who) expect(order.map((k) => need(g, k))).toEqual(marks);
+    // No part is asked for more than it can hold: dig, cheshta and ayana end at 60.
+    expect(TS.flatMap((g) => ["dig", "cheshta", "ayana"].filter((k) => need(g, k) > 60))).toEqual([]);
+    const off = wide().flatMap((b) => { const a = S.shadbalaLedger(b.c, b.day).planets, k = S.shadbalaLedger(b.c, b.day, { doubled: "kala" }).planets; return TS.flatMap((g) => { const x = a[g], have = (q: string) => x.floors.find((f) => f.part === q)!; return near(have("kala").have, x.kala.total - x.kala.ayana.value, 1e-9) && have("cheshta").have === x.cheshta.value && x.floors.every((f) => f.met === f.have >= f.need) && x.floors.every((f, i) => near(f.have, k[g].floors[i].have, 1e-9)) ? [] : [`${b.y} ${g}`]; }); });
+    expect(off).toEqual([]);
+    // Every mark is one that some planet of each group reaches and some other misses.
+    const seen = verse.flatMap(([who]) => order.flatMap((k) => { const met = wide().flatMap((b) => who.map((g) => S.shadbalaLedger(b.c, b.day).planets[g].floors.find((f) => f.part === k)!.met)); return met.includes(true) && met.includes(false) ? [] : [`${who[0]} ${k}`]; }));
+    expect(seen).toEqual([]);
+  });
+  test("houses: the fifteen for the way a sign rises, by day, by night and at twilight (BPHS 27.30-31)", () => {
+    const { c, day } = all[1], led = S.shadbalaLedger(c, day), twelve = { ...c, bhavaMiddles: Array.from({ length: 12 }, (_, i) => i * 30 + 5) }, strong = (jdUT: number) => S.bhavaBala({ ...twelve, jdUT }, day, led).filter((b) => b.rising.value === 15).map((b) => E.SIGNS[b.sign].en);
+    const noon = (day.sunrise + day.sunset) / 2, head = ["Gemini", "Leo", "Virgo", "Libra", "Scorpio", "Aquarius"], back = ["Aries", "Taurus", "Cancer", "Sagittarius", "Capricorn"];
+    // As Sitaram Jha's Hindi lists them: six by day, five by night, Pisces alone at dawn and dusk, and no other sign gains at that hour.
+    expect([strong(noon), strong(noon + 0.5), strong(day.sunrise + 0.005), strong(day.sunset - 0.005)]).toEqual([head, back, ["Pisces"], ["Pisces"]]);
+    const b = S.bhavaBala(c, day, led); expect(b.filter((x) => !near(x.full, x.total + x.rising.value + x.occupants.reduce((n, o) => n + o.value, 0), 1e-9))).toEqual([]);
+  });
+  test("houses: each strong in its own corner, half a sign at a time (BPHS 27.26-28)", () => {
+    // Sign and half, and the house where the book makes it strongest: the one opposite the point it has taken away.
+    const own: [number, number][] = [[5, 10], [35, 10], [65, 1], [95, 4], [125, 10], [155, 1], [185, 1], [215, 7], [245, 1], [265, 10], [275, 10], [290, 4], [305, 1], [335, 4]], { c, day } = all[1], led = S.shadbalaLedger(c, day);
+    const off = own.flatMap(([lon, house]) => { const m = Array.from({ length: 12 }, (_, i) => E.norm360(lon + 30 * (i - house + 1))), at = (dig: "arc" | "steps", h: number) => { const x = Array.from({ length: 12 }, (_, i) => E.norm360(lon + 30 * (i - h + 1))); return S.bhavaBala({ ...c, bhavaMiddles: x }, day, led, { dig })[h - 1].dig.value; }, far = ((house + 5) % 12) + 1;
+      return m[house - 1] === lon && (["arc", "steps"] as const).every((d) => near(at(d, house), 60, 1e-9) && near(at(d, far), 0, 1e-9)) ? [] : [`${lon} ${house}`]; });
+    expect(off).toEqual([]);
+  });
+  test("twenty points: full marks at home in every chart, and each set adds to 20", () => {
+    expect(Object.values(S.VIMSOPAKA_SETS).map((x) => Object.values(x).reduce((a: number, b) => a + b, 0))).toEqual([20, 20, 20, 20]);
+    const off = wide().flatMap(({ y, c }) => { const t = S.vimsopakaTable(c); return G.flatMap((g) => Object.entries(t[g]).flatMap(([s, v]) => (v.points >= 5 - 1e-9 && v.points <= 20 && v.good === v.rows.filter((r) => r.good).length && (v.good < 2) === (v.honour === null) && v.rows.every((r) => r.standing !== "own" || r.points === r.full) ? [] : [`${y} ${g} ${s}`]))); });
+    expect(off).toEqual([]);
+  });
+});
+
+describe("the readings that are not the default, each by its own verse", () => {
+  const at = (lon: Partial<Record<E.Graha, number>>, more: Partial<Parameters<typeof S.chartFromPlaces>[1]> = {}) => S.chartFromPlaces(all[0].c, { lon, ...more }), led = (c: E.Chart, o: S.StrengthOptions) => S.shadbalaLedger(c, all[0].day, o).planets;
+  test("ayana by Parashara's 45, 33 and 12 (BPHS 27.15-17): a whole sign of each in turn, over a base of ninety", () => {
+    const go = (g: T) => [0, 30, 60, 90, 180, 210, 270, 300].map((l) => +led(at({ [g]: l }, { ayan: 0 }), { ayana: "khanda" })[g].kala.ayana.value.toFixed(6)), north = [30, 45, 56, 60, 30, 15, 0, 4];
+    for (const g of ["Su", "Ma", "Ju", "Ve"] as const) expect(go(g)).toEqual(north);
+    for (const g of ["Mo", "Sa"] as const) expect(go(g)).toEqual(north.map((v) => 60 - v));
+    expect(go("Me")).toEqual([30, 45, 56, 60, 30, 45, 60, 56]);
+    // His three steps and Sripati's six draw the same curve to within a point and a half.
+    for (let l = 0; l < 360; l += 7) { const c = at({ Su: l }, { ayan: 0 }); expect(Math.abs(led(c, { ayana: "khanda" }).Su.kala.ayana.value - led(c, { ayana: "kranti" }).Su.kala.ayana.value)).toBeLessThan(1.5); }
+  });
+  test("seven charts by Parashara's marks (27.2-4), moolatrikona in all of them", () => {
+    const mark: Record<string, number> = { moolatrikona: 45, own: 30, "great-friend": 20, friend: 15, neutral: 10, enemy: 4, "great-enemy": 2 }, root: Record<T, number> = { Su: 4, Mo: 1, Ma: 0, Me: 5, Ju: 8, Ve: 6, Sa: 10 };
+    const off = all.flatMap(({ y, c, day }) => { const p = S.shadbalaLedger(c, day, { saptavargaja: "parashara" }).planets; return TS.flatMap((g) => p[g].sthana.saptavargaja.rows.flatMap((r) => (r.value === mark[r.standing] && (r.n === 1 || (r.standing === "moolatrikona") === (r.sign === root[g])) ? [] : [`${y} ${g} D${r.n}`]))); });
+    expect(off).toEqual([]);
+  });
+  test("eight kinds of motion and their marks (27.21-23)", () => {
+    const mars = (deg: number, speed: number) => { const c = at({ Ma: 60 + deg }); return led({ ...c, p: { ...c.p, Ma: { ...c.p.Ma, speed } } }, { cheshta: "motion" }).Ma.cheshta; };
+    const say8 = ([[15, -0.3], [0.1, -0.3], [15, 0.01], [15, 0.2], [15, 0.4], [15, 0.524], [15, 0.7], [29.8, 0.7]] as const).map(([d, v]) => { const x = mars(d, v); return `${x.motion!.kind} ${x.value}`; });
+    expect(say8).toEqual(["vakra 60", "anuvakra 30", "vikala 15", "mandatara 15", "manda 30", "sama 7.5", "chara 45", "atichara 30"]);
+  });
+  test("rays by Saravali 36.6-9: the twelfth part's lord, home, height, retreat, and the Sun's fire", () => {
+    const ray = (lon: Partial<Record<E.Graha, number>>, g: T, retro: E.Graha[] = [], full: "ten" | "seven" = "ten") => S.planetRays(at({ Su: 100, ...lon }, { retro }), "saravali", full).planets[g];
+    // Jupiter at his height has all seven rays, threefold; at his lowest none. Seven for every planet by the larger school.
+    expect([ray({ Ju: 95 }, "Ju").raw, ray({ Ju: 275 }, "Ju").raw, ray({ Su: 10 }, "Su", [], "seven").raw]).toEqual([7, 0, 7]);
+    expect([ray({ Ju: 250 }, "Ju").factors[0].by, ray({ Ju: 20 }, "Ju", ["Ju"]).factors[0].by]).toEqual([3, 3]);
+    expect([ray({ Ju: 98 }, "Ju").rays, ray({ Ve: 101 }, "Ve").rays > 0, ray({ Sa: 101 }, "Sa").rays > 0]).toEqual([0, true, true]); // near the Sun all but Venus and Saturn go dark
   });
 });

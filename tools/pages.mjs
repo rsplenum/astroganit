@@ -70,6 +70,8 @@ const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile:
   const named = new Map(); for (const f of pages.filter((f) => /festivals\/./.test(f))) { const k = f.split("/")[0] + " " + (await readFile(join(root, f), "utf8")).match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1].replace(/<[^>]+>/g, "").trim(); if (named.has(k)) faults.push(`${f}: same name as ${named.get(k)}`); named.set(k, f); }
   ok(`pages: ${faults.length} faults: ${faults.slice(0, 5).join("; ")}`, !faults.length && pages.length > 2000);
 }
+/** Run in the page: drawings, tables and boxes of a pane that stick out or lie over what stands next to them. */
+const SPILL = () => { const out = [], scrolls = (e) => { for (let x = e.parentElement; x && !x.matches(".pane"); x = x.parentElement) if (/auto|scroll|hidden|clip/.test(getComputedStyle(x).overflowX)) return true; return false; }; for (const e of document.querySelectorAll(".pane .body svg, .pane .body table, .pane .body img, .pane .body canvas, .pane .body input, .pane .body select, .pane .body button, .pane .body p")) { const r = e.getBoundingClientRect(), q = e.parentElement.getBoundingClientRect(); if (r.width && (r.right > q.right + 3 || r.left < q.left - 3) && !scrolls(e) && getComputedStyle(e).position !== "absolute" && !e.closest("svg svg")) out.push(`${e.tagName.toLowerCase()}.${e.getAttribute("class") ?? ""} ${Math.round(r.right - q.right)}px`); } for (const e of document.querySelectorAll(".pane .body svg, .pane .body table")) { let r = e.getBoundingClientRect(); if (!r.width || e.parentElement.closest("svg")) continue; for (let x = e.parentElement; x && !x.matches(".body"); x = x.parentElement) if (/auto|scroll|hidden|clip/.test(getComputedStyle(x).overflow)) { const q = x.getBoundingClientRect(); r = { left: Math.max(r.left, q.left), right: Math.min(r.right, q.right), top: Math.max(r.top, q.top), bottom: Math.min(r.bottom, q.bottom), width: 1 }; } for (let x = e; x && !x.matches(".body"); x = x.parentElement) for (const y of x.parentElement.children) { if (y === x || /absolute|sticky|fixed/.test(getComputedStyle(y).position) || /absolute|sticky/.test(getComputedStyle(x).position)) continue; const q = y.getBoundingClientRect(); if (q.width && Math.min(r.right, q.right) - Math.max(r.left, q.left) > 4 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 4) out.push(`${e.tagName.toLowerCase()}.${e.getAttribute("class") ?? ""} lies over ${y.tagName.toLowerCase()}.${y.className}`); } } if (document.documentElement.scrollWidth > innerWidth) out.push("page scrolls sideways by " + (document.documentElement.scrollWidth - innerWidth)); return [...new Set(out)].slice(0, 4); };
 await Promise.all([
   person("reading-phone", { ...phone, permissions: [] }, async (page, asked) => {
     await page.goto(base + "/kundli"); await page.waitForSelector("#sky svg"); await fits(page, "chart form"); await shot(page, "form-phone");
@@ -231,6 +233,18 @@ await Promise.all([
   }),
   person("engine", desk, async (page) => { await page.goto(base + "/engine"); await birth(page, "me", A); await page.click("button[type=submit]"); await page.waitForFunction(() => document.querySelector("main").innerText.length > 2000, null, { timeout: 40_000 }); await fits(page, "engine"); }),
   person("workbench", desk, async (page) => { await page.goto(base + "/workbench#d=1985-08-15&t=06:45&p=Varanasi&la=25.317&lo=83.01&z=Asia/Kolkata"); await page.locator(".pane svg, main svg").first().waitFor({ timeout: 30_000 }); await page.waitForTimeout(1500); await fits(page, "workbench"); }),
+  // Every pane of the workbench, on a desk and on a phone: nothing may stick out of its box or lie over its neighbour.
+  ...[["bench-desk", desk], ["bench-phone", phone]].map(([name, screen]) => person(name, screen, async (page) => {
+    const ids = [...(await readFile(new URL("../apps/web/src/bench/views/index.ts", import.meta.url), "utf8")).matchAll(/^  ([a-z]+): v\(/gm)].map((m) => m[1]), found = [];
+    ok("workbench: panes not found", ids.length > 30); await page.goto(base + "/workbench");
+    await page.evaluate((l) => localStorage.setItem("ag.bench", JSON.stringify({ open: "a1", board: "x0", births: [{ id: "a1", name: "Meera Joshi", h: "d=1990-04-14&t=06%3A25&p=Pune%2C+Maharashtra%2C+India&la=18.51957&lo=73.85535&z=Asia%2FKolkata" }, { id: "b2", name: "Arjun Nair", h: "d=1988-11-02&t=14%3A10&p=Kochi&la=9.93988&lo=76.26022&z=Asia%2FKolkata" }], boards: l.map((id, i) => ({ id: "x" + i, name: id, panes: [{ view: id, o: {}, wide: 2 }] })) })), ids); await page.reload();
+    for (let i = 0; i < ids.length; i++) {
+      await page.click(`[data-board=x${i}]`); await page.waitForFunction(() => document.querySelector(".pane .body")?.children.length && !document.querySelector(".pane .wait"), null, { timeout: 40_000 }).catch(() => found.push(`${ids[i]} did not open`)); await page.waitForTimeout(200);
+      for (const m of await page.evaluate(SPILL)) found.push(`${ids[i]}: ${m}`);
+      if (/undefined|NaN|\[object/.test(await page.innerText(".pane .body"))) found.push(`${ids[i]}: stray value`);
+    }
+    ok(`${name}: ${found.slice(0, 6).join("; ")}`, !found.length);
+  })),
   (async () => {
     // Every link on every built page, read from disk: a link must lead to a page that exists.
     const files = (await readdir(root, { recursive: true })).filter((f) => f.endsWith(".html")), have = new Set(files.map((f) => "/" + f.replace(/(^|\/)index\.html$|\.html$/, ""))), broken = new Map();

@@ -10,6 +10,7 @@ import { rasiSees } from "../jaimini.ts";
 import type { DayFacts } from "../shadbala.ts";
 import { DAY_MS } from "../time.ts";
 import { EXALT, GRAHAS, houseFrom, isOdd, LORDS, modality, nakOf, natural, VIM_YEARS, type Graha } from "../zodiac.ts";
+import { varnadas, type VarnadaSchool } from "./points.ts";
 import { compareLords, countTo, isHigh, karakaOrder, oddFooted, orderSigns, signLord, signLords, signView, strongerSign, travelled, type CountRule, type NodesHigh, type Scheme, type SignView, type StrengthRule } from "./sign-strength.ts";
 
 /** One period of a sign. The first may start before birth, when the system gives a balance. */
@@ -123,15 +124,11 @@ export function maheshwara(v: SignView, r: StrengthRule = "pvr", scheme: Scheme 
   if (g === "Ra" || g === "Ke") { why += `; ${g === "Ra" ? "Mercury for Rahu" : "Jupiter for Ketu"}`; g = g === "Ra" ? "Me" : "Ju"; }
   return { graha: g, sign: v.sign[g], why };
 }
-/** Varnada sign of a house, from the ascendant and the Hora ascendant each moved on by as many signs: odd signs counted from Aries onward, even ones from Pisces backward (BPHS 5.10-13). */
-export function varnada(asc: number, hora: number, house = 1): number {
-  const tell = (s: number) => (isOdd(s) ? s + 1 : 12 - s), a = mod(asc + house - 1, 12), b = mod(hora + house - 1, 12), x = tell(a), y = tell(b);
-  const n = isOdd(a) === isOdd(b) ? x + y : Math.abs(x - y), m = mod(n - 1, 12);
-  return n % 2 ? m : 11 - m;
-}
+/** Varnada sign of a house (1 to 12) from the signs of the ascendant and the Hora ascendant; the schools, which part over how the two counts are joined, are those of `VARNADA_SCHOOLS`. */
+export const varnada = (asc: number, hora: number, house = 1, school: VarnadaSchool = "raman"): number => Math.floor(varnadas(asc * 30 + 1, hora * 30 + 1, school)[house - 1] / 30);
 /** Shri lagna: the ascendant carried on by as much of the zodiac as the Moon has covered of its nakshatra. */
 export const shriLagna = (c: Pick<Chart, "asc" | "p">) => norm360(c.asc + nakOf(c.p.Mo.lon).part * 360);
-/** The birth facts that Varnada and Chakra want: the Hora ascendant and the part of the day. Twilight is three ghatis before sunrise and three after sunset. */
+/** The birth facts that Varnada and Chakra want: the Hora ascendant and the part of the day. Twilight is three ghatis before sunrise and three after sunset; BPHS 46.44-49 (Kala dasha) and PyJHora take five on each side of both, yet the book's own example of Chakra calls a birth three ghatis and a half after sunrise a day birth. */
 export function signNeeds(c: Chart, d: DayFacts, sunAtRise: number): Required<Pick<SignOptions, "hora" | "when">> {
   const t = c.jdUT, sandhya = 3 / 60, dusk = (t >= d.sunset && t < d.sunset + sandhya) || t >= d.nextSunrise - sandhya;
   return { hora: norm360(sunAtRise + (t - d.sunrise) * 24 * 30), when: t < d.sunset ? "day" : dusk ? "twilight" : "night" };
@@ -206,8 +203,10 @@ const padakrama = (x: Ctx, a: number): Plan => ({ signs: x.at("Sa") === a && x.a
 const kendradi = (x: Ctx, a: number, years = own(x), dir = withNodes(x, a, parity(a))): Plan => ({ signs: go(a, dir, LEAP), years, dir });
 /** Angles, then the signs after them, then the signs before them, each four strongest first. */
 const ranked = (x: Ctx, a: number, order = [0, 1, 2]) => order.flatMap((g) => orderSigns(x.v, KENDRA.map((k) => (a + g + k) % 12), x.r));
+/** As the verses on Kendradi have it: the start itself, its other angles strongest first, then the signs after the angles when the start is odd, or the signs before them when it is even, and last the rest. */
+const fromAngles = (x: Ctx, a: number) => [a, ...ranked(x, a, isOdd(a) ? [0, 1, 2] : [0, 2, 1]).filter((s) => s !== a)];
 const S = (id: string, name: string, source: string, sub: SubRule, rest: Partial<School> = {}): School => ({ id, name, source, sub, ...rest });
-const RAO = { nodes: "gemini" } satisfies Partial<School>, BPHS = { strength: "parashara" } satisfies Partial<School>, JAI = { strength: "jaimini" } satisfies Partial<School>;
+const RAO = { nodes: "gemini" } satisfies Partial<School>, BPHS = { strength: "parashara" } satisfies Partial<School>, JAI = { strength: "commentators" } satisfies Partial<School>;
 
 /** House a divisional chart speaks for: D9 the 9th, D10 the 10th, D16 the 4th, D24 the 12th. */
 export const vargaHouse = (n: number) => mod(n - 1, 12) + 1;
@@ -274,7 +273,7 @@ const DEFS: Def[] = [
       S("nodes", "Rao, with Saturn and Ketu", "Rao's later notes: Saturn in the Shri lagna sends the run onward, Ketu turns it round", "stronger", { ...RAO, plan: (x) => sudasa(x, (a) => go(a, withNodes(x, a, parity(a)), LEAP)) }),
       S("hora", "Jagannatha Hora", "Jagannatha Hora 8: each four signs from the strongest of them", "lord", { ...RAO, plan: (x) => sudasa(x, (a) => { const d = modality(a) === 2 ? 1 : parity(a); return [0, 1, 2].flatMap((g) => go(strongest(x, KENDRA.map((k) => mod(a + d * g + k, 12))), d, KENDRA)); }) }),
     ] },
-  { id: "drig", name: "Drig", about: "Starts from the 9th and follows the signs that each sign sees; read for religion and the inner life.",
+  { id: "drig", name: "Drig", about: "Starts from the 9th and follows the signs that each sign sees; read for religion and the inner life. From a dual lagna the 9th and 11th see each other, so those two come twice and the 8th and 12th not at all; the verses leave it so.",
     plan: (x) => ({ signs: sighted(x, (s) => [-1, 1, parity(s)][modality(s)]), years: fixedYears }),
     schools: [
       S("parashara", "Parashara", "BPHS 46.185-187", "stronger-gait", BPHS), S("jaimini", "Jaimini", "Jaimini 2.4.21-23", "stronger-gait", { ...JAI, plan: (x) => ({ signs: sighted(x, (s) => [-1, 1, parity(s)][modality(s)]), years: flat(9) }) }),
@@ -294,14 +293,14 @@ const DEFS: Def[] = [
     plan: (x) => kendradi(x, seven(x)),
     schools: [
       S("rao", "P. V. R. Narasimha Rao", "Rao ch. 19; BPHS 46.175-177", "lord", RAO),
-      S("parashara", "Parashara", "BPHS 46.175-177", "stronger-gait", { ...BPHS, plan: (x) => ({ signs: go(seven(x), parity(seven(x)), LEAP), years: own(x) }) }),
+      S("parashara", "Parashara", "BPHS 46.175-177: each set of four strongest first", "stronger-gait", { ...BPHS, plan: (x) => ({ signs: fromAngles(x, seven(x)), years: own(x) }) }),
       S("jaimini", "Jaimini", "Jaimini 2.4.7-10: by the gait of the start, nine years each", "stronger-gait", { ...JAI, plan: (x) => { const a = seven(x); return { signs: go(a, parity(a), gait(a, "angles")), years: flat(9) }; } }),
     ] },
   { id: "karaka-kendradi", name: "Karaka Kendradi", about: "The same from the sign of the Atmakaraka, or of any other moving significator: what the soul, or that relation, goes through.",
     plan: (x) => ({ signs: ranked(x, x.at(karakaOrder(x.v, x.o.scheme ?? 8)[(x.o.karaka ?? 1) - 1] ?? "Su")), years: own(x) }),
     schools: [
       S("rao", "P. V. R. Narasimha Rao", "Jagannatha Hora; BPHS 46.175-177", "karaka", RAO),
-      S("jaimini", "Jaimini", "Jaimini 2.4.11-12: nine years each", "stronger-gait", { ...JAI, plan: (x) => ({ signs: ranked(x, x.at(karakaOrder(x.v, x.o.scheme ?? 7)[(x.o.karaka ?? 1) - 1] ?? "Su"), [0, 2, 1]), years: flat(9) }) }),
+      S("jaimini", "Jaimini", "Jaimini 2.4.11-12: nine years each", "stronger-gait", { ...JAI, plan: (x) => ({ signs: fromAngles(x, x.at(karakaOrder(x.v, x.o.scheme ?? 7)[(x.o.karaka ?? 1) - 1] ?? "Su")), years: flat(9) }) }),
     ] },
   { id: "moola", name: "Moola, by sign", about: "Moola dasha seen from the signs: each sign that holds planets rules for the years of the planets in it, the angles first. It shows what past actions bring.",
     plan: (x) => { const held = (s: number) => GRAHAS.filter((g) => x.at(g) === s), a = strongest(x, [x.v.asc, x.at("Su"), x.at("Mo")]); return { signs: ranked(x, a).filter((s) => held(s).length), years: (s) => held(s).reduce((t, g) => t + moolaYears(x.v, g), 0), note: (s) => held(s).join(" ") }; },
@@ -359,13 +358,13 @@ const DEFS: Def[] = [
   { id: "varnada", name: "Varnada", about: "Each sign lasts as far as the Varnada lagna; read for length of life and for the work one is born to.", needs: ["hora"],
     plan: (x) => { const a = strongerSign(x.v, x.v.asc, Math.floor(norm360(x.o.hora!) / 30), x.r), w = varnada(x.v.asc, Math.floor(norm360(x.o.hora!) / 30)); return { signs: go(a, parity(a)), years: (s) => mod(s - w, 12) }; },
     schools: [
-      S("hora", "Jagannatha Hora", "BPHS 5.10-15, as Jagannatha Hora counts: every sign onward from the Varnada lagna", "itself-by-kind", RAO),
-      S("parashara", "Parashara", "BPHS 5.14-15: each house to its own Varnada, the way the lagna's kind points", "itself-by-kind", { ...BPHS, plan: (x) => varnadaHouses(x, false) }),
+      S("hora", "Jagannatha Hora", "BPHS 5.10-15, as PyJHora counts: Varnada by Raman's reading, and every sign onward from it", "itself-by-kind", RAO),
+      S("parashara", "Parashara", "BPHS 5.10-15 as the Santhanam edition works it: each house to its own Varnada, the way the lagna's kind points", "itself-by-kind", { ...BPHS, plan: (x) => varnadaHouses(x, false) }),
       S("jaimini", "Jaimini", "the old verses on Jaimini 1.1.32-33, as worked by Suresh Chandra Mishra: from the weaker of the two lagnas, counted from the stronger", "itself-by-kind", { ...JAI, plan: (x) => varnadaHouses(x, true) }),
     ] },
   { id: "chakra", name: "Chakra", about: "Ten years a sign, from a start told by the part of the day; seldom used now.", needs: ["when"],
     plan: (x) => ({ signs: go(x.o.when === "day" ? x.at(x.lord(x.v.asc)) : x.o.when === "night" ? x.v.asc : x.v.asc + 1, 1), years: flat(10) }),
-    schools: [S("parashara", "Parashara", "BPHS 46.62-65 (old 31.62-65): by day from the lagna lord's sign, by night from the lagna, in twilight from the 2nd", "lord-direct", RAO)] },
+    schools: [S("parashara", "Parashara", "BPHS 46.50-51: by day from the lagna lord's sign, by night from the lagna, in twilight from the 2nd. Its example takes Saturn, not Rahu, for Aquarius, so a sign has one lord here", "lord-direct", { strength: { lords: ["planet"] } })] },
   { id: "sandhya", name: "Sandhya", about: "Ten years a sign from the lagna onward, the twelve making the full 120.",
     plan: (x) => ({ signs: go(x.v.asc, 1), years: flat(10) }), schools: [S("parashara", "Parashara", "BPHS 46.204", "itself")] },
   { id: "panchaka", name: "Pachaka (Panchaka)", about: "Sandhya's ten years shared unequally: the sign itself takes six parts in 31, the next three take three each and the last eight one each.",
@@ -394,10 +393,10 @@ const DEFS: Def[] = [
 /** Two runs of six, two signs at a stride, the second from the sign before the first. */
 function strides(a: number, dir: number): number[] { return [0, 1, 2, 3, 4, 5].flatMap((k) => mod(a + dir * 2 * k, 12)).concat([0, 1, 2, 3, 4, 5].map((k) => mod(a - 1 + dir * 2 * k, 12))); }
 function counted(x: Ctx, a: number): Plan { return { signs: go(a, 1), years: (s) => houseFrom(s, a) }; }
-/** Houses counted each to its own Varnada. The verse starts from the stronger lagna, the older one from the weaker while counting from the stronger. */
-function varnadaHouses(x: Ctx, weaker: boolean): Plan {
-  const a = x.v.asc, h = Math.floor(norm360(x.o.hora!) / 30), lead = strongerSign(x.v, a, h, x.r), from = weaker ? (lead === a ? h : a) : lead, dir = parity(a), n = (s: number) => houseFrom(s, from);
-  return { signs: go(from, dir), dir, years: (s) => { const k = n(s), p = mod(a + k - 1, 12), q = mod(h + k - 1, 12), at = weaker ? strongerSign(x.v, p, q, x.r) : p, w = varnada(a, h, k); return mod(dir * (w - at), 12) + (weaker ? 1 : 0) || 12; } };
+/** Houses counted each to its own Varnada. The verse starts from the stronger lagna and its notes always add the two counts; the older one starts from the weaker, counts from the stronger, and adds by degrees. */
+function varnadaHouses(x: Ctx, old: boolean): Plan {
+  const a = x.v.asc, h = Math.floor(norm360(x.o.hora!) / 30), lead = strongerSign(x.v, a, h, x.r), from = old ? (lead === a ? h : a) : lead, dir = parity(a), to = varnadas(a * 30 + x.v.ascDeg, norm360(x.o.hora!), old ? "ojha" : "santhanam");
+  return { signs: go(from, dir), dir, years: (s) => { const k = houseFrom(s, from) - 1, p = mod(a + k, 12), at = old ? strongerSign(x.v, p, mod(h + k, 12), x.r) : p; return mod(dir * (Math.floor(to[k] / 30) - at), 12) || 12; } };
 }
 
 /* ---------- from plans to periods ---------- */

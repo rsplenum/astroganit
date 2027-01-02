@@ -123,7 +123,7 @@ export const HOUSE_SYSTEMS: { id: HouseSystem; name: string; how: string }[] = [
   { id: "topocentric", name: "Topocentric (Polich-Page)", how: "like Placidus, by poles one and two thirds of the latitude's tangent" },
   { id: "morinus", name: "Morinus", how: "the equator cut every 30° and dropped square on the ecliptic" },
   { id: "meridian", name: "Axial rotation (meridian)", how: "the equator cut every 30° from the meridian, by hour circles" },
-  { id: "horizontal", name: "Horizontal (azimuth)", how: "the horizon cut every 30°" },
+  { id: "horizontal", name: "Horizontal (azimuth)", how: "the horizon cut every 30°, in the order of the signs from the ascendant" },
   { id: "carter", name: "Carter's poli-equatorial", how: "the equator cut every 30° from the ascendant's hour circle" },
   { id: "krusinski", name: "Krusinski", how: "the circle through ascendant and zenith cut every 30°, by hour circles" },
 ];
@@ -137,7 +137,9 @@ const atRa = (ra: number, eps: number) => norm360(Math.atan2(sind(ra), cosd(ra) 
  * Whole signs are counted in the sidereal zodiac when `ayan` (ayanamsa plus nutation) is given.
  */
 export function houses(a: Angles, lat: number, system: HouseSystem, ayan = 0): Houses {
-  const { asc, mc, ramc, eps } = a, polar = Math.abs(lat) >= 90 - eps, out = (cusps: number[]): Houses => ({ system, cusps: cusps.map(norm360) });
+  const { mc, ramc, eps } = a, polar = Math.abs(lat) >= 90 - eps, sunk = norm360(a.asc - mc) >= 180;
+  // The degree that rises is always within half a circle after the midheaven. Inside the polar circles the usual formula can give the one that sets instead.
+  const asc = sunk ? norm360(a.asc + 180) : a.asc, out = (cusps: number[]): Houses => ({ system, cusps: cusps.map(norm360) });
   const from = (start: number) => out(Array.from({ length: 12 }, (_, i) => start + 30 * i));
   if (Math.abs(lat) >= 89.9) return { system, cusps: null, why: "At the pole the sky turns level and no degree rises" };
   switch (system) {
@@ -149,13 +151,13 @@ export function houses(a: Angles, lat: number, system: HouseSystem, ayan = 0): H
     case "meridian": return out(Array.from({ length: 12 }, (_, i) => atRa(ramc + 90 + 30 * i, eps)));
     case "carter": { const ra = toEquator(asc, 0, eps).ra; return out(Array.from({ length: 12 }, (_, i) => atRa(ra + 30 * i, eps))); }
   }
-  const quadrant = norm360(asc - mc);
+  const quadrant = norm360(asc - mc), decMc = Math.asin(sind(eps) * sind(mc)) / RAD;
   if (polar && (system === "placidus" || system === "koch")) return { system, cusps: null, why: "Inside the polar circle some degrees never rise or never set, so their day cannot be split" };
   // Where the midheaven stands below the horizon the quadrants run backwards and "house" loses its meaning.
-  if (quadrant >= 180) return { system, cusps: null, why: "Here the midheaven is below the horizon at this hour, so the quadrants run backwards" };
+  if (sunk || Math.abs(lat - decMc) > 90) return { system, cusps: null, why: "Here the midheaven is below the horizon at this hour, so the quadrants run backwards" };
   const opposite = (c11: number, c12: number, c2: number, c3: number, one = asc, ten = mc) => out([one, c2, c3, ten + 180, c11 + 180, c12 + 180, one + 180, c2 + 180, c3 + 180, ten, c11, c12]);
   const porphyry = [asc, asc + (180 - quadrant) / 3, asc + (2 * (180 - quadrant)) / 3, mc + 180, mc + 180 + quadrant / 3, mc + 180 + (2 * quadrant) / 3];
-  const decMc = Math.asin(sind(eps) * sind(mc)) / RAD, rise = (h: number, pole: number) => rising(ramc + h - 90, eps, pole);
+  const rise = (h: number, pole: number) => rising(ramc + h - 90, eps, pole);
   switch (system) {
     case "porphyry": return out([...porphyry, ...porphyry.map((x) => x + 180)]);
     case "sripati": { const m = [...porphyry, ...porphyry.map((x) => x + 180)].map(norm360); return out(m.map((x, i) => x - norm360(x - m[(i + 11) % 12]) / 2)); }
@@ -164,7 +166,8 @@ export function houses(a: Angles, lat: number, system: HouseSystem, ayan = 0): H
       const c = [30, 60, 120, 150].map((h) => rise(Math.atan2(sind(h) * cosd(lat), cosd(h)) / RAD, Math.asin(sind(lat) * sind(h)) / RAD));
       return opposite(c[0], c[1], c[2], c[3]);
     }
-    case "topocentric": { const p = (k: number) => Math.atan((tand(lat) * k) / 3) / RAD; return opposite(rise(30, p(1)), rise(60, p(2)), rise(120, p(2)), rise(150, p(1))); }
+    case "topocentric": { const p = (k: number) => Math.atan((tand(lat) * k) / 3) / RAD; const h = opposite(rise(30, p(1)), rise(60, p(2)), rise(120, p(2)), rise(150, p(1))), c = h.cusps!, turn = c.reduce((t, x, i) => t + norm360(c[(i + 1) % 12] - x), 0);
+      return turn < 361 ? h : { system, cusps: null, why: "So far from the equator these cusps change places at this hour, so the houses would overlap" }; }
     case "koch": { const ad = Math.asin(tand(lat) * tand(decMc)) / RAD / 3; return opposite(rise(30 - 2 * ad, lat), rise(60 - ad, lat), rise(120 + ad, lat), rise(150 + 2 * ad, lat)); }
     case "alcabitius": {
       const dec = Math.asin(sind(eps) * sind(asc)) / RAD, day = 90 + Math.asin(Math.max(-1, Math.min(1, tand(lat) * tand(dec)))) / RAD, night = 180 - day;
@@ -303,7 +306,9 @@ export function look(eph: LongEphemeris, body: Body, jdUT: number): Look {
 // ==== Rising, setting and first sight ===============================================================
 const altitude = (eph: Pick<Ephemeris, "at">, body: Body, t: number, s: Spot) => {
   const tt = ttFromUt(t), p = eph.at(body, tt), { dpsi, deps } = nutation(tt), e = toEquator(p.lon + dpsi, p.lat, meanObliquity(tt) + deps);
-  return altAz(sidereal(t) + s.lon - e.ra, e.dec, s.lat).alt - (body === "moon" ? (Math.asin(EARTH / p.dist) / RAD) * 1 : 0);
+  const a = altAz(sidereal(t) + s.lon - e.ra, e.dec, s.lat).alt;
+  // Seen from the Earth's face the Moon stands lower than from its middle: by its whole parallax on the horizon, by nothing overhead.
+  return body === "moon" ? Math.atan2(sind(a) - EARTH / p.dist, cosd(a)) / RAD : a;
 };
 /** Next rising or setting of any body's centre after an instant, at a chosen altitude (0: the true horizon; -0.5667 with the air). Null where it does not happen within a day. */
 export function crossing(eph: Pick<Ephemeris, "at">, body: Body, jdUT: number, s: Spot, what: "rise" | "set", alt = 0): number | null {
@@ -498,8 +503,9 @@ export interface Progressed { jdUT: number; years: number; arc: number; lon: Poi
 export function progress(eph: Pick<Ephemeris, "at">, birthJd: number, nowJd: number, natal: Angles, lat: number, angleBy: "solarArc" | "naibod" = "solarArc"): Progressed {
   const years = (nowJd - birthJd) / 365.24219, jdUT = birthJd + years, was = tropical(eph, birthJd), now = tropical(eph, jdUT), arc = norm360(now.lon.sun - was.lon.sun + (years < 0 ? 180 : 0)) - (years < 0 ? 180 : 0), { eps, dpsi } = natal;
   const mcTrue = angleBy === "solarArc" ? norm360(natal.mc + arc) : atRa(natal.ramc + (years * 3548.33) / 3600, eps), ramc = norm360(toEquator(mcTrue, 0, eps).ra);
+  const up = rising(ramc, eps, lat); // inside the polar circles this can be the setting degree, as in `houses`
   const points: Points = { ...was.lon, asc: norm360(natal.asc - dpsi), mc: norm360(natal.mc - dpsi) };
-  return { jdUT, years, arc, lon: now.lon, asc: norm360(rising(ramc, eps, lat) - dpsi), mc: norm360(mcTrue - dpsi), directed: Object.fromEntries(Object.entries(points).map(([k, v]) => [k, norm360(v + arc)])) };
+  return { jdUT, years, arc, lon: now.lon, asc: norm360(up + (norm360(up - mcTrue) >= 180 ? 180 : 0) - dpsi), mc: norm360(mcTrue - dpsi), directed: Object.fromEntries(Object.entries(points).map(([k, v]) => [k, norm360(v + arc)])) };
 }
 
 /** Lots: ascendant + a - b by day; a and b change places by night where `turns`. Hermetic seven from Paulus Alexandrinus 23; the rest from al-Qabisi 5 and Dorotheus 1-2. */

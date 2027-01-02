@@ -3,10 +3,11 @@ import { bookOf, BOOKS, consult, everyRule, TOPICS, type BookRule, type Said } f
 import { moreOf } from "@astroganit/engine/books/more.ts";
 import rarity from "@astroganit/engine/books/rarity.json";
 import { esc, type Ctx, type View } from "../view.ts";
+import { HELD } from "../../lib/held.ts";
 const RARE = (rarity as unknown as { rules: Record<string, number> }).rules, SHOW = 60;
 const TOPIC: Record<string, string> = { self: "Self", character: "Character", mind: "Mind", learning: "Learning", wealth: "Money", family: "Family", siblings: "Brothers and sisters", home: "Home and land", mother: "Mother", father: "Father", children: "Children", rivals: "Rivals and debts", health: "Health", marriage: "Marriage", fortune: "Fortune", work: "Work", fame: "Name", gains: "Gains", travel: "Travel", release: "Release", longevity: "Length of life" };
 interface Book { sanskrit: string; chapters: { n: number | string; verses: { n: string; sa: string }[] }[] }
-const books = new Map<string, Promise<Book | null>>(), lib = (id: string) => books.get(id) ?? (books.set(id, fetch(`/library/text/${id}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null)), books.get(id)!);
+const books = new Map<string, Promise<Book | null>>(), lib = (id: string) => books.get(id) ?? (books.set(id, !HELD.has(id) ? Promise.resolve(null) : fetch(`/library/text/${id}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null)), books.get(id)!);
 const verse = async (r: BookRule) => { const b = await lib(bookOf(r)), at = r.at.split("."), v = at.pop(), ch = at.join("."); return b?.chapters.find((c) => String(c.n) === ch)?.verses.find((q) => q.n === v)?.sa ?? null; };
 const rare = (p?: number) => (p === undefined ? "" : p <= 0 ? "under 1 in 10,000 births" : p > 0.15 ? `${Math.round(p * 10)} in 10 births` : `1 in ${Math.round(1 / p).toLocaleString("en-IN")} births`), title = (id: string) => (BOOKS as unknown as Record<string, string[]>)[id]?.[0] ?? id;
 const said = (x: Ctx) => x.once("said", async () => ({ all: await consult(x.c, x.day ? moreOf(x.eph, x.c, x.day, x.offset) : {}), rules: (await everyRule()).length }));

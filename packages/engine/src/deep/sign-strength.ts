@@ -45,7 +45,8 @@ export type SignStepId = "planets" | "friends" | "friends-planet" | "exalted" | 
 export type LordStepId = "away" | "company" | "company-lagna" | "friends" | "friends-planet" | "exalted" | "natural" | "years" | "degree" | "planet";
 interface Step<I, T> { id: I; name: string; about: string; source: string; score: (v: SignView, x: T, lord: (s: number) => Graha, sign?: number) => number }
 
-const standing = (v: SignView, g: Graha) => { const l = LORDS[v.sign[g]]; return isHigh(v, g) ? 3 : signLords(v.sign[g]).includes(g) ? 2 : l !== g && natural(g, l) > 0 ? 1 : 0; };
+/** A fallen planet gains nothing from being with a friend. */
+const standing = (v: SignView, g: Graha) => { const l = LORDS[v.sign[g]]; return isLow(v, g) ? 0 : isHigh(v, g) ? 3 : signLords(v.sign[g]).includes(g) ? 2 : l !== g && natural(g, l) > 0 ? 1 : 0; };
 const MALEFIC: Graha[] = ["Su", "Ma", "Sa", "Ra", "Ke"];
 const best = (xs: number[]) => (xs.length ? Math.max(...xs) : 0);
 export const SIGN_STEPS: { [I in SignStepId]: Step<I, number> } = {
@@ -60,9 +61,9 @@ export const SIGN_STEPS: { [I in SignStepId]: Step<I, number> } = {
   "planet-oddness": { id: "planet-oddness", name: "Planet lord in the other kind", about: "As above, but always by Mars for Scorpio and Saturn for Aquarius.", source: "as PyJHora compares signs", score: (v, s) => (isOdd(s) !== isOdd(v.sign[LORDS[s]]) ? 1 : 0) },
   "lord-degree": { id: "lord-degree", name: "Lord further along", about: "The sign whose lord has covered more of the sign it is in.", source: "P. V. R. Narasimha Rao 15.5", score: (v, s, lord) => travelled(v, lord(s)) },
   degree: { id: "degree", name: "Planet further along", about: "The sign holding the planet that has covered most of it.", source: "Jaimini 2.3.11", score: (v, s) => best(inSign(v, s).map((g) => travelled(v, g))) },
-  years: { id: "years", name: "More years", about: "The sign that gives the longer period.", source: "BPHS 46.165", score: (v, s, lord) => countTo(s, v.sign[lord(s)]) || 12 },
+  years: { id: "years", name: "More years", about: "The sign that gives the longer period. The verse says it of the two lords of one sign; no school here uses it between signs.", source: "after BPHS 46.164", score: (v, s, lord) => countTo(s, v.sign[lord(s)]) || 12 },
   "karaka-house": { id: "karaka-house", name: "Lord's place from the Atmakaraka", about: "Its lord in an angle from the Atmakaraka, then in the next house, then in the last.", source: "Jaimini 2.3.15-16", score: (v, s, lord) => 3 - (mod(v.sign[lord(s)] - v.sign[karakaOrder(v)[0]], 12) % 3) },
-  atmakaraka: { id: "atmakaraka", name: "The Atmakaraka", about: "The sign that holds the Atmakaraka.", source: "Jaimini 2.3.6", score: (v, s) => (v.sign[karakaOrder(v)[0]] === s ? 1 : 0) },
+  atmakaraka: { id: "atmakaraka", name: "The Atmakaraka", about: "The sign that holds the Atmakaraka.", source: "Jaimini 2.3.6, when its karaka is read as the Atmakaraka and not as any planet", score: (v, s) => (v.sign[karakaOrder(v)[0]] === s ? 1 : 0) },
   neighbours: { id: "neighbours", name: "Planets next door", about: "An odd sign with planets in the signs on both sides.", source: "Jaimini 2.3.12", score: (v, s) => (isOdd(s) && inSign(v, (s + 1) % 12).length && inSign(v, (s + 11) % 12).length ? 1 : 0) },
   malefics: { id: "malefics", name: "Joined or seen by malefics", about: "The sign touched by more of Sun, Mars, Saturn, Rahu and Ketu. It is the fourth and last source.", source: "Jaimini 2.3.17, 2.3.28", score: (v, s) => MALEFIC.filter((g) => touches(v, g, s)).length },
   "lord-strength": { id: "lord-strength", name: "Lord better placed", about: "The sign whose lord is exalted, at home or with a friend, in that order.", source: "Jaimini 2.3.10", score: (v, s, lord) => standing(v, lord(s)) },
@@ -87,10 +88,12 @@ export const STRENGTHS = {
     signs: ["planets", "friends", "exalted", "lord-oddness", "natural", "lord-degree"], lords: ["away", "company", "friends", "exalted", "natural", "degree"] },
   program: { id: "program", name: "PyJHora's reading of Rao", about: "As Rao, with the ascendant counted as company for a lord and only Mars and Saturn read for some steps of Scorpio and Aquarius.", source: "PyJHora 5.0.8.5, found by comparing 2,574 pairs",
     signs: ["planets", "friends-planet", "exalted", "planet-oddness", "natural", "lord-degree"], lords: ["away", "company-lagna", "friends-planet", "exalted", "natural", "degree"] },
-  parashara: { id: "parashara", name: "Parashara", about: "Planets, then kind of sign, then the longer period.", source: "BPHS 46.158-166",
-    signs: ["planets", "natural", "years", "lord-degree"], lords: ["away", "exalted", "company", "natural", "years", "degree"] },
+  parashara: { id: "parashara", name: "Parashara", about: "Planets, then kind of sign, then the lord further along; between two lords of one sign, the longer period before that.", source: "BPHS 46.158-166; for the last step between signs, the Santhanam edition's example under 46.181-182, where Pisces beats Virgo by its lord",
+    signs: ["planets", "natural", "lord-degree"], lords: ["away", "exalted", "company", "natural", "years", "degree"] },
   jaimini: { id: "jaimini", name: "Jaimini", about: "The four sources of the sutras in order: what the sign holds, who touches it, its lord's place from the Atmakaraka, and malefics.", source: "Jaimini Sutras 2.3.6-17, 2.3.28",
     signs: ["atmakaraka", "planets", "standing", "natural", "lord-strength", "degree", "neighbours", "friends", "karaka-house", "malefics", "lord-degree"], lords: ["away", "company", "exalted", "natural", "years", "degree"] },
+  commentators: { id: "commentators", name: "Jaimini's commentators", about: "As Jaimini, but the first sutra is read as any planet in the sign, so the Atmakaraka's sign has no start over the rest.", source: "Sutrartha Prakashika and Suresh Chandra Mishra on Jaimini 2.3.6-17",
+    signs: ["planets", "standing", "natural", "lord-strength", "degree", "neighbours", "friends", "karaka-house", "malefics", "lord-degree"], lords: ["away", "company", "exalted", "natural", "years", "degree"] },
 } satisfies Record<string, Strength>;
 export type StrengthId = keyof typeof STRENGTHS;
 /** A school by name, or your own order of steps. */
@@ -118,5 +121,5 @@ export function signLord(v: SignView, sign: number, r?: StrengthRule): Graha {
   const [a, b] = signLords(sign);
   return b ? compareLords(v, a, b, r, sign).stronger : a;
 }
-/** Signs from strongest to weakest. */
-export const orderSigns = (v: SignView, signs: number[], r?: StrengthRule): number[] => [...signs].sort((a, b) => (a === b ? 0 : strongerSign(v, a, b, r) === a ? -1 : 1));
+/** Signs from strongest to weakest. Level ones keep the order they were given in. */
+export const orderSigns = (v: SignView, signs: number[], r?: StrengthRule): number[] => [...signs].sort((a, b) => { const w = compareSigns(v, a, b, r); return w.by === null ? 0 : w.stronger === a ? -1 : 1; });

@@ -81,8 +81,9 @@ test("special ascendants against PyJHora and the verses", async () => {
   expect(off(P.pranapadaLon(deg(2, 3, 9, 27), 403), deg(8, 29, 9, 27))).toBeLessThan(1e-6);
   // Prasna Marga 5.20-23: 25|42 ghatis of a day of 31, Sun at 24 Gemini, Thursday. The book rounds at each step.
   expect(off(P.prasnaPrana(84, 25.7, 31), deg(10, 8, 24))).toBeLessThan(0.15);
-  const [plus, minus] = P.prasnaKala(4, 25.7, 31);
-  expect([off(plus, deg(9, 0, 18)), off(minus, deg(1, 0, 18))].every((x) => x < 0.25)).toBe(true);
+  // 5.23, the same question: Mrityu at Capricorn 0|18 and Kala at Taurus 0|18.
+  const { mrityu, kala } = P.prasnaKala(4, 25.7, 31);
+  expect([off(mrityu, deg(9, 0, 18)), off(kala, deg(1, 0, 18))].every((x) => x < 0.25)).toBe(true);
   // Uttara Kalamrita: Mercury lord of both ninths gives 32, less 24 is 8 for 8 and 8; here 16 is 4, the fourth from the Moon.
   expect(P.induSign(6, 9)).toBe(0);
 });
@@ -271,4 +272,50 @@ test("one list of everything, plain data, and nothing when the Sun does not rise
   expect(none.some((x) => x.group === "day" || x.group === "varnada" || x.id === "hora")).toBe(false);
   expect(P.dayPoints(c, null)).toBe(null);
   expect(JSON.parse(JSON.stringify(P.sensitive(c, d)))).toEqual(P.sensitive(c, d));
+});
+
+/** Births unlike those of the fixture: before 1900, before sunrise, at midnight, far south and far north, on the equator, and ahead of us. */
+const WIDE = [[1863, 1, 12, 6, 33, 22.57, 88.36, 5.89], [1869, 10, 2, 7, 11, 21.64, 69.6, 4.64], [1879, 3, 14, 11, 30, 48.4, 10, 0.667], [1893, 1, 5, 20, 38, 26.76, 83.37, 5.56], [1901, 6, 21, 2, 10, 64.15, -21.94, -1.46], [1950, 12, 21, 23, 50, -54.8, -68.3, -4],
+  [1968, 3, 20, 12, 0, 0, -78.5, -5], [2001, 9, 11, 4, 44, -41.29, 174.78, 12], [2024, 2, 29, 0, 5, -1.29, 36.82, 3], [2099, 7, 4, 15, 15, -33.9, 18.4, 2]];
+/** The degree rising, from the plain formula of spherical astronomy: mean sidereal time of 1982 and the mean obliquity. */
+const rising = (c: E.Chart, jd: number) => { const T = (jd - 2451545) / 36525, r = Math.PI / 180, th = (280.46061837 + 360.98564736629 * (jd - 2451545) + c.lon) * r, e = (23.439291 - 0.0130042 * T) * r; return E.norm360(Math.atan2(Math.cos(th), -(Math.sin(th) * Math.cos(e) + Math.tan(c.lat * r) * Math.sin(e))) / r - c.ayan); };
+
+test("births of every kind: each point worked a second time by hand", async () => {
+  const wrong: string[] = [];
+  for (const b of WIDE) {
+    const { c, d } = await chartOf(b, {}), day = c.jdUT < d.sunset, from = day ? d.sunrise : d.sunset, len = (day ? d.sunset : d.nextSunrise) - from, w = d.weekday, tag = b.slice(0, 5).join("-"), [su, mo, ra] = [c.p.Su.lon, c.p.Mo.lon, c.p.Ra.lon];
+    near(`${tag} ascendant`, c.asc, rising(c, c.jdUT), 0.05, wrong);
+    // Saturn's eighth is the seventh of a Sunday and comes one sooner each day; by night it is the third of a Sunday. Mandi in ghatis as Prasna Marga's notes to 5.16 list them.
+    const eighth = (day ? [6, 5, 4, 3, 2, 1, 0] : [2, 1, 0, 6, 5, 4, 3])[w], ghati = (day ? [26, 22, 18, 14, 10, 6, 2] : [10, 6, 2, 26, 22, 18, 14])[w], gulika = rising(c, from + (len * eighth) / 8), mandi = rising(c, from + (len * ghati) / 30), pts = P.allPoints(eph, c, d), at = (id: string) => lonIn(pts, id);
+    near(`${tag} gulika`, at("gulika"), gulika, 0.05, wrong); near(`${tag} mandi`, at("mandi"), mandi, 0.05, wrong);
+    near(`${tag} gulika by its end`, lonIn(P.dayPoints(c, d, { at: { gulika: "end" } })!, "gulika"), rising(c, from + (len * (eighth + 1)) / 8), 0.05, wrong);
+    // Jupiter's part, two before Saturn's in the week, by its middle.
+    near(`${tag} yamaghantaka`, at("yamaghantaka"), rising(c, from + (len * (((eighth + 5) % 7) + 0.5)) / 8), 0.05, wrong);
+    const gh = (c.jdUT - d.sunrise) * 60, rise = E.grahaLon(eph, "Su", d.sunrise, c.settings), ninth = [0, 240, 120][Math.floor(su / 30) % 3];
+    for (const [id, want] of [["bhava", rise + gh * 6], ["hora", rise + gh * 12], ["ghati", rise + gh * 30], ["vighati", rise + gh * 120], ["pranapada", su + ninth + gh * 120], ["dhuma", su + 133 + 1 / 3], ["upaketu", su - 30], ["beeja", su + c.p.Ve.lon + c.p.Ju.lon], ["kshetra", mo + c.p.Ma.lon + c.p.Ju.lon],
+      ["santana-tithi", 5 * (mo - su)], ["kunda", 81 * c.asc], ["bhrigu", ra + E.norm360(mo - ra) / 2], ["yogi", su + mo + 93 + 1 / 3], ["avayogi", su + mo + 280]] as [string, number][]) near(`${tag} ${id}`, at(id), E.norm360(want), 1e-6, wrong);
+    const m = at("mandi"); for (const [id, want] of [["trisphuta", c.asc + mo + m], ["chatusphuta", c.asc + mo + m + su], ["panchasphuta", c.asc + mo + m + su + ra], ["prana", 5 * c.asc + m], ["deha", 8 * mo + m], ["mrityu", 7 * m + su], ["prana-nine", 9 * c.asc], ["deha-nine", 9 * mo], ["mrityu-nine", 9 * m]] as [string, number][]) near(`${tag} ${id}`, at(id), E.norm360(want), 1e-6, wrong);
+    if (![c.jdUT - d.sunrise, d.nextSunrise - c.jdUT].every((x) => x >= 0) || P.dayParts(c, d)!.parts.filter((x) => x.holds).length !== 1) wrong.push(`${tag} day`);
+  }
+  expect(wrong).toEqual([]);
+});
+
+test("Prasna Marga 5.23 for every weekday: the step added is Mrityu, taken away it is Kala", async () => {
+  // Signs and degrees of the stanza, Sunday first. Its commentary in Sanskrit says the same in four words: joined, death; cleansed, time.
+  const steps = [deg(1, 0), deg(10, 0), deg(2, 15), deg(5, 5), deg(4, 0), deg(7, 0), deg(8, 15)], { c, d } = await chartOf(pj.rows[1].birth), y = ((c.jdUT - d.sunrise) / (d.sunset - d.sunrise)) * 35 * 30, wrong: string[] = [];
+  steps.forEach((step, weekday) => { const L = P.lagnas(eph, c, { ...d, weekday }); near(`${weekday} mrityu`, lonIn(L, "mrityu-sphuta-prasna"), E.norm360(y + step), 1e-6, wrong); near(`${weekday} kala`, lonIn(L, "kala-sphuta"), E.norm360(y - step), 1e-6, wrong); });
+  expect(wrong).toEqual([]);
+});
+
+test("lists read off the page: months that empty a sign, and the hot, poisoned and sweet ghatis", async () => {
+  const { c } = await chartOf(pj.rows[0].birth), sign = (n: string) => E.SIGNS.findIndex((s) => s.sa === n);
+  // Narada Samhita 36.112 and Muhurta Chintamani 1.16, Chaitra first.
+  expect(Array.from({ length: 12 }, (_, m) => P.burntSigns(c, "full", m).monthSign)).toEqual(["Kumbha", "Meena", "Vrishabha", "Mithuna", "Mesha", "Kanya", "Vrischika", "Tula", "Dhanu", "Karka", "Makara", "Simha"].map(sign));
+  // Narada 36.113-114 names the odd days: first, third, fifth, seventh, ninth, eleventh, thirteenth. The ninth is Leo and Scorpio with him, Cancer and Leo in Muhurta Chintamani; the full list goes with Narada, save Taurus with Leo on the thirteenth.
+  const day = (t: number) => P.burntSigns({ ...c, p: { ...c.p, Su: { ...c.p.Su, lon: 10 }, Mo: { ...c.p.Mo, lon: 10 + 12 * t - 6 } } }).signs; expect([1, 3, 5, 7, 9, 11].map(day)).toEqual([["Tula", "Makara"], ["Simha", "Makara"], ["Mithuna", "Kanya"], ["Karka", "Dhanu"], ["Simha", "Vrischika"], ["Dhanu", "Meena"]].map((x) => x.map(sign)));
+  // The table under Prasna Marga 3: start of the poisoned ghatis and span of the hot ones, Ashwini first. It prints 11 for Ardra and 22 for Hasta, where the verse of Muhurta Chintamani has 21 for both.
+  const visha = [50, 24, 30, 40, 14, 11, 30, 20, 32, 30, 20, 18, 22, 20, 14, 14, 10, 14, 20, 24, 20, 10, 10, 18, 16, 24, 30], sweet = [42, 48, 54, 52, 38, 35, 54, 44, 56, 54, 44, 42, 45, 44, 38, 38, 28, 38, 44, 48, 44, 34, 34, 42, 40, 48, 54];
+  expect(P.VISHA.flatMap((x, i) => (x === visha[i] ? [] : [E.NAKSHATRAS[i].en]))).toEqual(["Ardra", "Hasta"]); expect(P.AMRITA_GHATI.flatMap((x, i) => (x === sweet[i] ? [] : [E.NAKSHATRAS[i].en]))).toEqual(["Anuradha"]); // its 28 breaks the step of 24 kept by its neighbours
+  const hot = (star: number) => { const x = P.birthStar(eph, { ...c, p: { ...c.p, Mo: { ...c.p.Mo, nak: star } } }).spans[2]; return [x.fromGhati, x.toGhati]; };
+  expect(["Ashwini", "Bharani", "Krittika", "Hasta", "Chitra", "Swati", "Vishakha", "Anuradha", "Jyeshtha", "Purva Bhadrapada", "Uttara Bhadrapada", "Revati"].map((n) => hot(E.NAKSHATRAS.findIndex((x) => x.en === n)))).toEqual([[7.5, 15], [55, 60], [21, 30], [7.5, 15], [55, 60], [21, 30], [1, 8], [52, 60], [20, 30], [1, 8], [52, 60], [20, 30]]);
 });

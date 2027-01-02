@@ -84,7 +84,9 @@ export interface Angles { asc: number; mc: number; ramc: number; eps: number; dp
 export function angles(jdUT: number, lat: number, lon: number): Angles {
   const jdTT = ttFromUt(jdUT), { dpsi, deps } = nutation(jdTT), eps = meanObliquity(jdTT) + deps;
   const ramc = norm360(sidereal(jdUT) + lon);
-  return { asc: ascOf(ramc, eps, lat), mc: norm360(Math.atan2(sind(ramc), cosd(ramc) * cosd(eps)) / RAD), ramc, eps, dpsi };
+  const mc = norm360(Math.atan2(sind(ramc), cosd(ramc) * cosd(eps)) / RAD), asc = ascOf(ramc, eps, lat);
+  // The rising degree always follows the midheaven within half a circle. Inside the polar circles the formula can give the one that sets.
+  return { asc: norm360(asc - mc) >= 180 ? norm360(asc + 180) : asc, mc, ramc, eps, dpsi };
 }
 function ascOf(ramc: number, eps: number, lat: number): number {
   return norm360(Math.atan2(cosd(ramc), -(sind(ramc) * cosd(eps) + tand(lat) * sind(eps))) / RAD);

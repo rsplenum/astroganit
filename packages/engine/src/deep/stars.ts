@@ -165,11 +165,13 @@ export function starSight(eph: Pick<Ephemeris, "at">, star: string | Star, fromJ
     // Degrees of time by which the star sets after sunset, and rises before sunrise.
     const after = diff(e.ra + half, sidereal(set) + spot.lon), before = diff(sidereal(rise) + spot.lon, e.ra - half);
     const west = after >= s.sight, east = before >= s.sight;
-    if (wasWest && !west && after > -90) lost = eveningBefore;
+    if (wasWest && !west && after > -90) {
+      // It rises again a whole turn less its time above the horizon later; if that is already early enough before sunrise, it is never out of sight.
+      if (after + 360 - 2 * half + s.sight <= norm360(sidereal(rise) - sidereal(set))) return { star: s.id, lost: null, found: null, always: "never lost" };
+      lost = eveningBefore;
+    }
     if (!wasEast && east && before < 90) found = rise - before / 360.98565;
     wasWest = west; wasEast = east; eveningBefore = set + after / 360.98565;
   }
-  // Found again before it is ever lost: on some evening or morning of the year it is always in sight.
-  const gone = lost !== null && found !== null ? norm360(((found - lost) / 365.2422) * 360) : 0;
-  return gone > 180 ? { star: s.id, lost: null, found: null, always: "never lost" } : { star: s.id, lost, found, always: null };
+  return { star: s.id, lost, found, always: null };
 }

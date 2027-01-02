@@ -3,8 +3,7 @@ import { Ephemeris, type Settings } from "@astroganit/engine";
 import { context, dossier, type Choice, type Names, type Person } from "@astroganit/report";
 import { press } from "../../../../packages/report/src/press.ts";
 import files from "../press.json";
-/** The books whose verses the library holds; rules come from others too. */
-const HELD = new Set(Object.keys(import.meta.glob("../../../../library/*.json", { query: "?url" })).map((f) => f.split("/").pop()!.slice(0, -5)));
+import { HELD } from "./held.ts";
 
 const typ = Object.fromEntries(Object.entries(import.meta.glob<string>("../../../../packages/report/typ/**/*.typ", { eager: true, query: "?raw", import: "default" })).map(([k, v]) => [k.split("/typ/")[1], v]));
 const get = async (f: string) => { const r = await fetch(f); if (!r.ok) throw new Error("A file the report needs did not load. Check your connection and try again."); return r; };

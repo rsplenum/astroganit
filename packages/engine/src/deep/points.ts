@@ -114,10 +114,11 @@ const KALAS: Record<string, number> = { Su: 30, Mo: 16, Ma: 6, Me: 8, Ju: 10, Ve
 export const induSign = (ascSign: number, moonSign: number) => mod(moonSign + ((KALAS[LORDS[mod(ascSign + 8, 12)]] + KALAS[LORDS[mod(moonSign + 8, 12)]]) % 12) - 1, 12);
 /** Pranapada: one sign for every fifteen vighatis, from the Sun in a movable sign, its ninth in a fixed one, its fifth in a dual one. BPHS 3.71-74. */
 export const pranapadaLon = (sun: number, vighatis: number) => norm360(sun + [0, 240, 120][modality(signOf(sun))] + vighatis * 2);
-/** Prana and Kala sphuta of Prasna Marga 5.20-23, from ghatis since sunrise and the length of the day in ghatis. */
+/** Prana sphuta of Prasna Marga 5.20-22, from ghatis since sunrise and the length of the day in ghatis. */
 export const prasnaPrana = (sun: number, ghatis: number, dayGhatis: number) => norm360(sun + [0, 240, 120][modality(signOf(sun))] + ((ghatis * 120) / dayGhatis) * 30);
 const KALA_STEP = [30, 300, 75, 155, 120, 210, 255];
-export const prasnaKala = (weekday: number, ghatis: number, dayGhatis: number): [number, number] => { const y = ((ghatis * 35) / dayGhatis) * 30; return [norm360(y + KALA_STEP[weekday]), norm360(y - KALA_STEP[weekday])]; };
+/** The pair of 5.23 from the same two lengths: the weekday's step added makes Mrityu, taken away it makes Kala. */
+export const prasnaKala = (weekday: number, ghatis: number, dayGhatis: number): { mrityu: number; kala: number } => { const y = ((ghatis * 35) / dayGhatis) * 30; return { mrityu: norm360(y + KALA_STEP[weekday]), kala: norm360(y - KALA_STEP[weekday]) }; };
 
 /** The special ascendants. The ones that count from sunrise are left out when `d` is null. They need a birth time good to the minute, and Vighati and Pranapada to a few seconds. */
 export function lagnas(eph: Ephemeris, c: Chart, d: DayFacts | null, o: LagnaOptions = {}): MarkedPoint[] {
@@ -131,8 +132,8 @@ export function lagnas(eph: Ephemeris, c: Chart, d: DayFacts | null, o: LagnaOpt
     S("vighati", "Vighati Lagna", rise + ghatis * 120, "one sign for every fifteen vighatis, from the Sun at sunrise", "as PyJHora and Jagannatha Hora; we have found no verse");
     S("pranapada", "Pranapada", pranapadaLon(c.p.Su.lon, ghatis * 60), "breath: used to test a birth time", "BPHS 3.71-74", { school: "parashara" });
     S("pranapada-prasna", "Pranapada (question work)", prasnaPrana(c.p.Su.lon, ghatis, dayGhatis), "the same idea with the day's own length taken in", "Prasna Marga 5.20-22", { school: "prasna-marga" });
-    const [plus, minus] = prasnaKala(d.weekday, ghatis, dayGhatis);
-    S("kala-sphuta", "Kala Sphuta", plus, "a time point of question work, by weekday", "Prasna Marga 5.23"); S("mrityu-sphuta-prasna", "Mrityu Sphuta (by weekday)", minus, "its pair, read for danger", "Prasna Marga 5.23");
+    const { mrityu, kala } = prasnaKala(d.weekday, ghatis, dayGhatis);
+    S("kala-sphuta", "Kala Sphuta", kala, "a time point of question work, by weekday", "Prasna Marga 5.23"); S("mrityu-sphuta-prasna", "Mrityu Sphuta (by weekday)", mrityu, "its pair, read for danger", "Prasna Marga 5.23");
   }
   S("shri", "Shri Lagna", c.asc + nakOf(moon.lon).part * 360, "the ascendant moved by the share of the birth star already passed: grace and plenty", "Sanjay Rath, after Jaimini; Jagannatha Hora");
   S("indu", "Indu Lagna", induSign(c.ascSign, moon.sign) * 30 + moon.deg, "earning; also called Dhana Lagna", "Uttara Kalamrita 4");

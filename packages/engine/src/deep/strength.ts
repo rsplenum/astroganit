@@ -16,7 +16,7 @@ import { drishti, type DayFacts } from "../shadbala.ts";
 import { ayanamsa, declination, sripatiMiddles, whenReaches } from "../sky.ts";
 import { centuries, ttFromUt } from "../time.ts";
 import { vargaSign } from "../vargas.ts";
-import { compound, degIn, dignity, EXALT, GRAHAS, houseFrom, isOdd, LORDS, modality, MOOLA, nakOf, SEVEN, signOf, type Graha } from "../zodiac.ts";
+import { compound, degIn, dignity, EXALT, GRAHAS, houseFrom, isOdd, LORDS, MOOLA, nakOf, SEVEN, signOf, type Graha } from "../zodiac.ts";
 
 /** The seven planets that carry Shadbala. */
 export type Tara = Exclude<Graha, "Ra" | "Ke">;
@@ -86,7 +86,7 @@ export interface StrengthOptions {
   kendradi?: "sign" | "bhava";
   /** "ahargana": days since creation by Surya Siddhanta 1.45-52. Pass the result of `solarLords` for the rule by the Sun's ingress. */
   lords?: "ahargana" | YearMonthLords;
-  /** "declination": the planet's true declination over 23.45. "ecliptic": the same, of its place on the ecliptic, latitude left out. "kranti": Sripati and Keshava's stepped table, greatest 24 degrees (GBB 76-78). "khanda": Parashara's 45, 33, 12 (BPHS 27.15-17). Only the first takes latitude in. */
+  /** "declination": the planet's true declination over 23.45. "ecliptic": the same, of its place on the ecliptic, latitude left out. "kranti": Sripati and Keshava's stepped table, greatest 24 degrees (GBB 76-78). "khanda": Parashara's 45, 33, 12 (BPHS 27.15-17). Only the first takes latitude in, so a planet beyond the Sun's furthest declination passes 60 there (67 at most); below nothing it is held at 0. */
   ayana?: "declination" | "ecliptic" | "kranti" | "khanda";
   /** Parashara gives the Sun his ayana and the Moon her paksha a second time as cheshta (27.18); Raman doubles them inside kala instead. Same total. */
   doubled?: "cheshta" | "kala";
@@ -153,7 +153,7 @@ export interface StrengthLine {
   total: number; rupas: number; required: number; ratio: number; strong: boolean;
   /** Place among the seven by total over required. */
   rank: number;
-  /** The five floors of BPHS 27.34-36. */
+  /** The five floors of BPHS 27.34-36. `have` for kala leaves ayana out, which has its own. */
   floors: { part: "sthana" | "dig" | "kala" | "cheshta" | "ayana"; have: number; need: number; met: boolean }[];
   ishta: IshtaKashta;
 }
@@ -170,9 +170,12 @@ export interface IshtaKashta {
 }
 export interface StrengthLedger { options: Required<Omit<StrengthOptions, "benefics" | "means" | "lords">> & { lords: string; means: string; benefics: Graha[] }; planets: Record<Tara, StrengthLine>; wars: WarLine[]; order: Tara[] }
 
-/** Least total each planet should have (BPHS 27.32-33), and least parts: sthana, dig, kala, cheshta, ayana (27.34-36). */
+/**
+ * Least total each planet should have (BPHS 27.32-33), and least parts: sthana, dig, kala, cheshta, ayana (27.34-36). The verse counts sthana, dig, cheshta, time, ayana,
+ * so 112, 100 and 67 are for time and 50, 30 and 40 for cheshta. Santhanam's English has those two the other way round, which would ask 112 of a part that ends at 60.
+ */
 export const REQUIRED_VIRUPAS: Record<Tara, number> = { Su: 390, Mo: 360, Ma: 300, Me: 420, Ju: 390, Ve: 330, Sa: 300 };
-const FLOOR_A = [165, 35, 50, 112, 30], FLOOR_B = [133, 50, 30, 100, 40], FLOOR_C = [96, 30, 40, 67, 20];
+const FLOOR_A = [165, 35, 112, 50, 30], FLOOR_B = [133, 50, 100, 30, 40], FLOOR_C = [96, 30, 67, 40, 20];
 const FLOORS: Record<Tara, number[]> = { Su: FLOOR_A, Me: FLOOR_A, Ju: FLOOR_A, Mo: FLOOR_B, Ve: FLOOR_B, Ma: FLOOR_C, Sa: FLOOR_C };
 const NAISARGIKA: Record<Tara, number> = { Sa: 60 / 7, Ma: 120 / 7, Me: 180 / 7, Ju: 240 / 7, Ve: 300 / 7, Mo: 360 / 7, Su: 60 };
 const MALE: Tara[] = ["Su", "Ma", "Ju"], FEMALE: Tara[] = ["Mo", "Ve"];
@@ -300,7 +303,9 @@ export function shadbalaLedger(c: Chart, day: DayFacts, options: StrengthOptions
     return { ...w, before, passed };
   });
   for (const g of TARAS) {
-    const x = planets[g], have = [x.sthana.total, x.dig.value, x.kala.total, x.cheshta.value, x.kala.ayana.value];
+    // Ayana has a mark of its own, so time strength is measured here without it (notes to 27.34-36). `again` undoes `doubled: "kala"`, so the marks do not hang on where the second count is booked.
+    const x = planets[g], again = o.doubled === "cheshta" ? 0 : g === "Su" ? x.kala.ayana.value / 2 : g === "Mo" ? x.kala.paksha.value / 2 : 0;
+    const have = [x.sthana.total, x.dig.value, x.kala.total - x.kala.ayana.value - (g === "Mo" ? again : 0), x.cheshta.value + again, x.kala.ayana.value - (g === "Su" ? again : 0)];
     x.rupas = x.total / 60; x.ratio = x.total / x.required; x.strong = x.ratio >= 1;
     x.floors = (["sthana", "dig", "kala", "cheshta", "ayana"] as const).map((part, i) => ({ part, have: have[i], need: FLOORS[g][i], met: have[i] >= FLOORS[g][i] }));
   }
@@ -350,7 +355,7 @@ export interface BhavaOptions {
   dig?: "arc" | "steps";
   /** Scorpio is a crawling sign, strong in the seventh. Cancer: with the watery signs (Sripati, Raman) or the crawling (BPHS 27.27 as Santhanam reads it). */
   cancer?: "watery" | "crawling";
-  /** "whole": Jupiter's and Mercury's aspects whole, the others a fourth (BPHS 27.29, GBB 132). "quarter": all a fourth. */
+  /** "whole": Jupiter's and Mercury's aspects whole, the others a fourth (BPHS 27.29, GBB 132). "quarter": all a fourth. Mercury in bad company is taken away like any harmful planet; the verse itself only ever adds his aspect. */
   drishti?: "whole" | "quarter";
   aspects?: DrishtiRule; benefics?: Graha[];
   /** Twilight, in ghatis on each side of sunrise and sunset, for 27.31. The verse gives no length; one each side makes the usual muhurta. */
@@ -363,7 +368,7 @@ export interface BhavaLine {
   drishti: { from: { g: Tara; virupas: number; share: number }[]; value: number };
   /** The three parts all books agree on. */
   total: number; rupas: number; rank: number;
-  /** BPHS 27.30-31: +60 for Jupiter or Mercury within, -60 for the Sun, Mars or Saturn; +15 for a sign that rises head first by day, both ways at twilight, back first by night. */
+  /** BPHS 27.30-31: +60 for Jupiter or Mercury within, -60 for the Sun, Mars or Saturn; +15 for a sign that rises head first by day, both ways at twilight (Pisces alone), back first by night. */
   occupants: { g: Tara; value: number }[]; rising: { kind: "head" | "back" | "both"; time: "day" | "night" | "twilight"; value: number };
   /** Total with those two added. */
   full: number;
@@ -383,7 +388,7 @@ export function bhavaBala(c: Chart, day: DayFacts, ledger: StrengthLedger, optio
     const steps = Math.min(mod(house - weak, 12), mod(weak - house, 12)), arc = dig === "arc" ? sep(middle, c.bhavaMiddles[weak - 1]) : steps * 30;
     const from = TARAS.map((g) => { const virupas = sphutaDrishti(g, norm360(middle - c.p[g].lon), options.aspects); return { g, virupas, share: shareOf(good.includes(g), virupas, whole && (g === "Ju" || g === "Me")) }; });
     const occupants = TARAS.filter((g) => c.p[g].bhava === house && !["Mo", "Ve"].includes(g)).map((g) => ({ g, value: g === "Ju" || g === "Me" ? 60 : -60 }));
-    const kind = RISES[sign], fits = time === "twilight" ? modality(sign) === 2 : time === "day" ? kind !== "back" : kind !== "head", adhipati = { lord, value: ledger.planets[lord].total }, value = sum(from.map((x) => x.share));
+    const kind = RISES[sign], fits = kind === ({ day: "head", twilight: "both", night: "back" } as const)[time], adhipati = { lord, value: ledger.planets[lord].total }, value = sum(from.map((x) => x.share));
     const total = adhipati.value + arc / 3 + value, rising = { kind, time, value: fits ? 15 : 0 } as const;
     return { house, middle, sign, adhipati, dig: { nature, strongIn: ((weak + 5) % 12) + 1, arc, value: arc / 3 }, drishti: { from, value }, total, rupas: total / 60, rank: 0, occupants, rising, full: total + sum(occupants.map((x) => x.value)) + rising.value };
   });
@@ -400,7 +405,7 @@ export const VIMSOPAKA_SETS = {
   shodashavarga: { 1: 3.5, 2: 1, 3: 1, 4: 0.5, 7: 0.5, 9: 3, 10: 0.5, 12: 0.5, 16: 2, 20: 0.5, 24: 0.5, 27: 0.5, 30: 1, 40: 0.5, 45: 0.5, 60: 4 },
 } as const satisfies Record<string, Record<number, number>>;
 export type VimsopakaSet = keyof typeof VIMSOPAKA_SETS;
-/** Honours by the number of good charts, from two upward (BPHS 6.42-51). */
+/** Honours by the number of good charts, from two upward (BPHS 6.42-51). 6.53 takes them away from a planet that is combust, beaten in war or weak; the count here is the plain one, so look at those beside it. */
 export const VARGA_HONOURS: Record<VimsopakaSet, string[]> = {
   shadvarga: ["Kimshuka", "Vyanjana", "Chamara", "Chhatra", "Kundala"], saptavarga: ["Kimshuka", "Vyanjana", "Chamara", "Chhatra", "Kundala", "Mukuta"],
   dashavarga: ["Parijata", "Uttama", "Gopura", "Simhasana", "Paravata", "Devaloka", "Brahmaloka", "Shakravahana", "Shridhama"],
@@ -441,6 +446,7 @@ export interface RayLine { max: number; raw: number; factors: { why: string; by:
 export const FULL_RAYS: Record<Tara, number> = { Su: 10, Mo: 9, Ma: 5, Me: 5, Ju: 7, Ve: 8, Sa: 5 };
 /**
  * Rashmi. "parashara": one factor by dignity (BPHS 73.3-6). "saravali": by the lord of the dwadasamsa, own sign, retreat and combustion (Saravali 36.7-9).
+ * Saravali 36.9 also doubles a planet just turning back and takes an eighth from one just turning forward; it sets no limit to "just", so those two are left out.
  * `full` "seven" gives every planet seven rays, the larger school by Saravali 36.3-4. Keshava's other rays, from uchcha and cheshta, are in the ledger under `ishta.rashmi`.
  */
 export function planetRays(c: Chart, rule: "parashara" | "saravali" = "parashara", full: "ten" | "seven" = "ten"): { rule: string; planets: Record<Tara, RayLine>; total: number } {
