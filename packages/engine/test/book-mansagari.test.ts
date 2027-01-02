@@ -35,7 +35,7 @@ const MADE: [string, string][] = ([
 const ALWAYS = /^mansagari\.5\.(\d\.\d+|10\.2|1[1-9]\.\d+[a-i])$/;
 const HAND: [at: string, sky: string, yes: RegExp, no?: RegExp][] = [
   // Put right by a second reader: results that had been turned round, and who or what the verse names.
-  ["2.7.2", "Ar; Sa Ta; Ge", /has money/, /no money/], ["2.10.3", "Ar; Su Me Ar; Ta", /money that stays/], ["4.16.12", "Ar; Sa Cp, Ma Ar; Ta", /./], ["4.16.12", "Ar; Ma Cp, Sa Ar; Ta", /^$/], ["3.1.5", "Ar; Ma Le; Ta", /eats little/],
+  ["2.7.2", "Ar; Sa Ta; Ge", /has money/, /no money/], ["2.10.3", "Ar; Su Me Ar; Ta", /money that stays/], ["4.16.12", "Ar; Sa Cp, Ma Ar; Ta", /./], ["4.16.12", "Ar; Ma Cp, Sa Ar; Ta", /^$/], ["3.1.5", "Ar; Ma Cn; Ta", /eats little/],
   // From the Moon: Jupiter in the 1st; the Sun in the 4th.
   ["1.4.1", "Ar; Mo Ju Le; Ta", /never poor/], ["1.4.1", "Ar; Mo Le, Ju Vi; Ta", /^$/], ["1.1.4", "Ar; Mo Ar, Su Cn; Ge", /mother's life/],
   // The Moon at 1 and at 29 Aries: the first quarter and the ninth.
