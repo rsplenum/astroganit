@@ -24,6 +24,7 @@ export const VIEWS = {
   books: v("What the old books say", "Each verse that holds for this birth, with the facts that make it hold", "Reading", "l", () => import("./books.ts")),
   notes: v("Notes", "Your own words on this birth", "Reading", "s", () => import("./notes.ts")),
   rectify: v("Find the birth time", "Dates of things that happened, tested against every minute", "Finding", "l", () => import("./rectify.ts")),
+  couple: v("Two people", "North and South side by side, one chart on the other, both lives on one line", "Finding", "l", () => import("./couple.ts")),
   question: v("A question", "Asked now: what four schools say, each by its own book, side by side", "Finding", "l", () => import("./question.ts")),
   ask: v("Ask the sky", "When did this happen, and when will it again", "Finding", "m", () => import("./ask.ts")),
   yoga: v("Make your own yoga", "Write a rule, see whether it holds here, and in how many births", "Finding", "m", () => import("./yoga.ts")),
