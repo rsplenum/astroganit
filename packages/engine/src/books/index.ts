@@ -6,6 +6,8 @@ export { BOOKS, TOPICS, type BookRule, type Grave, type Kind, type Topic } from 
 export { Kit, type More, type Reason } from "./kit.ts";
 
 const LOAD: Record<string, () => Promise<{ RULES: BookRule[] }>> = {
+  "bphs-yogas": () => import("./bphs-yogas.ts"),
+  "bphs-periods": () => import("./bphs-periods.ts"),
   "laghup": () => import("./laghup.ts"),
   "saravali-yogas": () => import("./saravali-yogas.ts"),
   "saravali-signs": () => import("./saravali-signs.ts"),

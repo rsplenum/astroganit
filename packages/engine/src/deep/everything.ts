@@ -1,0 +1,74 @@
+/**
+ * One birth, every module, plain data. For anyone who wants the figures and not our pages:
+ *
+ *   const all = await everything(eph, { year: 1990, month: 4, day: 14, hour: 6, minute: 25, lat: 18.52, lon: 73.86, zone: "Asia/Kolkata" });
+ *   const some = await everything(eph, birth, { only: ["chart", "periods"] });
+ *
+ * Each section is worked out only when it is asked for. Everything returned is JSON: no functions, no class instances, no NaN.
+ * Times are milliseconds since 1970 in UTC, longitudes are sidereal degrees in the ayanamsa asked for, signs and stars count from 0 and houses from 1.
+ * `lifespan` is never given unless it is named: it is arithmetic from old books and no forecast.
+ */
+import { DEFAULTS, makeChart, type Chart, type Settings } from "../chart.ts";
+import { dayFacts } from "../depth.ts";
+import type { DayFacts } from "../shadbala.ts";
+import type { Ephemeris } from "../ephemeris.ts";
+import { panchang } from "../panchang.ts";
+import { jdFromMs, resolveCivil, type Civil } from "../time.ts";
+import { VARGAS } from "../vargas.ts";
+import { yogas } from "../yogas.ts";
+import { doshas } from "../doshas.ts";
+
+export interface Birth extends Civil { lat: number; lon: number; /** An IANA name, or an offset such as "+05:30". */ zone: string; /** The second of two equal clock times, when clocks were put back. */ later?: boolean }
+export interface EverythingOptions { only?: string[]; settings?: Partial<Settings>; /** The moment to read periods and transits for. Now, when left out. */ at?: number; /** Levels of sub-periods under each running period, 1 to 5. */ depth?: number }
+interface X { eph: Ephemeris; b: Birth; c: Chart; day: DayFacts | null; offset: number; at: number; depth: number }
+export interface Section { id: string; about: string; /** Left out of "everything" and given only when named. */ shy?: boolean; make: (x: X) => unknown }
+
+const running = <S extends { start: number; end: number }>(l: S[], at: number) => l.find((s) => s.start <= at && at < s.end);
+export const SECTIONS: Section[] = [
+  { id: "chart", about: "Planets, ascendant, houses, signs, stars, quarters, dignity, motion and burning", make: ({ c }) => c },
+  { id: "panchang", about: "The five limbs of the day of birth, sunrise and sunset, and its good and bad hours", make: ({ eph, b, c }) => panchang(eph, b, b.lat, b.lon, b.zone, c.settings) },
+  { id: "sky", about: "Every ayanamsa, the cusps in every house system, and the Moon as seen from the birthplace itself", make: async ({ eph, b, c }) => {
+    const S = await import("./sky-deep.ts"), sky = await import("../sky.ts"), a = sky.angles(c.jdUT, b.lat, b.lon);
+    return { ayanamsas: S.AYANAMSAS.map((q) => ({ id: q.id, name: q.name, degrees: S.deepAyanamsa(q.id, c.jdTT) })), houses: S.HOUSE_SYSTEMS.map((h) => ({ id: h.id, name: h.name, ...S.houses(a, b.lat, h.id, c.ayan) })), moonHere: S.topocentric(eph, "moon", c.jdUT, { lat: b.lat, lon: b.lon }) };
+  } },
+  { id: "divisions", about: "Every divisional chart, D1 to D300, and how each planet stands across them", make: async ({ c }) => { const D = await import("./divisions.ts"); return { charts: VARGAS.map((v) => D.divisionChart(c, v.n)), dignities: D.divisionalDignities(c), critical: D.criticalParts(c) }; } },
+  { id: "points", about: "Upagrahas, special ascendants, sphutas, and the other points marked besides the planets", make: async ({ eph, c, day }) => { const P = await import("./points.ts"); return { points: P.allPoints(eph, c, day), star: P.birthStar(eph, c), fortune: P.fortune(c) }; } },
+  { id: "strength", about: "Shadbala part by part, the strength of houses, the twenty-point count, rays and aspects in degrees", make: async ({ c, day }) => { const S = await import("./strength.ts"); return { shadbala: day && S.shadbalaLedger(c, day), houses: day && S.bhavaBala(c, day, S.shadbalaLedger(c, day)), vimsopaka: S.vimsopakaTable(c), rays: S.planetRays(c), aspects: S.drishtiTable(c) }; } },
+  { id: "bindus", about: "Ashtakavarga: who gave each point, the two reductions and the pinda", make: async ({ c }) => (await import("./bindus.ts")).binduSet(c) },
+  { id: "states", about: "The avasthas of every planet, all sets", make: async ({ c }) => (await import("./states.ts")).planetStates(c) },
+  { id: "jaimini", about: "Significators, padas, argala, sights of signs, yogada and the rajayoga facts", make: async ({ c }) => (await import("./jaimini-deep.ts")).jaiminiDeep(c) },
+  { id: "kp", about: "Krishnamurti: cusps, sub lords and significators", make: async ({ c }) => { const K = await import("./kp-deep.ts"), f = K.kpFrame(c); return f && { frame: f, houses: K.houseSignificators(f) }; } },
+  { id: "periods", about: "Every planetary period system, with the chain running at the moment asked for", make: async ({ eph, c, day, at, depth }) => {
+    const P = await import("./periods.ts"), ctx = { eph, day };
+    return P.PLANET_SYSTEMS.filter((s) => s.family !== "longevity").map((s) => { const list = s.periods(c, ctx), now = []; for (let q = running(list, at), k = 1; q; q = k++ < depth ? running(P.subSpans(s, q, c, ctx), at) : undefined) now.push(q); return { id: s.id, name: s.name, source: s.source, ...s.applies(c, ctx), periods: list, now }; });
+  } },
+  { id: "signPeriods", about: "Every period system that runs by signs, with the chain running at the moment asked for", make: async ({ c, at, depth }) => {
+    const S = await import("./sign-periods.ts");
+    return S.SIGN_SYSTEMS.filter((s) => !/shoola|longevity|ayur|niryana/i.test(s.id)).map((s) => { const a = s.applies?.(c); return { id: s.id, name: s.name, source: s.source, applies: a ? a.applies : null, why: a?.reason ?? "", periods: s.periods(c), now: S.runningSignsAt(s, c, at, depth) }; });
+  } },
+  { id: "yogas", about: "The chief combinations and the doshas, with what cancels them", make: ({ c }) => ({ yogas: yogas(c), doshas: doshas(c) }) },
+  { id: "books", about: "Every statement in the old books that holds for this birth, with its verse", make: async ({ eph, c, day, offset }) => { const B = await import("../books/index.ts"), M = await import("../books/more.ts"); return (await B.consult(c, M.moreOf(eph, c, day, offset))).filter((q) => !q.rule.grave).map(({ rule: r, reason }) => ({ id: r.id, book: B.bookOf(r), verse: r.at, name: r.name, topics: r.topics, says: r.says, tone: r.tone, because: reason })); } },
+  { id: "year", about: "The Tajika chart of the year running at the moment asked for", make: async ({ eph, c, at }) => (await import("./tajika.ts")).tajikaYear(eph, c, Math.max(0, Math.floor((at - c.ms) / (365.256364 * 864e5)))) },
+  { id: "sahams", about: "The sensitive points of Tajika, one for each matter", make: async ({ c }) => (await import("./sahams.ts")).sahams(c) },
+  { id: "lalkitab", about: "Lal Kitab: the chart without signs, the debts and the year", make: async ({ c, at }) => { const L = await import("./lalkitab.ts"), l = L.lalChart(c), n = L.runningYear(c.ms, at); return { chart: l, planets: L.lalPlanets(l), kinds: L.tewaKinds(l), debts: L.rins(l), year: n, yearChart: L.lalYear(l, n) }; } },
+  { id: "nadi", about: "Links between planets by sign, and the Bhrigu Bindu", make: async ({ c }) => { const N = await import("./nadi.ts"); return { reading: N.nadiReading(N.nadiChart(c)), bindu: N.bhriguBindu(c) }; } },
+  { id: "pakshi", about: "The birth bird of the five birds", make: async ({ eph, c }) => (await import("./pakshi.ts")).birdOf(eph, c) },
+  { id: "eclipses", about: "The eclipses nearest the birth", make: async ({ eph, c }) => (await import("./eclipses.ts")).aroundBirth(eph, c.jdUT) },
+  { id: "siddhanta", about: "The same sky by the Surya Siddhanta, and how far it stands from the true one", make: async ({ c }) => (await import("./siddhanta.ts")).against(c) },
+  { id: "lifespan", shy: true, about: "The old arithmetic of length of life. Given only when named; it is no forecast", make: async ({ eph, c, day }) => { const P = await import("./periods.ts"); return (["pinda", "nisarga", "amsha"] as const).map((k) => ({ kind: k, shares: P.ayurdaya(c, k, { eph, day }) })); } },
+];
+
+/** Plain JSON: functions go, Maps become objects, Sets become lists, and a number that is not finite becomes null. */
+const plain = (v: unknown): unknown => v === null || v === undefined ? null : typeof v === "number" ? (Number.isFinite(v) ? v : null) : typeof v !== "object" ? (typeof v === "function" ? undefined : v)
+  : Array.isArray(v) ? v.map(plain) : v instanceof Map ? plain(Object.fromEntries(v)) : v instanceof Set ? plain([...v]) : ArrayBuffer.isView(v) ? Array.from(v as unknown as ArrayLike<number>, plain)
+  : Object.fromEntries(Object.entries(v).flatMap(([k, q]) => { const p = plain(q); return p === undefined ? [] : [[k, p]]; }));
+
+export async function everything(eph: Ephemeris, b: Birth, o: EverythingOptions = {}): Promise<Record<string, unknown>> {
+  const unknown = (o.only ?? []).filter((id) => !SECTIONS.some((s) => s.id === id)); if (unknown.length) throw new Error(`No section called ${unknown.join(", ")}. There are: ${SECTIONS.map((s) => s.id).join(", ")}.`);
+  const t = resolveCivil(b, b.zone, b.later, b.lon), jd = jdFromMs(t.ms), at = o.at ?? Date.now(), settings = { ...DEFAULTS, ...o.settings };
+  await eph.cover(jd - 400, jd + 400); await eph.cover(jdFromMs(at) - 400, jdFromMs(at) + 400); await eph.coverSlow();
+  const c = makeChart(eph, t.ms, b.lat, b.lon, settings), x: X = { eph, b, c, day: dayFacts(eph, c, t.offsetSeconds), offset: t.offsetSeconds, at, depth: Math.min(5, Math.max(1, o.depth ?? 3)) };
+  const out: Record<string, unknown> = { birth: { ms: t.ms, offsetSeconds: t.offsetSeconds, note: t.note, lat: b.lat, lon: b.lon, zone: b.zone }, settings, at };
+  for (const s of SECTIONS) if (o.only ? o.only.includes(s.id) : !s.shy) out[s.id] = plain(await s.make(x));
+  return out;
+}
