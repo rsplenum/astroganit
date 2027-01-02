@@ -830,7 +830,7 @@ table(`
 30.35|Ma10|work children|good|Busy in work, brave, unassailable, serves great men, happy in children and full of power.
 30.36|Ma11|gains wealth children|good|Rich, with pleasures and comfort, brave, with money, grain and children, free from grief.
 30.37|Ma12|health rivals|hard|Trouble in the eyes, fierce, an informer, humbled.|loss marriage|Fallen; destroys his wife and comes to bonds.
-30.38|Me1|learning self longevity|good|Sound in body and mind, knows time and place, poetry and mathematics, sweet and clever in speech, long-lived.
+30.38|Me1|learning self longevity|good|Sound in body and mind, knows the land, the arts, poetry and mathematics, sweet and clever in speech, long-lived.
 30.39|Me2|wealth learning|good|Earns by intelligence, enjoys food and drink, speaks finely and lives by good policy.
 30.40|Me3|siblings character|mixed|Fond of toil, in want, skilful, with brothers, full of tricks and restless.
 30.41|Me4|learning home family|good|Learned, well liked, with vehicles, a good household and good kin.
@@ -841,7 +841,7 @@ table(`
 30.46|Me9|fortune wealth learning|good|Very rich and learned, good in conduct, eloquent, most able and devout.
 30.47|Me10|work mind|good|Excellent in mind and deed, succeeds in all he begins, expert, steady, strong, with many ornaments.
 30.48|Me11|gains wealth longevity|good|Rich, with obedient servants, mostly happy, with wide pleasures, long life and fame.
-30.49|Me12|learning character|mixed|True to his word, eloquent and wise, yet lazy, humbled and in want.|conduct|Cruel.
+30.49|Me12|learning character|mixed|Heeded when speaking, eloquent and wise, yet lazy, humbled and in want.|conduct|Cruel.
 30.50|Ju1|self longevity character|good|Well built, vigorous, long-lived, acts after thought, wise, steady and noble.
 30.51|Ju2|wealth self|good|Rich, eats the best, eloquent, handsome, well spoken, well dressed, blessed in body, generous and fine of face.
 30.52|Ju3|siblings character|hard|Much humbled, miserly, always beaten, weak in digestion, ruled by women.|conduct|Does evil.
@@ -915,7 +915,7 @@ table(`
 31.9|Su Ma 10|work|hard|What he begins bears no fruit; a hireling, always anxious, serves a great ruler, unsteady.
 31.10|Su Me 1|mind longevity|good|Wise, talks a great deal, hard of limb, fond of brave men, sensible and long-lived.
 31.11|Su Me 4|fame learning wealth|good|Equal to a ruler, famous, takes to poetry, rich as the god of wealth; stout, with a bent nose.
-31.12|Su Me 7|marriage work|mixed|True to his word, not greedy, without the joys of love; deals out blows and bonds.|conduct|A killer and a thief.
+31.12|Su Me 7|marriage work|mixed|Heeded when speaking, not very greedy, without the joys of love; deals out blows and bonds.|conduct|A killer and a thief.
 31.13|Su Me 10|work fame|good|Famous in three worlds, lord of elephants and horses, a ruler; but not when either is in its fall.
 31.14|Su Ju 1|work learning wealth|good|Full of good qualities, a minister or commander, good, with learning, wealth and pleasures, and famous.
 31.15|Su Ju 4|learning family|good|Given to scripture, policy and poetry, pleasant, rich in people, sweet of speech and quiet in conduct.
@@ -1020,10 +1020,10 @@ table(`
 32.14|Mo Me|fortune home mind|good|Enjoys the best houses and beds, brilliant, patient as the earth and very intelligent.
 32.15|Mo Ve|fortune wealth children|mixed|Rich, busy in work, brave, without children.|conduct marriage|Has other men's wives.
 32.16|Mo Sa|fortune travel character|mixed|Full of pride, long-lived, fond of foreign lands, given to dispute, untruthful, short of virtue.
-32.17|Ma Me|fortune learning character|good|Very wise, of excellent character and qualities, learned, true to his word, well dressed.
+32.17|Ma Me|fortune learning character|good|Very wise, of excellent character and qualities, learned, heeded when speaking, well dressed.
 32.18|Ma Ve|fortune wealth learning travel|mixed|Rich and learned, goes abroad, full of goodness, very able, and cruel.
 32.19|Ma Sa|fortune character travel|hard|Low, a tale-bearer, hated, goes abroad and keeps unsteady company.
-32.20|Me Ve|fortune learning|good|Knows crafts, of excellent character, learned, well liked, true to his word, well dressed.
+32.20|Me Ve|fortune learning|good|Knows crafts, of excellent character, learned, well liked, heeded when speaking, well dressed.
 32.21|Me Sa|fortune learning character|good|Well liked, learned, a speaker, graceful, brave, happy and courteous.
 32.22|Ve Sa|fortune work wealth|good|Goes before great rulers and kingdoms, rich in money.`, jup, { kind: "look" });
 add("32.23", "fortune work", "good", "Becomes a king: Jupiter in the house of fortune is seen by the lord of that sign.", (k) => { const l = LORDS[fate(k)]; return luck(k, k.sign("Ju") === fate(k) && l !== "Ju" && k.sees(l, "Ju"), ["Ju", l]); });
@@ -1224,7 +1224,7 @@ table(`
 34.5|Ju|character fame|good|Devoted to worship, vows and restraint, honoured by rulers, of known fame, among good people, teachers and guests.
 34.6|Ve|self wealth|good|Youthful, good-looking, with pleasure, money and comfort.|conduct marriage|Much in the company of courtesans.
 34.7|Sa|self mind marriage|hard|Worn by loads, roads and sickness, angry, joined to an older woman, without comfort, unclean and foolish.`, (key) => (k) => hit(k, k.sees(key as Graha, "As"), [key as Graha], rising(k)), { kind: "look" });
-add("34.8", "self wealth work", "good", "Every comfort, money and mostly the ruler's love: the lord of the rising sign looks at it, and even a hard planet does good so.", (k) => { const l = k.lord(1); return hit(k, k.sees(l, "As"), [l], rising(k)); }, { kind: "look" });
+add("34.8", "self wealth work", "good", "Every comfort, money and mostly the ruler's love: the lord of the rising sign looks at it.", (k) => { const l = k.lord(1); return hit(k, k.sees(l, "As"), [l], rising(k)); }, { kind: "look" });
 add("34.9", "self", "hard", "Bare of every gift but what the rising sign gives by itself: no planet looks at it.", (k) => hit(k, !k.seenBy("As").length, [], rising(k)), { kind: "look" });
 add("34.10", "self wealth", "good", "Mostly brings comfort and money: two or more planets look at the rising sign, or even one if it is gentle; hard ones alone do not serve.", (k) => { const g = k.seenBy("As"); return hit(k, fairOn(k, "As").length, g); }, { kind: "look" });
 add("34.10", "self", "hard", "Not what the wise wish for: only hard planets look at the rising sign.", (k) => { const g = k.seenBy("As"); return hit(k, g.length && !fairOn(k, "As").length, g); }, { kind: "look" });

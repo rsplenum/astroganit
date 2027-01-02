@@ -1,7 +1,7 @@
 import { RULES } from "@astroganit/engine";
 import common from "../../../engine/src/rarity.json" with { type: "json" };
 import type { Part } from "../part.ts";
-import { alike, cite, holds, howRare, MATTER, spoken, title, verseOf, type Line } from "../said.ts";
+import { alike, cite, holds, howRare, MATTER, spoken, title, meant, open, verseOf, type Line } from "../said.ts";
 
 const key = (n: string) => n.toLowerCase().replace(/[^a-z]/g, "").replace(/sh|hs/g, "s").replace(/(.)\1/g, "$1").replace(/(yoga|dosha)$/, "");
 /** How many births have the yoga at all. The everyday page counts it by its plain definition, so that count is used here too; a yoga it does not know takes the commonest of the rules that hold. */
@@ -15,8 +15,8 @@ export const combinations: Part = {
     const list = [...groups.values()].map((g) => ({ g, rare: PLAIN.get(key(g[0].rule.name!)) ?? Math.max(...g.map((l) => l.rare ?? 0)) })).sort((a, b) => a.rare - b.rare || b.g.length - a.g.length), out = [];
     for (const { g, rare } of list) {
       // One line for each book: the first of its rules to hold.
-      const books = [...new Map(g.map((l) => [l.book, l])).values()], main = books.find((l) => l.book !== "custom") ?? books[0], verse = await verseOf(x, main.rule);
-      out.push({ id: main.rule.id.replaceAll(".", "-"), name: main.rule.name, tone: main.rule.tone, rare: rare || null, how: howRare(rare || null), because: [...new Set(main.because)], hold: holds(main.hold, s.rise), verse, where: cite(main.rule),
+      const books = [...new Map(g.map((l) => [l.book, l])).values()], main = books.find((l) => l.book !== "custom") ?? books[0], verse = (await open(x, main.rule)) ? await verseOf(x, main.rule) : null, means = await meant(x, main.rule);
+      out.push({ id: main.rule.id.replaceAll(".", "-"), name: main.rule.name, tone: main.rule.tone, rare: rare || null, how: howRare(rare || null), because: [...new Set(main.because)], hold: holds(main.hold, s.rise), verse, means, where: cite(main.rule),
         says: [...new Map(books.map((l) => [l.rule.says, l])).values()].map((l) => ({ text: l.rule.says, where: cite(l.rule), tone: l.rule.tone })), others: books.filter((l) => l !== main).map((l) => title(l.book)) });
     }
     // Those without a name are laid out by the matter they speak of, the fullest matter first.

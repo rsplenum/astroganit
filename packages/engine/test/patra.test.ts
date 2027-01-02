@@ -1,12 +1,13 @@
 /** The patrika with no English: every word of it found in an old book, and not one Latin letter on its pages. */
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { joined } from "../../words/meaning.ts";
 import { beforeAll, expect, test } from "vitest";
 import { PATRA, TERMS, YOGAS } from "../../words/patra.ts";
 import { context, dossier } from "../../report/src/index.ts";
 import { names } from "../../report/src/names.ts";
 import { eph } from "./load.ts";
 
-const ROOT = new URL("../../../", import.meta.url), read = (f: string) => readFileSync(new URL(f, ROOT), "utf8"), books: Record<string, any> = Object.fromEntries(readdirSync(new URL("library/", ROOT)).filter((f) => f.endsWith(".json")).map((f) => [f.slice(0, -5), JSON.parse(read("library/" + f))]));
+const ROOT = new URL("../../../", import.meta.url), read = (f: string) => readFileSync(new URL(f, ROOT), "utf8"), means = (f: string) => { const m = "packages/words/meaning/" + f; return existsSync(new URL(m, ROOT)) ? JSON.parse(read(m)) : {}; }, books: Record<string, any> = Object.fromEntries(readdirSync(new URL("library/", ROOT)).filter((f) => f.endsWith(".json")).map((f) => [f.slice(0, -5), joined(JSON.parse(read("library/" + f)), means(f))]));
 /** Spelling of the nasal before a stop, and the marks between lines, do not matter here. */
 const plain = (s: string) => s.replace(/[ङञणनम]्(?=[क-भ])/g, "ं").replace(/[।॥\s]+/g, " "), whole = plain(Object.values(books).flatMap((b) => b.chapters.flatMap((c: any) => [c.title ?? "", ...c.verses.map((v: any) => v.sa ?? "")])).join(" "));
 

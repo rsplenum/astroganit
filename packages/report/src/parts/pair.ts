@@ -4,7 +4,7 @@ import { cut } from "../../../words/cut.ts";
 import { DAY_MS, GRAHAS, GRAHA_NAMES, MARS_SAYS, MARS_WORD, match, norm360, NAK, vimshottari, type Chart, type Graha } from "@astroganit/engine";
 import * as C from "../../../engine/src/deep/couple.ts";
 import { drawing, type Ctx, type Part } from "../part.ts";
-import { cite, howRare, spoken, title, verseOf } from "../said.ts";
+import { cite, howRare, meant, spoken, title, verseOf } from "../said.ts";
 import type { BookRule } from "../../../engine/src/books/index.ts";
 
 const YEAR = 365.25 * DAY_MS, other = (x: Ctx) => x.y!, name = (x: Ctx, or: string) => x.who.name || or;
@@ -64,7 +64,7 @@ const point: Part = {
   lead: "Old books say in which sign a partner's Moon will stand. Each rule is tried on the other chart. Beside it stands how many of the twelve signs the rule names: one that names ten fits almost anyone, and proves little.",
   async data(x) {
     const { m, w, M, W } = sides(x), one = (p: Ctx, q: Ctx, N: string, O: string) => ({ name: N, of: O, moon: x.L.rashi[q.c.p.Mo.sign], rows: C.pointers(p.c, q.c).map((r) => ({ says: cap(r.says), signs: Array.from({ length: 12 }, (_, s) => [r.signs.includes(s), s === r.sign]), names: r.signs.map((s) => x.L.rashi[s]).join(", "), hit: r.hit, n: r.signs.length, at: `${title(r.at.split(".")[0])} ${r.at.split(".").slice(1).join(".")}` })) });
-    const verses: [string, string][] = []; for (const at of ["phala.10.11", "jparijata.14.32", "jparijata.14.33"]) { const [b, ...n] = at.split("."), v = await verseOf(x, { id: `${b}.x`, at: n.join(".") } as BookRule); if (v) verses.push([v, `${title(b)} ${n.join(".")}`]); }
+    const verses: [string, string, string][] = []; for (const at of ["phala.10.11", "jparijata.14.32", "jparijata.14.33"]) { const [b, ...n] = at.split("."), rule = { id: `${b}.x`, at: n.join(".") } as BookRule, v = await verseOf(x, rule); if (v) verses.push([v, `${title(b)} ${n.join(".")}`, await meant(x, rule)]); }
     return { two: [one(m, w, M, W), one(w, m, W, M)], short: x.L.rashi.map(cut), verses };
   },
 };

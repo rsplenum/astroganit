@@ -2,6 +2,7 @@
 // 1. English: no phrase from packages/words/slop.json in a page, a rule, or the report.
 // 2. The other 22 languages: no word on a page that is not in the lists of names, each of which says where it came from; and so no sentence at all,
 //    until packages/words/signed.json holds it with the reader who signed it. A sentence that is not there cannot be a bad one.
+//    The one exception is the Hindi meaning of an old verse, kept in packages/words/meaning.
 // 3. A signed sentence still has to pass the phrase list of its own language, when there is one.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { parse, ELEMENT_NODE, TEXT_NODE } from "ultrahtml";
@@ -17,6 +18,8 @@ for (const f of [...files(root + "packages/engine/src", /\.ts$/), ...files(root 
   const text = readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|\s)\/\/.*$/gm, "");
   for (const m of text.matchAll(f.endsWith(".typ") ? /\[([^\[\]]{12,})\]/g : /"((?:[^"\\\n]|\\.){12,})"|`((?:[^`\\]|\\.){12,})`|>([^<>{}]{12,})</g)) { const s = m[1] ?? m[2] ?? m[3]; if (!/[a-z]{2,} [a-z]{2,}/i.test(s)) continue; seen.en++; for (const part of s.split(/(?<=[.;:])\s/)) check("en", part, f.slice(root.length)); }
 }
+// The Hindi and English meanings of the old verses: the one place where a sentence is written by machine (tools/meaning.mjs checks each against its Sanskrit).
+const told = new Set(); for (const f of files(W + "meaning", /\.json$/)) if (!f.endsWith("/but.json")) for (const [k, v] of Object.entries(read(f))) for (const l of ["hi", "en"]) { check(l, v[l], `${f.slice(root.length)} ${k}`); told.add(v[l].replace(/\s+/g, " ").trim()); }
 // The pages. Text inside an element marked lang="en" or lang="sa" is judged as that language.
 const LANGS = readdirSync(W + "names").map((f) => f.slice(0, -5)).filter((l) => l !== "en"), signed = existsSync(W + "signed.json") ? read(W + "signed.json") : {}, dist = root + "apps/web/dist/";
 const strings = (v) => (typeof v === "string" ? [v] : v && typeof v === "object" ? Object.values(v).flatMap(strings) : []), cut = (s) => s.normalize("NFC").replace(/[ङञणनम]्(?=[क-ह])/g, "ं").split(/[^\p{L}\p{M}\u200c\u200d]+/u).filter((x) => /\p{L}/u.test(x)); // चन्द्र and चंद्र are one word written two ways
@@ -38,6 +41,7 @@ for (const f of files(dist.slice(0, -1), /\.html$/)) for (const [lang, t] of tex
   if (lang === "en") { seen.en++; check("en", t, f.slice(dist.length)); continue; }
   const k = known[lang]; if (!k || lang === "sa") continue;
   seen.other++; if ((signed[lang] ?? []).some((s) => s.text === t && s.by)) { check(lang, t, f.slice(dist.length)); continue; }
+  if (lang === "hi" && told.has(t)) continue;
   for (const w of cut(t)) { if (/^[A-Za-zÀ-ž]+$/.test(w)) continue; seen.words++; if (!k.has(w)) { const key = lang + " " + w; if (!unknown.has(key)) unknown.set(key, `${f.slice(dist.length)}: "${t.slice(0, 60)}"`); } }
 }
 for (const [k, where] of unknown) bad.push(`word with no source, ${k}, in ${where}`);

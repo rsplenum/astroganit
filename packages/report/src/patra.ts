@@ -11,13 +11,12 @@ import { planetSystem, type Span } from "../../engine/src/deep/periods.ts";
 import { signSystem } from "../../engine/src/deep/sign-periods.ts";
 import { saturnLife, stays, transitAt } from "../../engine/src/deep/transit.ts";
 import { tajikaYear } from "../../engine/src/deep/tajika.ts";
-import { bookOf, everyRule, type BookRule } from "../../engine/src/books/index.ts";
-import { unsaid } from "../../engine/src/books/marks.ts";
+import { bookOf, type BookRule } from "../../engine/src/books/index.ts";
 import { drawing, type Ctx, type Part } from "./part.ts";
 import { dayLine } from "./parts/glance.ts";
 import { GANA, KARANA_EN, patrika, YONI } from "./parts/patrika.ts";
 import { ROWS } from "./parts/strength.ts";
-import { spoken, type Line } from "./said.ts";
+import { meant, open, spoken, spot, verseOf, type Line } from "./said.ts";
 
 const SIXTEEN = [1, 2, 3, 4, 7, 9, 10, 12, 16, 20, 24, 27, 30, 40, 45, 60], Y = 365.25 * 864e5, RITU = ["Vasanta", "Grishma", "Varsha", "Sharad", "Hemanta", "Shishira"], NADI: Record<string, string> = { Adi: "आद्य", Madhya: "मध्य", Antya: "अन्त्य" }, KAR = ["Atma", "Amatya", "Bhratru", "Matru", "Putra", "Gnati", "Dara"];
 const MONTHS = ["Chaitra", "Vaishakha", "Jyeshtha", "Ashadha", "Shravana", "Bhadrapada", "Ashwina", "Kartika", "Margashirsha", "Pausha", "Magha", "Phalguna"];
@@ -112,18 +111,8 @@ const varsha = make("pt-varsha", "year", async (x) => {
   };
 });
 
-/** A verse is printed for the client when what holds here is good and nothing else in the same verse is hard, or speaks of death, illness or disgrace: he may read all of it. The rest are given to the astrologer by number, the hard ones in red. */
-let closed: Promise<Set<string>> | null = null;
-let barred: Promise<Set<string>> | null = null;
-/** Verses whose lines are said to nobody, even when the astrologer has asked for the grave ones. */
-const never = () => (barred ??= everyRule().then((all) => new Set(all.filter(unsaid).map(spot))));
-const shut = () => (closed ??= everyRule().then((all) => new Set(all.filter((r) => r.grave || r.tone === "hard" || (r.topics.length && r.topics.every((t) => t === "longevity"))).map(spot))));
-const spot = (r: BookRule) => `${bookOf(r)} ${r.at}`;
-async function verse(x: Ctx, r: BookRule): Promise<string | null> {
-  if ((await (x.pick.grave ? never() : shut())).has(spot(r))) return null;
-  const b = await x.lib(bookOf(r)), cutAt = r.at.lastIndexOf("."), hit = b?.chapters.find((c) => String(c.n) === r.at.slice(0, cutAt))?.verses.find((q) => q.n === r.at.slice(cutAt + 1));
-  return hit?.sa ? x.L.verse(hit.sa.trim().replace(/[।॥\s]+$/, "")) + " ॥" : null;
-}
+/** A verse is printed for the client when what holds here is good and nothing else in it is hard: he may read all of it. The rest are given to the astrologer by number, the hard ones in red. In Hindi its meaning stands under it. */
+const verse = async (x: Ctx, r: BookRule): Promise<[sa: string, means: string] | null> => { const sa = (await open(x, r)) ? await verseOf(x, r) : null; return sa ? [sa, await meant(x, r)] : null; };
 const at = (x: Ctx, r: BookRule) => { const t = TITLES[bookOf(r)]; return t ? `${W(x, t)} ${r.at}` : ""; };
 
 const yogas = make("pt-yoga", "yogas", async (x) => {
@@ -131,9 +120,9 @@ const yogas = make("pt-yoga", "yogas", async (x) => {
   for (const l of found) { const k = YOGAS[l.rule.name!]; groups.set(k, [...(groups.get(k) ?? []), l]); }
   const list = [];
   for (const [name, g] of [...groups].sort((a, b) => Math.max(...a[1].map((l) => l.rare ?? 1)) - Math.max(...b[1].map((l) => l.rare ?? 1)))) {
-    const hard = g.every((l) => l.rule.tone === "hard"), verses = new Map<string, string>();
-    for (const l of g) if (l.rule.tone === "good" || x.pick.grave) { const v = await verse(x, l.rule); if (v && !verses.has(v) && verses.size < 2) verses.set(v, at(x, l.rule)); }
-    list.push({ name: W(x, name), hard, by: [...new Set(g.flatMap((l) => l.by))].map((q) => x.L.graha[q]).join(", "), verses: [...verses], where: [...new Set(g.map((l) => at(x, l.rule)).filter((w) => w && ![...verses.values()].includes(w)))] });
+    const hard = g.every((l) => l.rule.tone === "hard"), verses = new Map<string, [at: string, means: string]>();
+    for (const l of g) if (l.rule.tone === "good" || x.pick.grave) { const v = await verse(x, l.rule); if (v && !verses.has(v[0]) && verses.size < 2) verses.set(v[0], [at(x, l.rule), v[1]]); }
+    list.push({ name: W(x, name), hard, by: [...new Set(g.flatMap((l) => l.by))].map((q) => x.L.graha[q]).join(", "), verses: [...verses].map(([v, [w, m]]) => [v, w, m]), where: [...new Set(g.map((l) => at(x, l.rule)).filter((w) => w && ![...verses.values()].some(([q]) => q === w)))] });
   }
   return { list: list.filter((q) => q.verses.length || q.where.length), word: T.yoga };
 });
@@ -142,7 +131,7 @@ const phala = make("pt-phala", "planets", async (x) => {
   const s = await spoken(x), { c, L } = x, T = P(x).T, KINDS = ["house", "sign", "star", "pair", "look", "lord", "division"], taken = new Set<string>(), out = [];
   for (const g of GRAHAS) {
     const mine = s.lines.filter((l) => KINDS.includes(l.rule.kind) && l.by[0] === g && !taken.has(spot(l.rule))).sort((a, b) => KINDS.indexOf(a.rule.kind) - KINDS.indexOf(b.rule.kind)), verses = [], where = new Map<string, boolean>();
-    for (const l of mine) { const key = spot(l.rule); if (taken.has(key)) continue; const v = l.rule.tone === "good" || x.pick.grave ? await verse(x, l.rule) : null; if (v && verses.length < 9) { taken.add(key); verses.push([v, at(x, l.rule)]); } else if (!l.rule.grave && at(x, l.rule)) where.set(at(x, l.rule), l.rule.tone === "hard"); }
+    for (const l of mine) { const key = spot(l.rule); if (taken.has(key)) continue; const v = l.rule.tone === "good" || x.pick.grave ? await verse(x, l.rule) : null; if (v && verses.length < 9) { taken.add(key); verses.push([v[0], at(x, l.rule), v[1]]); } else if (!l.rule.grave && at(x, l.rule)) where.set(at(x, l.rule), l.rule.tone === "hard"); }
     const q = c.p[g]; out.push({ name: L.graha[g], g, facts: [L.rashi[q.sign], `${T.bhava} ${q.house}`, T[q.dignity] ?? "", `${L.nak[q.nak]} ${q.pada}`].filter(Boolean), verses, where: [...where].slice(0, 24) });
   }
   return { list: out };

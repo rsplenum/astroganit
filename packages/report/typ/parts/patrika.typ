@@ -8,8 +8,9 @@
     for p in d.sanskrit { par(runs(p)) }
   }
   let plain = D.at("patra", default: false)
-  if not plain { v(4mm); line(length: 100%, stroke: 0.5pt + kumkum); v(2mm) }
-  if not plain { set text(font: serif, size: 9.6pt); set par(leading: 0.62em, spacing: 0.85em); grid(columns: (1fr, 1fr), column-gutter: 7mm, par(runs(d.english.at(0))), for p in d.english.slice(1) { par(runs(p)) }) }
-  if d.bless != none { v(4mm); align(center, { text(font: serif, size: 13pt, d.bless.sa.split("\n").join(linebreak())); if not plain { v(1mm); text(font: serif, size: 9.6pt, d.bless.en); h(2mm); text(font: sans, size: 7.5pt, fill: kumkum, d.bless.at) } }) }
+  let said = d.english != none
+  if said { v(4mm); line(length: 100%, stroke: 0.5pt + kumkum); v(2mm) }
+  if said { set text(font: serif, size: 9.6pt); set par(leading: 0.62em, spacing: 0.85em); grid(columns: (1fr, 1fr), column-gutter: 7mm, par(runs(d.english.at(0))), for p in d.english.slice(1) { par(runs(p)) }) }
+  if d.bless != none { v(4mm); align(center, { text(font: serif, size: 13pt, d.bless.sa.split("\n").join(linebreak())); if said { v(1mm); text(font: serif, size: 9.6pt, d.bless.en); h(2mm); if not plain { text(font: sans, size: 7.5pt, fill: kumkum, d.bless.at) } } }) }
   if not plain { v(3mm); lab([The form is that of Manasagari, chapter 1. A ghati is 24 minutes and a pala 24 seconds; ends are counted from sunrise. The book goes on to the father, the clan and the caste, which this report does not ask.]) }
 }

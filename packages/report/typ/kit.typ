@@ -104,9 +104,10 @@
 #let one-line(size, set-at) = layout(space => { let sz = size; while measure(set-at(sz)).width > space.width and sz > 5pt { sz -= 0.2pt }; set-at(sz) })
 /// Label and value pairs in a column.
 #let facts(list, cols: (26mm, 1fr), size: 9pt) = grid(columns: cols, row-gutter: 2mm, column-gutter: 2mm, ..list.map(((a, b)) => (lab(a, size: size - 1.2pt), fig(b, size: size))).flatten())
-/// A Sanskrit verse as the old books set it, with its place in red.
-#let verse(sa, where, size: 11pt) = block(breakable: false, above: 2.5mm, below: 2.5mm, {
+/// A Sanskrit verse as the old books set it, with its place in red and what it says under it.
+#let verse(sa, where, size: 11pt, means: "") = block(breakable: false, above: 2.5mm, below: if means == "" { 2.5mm } else { 3.6mm }, {
   text(font: serif, size: size, sa.split("\n").join(linebreak())); h(2mm); box(text(fill: kumkum, font: sans, size: 7.5pt, where))
+  if means != "" { block(above: 1.9mm, below: 0mm, { set par(leading: 0.56em); text(font: serif, size: size - 1.6pt, fill: soft, means) }) }
 })
 /// Text with its reasons beside it in a narrow column.
 #let beside(main, side, w: 52mm) = grid(columns: (1fr, w), column-gutter: 7mm, main, { set text(font: sans, size: 8pt, fill: soft); set par(leading: 0.55em, spacing: 0.7em); side })

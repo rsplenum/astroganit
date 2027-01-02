@@ -28,7 +28,7 @@ export function read() {
   });
 }
 
-interface Book { id: string; title: string; chapters: { n: number; verses: { n: string; sa: string }[] }[] }
+interface Book { id: string; title: string; chapters: { n: number; verses: { n: string; sa: string; mean?: { hi: string; en: string } }[] }[] }
 /** A word typed in any of the scripts that share one plan, back in Devanagari. */
 const back = (q: string) => [...q.normalize("NFC")].map((c) => { const x = c.codePointAt(0)!; return x >= 0x980 && x < 0xd80 ? String.fromCodePoint(0x900 + (x & 0x7f)) : c; }).join("");
 export function find() {
@@ -40,10 +40,10 @@ export function find() {
     out.hidden = false; $("bundles").hidden = true; out.innerHTML = `<p class="text-soft">Reading the books</p>`; history.replaceState(null, "", "#" + encodeURIComponent(t));
     try {
       const means: [string, number, string, string][] = await (said ??= json("/library/find.json")), books: Book[] = await (texts ??= Promise.all(ids.map((i) => json(`/library/text/${i}.json`)))), latin = /^[\p{Script=Latin}\s'’-]+$/u.test(t), w = t.toLowerCase(), p = plain(t), d = back(t).replace(/\s+/g, "");
-      const byMeaning = new Map(means.filter((m) => m[3].toLowerCase().includes(w)).map((m) => [`${m[0]}.${m[1]}.${m[2]}`, m[3]])), all = new Map(means.map((m) => [`${m[0]}.${m[1]}.${m[2]}`, m[3]])), hits: { b: string; c: number; n: string; sa: string; en: string }[] = [];
-      for (const b of books) for (const c of b.chapters) for (const v of c.verses) { const k = `${b.id}.${c.n}.${v.n}`; if (byMeaning.has(k) || (latin ? p.length > 2 && plain(roman(v.sa)).includes(p) : back(v.sa).replace(/\s+/g, "").includes(d))) hits.push({ b: b.id, c: c.n, n: v.n, sa: v.sa, en: all.get(k) ?? "" }); }
-      hits.sort((a, b) => +byMeaning.has(`${b.b}.${b.c}.${b.n}`) - +byMeaning.has(`${a.b}.${a.c}.${a.n}`));
-      out.innerHTML = `<h2 class="text-2xl! mb-3">${hits.length ? `${hits.length.toLocaleString("en-IN")} ${hits.length === 1 ? "verse" : "verses"} for “${esc(t)}”` : `Nothing found for “${esc(t)}”`}</h2>${hits.length ? "" : "<p>Try the word without its ending, or in English.</p>"}<ol class="hits">${hits.slice(0, 80).map((h) => `<li><a href="/library/${h.b}/${h.c}#v${h.n}">${esc(name[h.b])} ${h.c}.${h.n}</a><p lang="sa">${esc(h.sa)}</p>${h.en ? `<p class="text-soft">${esc(h.en.length > 260 ? h.en.slice(0, 260).replace(/\s\S*$/, "") + " …" : h.en)}</p>` : ""}</li>`).join("")}</ol>${hits.length > 80 ? `<p class="text-soft mt-4">The first 80 are shown.</p>` : ""}`;
+      const byMeaning = new Map(means.filter((m) => m[3].toLowerCase().includes(w)).map((m) => [`${m[0]}.${m[1]}.${m[2]}`, m[3]])), all = new Map(means.map((m) => [`${m[0]}.${m[1]}.${m[2]}`, m[3]])), hits: { b: string; c: number; n: string; sa: string; en: string; hi: string; told: boolean }[] = [], hindi = t.normalize("NFC");
+      for (const b of books) for (const c of b.chapters) for (const v of c.verses) { const k = `${b.id}.${c.n}.${v.n}`, told = byMeaning.has(k) || !!v.mean && (latin ? v.mean.en.toLowerCase().includes(w) : v.mean.hi.includes(hindi)); if (told || (latin ? p.length > 2 && plain(roman(v.sa)).includes(p) : back(v.sa).replace(/\s+/g, "").includes(d))) hits.push({ b: b.id, c: c.n, n: v.n, sa: v.sa, en: v.mean?.en ?? all.get(k) ?? "", hi: v.mean?.hi ?? "", told }); }
+      hits.sort((a, b) => +b.told - +a.told);
+      out.innerHTML = `<h2 class="text-2xl! mb-3">${hits.length ? `${hits.length.toLocaleString("en-IN")} ${hits.length === 1 ? "verse" : "verses"} for “${esc(t)}”` : `Nothing found for “${esc(t)}”`}</h2>${hits.length ? "" : "<p>Try the word without its ending, or in English.</p>"}<ol class="hits">${hits.slice(0, 80).map((h) => `<li><a href="/library/${h.b}/${h.c}#v${h.n}">${esc(name[h.b])} ${h.c}.${h.n}</a><p lang="sa">${esc(h.sa)}</p>${h.hi ? `<p lang="hi" class="text-soft">${esc(h.hi)}</p>` : ""}${h.en ? `<p class="text-soft">${esc(h.en.length > 260 ? h.en.slice(0, 260).replace(/\s\S*$/, "") + " …" : h.en)}</p>` : ""}</li>`).join("")}</ol>${hits.length > 80 ? `<p class="text-soft mt-4">The first 80 are shown.</p>` : ""}`;
     } catch { said = texts = null; out.innerHTML = `<p class="error">The books did not load. Check your connection and try again.</p>`; }
   };
   form.addEventListener("submit", (e) => { e.preventDefault(); void run(); }); q.addEventListener("search", () => { if (!q.value) void run(); });

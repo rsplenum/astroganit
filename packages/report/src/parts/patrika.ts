@@ -5,6 +5,8 @@ import { STAR_TABLE } from "@astroganit/engine/deep/points.ts";
 import { GRAHAS, karanaName, LORDS, norm360, tithiName, vimshottari, YOGAS_27, type Graha } from "@astroganit/engine";
 import { SANSKRIT as S } from "../../../words/sanskrit.ts";
 import type { Ctx, Part } from "../part.ts";
+import quoted from "../../../words/meaning/quoted.json" with { type: "json" };
+import { tongue } from "../said.ts";
 import { dayLine } from "./glance.ts";
 
 /** Words of the form, and the blanks filled in it. */
@@ -18,6 +20,7 @@ const STAR: Record<number, string> = { 4: "मृगशीर्ष", 14: "स�
 const IN: Record<Graha, string> = { Su: "श्रीसूर्ये", Mo: "चन्द्रे", Ma: "भौमे", Me: "बुधे", Ju: "गुरौ", Ve: "शुक्रे", Sa: "शनौ", Ra: "राहौ", Ke: "केतौ" }, STEM: Record<Graha, string> = { Su: "सूर्य", Mo: "चन्द्र", Ma: "भौम", Me: "बुध", Ju: "गुरु", Ve: "शुक्र", Sa: "शनि", Ra: "राहु", Ke: "केतु" };
 export const YONI: Record<string, string> = { Horse: "अश्व", Elephant: "गज", Sheep: "मेष", Serpent: "सर्प", Dog: "श्वान", Cat: "मार्जार", Rat: "मूषक", Cow: "गो", Buffalo: "महिष", Tiger: "व्याघ्र", Deer: "मृग", Monkey: "वानर", Mongoose: "नकुल", Lion: "सिंह" }, GANA: Record<string, [string, string]> = { Deva: ["देव", "the gods"], Manushya: ["मनुष्य", "human beings"], Rakshasa: ["राक्षस", "the rakshasas"] }, NADI: Record<string, [string, string]> = { Adi: ["आद्यनाड्याम्", "first"], Madhya: ["मध्यनाड्याम्", "middle"], Antya: ["अन्त्यनाड्याम्", "last"] };
 const LIMB: Partial<Record<Limb, string>> = { head: "मस्तके", mouth: "मुखे", shoulders: "स्कन्धयोः", arms: "बाह्वोः", hands: "हस्तयोः", heart: "हृदये", navel: "नाभौ", loins: "गुह्ये", knees: "जान्वोः", feet: "पादयोः" };
+const LIMB_HI: Partial<Record<Limb, string>> = { head: "सिर", mouth: "मुख", shoulders: "कंधों", arms: "बाँहों", hands: "हाथों", heart: "हृदय", navel: "नाभि", loins: "गुह्य भाग", knees: "घुटनों", feet: "पैरों" };
 /** Dhanus joins in its own way: dhanurashi with a long u, and an r before the rest. */
 const sign = (i: number, next: "राशि" | "लग्न" | "नवांश") => (i !== 8 ? S.rashis[i] + next : next === "राशि" ? "धनूराशि" : next === "लग्न" ? "धनुर्लग्न" : "धनुर्नवांश");
 const dev = (x: number | string) => String(x).replace(/\d/g, (d) => "०१२३४५६७८९"[+d]);
@@ -52,6 +55,17 @@ export const patrika: Part = {
       [["As Maheshvara told Uma on the peak of Kailasa, by the measure of Vimshottari the birth is in the period of "], f(L.graha[v.lord]), [", with "], f(`${n(years)} years, ${n(months)} months and ${n(days)} days`), [" of it still to run."]],
       [["By the books of the hour: the "], f(ORD[c.p.Mo.pada - 1]), [" quarter of "], f(L.nak[star]), [", whose sound is "], f(sound.roman), ["; its creature the "], f(info.yoni!.animal.toLowerCase()), [", its nadi the "], f(NADI[info.nadi!][1]), [", its company "], f(GANA[info.gana!][1]), ["; the Moon’s sign "], f(L.rashi[c.p.Mo.sign]), [", under "], f(L.graha[lord]), ["."]],
     ] as Run[][];
-    return { name: x.who.name ?? "", sanskrit, english, bless: x.pick.invocation === false ? null : { sa: pays("ब्रह्मा करोतु दीर्घायुर्विष्णुः कुर्याच्च सम्पदम्।\nहरो रक्षतु गात्राणि यस्यैषा जन्मपत्रिका॥"), en: "May Brahma give long life, may Vishnu bring plenty, and may Hara guard the limbs of the one whose birth chart this is.", at: "Manasagari 1.18" } };
+    const say = tongue(x), q = quoted.bless;
+    return { name: x.who.name ?? "", sanskrit, english: say === "hi" ? hindi() : say ? english : null, bless: x.pick.invocation === false ? null : { sa: pays(q.sa), en: say ? q[say] : "", at: q.at } };
+    /** The same text in Hindi, sentence by sentence. */
+    function hindi(): Run[][] {
+      const w = L.patra!, hm = (ms: number) => { const [g, q] = split(ms); return `${n(g)} घटी ${n(q)} पल`; }, upto = (ms: number | null) => (ms === null ? "" : ` (${hm(ms)} तक)`);
+      return [
+        [["राजा विक्रमादित्य के राज्य से "], f(`संवत् ${n(p.vikram)}`), [", "], f(`शक ${n(p.shaka)}`), ["; सूर्य "], f(up ? "उत्तरायण" : "दक्षिणायन"), [" में और आकाश के "], f(north ? "उत्तरी" : "दक्षिणी"), [" गोल में; "], f(w.ritus[Math.max(0, Object.keys(SEASONS).indexOf(p.ritu.split(" ")[0]))]), [" ऋतु, "], f(`${p.month.extra ? "अधिक " : ""}${w.lunarMonths[month]}`), [" मास"], ...(other >= 0 ? [[" (पूर्णिमा पर मास पूरा मानें तो "] as Run, f(w.lunarMonths[other]), [")"] as Run] : []), [", "], f(bright ? "शुक्ल पक्ष" : "कृष्ण पक्ष"), [", "], f(w.tithis[l.tithi === 29 ? 15 : l.tithi % 15]), [" तिथि" + upto(ends.tithi) + ", "], f(w.weekdays[week]), [", "], f(L.nak[star]), [" नक्षत्र" + upto(ends.star) + ", "], f(w.yogas[l.yoga]), [" योग" + upto(ends.yoga) + ", "], f(w.karanas[KARANA_EN.indexOf(karana)] ?? ""), [" करण" + upto(ends.karana) + "। सूर्योदय से "], f(hm(since)), [" बीतने पर, जब "], ...places((g) => [[`${L.graha[g]} `], f(L.rashi[c.p[g].sign]), [" में"]]), [" थे, उस पुण्य तिथि की शुभ घड़ी में "], f(L.rashi[c.ascSign]), [" लग्न के उदय में, "], f(L.rashi[nav]), [" के नवांश में जन्म हुआ।"]],
+        [["सूर्य अपनी राशि में "], f(x.deg(c.p.Su.deg, false)), [" चल चुका था। अयनांश "], f(x.deg(c.ayan, false)), ["। दिन "], f(hm(day)), [", रात्रि "], f(hm(night)), [", दोनों मिलाकर "], f(hm(day + night)), ["। सूर्य-पुरुष के आकार में जन्म का नक्षत्र "], f(LIMB_HI[limb] ?? "हृदय"), [" पर पड़ा।"]],
+        [["कैलास पर्वत के शिखर पर शिव ने उमा से जो विंशोत्तरी दशा कही, उसके मान से जन्म "], f(L.graha[v.lord]), [" की दशा में हुआ। उसके "], f(`${n(years)} वर्ष ${n(months)} मास ${n(days)} दिन`), [" भोगने बाकी थे।"]],
+        [["होरा शास्त्र के मान से जन्म "], f(L.nak[star]), [" नक्षत्र के "], f(["पहले", "दूसरे", "तीसरे", "चौथे"][c.p.Mo.pada - 1]), [" चरण में, “"], f(sound.dev), ["” अक्षर में हुआ। योनि "], f(YONI[info.yoni!.animal]), [", नाड़ी "], f({ Adi: "आद्य", Madhya: "मध्य", Antya: "अंत्य" }[info.nadi!]!), [", गण "], f(GANA[info.gana!][0]), ["; राशि "], f(L.rashi[c.p.Mo.sign]), [", जिसका स्वामी "], f(L.graha[lord]), [" है।"]],
+      ] as Run[][];
+    }
   },
 };
