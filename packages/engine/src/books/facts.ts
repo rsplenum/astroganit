@@ -43,7 +43,7 @@ const SAY = { with: "joined by", seen: "seen by", touch: "joined or seen by" } a
 type Test = (k: Kit, w: Who) => Found;
 
 function verb(v: string, rest: string[]): Test {
-  if (STATE[v]) return (k, w) => say(w.g && STATE[v][0](k, w.g), `${w.label} ${STATE[v][1]} in ${k.signName(w.s)}`, ...(w.g ? [w.g] : []));
+  if (STATE[v]) return (k, w) => say(w.g && STATE[v][0](k, w.g), `${w.label} ${STATE[v][1]}${STATE[v][1].endsWith("chart") ? "" : ` in ${k.signName(w.s)}`}`, ...(w.g ? [w.g] : []));
   if (WORD[v]) return (k, w) => say(WORD[v][0](w.s), `${w.label} ${w.g ? "is in" : "is"} ${k.signName(w.s)}, ${WORD[v][1]}`, ...(w.g ? [w.g] : []));
   if (v === "vargottama") return (k, w) => say(k.vargottama(w.g ?? "As"), `${w.label} holds ${k.signName(w.s)} in the ninth-part chart too`, ...(w.g ? [w.g] : []));
   if (v === "sign" || v === "nav") {
@@ -57,17 +57,16 @@ function verb(v: string, rest: string[]): Test {
   }
   const only = rest[0] === "only", args = only ? rest.slice(1) : rest, kind = args.find((x) => x === "soft" || x === "hard"), others = args.filter((x) => x !== kind).map((x) => x.split("/").map(who));
   if (!args.length) throw new Error(`${v} by whom?`);
-  if (v === "host" || v === "navhost") return (k, w) => { const s = v === "host" ? w.s : k.nav(w.g ?? "As"), l = LORDS[s]; return say((kind && (kind === "soft" ? k.soft(l) : k.hard(l))) || others.some((o) => o.some((x) => x(k).g === l)), `${w.label} is in ${k.signName(s)}${v === "host" ? "" : " in the ninth-part chart"}, a sign of ${k.name(l)}`, ...(w.g ? [w.g] : [])); };
+  if (v === "host" || v === "navhost") return (k, w) => { const s = v === "host" ? w.s : k.nav(w.g ?? "As"), l = LORDS[s]; return say((kind && (kind === "soft" ? k.soft(l) : k.hard(l))) || others.some((o) => o.some((x) => x(k).g === l)), `${w.label} ${w.g ? "is in" : "is"} ${k.signName(s)}${v === "host" ? "" : " in the ninth-part chart"}, a sign of ${k.name(l)}`, w.g ?? l); };
   const no = v === "lone" || v === "unseen" || v === "untouch", how = ({ lone: "with", unseen: "seen", untouch: "touch" } as const)[v as "lone"] ?? (v as "with" | "seen" | "touch");
   return (k, w) => {
     const met: Graha[] = [], all = near(k, w, how, GRAHAS);
     if (kind) { const x = all.filter((g) => (kind === "soft" ? k.soft(g) : k.hard(g))); if (no) return say(!x.length, `no ${kind === "soft" ? "gentle" : "hard"} planet ${how === "with" ? "joins" : how === "seen" ? "looks at" : "joins or looks at"} ${w.label.replace(/,$/, "")}`, ...(w.g ? [w.g] : [])); if (!x.length) return null; met.push(...x); }
     for (const o of others) { const x = o.map((f) => f(k).g!).filter((g) => all.includes(g)); if (no ? x.length : !x.length) return null; met.push(...x); }
     if (only && all.some((g) => !met.includes(g))) return null;
-    return no ? say(true, `${w.label.replace(/,$/, "")} is not ${SAY[how]} ${k.names(o1(k, others))}`, ...(w.g ? [w.g] : [])) : say(true, `${w.label} ${w.g ? "is " : "is "}${SAY[how]} ${k.names([...new Set(met)])}`, ...(w.g ? [w.g] : []), ...met);
+    return no ? say(true, `${w.label.replace(/,$/, "")} is not ${SAY[how]} ${k.names([...new Set(others.flatMap((o) => o.map((f) => f(k).g!)))])}`, ...(w.g ? [w.g] : [])) : say(true, `${w.label} ${!w.g && how === "with" ? "holds" : `is ${SAY[how]}`} ${k.names([...new Set(met)])}`, ...(w.g ? [w.g] : []), ...met);
   };
 }
-const o1 = (k: Kit, others: ((k: Kit) => Who)[][]) => [...new Set(others.flatMap((o) => o.map((f) => f(k).g!)))];
 
 function clause(text: string): (k: Kit) => Found {
   const words = text.trim().split(/\s+/), not = words[0] === "not"; if (not) words.shift();
@@ -75,7 +74,7 @@ function clause(text: string): (k: Kit) => Found {
   const subjects = words.slice(0, i).map((x) => x.split("/").map(who)), test = verb(words[i], words.slice(i + 1));
   return (k) => {
     const out: Fact[] = [];
-    for (const s of subjects) { let f: Found = null; for (const w of s) if ((f = test(k, w(k)))) break; if (!f) return not ? { text: `${subjects[0][0](k).place}`, by: [subjects[0][0](k).g].filter(Boolean) as Graha[] } : null; out.push(f); }
+    for (const s of subjects) { let f: Found = null; for (const w of s) if ((f = test(k, w(k)))) break; if (!f) return not ? { text: `${subjects[0][0](k).place}`, by: subjects.flatMap((s) => s[0](k).g ?? []) } : null; out.push(f); }
     return not ? null : { text: [...new Set(out.map((f) => f.text))].join("; "), by: out.flatMap((f) => f.by) };
   };
 }
@@ -92,6 +91,8 @@ export function pen(book: BookId) {
   return {
     w: (at: string, topics: string, text: string, ...c: Part[]) => { b.as(fixed ?? sort(c)); try { b.put(at, topics, text, cond(...c)); } catch (e) { throw new Error(`${book}.${at}: ${(e as Error).message}`); } },
     named: (name: string, at: string, topics: string, text: string, ...c: Part[]) => { b.as(fixed ?? "yoga"); b.put(at, topics, text, cond(...c), { name } as Extra); },
+    /** What the main period of one planet brings. */
+    period: (g: Graha, at: string, topics: string, text: string, ...c: Part[]) => { b.as("period"); b.put(at, topics, text, cond(...c), { lords: [g] }); },
     as: (x: Kind | null) => { fixed = x; }, done: b.done,
   };
 }
