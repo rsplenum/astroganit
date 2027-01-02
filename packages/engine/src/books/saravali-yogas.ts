@@ -692,7 +692,7 @@ table(`
 18.6|Su Mo Ma Ve Sa|wealth fame|hard|Without honour, money or means.|conduct marriage|Dirty in ways and given to others' wives.
 18.7|Su Mo Me Ju Ve|work wealth fame|good|Knows machines, very wealthy, a king's minister or judge, famous and of good name.
 18.8|Su Mo Me Ju Sa|character mind|hard|Timid, left by those he loves, given to frenzy, clever at cheating, fierce, eats others' food.
-18.9|Su Mo Me Ve Sa|wealth children|hard|Tall, hairy, eager for death, without comfort, money or children.
+18.9|Su Mo Me Ve Sa|wealth children|hard|Tall, hairy, weary of life, without comfort, money or children.
 18.10|Su Mo Ju Ve Sa|character rivals|mixed|Eloquent, given to conjuring, restless, loved by women, sensible, with many enemies and no fear.
 18.11|Su Ma Me Ju Ve|work wealth|good|Passionate, with many horses and men, takes the command of an army, free from grief, dear to the ruler, very fortunate.
 18.12|Su Ma Me Ju Sa|health wealth|hard|Always anxious, sick, eats alms begged from house to house, in old dirty clothes.

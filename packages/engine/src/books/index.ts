@@ -1,4 +1,5 @@
 /** Every rule from every book, and what each says of one chart. Loaded only by the report, the workbench and the library: it is large. */
+import type { Graha } from "../zodiac.ts";
 import type { Chart } from "../chart.ts";
 import { Kit, type More, type Reason } from "./kit.ts";
 import type { BookRule, Topic } from "./rule.ts";
@@ -27,5 +28,7 @@ export async function consult(c: Chart, more: More = {}): Promise<Said[]> {
   return out;
 }
 export const chapterOf = (r: BookRule) => r.at.split(".").slice(0, -1).join(".");
+/** Of what holds for this chart, what the books say of one period: the lords of the chain running then, longest first. `level` picks the main period, its part, or the part's part. */
+export const during = (all: Said[], chain: Graha[], level?: 1 | 2 | 3): Said[] => all.filter(({ rule: r }) => r.kind === "period" && r.lords && (!level || r.lords.length === level) && r.lords.length <= chain.length && r.lords.every((g, i) => g === chain[i]));
 export const bookOf = (r: BookRule) => r.id.split(".")[0];
 export const about = (said: Said[], t: Topic) => said.filter((s) => s.rule.topics.includes(t));

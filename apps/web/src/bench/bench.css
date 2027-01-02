@@ -90,3 +90,6 @@
 
 .asks { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; align-items: center; } .asks:empty { display: none; } #bench .asks input.num { width: 5.5rem; min-height: 2.75rem; font-weight: 700; border: 0; border-bottom: 2px solid var(--ink); background: transparent; text-align: center; } .asked svg { width: 100%; max-width: 27rem; height: auto; } .asked figcaption { margin-top: 0.4rem; }
 .lives { width: 100%; height: auto; margin-top: 0.5rem; } .lives text { font: 700 15px var(--font-sans, inherit); fill: #1b1a4e; } .lives .yr { fill: currentColor; font-weight: 500; text-anchor: middle; } .lives .peak { fill: none; stroke: var(--bad, #b3122e); stroke-width: 2; } .lives .now { stroke: #b3122e; stroke-width: 2.5; fill: none; }
+.verses.one { columns: auto; margin-top: 0.3rem; } .told { border-top: 1.5px solid var(--line); padding-top: 0.7rem; margin-top: 0.9rem; } .told:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+.told h4 { font-size: 1.15rem; } .told h4 i { display: inline-block; width: 0.8rem; height: 0.8rem; border: 1px solid var(--ink); margin-inline-end: 0.3rem; } .told h4 small { font-weight: 400; margin-inline-start: 0.8rem; color: var(--soft); }
+.told .two { margin-top: 0.1rem; gap: 0 1.5rem; } .told .two > * { margin-top: 0; }

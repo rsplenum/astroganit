@@ -12,7 +12,9 @@ import { DEFAULTS, makeChart, type Chart, type Settings } from "../chart.ts";
 import { dayFacts } from "../depth.ts";
 import type { DayFacts } from "../shadbala.ts";
 import type { Ephemeris } from "../ephemeris.ts";
-import { panchang } from "../panchang.ts";
+import { karanaName, limbsAt, panchang } from "../panchang.ts";
+import { vimshottari } from "../dashas.ts";
+import { GRAHA_NAMES, GRAHAS, NAKSHATRAS, SIGNS } from "../zodiac.ts";
 import { jdFromMs, resolveCivil, type Civil } from "../time.ts";
 import { VARGAS } from "../vargas.ts";
 import { yogas } from "../yogas.ts";
@@ -71,4 +73,13 @@ export async function everything(eph: Ephemeris, b: Birth, o: EverythingOptions 
   const out: Record<string, unknown> = { birth: { ms: t.ms, offsetSeconds: t.offsetSeconds, note: t.note, lat: b.lat, lon: b.lon, zone: b.zone }, settings, at };
   for (const s of SECTIONS) if (o.only ? o.only.includes(s.id) : !s.shy) out[s.id] = plain(await s.make(x));
   return out;
+}
+
+/** One birth as one line of a spreadsheet: names first, then places to five decimals of a degree. */
+export const COLUMNS = ["ascendant", "asc_sign", "asc_star", ...GRAHAS.flatMap((g) => { const n = GRAHA_NAMES[g].en.toLowerCase(); return [n, `${n}_sign`, `${n}_house`, `${n}_star`, `${n}_quarter`, `${n}_retro`]; }), "tithi", "yoga", "karana", "weekday", "first_period_lord", "first_period_ends"];
+export async function row(eph: Ephemeris, b: Birth, settings: Partial<Settings> = {}): Promise<Record<string, string | number>> {
+  const t = resolveCivil(b, b.zone, b.later, b.lon), jd = jdFromMs(t.ms), s = { ...DEFAULTS, ...settings }; await eph.cover(jd - 40, jd + 40); await eph.coverSlow();
+  const c = makeChart(eph, t.ms, b.lat, b.lon, s), l = limbsAt(eph, c.jdUT, s), first = vimshottari(c)[0], day = dayFacts(eph, c, t.offsetSeconds), star = (lon: number) => NAKSHATRAS[Math.floor(lon / (360 / 27))].en;
+  const line: (string | number)[] = [+c.asc.toFixed(5), SIGNS[c.ascSign].en, star(c.asc), ...GRAHAS.flatMap((g) => { const p = c.p[g]; return [+p.lon.toFixed(5), SIGNS[c.signs[g]].en, p.house, star(p.lon), p.pada, p.retro ? "R" : ""]; }), l.tithi + 1, l.yoga + 1, karanaName(l.karana), ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][day?.weekday ?? new Date(t.ms + t.offsetSeconds * 1000).getUTCDay()], GRAHA_NAMES[first.lord].en, new Date(first.end).toISOString().slice(0, 10)];
+  return Object.fromEntries(COLUMNS.map((n, i) => [n, line[i]]));
 }

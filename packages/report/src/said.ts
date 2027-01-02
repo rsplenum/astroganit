@@ -11,7 +11,7 @@ export const placed = (topic: string, net: number): number | null => { const q =
 export interface Verse { n: string; sa: string; en?: string }
 export interface Book { id: string; title: string; sanskrit: string; author: string; licence: string; source: string; chapters: { n: number | string; title: string; en?: string; verses: Verse[] }[] }
 export interface Line { rule: BookRule; book: string; because: string[]; by: Graha[]; rare: number | null; /** Minutes the birth can move before it stops holding: earlier, later; 31 when it holds throughout. */ hold: [number, number] | null }
-export interface Spoken { lines: Line[]; /** Left out because they speak of death, illness, disgrace and the like. */ left: number; rules: number; more: More }
+export interface Spoken { lines: Line[]; /** Left out because they speak of death, illness, disgrace and the like. */ left: number; /** Those left out. */ shut: BookRule[]; rules: number; more: More }
 
 const kept = new WeakMap<Ctx, Promise<Spoken>>();
 export const spoken = (x: Ctx): Promise<Spoken> => kept.get(x) ?? (kept.set(x, hear(x)), kept.get(x)!);
@@ -23,7 +23,7 @@ async function hear(x: Ctx): Promise<Spoken> {
   const { Kit } = await import("../../engine/src/books/kit.ts"), still = { "-1": new Set(open.keys()), "1": new Set(open.keys()) } as Record<string, Set<string>>;
   for (const l of lasting) l.hold = [31, 31];
   for (let m = 2; m <= 30; m += 2) for (const dir of [-1, 1]) { const k = new Kit(x.cast(x.c.ms + dir * m * 60_000), more), set = still[dir]; for (const id of set) { const l = open.get(id)!; if (!l.rule.when(k)) { l.hold![dir < 0 ? 0 : 1] = m; set.delete(id); } } }
-  return { lines, left: all.length - use.length, rules: (await everyRule()).length, more };
+  return { lines, left: all.length - use.length, shut: all.filter((q) => !use.includes(q)).map((q) => q.rule), rules: (await everyRule()).length, more };
 }
 export const title = (b: string) => (BOOKS as unknown as Record<string, readonly [string, string]>)[b]?.[0] ?? b;
 /** Where a rule is written, for the margin: "Phaladeepika 6.17". */

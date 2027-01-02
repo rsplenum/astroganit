@@ -88,7 +88,7 @@ J("1.2.54", undefined, "marriage character", "mixed", "A check on the habit of g
 J("1.2.55", undefined, "marriage", "mixed", "Ruled by love of women.", any(9, "Ju"));
 J("1.2.56", undefined, "wealth marriage", "hard", "Wealth is lost through love affairs.", any(9, "Ra"), "loss");
 J("1.2.57", undefined, "marriage", "good", "A beautiful partner.", near(7, "Mo", "Ju"));
-J("1.2.58", undefined, "marriage", "mixed", "A partner who was widowed.", any(7, "Ra"));
+J("1.2.58", undefined, "marriage", "mixed", "A partner who was widowed.", any(7, "Ra"), "loss");
 J("1.2.59", undefined, "marriage", "mixed", "A partner who is older, sickly, or given to austerity.", any(7, "Sa"));
 J("1.2.60", undefined, "marriage", "hard", "A partner with a defect of the limbs.", any(7, "Ma"), "illness");
 J("1.2.61", undefined, "marriage family", "good", "A partner guarded by own family.", any(7, "Su"));

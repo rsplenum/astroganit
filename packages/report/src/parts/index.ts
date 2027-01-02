@@ -21,6 +21,7 @@ import { signperiods } from "./signperiods.ts";
 import { states } from "./states.ts";
 import { strength } from "./strength.ts";
 import { timing } from "./timing.ts";
+import { told } from "./told.ts";
 import { transits } from "./transits.ts";
 import { wheels } from "./wheels.ts";
 import { year } from "./year.ts";
@@ -31,6 +32,7 @@ export const PARTS: Part[] = [
   reading,
   life,
   timing,
+  told,
   fears,
   // What the old books say
   concord,

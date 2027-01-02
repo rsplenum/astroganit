@@ -10,6 +10,7 @@ export const VIEWS = {
   birthday: v("Day of birth", "The star, its marks, the hour and the sounds for a name", "The chart", "m", () => import("./birthday.ts")),
   running: v("Running now", "The periods running at the needle, six levels deep", "Time", "s", () => import("./running.ts")),
   periods: v("Periods", "58 systems, opened level by level", "Time", "m", () => import("./periods.ts")),
+  told: v("Periods in the books", "What three old books say of the period at the needle, its parts, and those ahead", "Time", "l", () => import("./told.ts")),
   agree: v("Where the systems agree", "Every system asked about marriage, work, home and the rest at once", "Time", "l", () => import("./agree.ts")),
   annual: v("Annual chart", "The Tajika year at the needle: its lord, Muntha, yogas, periods and points", "Time", "l", () => import("./annual.ts")),
   transit: v("Sky at the needle", "Where the planets stand against this birth, and what blocks them", "Time", "m", () => import("./transit.ts")),
