@@ -190,3 +190,13 @@ test("another ayanamsa, a far place, the ends of the tables: no pane falls back 
   const late = makeChart(eph, Date.UTC(2012, 4, 10, 4, 30), delhi.lat, delhi.lon), sa = await planetReturns(eph, late, "Sa", late.ms, late.ms + 100 * 365.2564 * 864e5); expect(sa.length).toBeGreaterThan(2);
   const dawn = born(1990, 4, 14, 3), day = ((await everything(eph, dawn, { at, only: ["panchang"] })) as { panchang: { weekday: number } }).panchang.weekday; expect([day, (await row(eph, dawn)).weekday]).toEqual([5, "Friday"]);
 });
+test("books held only as scans, drawn at random and laid beside the page: the seven rules found wrong, and their kin", async () => {
+  const S = (await import("../src/books/sarvartha.ts")).RULES, J = (await import("../src/books/jabharana.ts")).RULES, M = (await import("../src/books/mansagari.ts")).RULES, T = (await import("../src/books/jtattva.ts")).RULES, GOOD = ["Mo", "Me", "Ju", "Ve"], at = (l: typeof S, v: string) => l.filter((r) => r.at === v);
+  // Sarvartha 16.3.8, 12 and 26 turn on what the planet of the sub-period is, not on the sign it is in nor on its company.
+  for (const r of at(S, "16.3.8")) expect([r.id, GOOD.includes(r.lords![1]!)]).toEqual([r.id, /^Partner/.test(r.says)]);
+  for (const r of at(S, "16.3.26")) expect([r.id, GOOD.includes(r.lords![1]!)]).toEqual([r.id, /^Good/.test(r.says)]);
+  expect(at(S, "16.3.12").length).toBeGreaterThan(20); for (const r of at(S, "16.3.12")) expect(r.says).toMatch(/^Comfort grows/); // sukhavardhanam
+  // Jataka Bharanam 70.6: fallen, in a foe's sign, or moving backward: any one of the three.
+  let one = 0; for (const c of births) { const k = new Kit(c); for (const r of at(J, "70.6")) { const g = r.lords![0]!, want = k.fallen(g) || k.inFoeSign(g) || (["Ma", "Me", "Ju", "Ve", "Sa"].includes(g) && k.retro(g)); expect([r.id, !!r.when(k)]).toEqual([r.id, want]); if (want) one++; } } expect(one).toBeGreaterThan(50);
+  expect(at(M, "2.11.13").map((r) => r.says).join()).toMatch(/at odds with rulers, and dear to own kin/); expect(at(T, "3.1.124").map((r) => r.says).join()).toMatch(/Slow to trust/);
+});

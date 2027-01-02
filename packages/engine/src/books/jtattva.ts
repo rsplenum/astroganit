@@ -291,7 +291,7 @@ eye("3.1.257", BLIND, "As sign Le; Su Mo in 1; Su Mo seen Sa Ma");
 w("3.1.85", "character siblings", "+ Brave.", (k) => { const g = k.hards.filter((x) => mod(k.nav(x) - k.karakamsa, 12) === 2); return say(g.length, `the Karakamsa is ${k.signName(k.karakamsa)}; third from it in the ninth-part chart: ${k.names(g)}`, ...g); });
 w("3.1.105", "character", "conduct- A thief.", kk(["Ke"], 1));
 w("3.1.108", "character", "conduct- A thief.", "L4 in 6");
-w("3.1.124", "character", "conduct- Not to be trusted.", kk(["Ju", "Su"], 9));
+w("3.1.124", "character", "- Slow to trust others.", kk(["Ju", "Su"], 9));
 w("3.1.143", "health marriage", "illness-[health marriage] Weak in sexual power.", "Sa Ve in 10");
 w("3.1.179", "self", "~ Eats fast.", "H2 host soft; H2 seen soft");
 w("3.1.217", "work", "~ Works the land.", kk(["Ju"], 9));

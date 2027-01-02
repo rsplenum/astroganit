@@ -514,8 +514,8 @@ w("4.99", "home self", "+ Happy, and first among all.", "Ju in 4; Ju able or H4 
 w("4.100", "home self", "+ Happy.", "L4 Gopura; L4 touch Ju or L4 same Ju; L4 Gopura");
 w("4.101", "self wealth", "~ Unhappy, though well supplied with money.", "H4 with hard; Ju unable; L4 with hard");
 w("4.102", "self", "~ Unhappy, though there are children, money and kin.", "L5 L2 in 4; H4 with hard", so((k) => k.in(4).some((g) => k.fallen(g)), (k) => `${k.names(k.in(4).filter((g) => k.fallen(g)))}, fallen, in house 4`));
-w("4.103", "self", "- Always unhappy.", "L4 with Su Ma; L4 unseen soft or L4 with Su/Ma; L4 cruel60; L4 unseen soft; L4 sinking");
-w("4.104", "home wealth", "loss-[home wealth] Loses house and money by carelessness.", "Su Ma in 4; L4 cruel60 or Su in 4; Su navFallen/navFoe; L4 cruel60; H4 touch 2 hard or Ma in 4; Ma navFallen/navFoe; L4 cruel60; H4 touch 2 hard");
+w("4.103", "self", "- Always unhappy.", "L4 with Su Ma; L4 cruel60; L4 unseen soft; L4 sinking");
+w("4.104", "home wealth", "loss-[home wealth] Loses house and money by carelessness.", "Su in 4; Su navFallen/navFoe; L4 cruel60; H4 touch 2 hard or Ma in 4; Ma navFallen/navFoe; L4 cruel60; H4 touch 2 hard");
 w("4.105", "character", "conduct- Sinful, even if a gentle planet looks on.", "H4 touch hard; L4 cruel60; L4 touch hard or H4 hemmed; L4 cruel60");
 w("4.106", "character", "conduct- Sins often.", "H4 with 2 hard; L4 foe/combust or H4 with 2 hard; L4 with 2 hard");
 w("4.107", "self wealth", "+ Enjoys the good things of the earth.", "H4 of Ve Mo Me Ju; L4 able; H4 with soft; H4 seen soft");
@@ -1686,15 +1686,15 @@ for (const [v, who, cond, topics, text] of [
   [5, "", "$ with @", "family work", "loss- Partner, children, servants, money and crops suffer; efforts break, one's own people oppose, and blame comes suddenly."],
   [6, "", "$ in 2 from @", "wealth family", "+ Soft food and drink, clothes and garlands; helps others, and has the company of partner, children, kin and friends."],
   [7, "", "$ in 3 from @", "wealth siblings", "+ Money and comfort from the ruler; scents, garlands, clothes, ornaments, friends, and good meals."],
-  [8, "", "$ in 4 from @; $ softSign | $ with soft", "home wealth", "+ Partner, children, money, house, duty and vehicles; sweet food and drink, clothes and ornaments."],
-  [8, "", "$ in 4 from @; $ hardSign; $ lone soft", "home wealth", "- House, vehicles, food and family give trouble instead of comfort."],
+  [8, "soft", "$ in 4 from @; not $ fallen/foe", "home wealth", "+ Partner, children, money, house, duty and vehicles; sweet food and drink, clothes and ornaments."],
+  [8, "hard", "$ in 4 from @; not $ own/exalted", "home wealth", "- House, vehicles, food and family give trouble instead of comfort."],
   [9, "hard", "$ in 4 from @; $ own/exalted", "home", "+ A rough planet gives good here, being strong in its sign."],
   [9, "soft", "$ in 4 from @; $ fallen/foe", "home", "- A gentle planet does no good here, being weak in its sign."],
   [10, "soft", "$ in 5 from @", "children mind", "+ Children, and comfort."],
   [10, "hard", "$ in 5 from @", "children", "death-[children] Loss of a child."],
   [11, "hard", "$ in 6 from @", "rivals work", "loss-[rivals work] Trouble from thieves and debt, pain of body, and an unsettled position."],
-  [12, "soft", "$ in 6 from @; not $ own/exalted/root", "wealth rivals", "- Debt grows."],
-  [12, "soft", "$ in 6 from @; $ own/exalted/root", "children", "~ Debt grows; yet children and friends are gained."],
+  [12, "soft", "$ in 6 from @; not $ own/exalted/root", "self", "+ Comfort grows."],
+  [12, "soft", "$ in 6 from @; $ own/exalted/root", "children", "+ Comfort grows, and children and friends are gained."],
   [13, "hard", "$ in 7 from @", "marriage family", "loss- Partner, money, children and kin are lost, and the ruler is feared."],
   [14, "soft", "$ in 7 from @; not $ fallen/foe", "marriage wealth", "+ Comfort, good gems, clothes and ornaments."],
   [15, "soft", "$ in 8 from @", "self", "~ Comfort and good as it opens, hardship as it ends."],
@@ -1707,8 +1707,8 @@ for (const [v, who, cond, topics, text] of [
   [22, "soft", "$ in 11 from @", "gains fortune", "+ Comfort, rising fortune, the ruler's favour, and more family."],
   [23, "hard", "$ in 12 from @", "wealth work", "loss-[wealth work] Grief, loss of money, the ruler's anger, loss of place, and a failing memory."],
   [24, "soft", "$ in 12 from @", "wealth travel", "+ Vehicles, pleasures and fortune, clothes and ornaments."],
-  [26, "hard", "$ in 1 2 3 from @; $ lone soft", "mind", "- Grief."],
-  [26, "hard", "$ in 1 2 3 from @; $ with soft", "self", "+ Good comes, since a gentle planet stands with the giver."],
+  [26, "hard", "$ in 1 2 3 from @", "mind", "- Grief."],
+  [26, "soft", "$ in 1 2 3 from @", "self", "+ Good comes."],
   [27, "rough in rough", "", "family work", "loss- Great fear; place, eyes, kin, children, money and partner are at risk, and the ruler is feared."],
   [28, "kind in kind", "", "work wealth", "+ Position, vehicles and ornaments."],
   [28, "kind in rough", "", "mind", "~ Comfort first, then fear."],

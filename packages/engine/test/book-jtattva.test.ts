@@ -142,7 +142,7 @@ test("by hand: what the second scan gave, 2 to 3.6", () => {
   expect(said(sky("Ar; Mo Vi; Ge"), "3.1.61")).toEqual(["Deceitful."]); expect(said(sky("Ar; Mo Le; Ge"), "3.1.61")).toEqual([]);
   expect(said(sky("Ar; Su Ar 16; Ge"), "3.4.61")).toEqual(["Danger from dogs and the like."]); expect(said(sky("Ar; Su Ar 18; Ge"), "3.4.61")).toEqual([]);
   // 3.1.124: Jupiter and the Sun ninth from the Karakamsa. Mars at 29 of Aries makes it Sagittarius; 15 of Aries is in the ninth part of Leo. 3.1.217: Jupiter there, with or without the Sun.
-  expect(said(sky("Ar; Ma Ar 29, Ju Su Ar 15; Ge"), "3.1.124")).toEqual(["Not to be trusted."]); expect(said(sky("Ar; Ma Ar 29, Ju Ve Ar 15; Ge"), "3.1.124")).toEqual([]); expect(said(sky("Ar; Ma Ar 29, Ju Ve Ar 15; Ge"), "3.1.217")).toEqual(["Works the land."]);
+  expect(said(sky("Ar; Ma Ar 29, Ju Su Ar 15; Ge"), "3.1.124")).toEqual(["Slow to trust others."]); expect(said(sky("Ar; Ma Ar 29, Ju Ve Ar 15; Ge"), "3.1.124")).toEqual([]); expect(said(sky("Ar; Ma Ar 29, Ju Ve Ar 15; Ge"), "3.1.217")).toEqual(["Works the land."]);
   // 3.2.5: the 2nd lord high in rank: for Aries, Venus in the middle of Taurus. 3.2.57: the 2nd and 11th lords in each other's houses.
   expect(said(sky("Ar; Ve Ta 14.55; Ge"), "3.2.5")).toEqual(["Wealthy."]); expect(said(sky("Ar; Ve Vi 1; Ge"), "3.2.5")).toEqual([]); expect(said(sky("Ar; Ve Aq, Sa Ta; Ge"), "3.2.57")).toEqual(["Money flows in."]); expect(said(sky("Ar; Ve Aq, Sa Ge; Ge"), "3.2.57")).toEqual([]);
   // 3.3.26: hard planets in the 2nd, Rahu in the 3rd. 3.5.48: Jupiter exalted in the 2nd, for Gemini.

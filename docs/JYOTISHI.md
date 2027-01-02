@@ -47,6 +47,7 @@ Good schools differ on each. The program needs one answer. The first is what it 
 | Makar Sankranti when the Sun enters at night | The next day leads, the day of entry is shown beside it | The day of entry | |
 | Tulsi Vivah | The day the Ekadashi fast is broken; the evening of the twelfth is shown beside it | On Ekadashi | |
 | The Vaishnava fast when the eleventh or twelfth is long | The next day | The Ekadashi itself. The two cases to look at are 26 November 2024 and 23 August 2026 | |
+| *Argha* in the Brihat Samhita | What a crop buys in 8.5, where it grows threefold in a good year, so we say cheaper; the price itself in 17.25, 39.11 and 41.14 | The same meaning throughout, either way | |
 
 ## 3. How it weighs a part of life
 

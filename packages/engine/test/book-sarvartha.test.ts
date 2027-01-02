@@ -28,7 +28,7 @@ const MADE: [string, string, Graha[]?][] = [
   ["sarvartha.9.2.9a", "Ar; Su Sc, Mo Vi, Ma Ta, Sa Pi; Ge"],
 ];
 /** What the text says of every chart: how a period opens, turns and ends, and how rough and gentle sub-periods run. */
-const ALWAYS = /^sarvartha\.(2\.22|13\.2\.25|13\.3\.27|14\.33|14\.34|14\.2\.34|15\.30|15\.3\.35|16\.5|16\.28|16\.2\.1|16\.2\.16|16\.3\.2[789])[a-z]*$/;
+const ALWAYS = /^sarvartha\.(2\.22|13\.2\.25|13\.3\.27|14\.33|14\.34|14\.2\.34|15\.30|15\.3\.35|16\.5|16\.28|16\.2\.1|16\.2\.16|16\.3\.2[6789])[a-z]*$/;
 const HAND: [at: string, sky: string, yes: RegExp, no?: RegExp][] = [
   ["3.9", "Li; Su Ma Ar; Ge", /heat, bile and phlegm/], ["3.9", "Li; Su Ar, Ma Le; Ge", /^$/],
   ["3.120", "Ar; Ve Me Ar, Sa Ma Pi; Le", /^The ears/], ["3.120", "Ar; Ve Me Ar, Sa Pi; Le", /^$/],

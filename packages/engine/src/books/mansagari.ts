@@ -157,7 +157,7 @@ together("2.11", [
   "4: Su Mo Ve: fame self: + A fine body, beats rivals, fortunate as a ruler, always bright, with flawed teeth.", "5: Su Mo Sa: work wealth: ~ Keeps elephants and horses and does good works; poor and low in spirits.", "6: Su Ma Me: fame wealth: ~ Famous, bold, hard and shameless; with money, partner and children.",
   "7: Su Ma Ju: fame work: + Fierce and truthful, a fine speaker; a ruler's minister or a ruler.", "8: Su Ma Ve: health self: illness~ Fortunate and clever, but with sore eyes and a mind set on pleasure.", "9: Su Ma Sa: wealth health: illness- A fool without cattle or money; ill, crippled, without kin, and torn by quarrels.",
   "10: Su Me Ju: learning health: illness~ Sore eyes; very rich, skilled in letters and crafts, and a writer.", "11: Su Me Ve: travel marriage: - Talkative, scolded by elders, wandering, and in pain over a partner.", "12: Su Me Sa: character family: conduct- Bad conduct, beaten, left by kin, and hated.",
-  "13: Su Ju Sa: character: + Fearless, with children, friends and partner; set on his own duties, and disliked by the ruler.", "14: Mo Ma Me: character: conduct- Mean conduct and wrong deeds, without livelihood or kin.", "15: Mo Ma Ju: marriage: + Good looking and beloved, with a face like the moon.",
+  "13: Su Ju Sa: character family: + Fearless, with children, friends and partner; at odds with rulers, and dear to own kin.", "14: Mo Ma Me: character: conduct- Mean conduct and wrong deeds, without livelihood or kin.", "15: Mo Ma Ju: marriage: + Good looking and beloved, with a face like the moon.",
   "16: Mo Ma Ve: travel: - Always roaming, and afraid of the cold.", "17: Mo Ma Sa: mother character: death- The mother dies in childhood; mean, disliked and crooked.", "18: Mo Me Ju: wealth fame: + Bright and rich, with children and friends; well spoken, famous and handsome.",
   "19: Mo Me Ve: learning character: ~ Learned, but mean in conduct, jealous, and greedy for money.", "20: Mo Me Sa: learning fame: illness~ Wise and honoured by rulers, tall, well spoken, with an ailing body.", "21: Mo Ju Ve: character learning: + Good, with children, learned, generous, skilled in the arts, and handsome.",
   "22: Mo Ju Sa: learning work: + Healthy, wise in the sense of books, all-knowing, and the head of a village or town.", "23: Mo Ve Sa: learning: + A writer, versed in scripture, and a reader of books.", "24: Ma Me Ju: learning character: + A good poet, beloved, helpful to others, keen, and skilled in music.",
@@ -546,7 +546,7 @@ period(9, "Ve", [
 ]);
 /** What the book says of any hard period. */
 per("Ma Sa", "5.10.2", "longevity", "death- Danger to life, even for one who would live long.");
-for (const g of ["Su", "Ma", "Sa", "Ra", "Ke"] as Graha[]) per(g, "5.10.3", "longevity", "death- Brings danger to life in its own period.", `${g} in 6 8; ${g} hardSign; ${g} seen Su/Ma/Sa`);
+for (const g of ["Ma", "Sa", "Ra", "Ke"] as Graha[]) per(g, "5.10.3", "longevity", "death- Brings danger to life in its own period.", `${g} in 6 8; ${g} hardSign; ${g} seen Su/Ve`);
 for (const a of SEVEN) for (const b of SEVEN) if (a !== b && natural(a, b) < 0) per(`${a} ${b}`, "5.10.4", "longevity", "death- Sudden danger to life.", (k) => (k.lord(1) === a ? yes([a, b], `${k.name(a)} rules the ascendant, and ${k.name(b)} is its foe`) : null));
 for (const g of SEVEN) per(g, "5.10.5", "longevity", "+ Harm is broken by a strong planet that a gentle one looks at.", `${g} strong; ${g} seen Ju/Ve/Me`);
 
