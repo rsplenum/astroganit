@@ -103,7 +103,8 @@ html:is([lang="pa"]) { --font-display: "Anek Latin Variable", "Anek Gurmukhi Var
   .top nav { order: 3; width: 100%; }
   .top ul { display: flex; flex-wrap: wrap; gap: 0 1.1rem; }
   /* Two rows of three whatever the type, so that the page below does not move when the letters arrive; three of two for the longer words of Tamil and Malayalam. */
-  @media (max-width: 47.99rem) { .top ul.few { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; } html:is([lang="ta"], [lang="ml"]) .top ul.few { grid-template-columns: repeat(2, auto); justify-content: start; column-gap: 1.6rem; } .top ul.few a { white-space: nowrap; } @media (max-width: 23.9rem) { html:is([lang="ta"], [lang="ml"]) .top ul.few { font-size: 0.9rem; column-gap: 1rem; } } @media (max-width: 21.9rem) { .top ul.few a { white-space: normal; } } }
+  /* On a phone the name at the top is the way home, so the almanac of today gives its place to the month. */
+  @media (max-width: 47.99rem) { .top ul.few li:first-child { display: none; } .top ul.few { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; } html:is([lang="ta"], [lang="ml"]) .top ul.few { grid-template-columns: repeat(2, auto); justify-content: start; column-gap: 1.6rem; } .top ul.few a { white-space: nowrap; } @media (max-width: 23.9rem) { html:is([lang="ta"], [lang="ml"]) .top ul.few { font-size: 0.9rem; column-gap: 1rem; } } @media (max-width: 21.9rem) { .top ul.few a { white-space: normal; } } }
   .top nav a { display: block; padding: 0.3rem 0; font-weight: 600; text-decoration: none; border-bottom: 3px solid transparent; }
   .top nav a:hover, .top nav a[aria-current] { border-color: currentColor; }
   .offer { margin-inline-start: auto; text-decoration: none; background: var(--day-ink); color: var(--day); border-color: var(--day-ink); } .top .wrap:has(.offer) { column-gap: 0.5rem; }

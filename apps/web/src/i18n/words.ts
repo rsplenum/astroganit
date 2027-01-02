@@ -33,7 +33,7 @@ const EN = {
   ritus: ["Vasanta", "Grishma", "Varsha", "Sharad", "Hemanta", "Shishira"],
   times: { rahu: "Rahu Kalam", yama: "Yamaganda", gulika: "Gulika Kalam", abhijit: "Abhijit", brahma: "Brahma muhurta", vijaya: "Vijaya muhurta", dur: "Durmuhurta", varjyam: "Varjyam", amrita: "Amrita kala" },
   w: {
-    panchang: "Panchang", tithi: "Tithi", nakshatra: "Nakshatra", yoga: "Yoga", karana: "Karana", sunrise: "Sunrise", sunset: "Sunset", moonrise: "Moonrise", moonset: "Moonset", today: "Today", tomorrow: "Tomorrow", yesterday: "Yesterday",
+    panchang: "Panchang", calendar: "Calendar", tithi: "Tithi", nakshatra: "Nakshatra", yoga: "Yoga", karana: "Karana", sunrise: "Sunrise", sunset: "Sunset", moonrise: "Moonrise", moonset: "Moonset", today: "Today", tomorrow: "Tomorrow", yesterday: "Yesterday",
     kundli: "Birth chart", rashi: "Moon sign", lagna: "Ascendant", dasha: "Dasha", festival: "Festivals", now: "Now", until: "until {0}", dosha: "Dosha", muhurta: "Muhurta", parana: "Breaking the fast", someAlmanacs: "In some almanacs", close: "Close", back: "Back", next: "Next", previous: "Previous", dateOfBirth: "Date of birth", placeOfBirth: "Place of birth", timeOfBirth: "Time of birth",
     time: "Time", place: "Place", city: "Town", marriage: "Match", choghadiya: "Choghadiya", hora: "Hora", sadeSati: "Sade sati", mangalDosha: "Mangal dosha", kaalSarp: "Kaal sarp", year: "Year", month: "Month", day: "Day", night: "Night",
     sun: "Sun", moon: "Moon", planet: "Planet", degree: "Degree", house: "House", language: "Language", print: "Print", pada: "Quarter", unknown: "I don't know it", birthStar: "Birth star", vikramSamvat: "Vikram Samvat", shakaSamvat: "Shaka era",

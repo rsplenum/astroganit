@@ -162,7 +162,7 @@ await Promise.all([
     ok("dosha: six doshas and sade sati are answered", (await page.locator(".dosha").count()) === 7); ok("dosha: birth details left the device", !asked.some((u) => /1985|Varanasi/i.test(u.split("#")[0]))); ok("dosha: something is sold", !/₹|buy|gemstone for/i.test((await page.innerText("#main")).replace(/\/ask/g, "")));
   }),
   ...LANGUAGES.map((l) => person(`language ${l}`, phone, async (page) => {
-    for (const p of ["", ...(["sd", "ks", "brx", "mni", "sat", "doi"].includes(l) ? [] : ["/dosha"]), "/kundli", ...(l === "mni" ? [] : ["/festivals", "/festivals/ekadashi"])]) {
+    for (const p of ["", ...(["sd", "ks", "brx", "mni", "sat", "doi"].includes(l) ? [] : ["/dosha"]), "/kundli", "/calendar", ...(l === "mni" ? [] : ["/festivals", "/festivals/ekadashi"])]) {
       await page.addInitScript(() => localStorage.setItem("ag.me", "d=1985-08-15&t=06:45&p=Varanasi%2C+India&la=25.317&lo=83.013&z=Asia%2FKolkata"));
       await page.goto(`${base}/${l}${p}`); if (p === "/kundli") await page.waitForSelector("svg .frame"); if (!p) await page.waitForFunction(() => document.getElementById("d-now").innerText.trim());
       if (p === "/festivals") ok(`${l}: fewer than ten festivals in a year`, (await page.locator(".feasts a").count()) >= (["sd", "ks"].includes(l) ? 8 : 10)); if (p === "/festivals/ekadashi") ok(`${l}: no picture of why`, (await page.locator("#f-strip svg").count()) === 1);
@@ -198,6 +198,21 @@ await Promise.all([
     }
   })),
   person("method", { ...desk, colorScheme: "light" }, async (page) => { await page.goto(base + "/method"); await shot(page, "method-desk"); await page.goto(base); await page.click("#theme"); await page.click("#theme"); await page.reload(); ok("theme forgotten", /dark/.test(await page.innerText("#theme"))); }),
+  person("calendar", phone, async (page, asked) => {
+    await page.clock.setFixedTime(new Date("2027-01-02T07:00:00Z")); await page.goto(base + "/calendar"); await fits(page, "calendar"); await shot(page, "calendar-phone");
+    ok("calendar: January 2027 does not open", /January\s+2027/.test(await page.innerText("h1")) && (await page.locator(".month-grid td a").count()) === 31 && (await page.locator(".month-grid td.today b").innerText()) === "2");
+    ok("calendar: a feast is missing from the list", /Makar Sankranti/.test(await page.innerText("#m-list")) && /Republic Day/.test(await page.innerText("#m-list")));
+    for (let i = 0; i < 9; i++) await page.click("#month-next"); await page.waitForFunction(() => /October/.test(document.querySelector("h1").innerText) && /Diwali/.test(document.getElementById("m-list").innerText)); ok("calendar: the address forgets the month", page.url().endsWith("#2027-10"));
+    await page.goBack(); await page.waitForFunction(() => /September/.test(document.querySelector("h1").innerText));
+    await page.click("#town-open"); await page.locator("#town-place").pressSequentially("toronto"); await page.locator("#town-list [role=option]").first().click(); await page.waitForFunction(() => /Toronto/.test(document.getElementById("town-name").innerText)); await page.goto(base + "/calendar#2027-08"); await page.waitForFunction(() => /August/.test(document.querySelector("h1").innerText) && !/Independence/.test(document.getElementById("m-list").innerText));
+    await page.click("#pdf"); await page.waitForSelector("#pdf-done:not([hidden])", { timeout: 90_000 });
+    const [kept] = await Promise.all([page.waitForEvent("download"), page.click("#pdf-keep")]), sheet = await readFile(await kept.path()); ok(`calendar: the PDF is not whole: ${sheet.length} ${kept.suggestedFilename()}`, sheet.subarray(0, 5).toString() === "%PDF-" && sheet.length > 5e5 && /2027 Toronto\.pdf$/.test(kept.suggestedFilename())); await fits(page, "calendar with its PDF");
+    ok("calendar: something was fetched from another site", asked.every((u) => u.startsWith(base) || /^(data|blob):/.test(u))); ok("calendar: stray value", !/undefined|NaN|null|\[object/.test(await page.innerText("#main")));
+  }),
+  person("calendar in four scripts", desk, async (page) => {
+    for (const l of ["ta", "bn", "ur", "sat"]) { await page.goto(`${base}/${l}/calendar`); await page.click("#pdf"); await page.waitForSelector("#pdf-done:not([hidden])", { timeout: 90_000 }); ok(`${l}/calendar: stray value`, !/undefined|NaN|null|\[object/.test(await page.innerText("#main"))); await fits(page, `${l}/calendar`); }
+    await shot(page, "calendar-desk");
+  }),
   person("festivals", phone, async (page, asked) => {
     await page.clock.setFixedTime(new Date("2027-01-01T07:00:00Z")); await page.goto(base + "/festivals"); await fits(page, "festivals"); await shot(page, "festivals-phone");
     const on = async (name) => page.locator(".feasts li", { has: page.locator(`.nm:text-is("${name}")`) }).first().innerText();

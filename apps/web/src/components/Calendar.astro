@@ -1,0 +1,55 @@
+---
+/** A month on the page, and the year as a wall calendar to print: in every language, for any town. */
+import Ad from "./Ad.astro";
+import Town from "./Town.astro";
+import Base from "../layouts/Base.astro";
+import { iso, num, today } from "../i18n/format.ts";
+import { feasts, home } from "../i18n/feasts.ts";
+import { keepsFeasts, nameOf } from "../i18n/languages.ts";
+import { words } from "../i18n/words.ts";
+import { townOf } from "../i18n/towns.ts";
+import { sheet } from "../lib/almanac.ts";
+import { keeps, monthGrid, monthList } from "../lib/month.ts";
+import { eph } from "../lib/server.ts";
+interface Props { lang: string }
+const { lang } = Astro.props, W = words(lang), w = W.w, en = lang === "en", spot = townOf(lang), now = today(spot), names = keepsFeasts(lang) ? feasts(lang) : {}, own = home(lang), s = await sheet(eph, spot, now.year, now.month, W, names, keeps(own, spot.place));
+const title = en ? `${s.name} ${s.year} Hindu calendar: tithi, nakshatra and festivals for your town | AstroGanit` : `${[w.calendar ?? w.panchang, s.name, s.year].filter(Boolean).join(" ")} | AstroGanit`;
+---
+<Base lang={lang} path="calendar" title={title} description={en ? `Every day of ${s.name} ${s.year} with its tithi, nakshatra, Moon and festivals, worked out for your own town, and the whole year as a free wall calendar to print.` : `${w.panchang ? w.panchang + " " : ""}${s.name} ${s.year}: ${s.lunar}. ${s.days.flatMap((d) => d.feasts.filter((f) => !f.small).map((f) => `${d.n} ${f.name}`)).slice(0, 8).join(", ")}`}>
+  <section class="band"><div class="wrap above">
+    <div><h1><span id="m-name">{s.name}</span> <span id="m-year">{s.year}</span></h1><p class="sub" id="m-lunar">{s.lunar}</p></div>
+    <div class="chips"><Town lang={lang} name={nameOf(spot, lang)} /><div class="days"><button id="month-back" type="button" aria-label={w.previous ?? "Previous"}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg></button><button id="month-next" type="button" aria-label={w.next ?? "Next"}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></button></div></div>
+  </div></section>
+  <p class="wrap error mt-6" id="m-error" role="alert"></p>
+  <div class="wrap grid-box" id="m-grid" data-built={`${now.year}-${now.month}`} set:html={monthGrid(s, W, spot.lat < 0, iso(now))} />
+  {en && <p class="wrap plain-note"><span class="wide-only">Each time is when the tithi or the star ends, by a 24-hour clock. A small +1 means after midnight. </span>A day marked ±1 waits on the new Moon being seen.</p>}
+  <ol class="wrap month-list" id="m-list" set:html={monthList(s, W)} />
+  <section class="print no-print"><div class="wrap">
+    <div>
+      <h2>{en ? "The year for your wall" : (w.calendar ?? w.panchang ?? "")} {!en && <span>{s.year}</span>}</h2>
+      {en && <p>Twelve sheets and a cover, with the feasts, good days, choghadiya and the planets of the year. Every time in it is for your own town. It prints on A4 or A3, and is free.</p>}
+      <p class="go"><button id="pdf" type="button" class="btn">PDF <span id="pdf-year">{s.year}</span></button></p>
+      <p id="pdf-bar" class="bar" role="status" hidden></p><p id="pdf-error" class="error" role="alert"></p>
+      <p id="pdf-done" class="go" hidden><a id="pdf-open" class="btn" target="_blank" rel="noopener"><span id="pdf-size">PDF</span></a><a id="pdf-keep" class="btn-quiet" aria-label="Save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14" /></svg></a><button id="pdf-share" type="button" class="btn-quiet" aria-label="Share" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m-4 4 4-4 4 4M5 12v8h14v-8" /></svg></button></p>
+    </div>
+    <img src={`/book/calendar-${lang}.webp`} width="900" height="687" loading="lazy" decoding="async" alt="" />
+  </div></section>
+  <div class="wrap"><Ad lang={lang} slot="today" /></div>
+  <script type="application/json" id="words" set:html={JSON.stringify({ W, names, town: spot, own }).replace(/</g, "\\u003c")} />
+</Base>
+<script>
+  import { start } from "../lib/month-live.ts";
+  start();
+</script>
+<style is:global>
+  .grid-box { margin-top: 1.5rem; } .plain-note { max-width: min(100% - 2.5rem, 72rem); margin-top: 0.8rem; color: var(--soft); font-size: 0.95rem; } .month-grid { width: 100%; table-layout: fixed; border-collapse: collapse; } .month-grid th { text-align: start; padding: 0.3rem 0.5rem; background: var(--night); color: var(--night-ink); font-weight: 600; } .month-grid th:first-child { color: var(--day); } .month-grid .abbr { display: none; }
+  .month-grid td { vertical-align: top; border: 1px solid var(--line); padding: 0; height: 8.6rem; } .month-grid td:empty { border-color: transparent; } .month-grid td a { display: grid; gap: 0.15rem; align-content: start; height: 100%; padding: 0.45rem 0.5rem; color: inherit; text-decoration: none; font-size: 0.875rem; line-height: 1.3; } .month-grid td a:hover { background: color-mix(in srgb, var(--mark) 18%, transparent); }
+  .month-grid .cap { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.2rem; } .month-grid .cap b { font-size: 1.7rem; line-height: 1; font-variant-numeric: tabular-nums; } .month-grid .cap i { font-style: normal; color: var(--good); font-weight: 600; font-size: 0.8rem; line-height: 1.15; } .month-grid .moon { width: 1.35rem; height: 1.35rem; margin-inline-start: auto; flex: none; }
+  .moon circle { fill: var(--night); stroke: var(--edge); stroke-width: 1; } .moon path { fill: #ffe9a8; } .month-grid .su-day .cap b { color: var(--care); } .month-grid .today { outline: 3px solid var(--mark); outline-offset: -3px; }
+  .month-grid .ti, .month-grid .st { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 0.5rem; } .month-grid .ti { font-weight: 600; } .month-grid .st { color: var(--soft); } .month-grid .t { font-variant-numeric: tabular-nums; font-weight: 400; margin-inline-start: auto; } .month-grid sup { font-size: 0.7em; }
+  .month-grid mark { background: var(--day); color: var(--day-ink); font-weight: 600; padding: 0.05rem 0.3rem; justify-self: start; } .month-grid em { font-style: normal; font-weight: 600; }
+  .month-list { display: none; list-style: none; margin-top: 1.25rem; } .month-list a { display: grid; grid-template-columns: 2rem 3.2rem 1fr; gap: 0.5rem; align-items: baseline; padding: 0.55rem 0; color: inherit; text-decoration: none; border-bottom: 1px solid var(--line); } .month-list b { font-size: 1.2rem; } .month-list .wk { color: var(--soft); }
+  .print { margin-top: 3.5rem; background: var(--night); color: var(--night-ink); --ink: var(--night-ink); } .print .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 2rem 4rem; align-items: center; padding-block: 3rem; } .print p { margin-top: 0.7rem; } .print .go { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.4rem; } .print .go[hidden] { display: none; } .print .btn { background: var(--day); border-color: var(--day); color: var(--day-ink); gap: 0.4rem; } .print .btn-quiet { min-height: 3.1rem; } .print .btn-quiet svg { width: 1.35rem; height: 1.35rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .print img { width: 100%; height: auto; }
+  .print .bar { max-width: 20rem; padding: 0.5rem 0.9rem; background: linear-gradient(#4a49a0, #4a49a0) no-repeat 0 0 / var(--at, 0%) 100%; border: 2px solid currentColor; font-weight: 600; font-variant-numeric: tabular-nums; } .print .bar[hidden] { display: none; } .print .error:empty { display: none; }
+  @media (max-width: 60rem) { .month-grid .full { display: none; } .month-grid .abbr { display: inline; } .month-grid th { text-align: center; padding-inline: 0; font-size: 0.85rem; overflow: hidden; } .month-grid td { height: auto; } .month-grid td a { justify-items: center; padding: 0.5rem 0 0.55rem; min-height: 4rem; } .month-grid :is(.ti, .st, em, .cap i) { display: none; } .month-grid .cap { display: grid; justify-items: center; gap: 0.3rem; margin: 0; } .month-grid .cap b { font-size: 1.25rem; } .month-grid .moon { width: 1.1rem; height: 1.1rem; margin: 0; } .month-grid mark { font-size: 0; padding: 0; width: 1.4rem; height: 0.28rem; justify-self: center; } .month-list { display: block; } .wide-only { display: none; } .print .wrap { grid-template-columns: minmax(0, 1fr); } }
+</style>
