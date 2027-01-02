@@ -10,6 +10,7 @@
     "dev": "npm run dev -w @astroganit/web",
     "build": "npm run build -w @astroganit/web",
     "deploy": "npm run build && wrangler deploy",
+    "slop": "node tools/slop.mjs",
     "verify": "node tools/verify.mjs"
   }
 }

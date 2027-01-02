@@ -31,6 +31,7 @@ import { told } from "./told.ts";
 import { transits } from "./transits.ts";
 import { wheels } from "./wheels.ts";
 import { rounds } from "./rounds.ts";
+import { working } from "./working.ts";
 import { year } from "./year.ts";
 /** In the order they are printed: one line each, so that two people can add a part at once. */
 export const PARTS: Part[] = [
@@ -71,6 +72,7 @@ export const PARTS: Part[] = [
   pakshi,
   wheels,
   // How it was made
+  working,
   method,
   glossary,
 ];

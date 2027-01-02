@@ -11,9 +11,16 @@ export interface Names {
   verse: (s: string) => string;
 }
 export type Style = "north" | "south" | "east";
+/** An astrologer's letterhead. The pictures themselves go to the typesetter beside the data, as /logo.png and /art.jpg. */
+export interface From {
+  name: string; /** Degrees, or the kind of work: one line under the name. */ title?: string; /** Address, telephone, hours. */ lines: string[]; logo?: boolean;
+  /** The colour of the cover, or a cover of his own with the client's name set on it in dark or light letters. */
+  ground?: Ground; art?: { at: "top" | "middle" | "foot"; ink: "dark" | "light" };
+}
+export type Ground = "haldi" | "white" | "neel" | "patta" | "kumkum";
 export interface Choice {
   /** A second person: the report is then about the two together. `first` says which the first person is, for the tests that count from her star to his. */ with?: { who: Person; first: "groom" | "bride" };
-  style: Style; /** "short" for a family, "full" for an astrologer, or the ids of the parts wanted. */ parts: "short" | "full" | string[]; /** Who it is from: an astrologer's own name and address. */ from?: { name: string; lines: string[] }; /** Rules that speak of death, illness or disgrace, left out unless asked for. */ grave?: boolean; invocation?: boolean; /** Where the person lives now, for good hours; the birthplace when it is not said. */ home?: { place: string; lat: number; lon: number; zone: string }; /** The day it is made. */ now: number }
+  style: Style; /** "short" for a family, "full" for an astrologer, or the ids of the parts wanted. */ parts: "short" | "full" | string[]; /** Who it is from: an astrologer's own name and address. */ from?: From; /** Rules that speak of death, illness or disgrace, left out unless asked for. */ grave?: boolean; invocation?: boolean; /** Where the person lives now, for good hours; the birthplace when it is not said. */ home?: { place: string; lat: number; lon: number; zone: string }; /** The day it is made. */ now: number }
 export interface Ctx {
   /** The second person, in a report for two. */ y?: Ctx;
   eph: Ephemeris; who: Person; c: Chart; s: Settings; day: DayFacts | null; p: Panchang; /** Near the poles the Sun may not rise or set: the month, the year and the limbs then come from the same meridian at the equator, and nothing is counted from sunrise. */ sunless: boolean; offset: number; L: Names; pick: Choice; note: string;

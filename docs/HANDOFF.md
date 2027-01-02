@@ -21,6 +21,7 @@ Short and current. History is in git; decisions are in [DECISIONS.md](DECISIONS.
 ## Next, one per session
 | | Deliverable | Budget | Effort |
 |---|---|---|---|
+| 0 | The first ten astrologers on `/astrologers`: what they change, what they ask for, and whether their own software gives the same figures | M, 120 steps | high |
 | 1 | What the owner finds on a phone and a computer, fixed as classes | M, 120 steps | high |
 | 2 | Live on Cloudflare, with keys, a daily rebuild and the first real ₹49 | M, 120 steps | high |
 | 3 | The report and workbench read by a working Jyotishi; his corrections, each against its book | M, 120 steps | Extra |

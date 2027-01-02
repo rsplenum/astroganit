@@ -500,7 +500,7 @@ const arc = (k: Kit) => { const d = SEVEN.map((g) => mod(k.lon(g) - k.lon("Ra"),
   ["Takshaka", "marriage", "Trouble in marriage and partnership; gains that are lost through others."], ["Karkotaka", "longevity wealth", "Sudden reverses, inheritance withheld, few true friends."], ["Shankhachuda", "fortune father", "Fortune is checked; faith and the father cause trouble, and wishes come true late."],
   ["Ghataka", "work mother", "Quarrels in work and with authority; high position after hard tests."], ["Vishadhara", "gains siblings", "Gains are irregular, life is lived far from home, and elder relatives disagree."], ["Sheshanaga", "travel rivals", "Hidden enemies, costs and defeats in life; a name after death."]] as [string, string, string][])
   .forEach(([name, topics, says], i) => P(`kala-sarpa_${i + 1}`, `${name} Kala Sarpa`, topics, "hard", says, (k) => arc(k) !== 0 && k.h("Ra") === i + 1 && ["Ra", "Ke", `All seven planets stand on the side running from ${arc(k) > 0 ? "Rahu to Ketu" : "Ketu to Rahu"}`]));
-P("kala-amrita", "Kala Amrita", "fortune release", "mixed", "The gentler form of Kala Sarpa: a hard first half of life, then insight and release.", (k) => arc(k) === -1 && ["Ra", "Ke", "All seven planets stand on the side running from Ketu to Rahu"]);
+P("kala-amrita", "Kala Amrita", "fortune release", "mixed", "The gentler form of Kala Sarpa: a hard first half of life, then understanding and release.", (k) => arc(k) === -1 && ["Ra", "Ke", "All seven planets stand on the side running from Ketu to Rahu"]);
 
 const MARS = [1, 2, 4, 7, 8, 12];
 P("mangal-dosha_lagna", "Mangal Dosha", "marriage", "hard", "Strain or delay in marriage; best matched with a partner who has the same placing.", (k) => MARS.includes(k.h("Ma")) && "Ma");

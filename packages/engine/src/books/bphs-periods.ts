@@ -39,7 +39,7 @@ function test(k: Kit, g: Graha, main: Graha, w: string): string | null {
   switch (w) {
     case "*": return "the text says it of this period in every chart";
     case "ex": return is(k.exalted(g), "exalted");
-    case "ow": return is(k.own(g) || k.root(g), "at home");
+    case "ow": return is(k.own(g) || k.root(g) || (g === "Ra" && [2, 10].includes(k.sign(g))) || (g === "Ke" && [7, 8].includes(k.sign(g))), "at home");
     case "fr": return is(k.befriended(g), "in a friend's sign");
     case "nx": return is(k.navExalted(g), "exalted in the navamsa");
     case "no": return is(k.navOwn(g), "in its own navamsa");
@@ -109,10 +109,10 @@ const MAIN: [Graha, string][] = [
 23a -w fa th | Loss of wealth.
 23b ~w 3 & st | Happiness at times, money at times.
 24 -Dixw we & wh | A heavy body and a sick mind, trouble through servants, loss of wealth, death by way of the mother's people.
-25 -Lwox 6 8 12 & we wh | Disfavour of rulers, sorrow of mind, loss of wealth and grain, the mother's suffering, a heavy body.
+25 -Lwox 6 8 12 & we & wh | Disfavour of rulers, sorrow of mind, loss of wealth and grain, the mother's suffering, a heavy body.
 26 ~gi 6 8 12 & st | Gains at times, ease at times, the body heavy at times; rites of peace bring good.`],
   ["Ma", `
-28 +whs ex ow k t 11 2 & ss gn | Gains of rule, land, wealth and grain, high honour, vehicles, clothes and ornaments, a place in another country, happiness from brothers and sisters.
+28 +whs ex ow k t 11 2 & st & ss gn | Gains of rule, land, wealth and grain, high honour, vehicles, clothes and ornaments, a place in another country, happiness from brothers and sisters.
 31 +wrm k 3 & st | Wealth by valour, victory in battle, spouse, children and honour from rulers; happy at the start of the period, hard at its end.
 33 -u fa 6 8 12 & we & wh sh | The period gives nothing that is wished for.`],
   ["Ra", `
@@ -186,8 +186,8 @@ const OWNERS: BookRule[] = [
     tied("10a", g, "+u", "A planet with the 5th lord: its period is good.", (k) => (k.lord(5) !== g && k.joined(g, k.lord(5)) ? why(g, k.lord(5))(`${k.put(g)}, with ${k.name(k.lord(5))}, lord of the 5th`) : null)),
     tied("10b", g, "+u", "A planet with the 9th lord: its period is the best of all.", (k) => (k.lord(9) !== g && k.joined(g, k.lord(9)) ? why(g, k.lord(9))(`${k.put(g)}, with ${k.name(k.lord(9))}, lord of the 9th`) : null)),
     tied("15", g, "+u", "Joined or seen by a trine's lord that stands in an angle, or an angle's lord that stands in a trine: its period gives good.", (k) => { const w = k.touching(k.sign(g), keepers(k)).filter((x) => x !== g); return w.length ? why(g, ...w)(`${k.put(g)}; ${w.map((x) => `${k.put(x)}, rules the ${k.rules(x).map((h) => TH[h]).join(" and ")}`).join("; ")}`) : null; }),
-    tied("18", g, "-u", "In the 3rd, 6th or 11th with the lord of one of them: even a gentle planet's period gives hard results.", (k) => { const w = k.with(g, [...new Set([3, 6, 11].map((h) => k.lord(h)))]); return [3, 6, 11].includes(k.h(g)) && w.length ? why(g, ...w)(`${k.put(g)}, with ${k.names(w)}, lord of the 3rd, 6th or 11th`) : null; }),
-    tied("19", g, "-z", "In a house that ends life, with the lord of one: its period gives what is not wished for.", (k) => { const w = k.with(g, [k.lord(2), k.lord(7)]); return [2, 7].includes(k.h(g)) && w.length ? why(g, ...w)(`${k.put(g)}, with ${k.names(w)}, lord of the 2nd or 7th`) : null; }),
+    tied("18", g, "-u", "In the 3rd, 6th or 11th, or with the lord of one of them: even a gentle planet's period gives hard results.", (k) => { const w = k.with(g, [...new Set([3, 6, 11].map((h) => k.lord(h)))]); return [3, 6, 11].includes(k.h(g)) || w.length ? why(g, ...w)(`${k.put(g)}${w.length ? `, with ${k.names(w)}, lord of the 3rd, 6th or 11th` : ""}`) : null; }),
+    tied("19", g, "-z", "In a house that ends life, or with the lord of one: its period gives what is not wished for.", (k) => { const w = k.with(g, [...new Set([k.lord(2), k.lord(7)])]); return [2, 7].includes(k.h(g)) || w.length ? why(g, ...w)(`${k.put(g)}${w.length ? `, with ${k.names(w)}, lord of the 2nd or 7th` : ""}`) : null; }),
     tied("20", g, "-z", "In the 8th: its period gives what is not wished for.", (k) => (k.h(g) === 8 ? why(g)(k.put(g)) : null)),
   ]),
 ];
@@ -228,7 +228,7 @@ const SUB: [Graha, number, [Graha, string][]][] = [
 37 -Icixw d6 d8 fa & wh | Suffering of spouse and children, pain of body, great fear, a ruler's anger, loss of what is dear, wealth lost through wrong, a sick mind.`],
     ["Sa", `
 40 +rwm k t | Ruin of foes, great happiness, small gains of grain and wealth, marriage and good works at home.
-41 +hmf ex ow wf | Good things at home, marriage, honour and good name from rulers, clothes and wealth.
+41 +hmf ex ow & wf | Good things at home, marriage, honour and good name from rulers, clothes and wealth.
 43 -Iwyk d8 d12 & wh | Wind and colic, fever and bowel illness, bonds, loss of work and wealth, sudden quarrels, disputes with heirs.
 45 -Lyt fa | Loss of friends at the start, some ease in the middle, distress at the end; parting from father and mother, comings and goings.
 46 -Dz m | Fear of an untimely death.`],
@@ -243,7 +243,7 @@ const SUB: [Graha, number, [Graha, string][]][] = [
 58 -ixwy * | Pain of body and mind, expense, a ruler's anger, trouble from one's own people.
 59 ~Dwuy w1 | Happiness and wealth at the start, distress in the middle, news of a death.
 60 -Diat d8 d12 & wh | Illness of cheek and teeth, painful passing of urine, loss of place, wealth and friends, the father's death, life abroad, trouble from foes.
-62 +umcf up & yk gn | Good works bear fruit: happiness from spouse and children, contentment, fine clothes, rising fame.
+62 +umcf up & yk & gn | Good works bear fruit: happiness from spouse and children, contentment, fine clothes, rising fame.
 64 -Dz m | Fear of an untimely death.`],
     ["Ve", `
 65 +mwfg k t ex ow nf | The company one desires, wealth, a journey, meetings with the learned and with rulers, a place of rule, good things at home, gems, clothes, cattle, fame.
@@ -263,7 +263,7 @@ const SUB: [Graha, number, [Graha, string][]][] = [
 9b -ihwy 8 12 d6 d8 d12 & wh sh | Pain of body, loss of house and land, losses in dealings, quarrels with servants, opposition from rulers, parting from kin, harsh speech.`],
     ["Ra", `
 13 -Lryx k t | Little fruit at first, trouble from foes, fear of thieves, snakes and rulers, suffering of cattle, loss of kin, friends and honour, pain of mind.
-15 +ktw ws ss up & yk st | Every task succeeds; a meeting with a master in the west or south-west, vehicles and clothes.
+15 +ktw ws ss up & yk | Every task succeeds; a meeting with a master in the west or south-west, vehicles and clothes.
 17 -Icmr d8 d12 & we | Loss of place, sorrow, children's distress, the spouse's suffering, fear of illness, poison, thieves, snakes and rulers.
 19 +pt dk dt d3 d11 | The fruit of pilgrimage, the sight of gods, help to others, many good works.
 20 -Ii m | Trouble in the body.`],
@@ -274,12 +274,12 @@ const SUB: [Graha, number, [Graha, string][]][] = [
 29 -it d6 d8 d12 & we | Poor food and life abroad; good at the start, distress at the end.
 31 -Dz m | An untimely death.`],
     ["Sa", `
-32 +cwkh k t ow no nx 11 | Children, friends and wealth by way of a humble master, larger fruit from work, more house and land, a child, favour of rulers.
+32 +cwkh k t ow no nx ws ss 11 & st | Children, friends and wealth by way of a humble master, larger fruit from work, more house and land, a child, favour of rulers.
 35 -Ipr 6 8 12 fa 2 | Bathing at holy places at the start, then fear from many people and harm from weapons.
 36 ~wmc dk dt & st | Happiness and wealth at times, with quarrels with spouse and children.
 37 -Ii 2 7 8 | Trouble in the body.`],
     ["Me", `
-39 +wlckf k t 11 ow no ex | Wealth, honour from rulers, clothes, the pleasures of learning, good company, more knowledge, children, wealth by trade, vehicles and ornaments.
+39 +wlckf k t 11 ow no ex & st | Wealth, honour from rulers, clothes, the pleasures of learning, good company, more knowledge, children, wealth by trade, vehicles and ornaments.
 42 +mpfi dk dt d11 d2 | Marriage, sacred rites, giving and duty, the liking of rulers, meetings with the learned, gems, vehicles, health and delight.
 44 -Lihmc d6 d8 d12 fa | Trouble in the body, loss of farm, cattle and land, prison, suffering of spouse and children.
 46 -Ii m | Fever, and great fear.`],
@@ -304,7 +304,7 @@ const SUB: [Graha, number, [Graha, string][]][] = [
   ["Ma", 54, [
     ["Ma", `
 1 +kwc k t 11 3 2 & ws w1 | Favour and splendour from rulers, signs of wealth, lost rule and wealth regained, joy over a child, cattle and milk at home.
-3 +hwu ex ow no | More house and land, cows and buffaloes, wishes met by a great ruler.
+3 +hwu ex ow no & st | More house and land, cows and buffaloes, wishes met by a great ruler.
 5 -Iwr 8 12 & wh sh | Painful passing of urine, much hardship, wounds, harm from thieves, snakes and rulers, loss of wealth, grain and cattle.
 6 -Iix m | A heavy body, and pain of mind.`],
     ["Ra", `
@@ -336,7 +336,7 @@ const SUB: [Graha, number, [Graha, string][]][] = [
 52 -Iimcr d6 d12 d8 & wh | Quarrels, illness of the teeth, harm from thieves and wild beasts, fever, bowel and skin illness, suffering of spouse and children.
 54 -Iwx m | Illness in the body, insult, burning of mind, loss of wealth and grain.`],
     ["Ve", `
-55 +kwu k t 11 ex ow | Gains of rule, great happiness, elephants, horses, clothes and ornaments.
+55 +kwu k t 11 ex ow l1 l5 l9 | Gains of rule, great happiness, elephants, horses, clothes and ornaments.
 56 +mczu b1 | More spouse and children, longer life, power, rising fortune and ease.
 57 +wchu dk dt d11 d2 | Wealth, a child, great happiness, a master's kindness, villages and land by a great ruler; the fruit comes at the end, with song and dance.
 60 +ph w10 | Bathing at holy places; duty and kindness, wells and ponds built.
@@ -358,7 +358,7 @@ const SUB: [Graha, number, [Graha, string][]][] = [
 7 -Ii m | Always ill, and in great hardship.`],
     ["Ju", `
 8 +hrwtpc k t ex ow nx no | A place gained, steadiness, ruin of foes, the liking of rulers, growth day by day like the bright Moon, a journey and a safe return, pilgrimage, a child.
-13 -Iwkfmc fa co 6 8 12 fo | Loss of wealth, work hindered, loss of honour, suffering of spouse and children, illness of the heart.
+13 -Iwkfmc fa co 6 8 12 fo & wh | Loss of wealth, work hindered, loss of honour, suffering of spouse and children, illness of the heart.
 15 ~hwpsi dk dt d11 d2 d3 & st | More house and land, food, clothes and cattle, giving and prayer; at the end two months of ill health by a ruler's anger, and loss of an elder brother.
 18 -wi d6 d8 d12 & wh | Loss of wealth, and pain of body.
 19 -Dz m | An untimely death.`],
@@ -368,7 +368,7 @@ const SUB: [Graha, number, [Graha, string][]][] = [
 27 -Iirt d6 d12 d8 & wh | Illness of the heart, loss of honour, disputes, harm from foes, wandering abroad, swellings, poor food, fear through one's own people.
 29 -Dz m | An untimely death.`],
     ["Me", `
-30 +kwlmf 9 ow ex k 5 | A royal yoga, good things at home, wealth by trade, learning, a fine vehicle, marriage, cattle, scents and flowers, pleasant company, great fame.
+30 +kwlmf 9 ow ex k 5 & st | A royal yoga, good things at home, wealth by trade, learning, a fine vehicle, marriage, cattle, scents and flowers, pleasant company, great fame.
 34 +ixflm dk d11 d3 d9 d10 | Health, an eager heart, wishes met, good name, holy tales heard, marriage, sacred rites, giving and kindness.
 36a -Cqurc 6 8 12 & jSa xSa | Speaks ill of gods and the learned, without pleasure or fortune, untruthful, of poor sense; harm from thieves, snakes and rulers, loss of teacher or child.
 36b -Cqurc d6 d12 d8 & wh | Speaks ill of gods and the learned, without pleasure or fortune, untruthful, of poor sense; sudden quarrels, expense, a ruler's anger, suffering of spouse and children.
@@ -401,7 +401,7 @@ const SUB: [Graha, number, [Graha, string][]][] = [
 73 -Lhwr d6 d8 d12 & we | Harm from spirits and wild beasts, loss of house, land and wealth, thieves on the road, many wounds.
 74 -Dz m | An untimely death.`],
     ["Ma", `
-76 +kwhc 11 t k ex ow | Lost rule and wealth regained, more house and land, children by divine grace, good food, ornaments, horses and clothes.
+76 +kwhc 11 t k ex ow & ws | Lost rule and wealth regained, more house and land, children by divine grace, good food, ornaments, horses and clothes.
 78 +tckws dk dt d3 d11 | Red clothes, a journey, a ruler met, good of one's children, a master's kindness, command of an army, wealth by way of brothers.
 80 -Lmcsyh d8 d12 d6 & wh | Loss of spouse or children, brothers' suffering, loss of place, quarrels with kin, thieves, snakes and wounds; hard at first, then ease.
 83 -Ii m | A heavy body, and great fear.`]]],
@@ -411,7 +411,7 @@ const SUB: [Graha, number, [Graha, string][]][] = [
 4 -Dyxmcw na fa 6 8 12 | Low company, great sorrow, quarrels with heirs, no judgment, death in the master's house, parting from children and spouse, loss of wealth and grain.
 6 -Ii l7 | Trouble in the body.`],
     ["Sa", `
-8 +kwmhct ex ow fr k t 11 | Gains of rule, clothes, wealth and grain, pleasant company, vehicles, land and place, children and friends, blue clothes, a journey to the west to meet a ruler.
+8 +kwmhct ex ow fr k t 11 & st | Gains of rule, clothes, wealth and grain, pleasant company, vehicles, land and place, children and friends, blue clothes, a journey to the west to meet a ruler.
 12 -Iiwmch 6 8 12 fa co fo | Loss of wealth and grain, fever, a sick mind, suffering of spouse and children, wounds, ill events at home, loss of cattle, hatred of kin.
 15 +hwc dk dt d11 d2 | Land, wealth, a child, happiness, cattle, wealth by way of humble people.
 16 -wyi d6 d8 d12 & wh | Loss of wealth and grain, quarrels with kin and friends, effort broken, pain of body, fear from one's own people.
@@ -436,11 +436,11 @@ const SUB: [Graha, number, [Graha, string][]][] = [
 45 +wmcl dk d2 d9 | Wealth and grain, a woman's company, a ruler met, a vehicle, a child, cattle, song and music, learned company, fine food, care of one's kin.
 48 -Dwz m | Loss of wealth, and fear of an untimely death by way of a woman or a medicine.`],
     ["Su", `
-51 +wfc ex ow k t 3 11 2 & st | Wealth, honour and splendour from rulers, vehicles, clothes and ornaments, a child, success in every task by a friend or master.
+51 +wfc ex ow k t 3 11 2 dk dt d3 d11 d2 & st | Wealth, honour and splendour from rulers, vehicles, clothes and ornaments, a child, success in every task by a friend or master.
 54 -Iiqy 8 12 d8 d12 | Illness of the head and fever, falling away from good works, wrong deeds, hated on every side, parting from kin, sudden quarrels.
 56 -Ii m | Pain of body.`],
     ["Mo", `
-58 +fmcpw k 11 t ex ow & fu st & dg | Honour and splendour from rulers, spouse and children, good food, good works and fame, grandchildren, every comfort, wealth, giving and duty.
+58 +fmcpw k 11 t ex ow & fu & st & dg | Honour and splendour from rulers, spouse and children, good food, good works and fame, grandchildren, every comfort, wealth, giving and duty.
 61 -Lwytso 6 8 12 d6 d8 d12 & wh we | Loss of honour, wealth and kin, exile, harm from rulers and thieves, quarrels with heirs, parting from the mother's brother, the mother's suffering.
 64 -Ii l2 l6 | Pain of body.`],
     ["Ma", `
@@ -464,11 +464,11 @@ const SUB: [Graha, number, [Graha, string][]][] = [
     ["Ke", `
 16 -Lwmct k t & ws ss ex gs yk | Even so well placed: loss of place, great fear, poverty and bonds, loss of children and spouse, hardship for the master, life abroad.
 18 +wpt w1 | Happiness and wealth at the start, bathing at the holy rivers, the sight of gods.
-19 +kqf dk dt d3 | Able, minded of duty, happy, and meets with rulers.
+19 +kqf dk dt d3 d11 | Able, minded of duty, happy, and meets with rulers.
 20 -Diymc 8 12 d8 d12 | Fear of an untimely death, poor food, cold fever and bowel illness, harm from wounds and thieves, parting from spouse and children.
 22 -Ii m | Pain of body.`],
     ["Ve", `
-24 +mcwikf ex ow k t 11 | Spouse, children and wealth, health, festivals, good things at home, gains of rule, wishes met by a great ruler, honour, fine clothes.
+24 +mcwikf ex ow k t 11 & ws | Spouse, children and wealth, health, festivals, good things at home, gains of rule, wishes met by a great ruler, honour, fine clothes.
 28 -Lmxy fo fa co 6 8 12 | Loss of the wife, distress, loss of place, a sick mind, trouble among the women of the house, quarrels with people.
 30 +ulptmc d9 dk d11 | The liking of rulers, the heart's wish, giving and kindness, pilgrimage, the making of poems, study of the highest teaching, spouse and children.
 32 -Iixsy d12 d6 d8 | Pain of the eyes, fever, leaving the family's ways, pain of teeth, heart and private parts, danger of water and of a fall from a tree, quarrels with a brother.
@@ -551,13 +551,13 @@ const SUB: [Graha, number, [Graha, string][]][] = [
     ["Ke", `
 1 +wmchfx k t 11 & w1 b9 b10 w4 | Wealth, grain and cattle, happiness from spouse and children, the liking of rulers, villages and land, a house full of cattle, yet pain of mind.
 3 -Ifwmcx jf jc 8 12 | Illness of the heart, loss of honour, of wealth, grain and cattle, suffering of spouse and children, a restless mind.
-5 -Iiy w2 w7 2 7 | Ill health, great hardship, parting from one's kin.`],
+5 -Iiy b2 b7 2 7 | Ill health, great hardship, parting from one's kin.`],
     ["Ve", `
 7 +fuw ex ow k t 11 & w10 | The liking of rulers, good fortune, a wealth of clothes.
 8 +wktph w9 w10 | Wealth at that time, lost rule and wealth regained, a fine vehicle, bathing at the great bridge, the sight of gods, villages and land.
 10 +ihw dk dt d3 d11 | Health, good things at home, food, clothes and ornaments, a chariot or palanquin.
 12 -yw d6 d8 d12 & wh | Sudden quarrels, and harm to cattle and grain.
-13 -Iyifwmc jf 6 8 | Trouble with one's own kin, pain of head and eyes, wounds, illness of the heart, loss of honour, wealth, grain and cattle, suffering of spouse and children.
+13 -Iyifwmc fa jf 6 8 | Trouble with one's own kin, pain of head and eyes, wounds, illness of the heart, loss of honour, wealth, grain and cattle, suffering of spouse and children.
 15 -Iix m | A heavy body, and a sick mind.`],
     ["Su", `
 16 +wfu ex ow k t 11 & ws ss | Wealth and grain, favour and splendour from rulers, many good works, wishes met.
@@ -608,15 +608,15 @@ const SUB: [Graha, number, [Graha, string][]][] = [
 11 -Dz m | Death can come.`],
     ["Su", `
 12 -xry ne | Burning of mind, strife with rulers, quarrels with heirs.
-13 +wkmyoasfc ex ow fr k t & dk dt d11 d2 | Wealth, rule and a woman's company, a master's kindness, meeting with friends, happiness of parents, a brother's gain, good name, a child.
-16 -Iixyarh 8 12 fo fa | Burning of body, a sick mind, distress among one's people, harsh speech, the father's suffering, loss of kin, wounds and snakes, many illnesses, loss of house and land.
+13 +wkmyoasfc ex ow fr k t dk dt d11 d2 | Wealth, rule and a woman's company, a master's kindness, meeting with friends, happiness of parents, a brother's gain, good name, a child.
+16 -Iixyarh 8 12 fo fa hn | Burning of body, a sick mind, distress among one's people, harsh speech, the father's suffering, loss of kin, wounds and snakes, many illnesses, loss of house and land.
 19 -Ii l7 | Affliction by the planet.`],
     ["Mo", `
 20 +wuplk k t 11 ex ow & w9 w10 ws fu | Vehicles, great happiness at home, wealth up to the keeping of elephants, bathing in great rivers, worship, song, learned company, cattle, larger fruit from work.
 24 -Lwtxmcy fa co 6 8 12 d6 d8 d12 | Loss of wealth, moving about, great fear, toil, burning of mind, opposition at the ruler's gate, life abroad, pilgrimage, suffering of spouse and children, parting from kin.
 27 +kfhwi dk d11 dt d3 | The liking of rulers, rule over villages, courage, fame, vehicles, wells, gardens and ponds built; bodily ease at the start, distress at the end.`],
     ["Ma", `
-30 +kwhu k t ex ow 11 & w1 w9 w10 | The splendour of a royal yoga, clothes, ornaments and land, wishes met.
+30 +kwhu k t ex ow 11 & st & w1 w9 w10 | The splendour of a royal yoga, clothes, ornaments and land, wishes met.
 32 -Iioaxykwh 8 12 d8 d12 | Cold fever, fear for father and mother, illness, loss of place, loss of one's kin, strife with rulers, expense, trade without fruit, loss of land.
 35 -Ii m | Trouble in the body.`],
     ["Ra", `
@@ -625,7 +625,7 @@ const SUB: [Graha, number, [Graha, string][]][] = [
 42 -oay d8 d12 & wh | Ill events that reach father and mother, and hatred from people everywhere.
 44 -Ii m | Heaviness of body.`],
     ["Ju", `
-45 +wkflcoa ex ow k d9 d5 | Wealth from a lost place of rule, clothes, honour from a friendly master, good name, horses and palanquins, hard study, joy over a child, parents' happiness.
+45 +wkflcoa ex ow k dg | Wealth from a lost place of rule, clothes, honour from a friendly master, good name, horses and palanquins, hard study, joy over a child, parents' happiness.
 49 -Iriyxt d6 d12 & wh | Harm from rulers and thieves, pain of body, one's own illness and hardship of kin, quarrels, loss of place, exile, many illnesses.
 51 -Ii m | Trouble in the body.`],
     ["Sa", `
@@ -638,7 +638,7 @@ const SUB: [Graha, number, [Graha, string][]][] = [
 63 -whxi d6 d8 d12 & we & wh sh | Loss of cattle, living in another's house, a weak mind, loss in every trade; good at the start, middling in the middle, cold, wind and fever at the end.
 66 -Ii l7 | Pain of body.`],
     ["Ke", `
-67 +wkri ex ow yk & st ws ss yk | Good at the start, good food, larger fruit from work, cattle, wealth and grain, victory in battle; great hardship now and then in the middle, health afterwards.
+67 +wkri ex ow yk & st | Good at the start, good food, larger fruit from work, cattle, wealth and grain, victory in battle; great hardship now and then in the middle, health afterwards.
 70 -Iirxwmct d8 d12 & wh | Harm from thieves, snakes and wounds, loss of sense, great fear, pain of the head, quarrels, illness of urine, expense, strife with spouse and children, failure of work.
 73 -Ii m | Trouble in the body.`]]],
 ];

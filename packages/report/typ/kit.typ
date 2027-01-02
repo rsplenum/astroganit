@@ -23,9 +23,19 @@
 /// A whole number with its commas: 27,839 and 1,20,000.
 #let big(n) = { let t = str(n); if t.len() < 4 { t } else { let head = t.slice(0, -3); let out = (t.slice(-3),); while head.len() > 2 { out.push(head.slice(-2)); head = head.slice(0, -2) }; if head != "" { out.push(head) }; out.rev().join(",") } }
 #let running = state("running", "")
-#let book(title: "", footer: "", lang: "en", body) = {
-  set document(title: title, author: "AstroGanit")
-  set page(paper: "a4", margin: (x: 18mm, top: 20mm, bottom: 20mm), background: rails, footer-descent: 7mm, footer: context {
+/// An astrologer's letterhead, small, over every page of his report.
+#let head-line(from) = {
+  set text(font: sans, size: 8pt, fill: neel)
+  let words = { text(weight: 700, from.name); if from.title != "" { h(2mm); text(fill: soft, from.title) } }
+  grid(columns: (auto, 1fr, auto), column-gutter: 2.5mm, align: horizon, if from.logo { image("/logo.png", height: 8mm) }, words, align(right, text(size: 7.5pt, fill: soft, from.lines.join("  "))))
+}
+/// Where he signs: the end of the last page.
+#let signed(from, made) = block(above: 16mm, breakable: false, width: 100%, grid(columns: (1fr, 62mm), column-gutter: 8mm, align: bottom,
+  { text(font: serif, size: 15pt, from.name); if from.title != "" { linebreak(); text(font: sans, size: 9pt, fill: soft, from.title) }; for l in from.lines { linebreak(); text(font: sans, size: 9pt, l) } },
+  { line(length: 100%, stroke: 0.6pt + neel); v(-2mm); text(font: sans, size: 8pt, fill: soft)[Signature, #made] }))
+#let book(title: "", footer: "", lang: "en", from: none, body) = {
+  set document(title: title, author: if from == none { "AstroGanit" } else { from.name })
+  set page(paper: "a4", margin: (x: 18mm, top: 20mm, bottom: 20mm), background: rails, header-ascent: 4mm, header: if from != none { head-line(from) }, footer-descent: 7mm, footer: context {
     set text(font: sans, size: 7.5pt, fill: soft)
     grid(columns: (1fr, auto, 1fr), footer, running.get(), align(right, text(fill: neel, weight: 600, size: 9pt, counter(page).display())))
   })

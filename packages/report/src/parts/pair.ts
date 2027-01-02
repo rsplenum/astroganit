@@ -1,4 +1,5 @@
 /** A report for two people: the same engine, laid out as one book. The first person of the order is the one who made it; tests that count from her star to his are told who is who. */
+import { inkOn } from "./cover.ts";
 import { cut } from "../../../words/cut.ts";
 import { DAY_MS, GRAHAS, GRAHA_NAMES, MARS_SAYS, MARS_WORD, match, norm360, NAK, vimshottari, type Chart, type Graha } from "@astroganit/engine";
 import * as C from "../../../engine/src/deep/couple.ts";
@@ -92,12 +93,12 @@ export const PAIR: Part[] = [glance, north, south, weigh, say, point, laid, time
 const f = (v: number) => v.toFixed(2);
 export function pairCover(x: Ctx) {
   const { m, w, M, W } = sides(x), asc = timed(m) ? m.c.asc : m.c.p.Mo.sign * 30, pt = (lon: number, r: number): [number, number] => { const a = ((180 + lon - asc) * Math.PI) / 180; return [r * Math.cos(a), -r * Math.sin(a)]; }, turn = (lon: number) => { const a = norm360(180 + lon - asc); return a > 180 ? 270 - a : 90 - a; };
-  const ink = "#1c1b5a", red = "#b81a36", light = "#ffd65a", out: string[] = [], words: { x: number; y: number; a: number; t: string; k: string }[] = [], line = (lon: number, a: number, b: number, wd: number, col = ink) => { const [x1, y1] = pt(lon, a), [x2, y2] = pt(lon, b); out.push(`<path d="M${f(x1)} ${f(y1)}L${f(x2)} ${f(y2)}" stroke="${col}" stroke-width="${wd}" fill="none"/>`); };
+  const ring = inkOn(x).ring, ink = "#1c1b5a", red = "#b81a36", light = "#ffd65a", out: string[] = [], words: { x: number; y: number; a: number; t: string; k: string }[] = [], line = (lon: number, a: number, b: number, wd: number, col = ink) => { const [x1, y1] = pt(lon, a), [x2, y2] = pt(lon, b); out.push(`<path d="M${f(x1)} ${f(y1)}L${f(x2)} ${f(y2)}" stroke="${col}" stroke-width="${wd}" fill="none"/>`); };
   out.push(`<circle r="80" fill="${light}"/><circle r="52" fill="${ink}"/>`);
-  for (const r of [100, 92.5, 80]) out.push(`<circle r="${r}" fill="none" stroke="${ink}" stroke-width="0.4"/>`);
-  for (let i = 0; i < 108; i++) line((i * 10) / 3, i % 4 ? 98.6 : 92.5, 100, i % 4 ? 0.14 : 0.3);
+  for (const r of [100, 92.5, 80]) out.push(`<circle r="${r}" fill="none" stroke="${ring}" stroke-width="0.4"/>`);
+  for (let i = 0; i < 108; i++) line((i * 10) / 3, i % 4 ? 98.6 : 92.5, 100, i % 4 ? 0.14 : 0.3, ring);
   for (let i = 0; i < 27; i++) { const q = (i + 0.5) * NAK, [a, b] = pt(q, 96.1); words.push({ x: a, y: b, a: turn(q), t: x.L.nak[i], k: "nak" }); }
-  for (let i = 0; i < 12; i++) { line(i * 30, 52, 92.5, 0.35); line(i * 30, 20, 52, 0.25, "#6f6eb0"); const q = i * 30 + 15, [a, b] = pt(q, 86.2); words.push({ x: a, y: b, a: turn(q), t: x.L.rashi[i], k: "sign" }); }
+  for (let i = 0; i < 12; i++) { line(i * 30, 52, 80, 0.35); line(i * 30, 80, 92.5, 0.35, ring); line(i * 30, 20, 52, 0.25, "#6f6eb0"); const q = i * 30 + 15, [a, b] = pt(q, 86.2); words.push({ x: a, y: b, a: turn(q), t: x.L.rashi[i], k: "sign" }); }
   // Each birth in its own ring, every planet on its own degree; those close together step inward.
   const seat = (c: Chart, rings: number[]) => { const order = [...GRAHAS].sort((a, b) => c.p[a].lon - c.p[b].lon), lane: Record<string, number> = {}; for (const q of order) { let k = 0; const clash = (k: number) => order.some((h) => lane[h] === k && Math.abs(((c.p[h].lon - c.p[q].lon + 540) % 360) - 180) < 660 / rings[k]); while (k < rings.length - 1 && clash(k)) k++; lane[q] = k; } return Object.fromEntries(GRAHAS.map((q) => [q, pt(c.p[q].lon, rings[lane[q]])])) as Record<Graha, [number, number]>; };
   const A = seat(m.c, [72.5, 60.5]), B = seat(w.c, [44, 32]);

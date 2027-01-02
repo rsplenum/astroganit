@@ -18,7 +18,8 @@ w("12.1", "self health", "- Bodily ease is lacking.", "L1 in bad; L1 with hard")
 w("12.1", "self health", "+ Bodily comfort lasts through life.", "L1 in angle trine");
 w("12.2", "health", "illness- Falls ill easily.", "L1 combust | L1 fallen | L1 foe");
 w("12.2", "health", "+ Illness is thrown off and health returns.", (k) => { const g = k.softs.filter((x) => k.kendra(x) || k.trikona(x)); return say(g.length > 1, `${k.names(g)}, gentle planets, are in angles and trines`, ...g); });
-w("12.3", "self health", "- The body has little ease.", "Mo in 1 | H1 touch hard; As unseen soft");
+w("12.3", "self health", "- The body has little ease.", "H1 touch hard; As unseen soft");
+w("12.3", "self health", "- The body has little ease.", "Mo touch hard; Mo unseen soft");
 w("12.4", "self", "+ Good looks.", "H1 with soft");
 w("12.4", "self", "- Plain in looks.", "H1 with hard; H1 lone soft");
 w("12.4", "self health", "+ Has bodily comfort.", "As touch soft");
@@ -101,7 +102,7 @@ w("16.5", "children", "loss-[children] Only one child is born.", "L5 fallen; L5 
 w("16.6", "children", "loss-[children] Only one child is born.", "L5 fallen; H5 unseen L5; Sa Me in 5");
 w("16.7", "children", "loss-[children] A child comes only with difficulty.", "L9 in 1; L5 fallen; Ke Me in 5");
 w("16.8", "children", "loss-[children] A child comes only with difficulty.", "L5 in bad | L5 fallen | L5 foe; H5 touch hard");
-w("16.9", "children", "birth~[children] A child may be adopted.", "H5 host Me/Sa", (k) => say(k.touch("Sa", k.at(5)), "Saturn is on the fifth house", "Sa") || say(k.more.gulika === k.at(5), "Gulika is in the fifth house"));
+w("16.9", "children", "birth~[children] A child may be adopted.", "H5 host Me/Sa", (k) => say(k.touch("Sa", k.at(5)) && k.more.gulika !== undefined && (k.at(5) - k.more.gulika + 12) % 6 === 0, "Saturn and Gulika are both on the fifth house", "Sa"));
 w("16.10", "family", "birth~ Brought up by more than one mother or father.", "Mo in 1 from Su", (k) => say(k.nav("Su") === k.nav("Mo"), "Sun and Moon hold the same ninth part", "Su", "Mo"));
 w("16.11", "children", "birth~[children] A child by adoption.", "L5 in 12; L1 Mo able", (k) => say(k.in(5).length >= 6, `${k.names(k.in(5))} are all in house 5`, ...k.in(5)));
 w("16.12", "children", "+ Many children.", "H5 seen Me Ju Ve; Me Ju Ve able; L5 able");

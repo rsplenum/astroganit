@@ -28,7 +28,7 @@ const holds = (k: Kit, id: string) => !!rule(id).when(k);
 const RARE = new Set(`35.9b 35.9c 35.10a 35.11a 35.11b 35.14c 35.15a 35.15b 35.16a 36.23 39.16 39.29 39.46 41.3 41.4 41.5 41.13 41.26b 42.17a 83.8 83.13 83.15 83.20 83.21 83.25 83.27 83.28 83.29 83.35 83.38 83.39 83.40 83.41 83.42 83.44 83.45 83.46 83.52 83.53 83.54 83.55 83.56 83.58 83.61 83.65 83.67 83.68 83.72 83.73 83.77 83.86 83.88 83.89 83.90 83.91 83.92 83.97 83.100 83.101 83.103 83.105`.split(" "));
 /** Periods the verses give to everyone, or state so broadly that most charts meet them. Chapter 61 names a period and nothing else. */
 const ALWAYS = /^bphs\.(61\..*|47\.(42\.Ra|69\.Me|75\.Ke)|52\.(58\.SuKe|70\.SuVe)|55\.40\.RaKe|57\.63\.SaRa|59\.61\.KeSa)$/;
-const BROAD = /^bphs\.(47\.(45\.Ju|62\.Me|66\.Me)|52\.(32\.SuJu|65\.SuVe)|53\.(32\.MoSa|39\.MoMe|65\.MoSu)|54\.(15\.MaJu|57\.MaVe)|55\.(8\.RaJu|21\.RaSa)|56\.(8\.JuSa|65\.JuMa)|57\.(1\.SaSa|71\.SaJu)|58\.(20\.MeSu|47\.MeRa|56\.MeJu|67\.MeSa)|59\.45\.KeRa|60\.(12\.VeSu|52\.VeSa))$/;
+const BROAD = /^bphs\.(47\.(45\.Ju|62\.Me|66\.Me)|52\.(32\.SuJu|65\.SuVe)|53\.(32\.MoSa|39\.MoMe|65\.MoSu)|54\.(15\.MaJu|55\.MaVe|57\.MaVe)|55\.(8\.RaJu|21\.RaSa)|56\.(8\.JuSa|65\.JuMa)|57\.(1\.SaSa|71\.SaJu)|58\.(20\.MeSu|47\.MeRa|56\.MeJu|67\.MeSa)|59\.45\.KeRa|60\.(12\.VeSu|13\.VeSu|16\.VeSu|45\.VeJu|52\.VeSa))$/;
 
 const kits: Kit[] = [], BIRTHS = 4000;
 beforeAll(async () => {

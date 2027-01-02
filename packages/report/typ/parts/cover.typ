@@ -1,29 +1,52 @@
 #import "../kit.typ": *
 // A haldi page, as the first page of a birth scroll is touched with turmeric. The wheel is this person's own sky.
-#let wheel(w, size, sign: 9pt, nak: 5.6pt, graha: 9pt, ink: neel) = {
+#let wheel(w, size, sign: 9pt, nak: 5.6pt, graha: 9pt, ink: neel, sign-ink: kumkum) = {
   let u = size / 210
   box(width: size, height: size, {
     place(image(bytes(w.svg), format: "svg", width: size, height: size))
     for t in w.words {
-      let b = if t.k == "nak" { text(font: sans, size: nak, fill: ink, t.t) } else if t.k == "sign" { text(font: serif, size: sign, fill: kumkum, t.t) } else { text(font: sans, size: graha, weight: 600, fill: if t.k == "sun" { white } else { neel }, t.t) }
+      let b = if t.k == "nak" { text(font: sans, size: nak, fill: ink, t.t) } else if t.k == "sign" { text(font: serif, size: sign, fill: sign-ink, t.t) } else { text(font: sans, size: graha, weight: 600, fill: if t.k == "sun" { white } else { neel }, t.t) }
       at((t.x + 105) * u, (t.y + 105) * u, rotate(t.a * 1deg, b), w: 60mm, h: 20mm)
     }
   })
 }
-#let show-part(D) = page(margin: 0mm, background: rect(width: 100%, height: 100%, fill: haldi), footer: none, {
+#let grounds = (haldi: haldi, white: white, neel: neel, patta: patta, kumkum: kumkum)
+/// The astrologer's own letterhead at the head of the cover.
+#let letterhead(from, ink, soft-ink) = grid(columns: (auto, 1fr, auto), column-gutter: 5mm, align: horizon,
+  if from.logo { image("/logo.png", height: 20mm, width: 34mm, fit: "contain") },
+  { set par(leading: 0.5em); text(font: serif, size: 21pt, fill: ink, from.name); if from.title != "" { linebreak(); text(font: sans, size: 10.5pt, fill: soft-ink, from.title) } },
+  align(right, { set par(leading: 0.55em); text(font: sans, size: 9.5pt, fill: ink, from.lines.join(linebreak())) }))
+#let born(c, ink, mark, size: 34pt) = {
+  if c.name != "" { block(width: 170mm, text(font: serif, size: size, fill: ink, c.name)) } else { text(font: serif, size: size, fill: ink, c.heading) }
+  v(2.5mm)
+  text(font: sans, size: 13pt, weight: 600, fill: ink)[#c.date, #c.time]
+  linebreak(); v(0.5mm)
+  text(font: sans, size: 12pt, fill: ink, c.place)
+}
+#let two(c, ink, mark) = grid(columns: (1fr, 1fr), column-gutter: 8mm, ..c.two.enumerate().map(((i, p)) => align(if i == 0 { left } else { right }, { text(font: serif, size: 32pt, fill: ink, p.name); linebreak(); v(0.5mm); text(font: sans, size: 11.5pt, weight: 600, fill: ink)[#p.date, #p.time]; linebreak(); text(font: sans, size: 11pt, fill: ink, p.place); linebreak(); text(font: sans, size: 9.5pt, fill: mark, p.ring) })))
+#let show-part(D) = {
   let c = D.cover
-  rails
-  if c.at("pair", default: false) {
-    place(top + left, dx: 18mm, dy: 26mm, block(width: 174mm, grid(columns: (1fr, 1fr), column-gutter: 8mm, ..c.two.enumerate().map(((i, p)) => align(if i == 0 { left } else { right }, { text(font: serif, size: 32pt, fill: neel, p.name); linebreak(); v(0.5mm); text(font: sans, size: 11.5pt, weight: 600, fill: neel)[#p.date, #p.time]; linebreak(); text(font: sans, size: 11pt, fill: neel, p.place); linebreak(); text(font: sans, size: 9.5pt, fill: kumkum, p.ring) })))))
-  } else { place(top + center, dy: 20mm, {
-    if c.invocation != none { block(text(font: serif, size: 11.5pt, fill: kumkum, c.invocation.split("\n").join(linebreak()))); v(5mm) }
-    if c.name != "" { block(width: 170mm, text(font: serif, size: 34pt, fill: neel, c.name)) } else { text(font: serif, size: 34pt, fill: neel, c.heading) }
-    v(2.5mm)
-    text(font: sans, size: 13pt, weight: 600, fill: neel)[#c.date, #c.time]
-    linebreak(); v(0.5mm)
-    text(font: sans, size: 12pt, fill: neel, c.place)
-  }) }
-  place(top + center, dy: 79mm, wheel(c, 196mm, sign: 9.5pt, nak: 6pt, graha: 9.5pt))
-  place(bottom + left, dx: 18mm, dy: -13mm, text(font: sans, size: 9pt, fill: neel, if D.from != none { [*#D.from.name* #h(1.5mm) #D.from.lines.join(", ")] } else { [AstroGanit] }))
-  place(bottom + right, dx: -18mm, dy: -13mm, text(font: sans, size: 9pt, fill: neel)[Made #D.made])
-})
+  let F = D.from
+  let pair = c.at("pair", default: false)
+  let ground = if F == none { "haldi" } else { F.ground }
+  let dark = ground in ("neel", "patta", "kumkum")
+  let (ink, mark) = if dark { (white, rgb("#ffd65a")) } else { (neel, kumkum) }
+  if F != none and F.art != none {
+    // His own cover, edge to edge, with the client's name on it where he wants it.
+    let (ink, mark) = if F.art.ink == "light" { (white, rgb("#ffd65a")) } else { (neel, kumkum) }
+    let up = (top: 34mm, middle: 128mm, foot: 226mm).at(F.art.at)
+    return page(margin: 0mm, header: none, footer: none, background: image("/art.jpg", width: 210mm, height: 297mm, fit: "cover"), if pair { place(top + left, dx: 18mm, dy: up, block(width: 174mm, two(c, ink, mark))) } else { place(top + center, dy: up, born(c, ink, mark)) })
+  }
+  page(margin: 0mm, background: rect(width: 100%, height: 100%, fill: grounds.at(ground)), header: none, footer: none, {
+    if not dark { rails }
+    let lower = if F == none { 0mm } else { 30mm }
+    if F != none { place(top + left, dx: 18mm, dy: 13mm, block(width: 174mm, { letterhead(F, ink, if dark { white } else { soft.darken(25%) }); v(3mm); line(length: 100%, stroke: 0.8pt + mark) })) }
+    if pair { place(top + left, dx: 18mm, dy: 26mm + lower * 0.8, block(width: 174mm, two(c, ink, mark))) } else { place(top + center, dy: 20mm + lower, {
+      if c.invocation != none { block(text(font: serif, size: 11.5pt, fill: mark, c.invocation.split("\n").join(linebreak()))); v(5mm) }
+      born(c, ink, mark)
+    }) }
+    place(top + center, dy: 79mm + lower, wheel(c, 196mm - lower, sign: if F == none { 9.5pt } else { 8.2pt }, nak: if F == none { 6pt } else { 5.2pt }, graha: if F == none { 9.5pt } else { 8.4pt }, ink: ink, sign-ink: mark))
+    if F == none { place(bottom + left, dx: 18mm, dy: -13mm, text(font: sans, size: 9pt, fill: ink)[AstroGanit]) }
+    place(bottom + right, dx: -18mm, dy: -13mm, text(font: sans, size: 9pt, fill: ink)[Made #D.made])
+  })
+}

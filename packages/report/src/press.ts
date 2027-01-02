@@ -13,7 +13,8 @@ export async function press(p: Press) {
   c.add_source("/fonts.typ", `#let others = (${have.map((f) => JSON.stringify(f) + ",").join(" ")})`);
   for (const [name, text] of Object.entries(p.files)) c.add_source("/" + name, text);
   /** "pdf" for the paper, "vector" for the screen: src/screen.ts draws it. */
-  return (data: unknown, main = "/main.typ", form: "pdf" | "vector" = "pdf"): Uint8Array => {
+  return (data: unknown, main = "/main.typ", form: "pdf" | "vector" = "pdf", pictures: Record<string, Uint8Array> = {}): Uint8Array => {
+    for (const [name, bytes] of Object.entries(pictures)) c.map_shadow("/" + name, bytes);
     c.map_shadow("/d.json", new TextEncoder().encode(JSON.stringify(data)));
     const r = c.compile(main, undefined, form, 1) as { result?: Uint8Array; hasError?: boolean; diagnostics?: unknown[] };
     if (!r.result) throw new Error("The report did not set: " + (r.diagnostics ?? []).map(String).filter((d) => /Error/.test(d)).slice(0, 6).join("\n"));
