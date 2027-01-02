@@ -2,7 +2,9 @@
 import { GRAHAS } from "@astroganit/engine";
 import { star28 } from "../../../engine/src/deep/transit.ts";
 import * as W from "../../../engine/src/deep/wheels.ts";
+import { figures, fullMoonNear } from "../../../engine/src/deep/starman.ts";
 import type { Part } from "../part.ts";
+import { drawMan } from "../man-draw.ts";
 import * as D from "../wheel-draw.ts";
 
 const WHAT: Record<W.CellKind, string> = { star: "birth star", sign: "birth sign", letter: "first letter", vowel: "first vowel", tithi: "birth tithi" };
@@ -14,7 +16,9 @@ export const wheels: Part = {
     const at = x.cast(now), sky = Object.fromEntries(GRAHAS.map((g) => [g, { lon: at.p[g].lon, speed: at.p[g].speed }])) as W.Movers, birth = star28(c.p.Mo.lon), tithi = Math.floor((((c.p.Mo.lon - c.p.Su.lon) % 360) + 360) % 360 / 12);
     const nak = (i: number) => (i === 27 ? (x.L.lang === "en" ? "Abhijit" : x.L.verse("अभिजित्")) : x.L.nak[i]), s: D.Said = { nak, rashi: x.L.rashi, short: x.L.tag, birth };
     const r = W.sarvatobhadra({ star: birth, sign: c.p.Mo.sign, tithi }, sky), f = W.fort(c, sky), fire = W.fires(c, sky), line = W.lineHits(birth, sky, 7), sat = W.saturnFigure(c, sky.Sa.lon), say = (p: W.Part) => (p.grave ? "the book's hardest place" : p.text);
+    const jb = 2440587.5 + c.ms / 864e5; await eph.cover(jb - 32, jb + 32); const full = Math.round((fullMoonNear(eph, jb) - 2440587.5) * 864e5), men = figures(c, x.cast(full).p.Mo.nak);
     return {
+      men: men.map((q) => ({ svg: drawMan(q, q.laid.limb), g: q.graha, n: x.L.graha[q.graha], from: nak(q.from), at: q.n, limb: q.laid.limb, says: q.laid.grave && !x.pick.grave ? "the book's hardest place" : q.laid.says, tone: q.laid.tone })), full: x.date(full),
       date: x.date(now), star: nak(birth), far: nak(W.across(birth)), said: r.text, verdict: { safe: "Safe", holds: "Holds", mixed: "Undecided", pressed: "Pressed", breached: "Open" }[f.verdict], fort: f.text,
       strikes: r.strikes.map((k) => [x.L.graha[k.graha], k.speed, WHAT[k.kind], `${W.STRIKER[k.graha]}; ${(k.harsh ? W.STRUCK : W.STRUCK_KIND)[k.kind]}`, k.harsh]),
       small: [

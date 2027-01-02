@@ -26,6 +26,24 @@ export const KP_TABLE: readonly KpNumber[] = (() => {
   }
   return out;
 })();
+export interface KpFine extends KpNumber { /** The lord of the ninth part of the sub. */ subSub: Graha }
+/** The same rule one level down, as later KP writers number it: each sub cut again into nine by the same years, and a piece that crosses a sign edge counted twice. 2,193 pieces. */
+export const kpFine: () => readonly KpFine[] = (() => {
+  let made: KpFine[] | undefined;
+  return () => (made ??= (() => {
+    const out: KpFine[] = [];
+    for (let star = 0; star < 27; star++) for (let k = 0, before = 0; k < 9; before += VIM_YEARS[VIM_ORDER[(star + k) % 9]], k++) {
+      const sub = VIM_ORDER[(star + k) % 9], wide = (NAK * VIM_YEARS[sub]) / 120, at = star * NAK + (NAK * before) / 120;
+      for (let j = 0, gone = 0; j < 9; j++) {
+        const subSub = VIM_ORDER[(star + k + j) % 9], from = at + (wide * gone) / 120; gone += VIM_YEARS[subSub];
+        const to = at + (wide * gone) / 120, edge = Math.round(Math.ceil((from + 1e-9) / 30) * 30);
+        const add = (a: number, b: number) => { const sign = Math.floor((a + b) / 60); out.push({ number: out.length + 1, sign, signLord: LORDS[sign], star, starLord: VIM_ORDER[star % 9], sub, subSub, from: a, to: b }); };
+        if (edge > from + 1e-9 && edge < to - 1e-9) { add(from, edge); add(edge, to); } else add(from, to);
+      }
+    }
+    return out;
+  })());
+})();
 /** The KP number (1-249) that holds a longitude. A point on an edge belongs to the number that starts there. */
 export function kpNumberOf(lon: number): number {
   const x = norm360(lon); let a = 0, b = KP_TABLE.length - 1;
@@ -71,12 +89,13 @@ export function meridianFor(asc: number, eps: number, lat: number): number | nul
   const ra = Math.atan2(sind(asc) * cosd(eps), cosd(asc)) / RAD, dec = Math.asin(sind(eps) * sind(asc)) / RAD, k = tand(lat) * tand(dec);
   return Math.abs(k) >= 1 ? null : norm360(ra - Math.asin(k) / RAD - 90);
 }
-/** KP view of a chart: every planet and Placidus cusp with its lords. Give `number` (1-249) or `asc` (sidereal degree) for a horary chart, whose cusps are those of the moment
+/** KP view of a chart: every planet and Placidus cusp with its lords. Give `number` (1-249, or 1-2193 with `fine`) or `asc` (sidereal degree) for a horary chart, whose cusps are those of the moment
  *  that degree rises at the place while the planets stay as they are. Null where Placidus houses do not exist. */
-export function kpFrame(c: Chart, o: { ayanamsa?: KpAyanamsa; number?: number; asc?: number } = {}): KpFrame | null {
+export function kpFrame(c: Chart, o: { ayanamsa?: KpAyanamsa; number?: number; fine?: boolean; asc?: number } = {}): KpFrame | null {
   const kind = o.ayanamsa ?? "old", ayan = kind === "chart" ? c.ayan : kpAyanamsa(kind, c.jdTT), shift = c.ayan - ayan;
-  if (o.number !== undefined && !(Number.isInteger(o.number) && o.number >= 1 && o.number <= 249)) return null;
-  const wanted = o.number !== undefined ? KP_TABLE[o.number - 1].from : o.asc;
+  const numbers: readonly KpNumber[] = o.fine ? kpFine() : KP_TABLE;
+  if (o.number !== undefined && !(Number.isInteger(o.number) && o.number >= 1 && o.number <= numbers.length)) return null;
+  const wanted = o.number !== undefined ? numbers[o.number - 1].from : o.asc;
   let lons: number[];
   if (wanted === undefined) { if (!c.placidus) return null; lons = c.placidus.map((x) => norm360(x + shift)); }
   else {
@@ -240,8 +259,8 @@ export function kpWindows(f: KpFrame, c: Chart, q: KpQuestion, fromMs: number, t
   return out;
 }
 /** Everything KP says on one question at a moment: the chart by number, the verdict, the significators, and the periods counted from the question's own Moon. */
-export function kpHorary(eph: Ephemeris, ms: number, lat: number, lon: number, offsetSeconds: number, number: number, q: KpQuestion, o: { ayanamsa?: KpAyanamsa; years?: number } = {}) {
-  const c = makeChart(eph, ms, lat, lon, { ayanamsa: "kp" }), f = kpFrame(c, { ayanamsa: o.ayanamsa, number }); if (!f) return null;
+export function kpHorary(eph: Ephemeris, ms: number, lat: number, lon: number, offsetSeconds: number, number: number, q: KpQuestion, o: { ayanamsa?: KpAyanamsa; years?: number; fine?: boolean } = {}) {
+  const c = makeChart(eph, ms, lat, lon, { ayanamsa: "kp" }), f = kpFrame(c, { ayanamsa: o.ayanamsa, number, fine: o.fine }); if (!f) return null;
   const ruling = rulingPlanets(eph, ms, lat, lon, offsetSeconds, o.ayanamsa);
   return { frame: f, verdict: kpVerdict(f, q), eleventh: kpVerdict(f, { ...q, cusp: 11 }), ruling, significators: fruitfulSignificators(f, q, ruling), windows: kpWindows(f, c, q, ms, ms + (o.years ?? 3) * 365.25 * 864e5) };
 }

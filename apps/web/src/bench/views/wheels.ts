@@ -1,7 +1,9 @@
-import { GRAHAS, type Graha } from "@astroganit/engine";
+import { GRAHAS, jdFromMs, msFromJd, type Graha } from "@astroganit/engine";
 import { star28 } from "@astroganit/engine/deep/transit.ts";
 import * as W from "@astroganit/engine/deep/wheels.ts";
 import { carry } from "../../../../../packages/words/sanskrit.ts";
+import { FIGURES, figures, fullMoonNear } from "@astroganit/engine/deep/starman.ts";
+import { drawMan } from "../../../../../packages/report/src/man-draw.ts";
 import { esc, table, th, type Ctx, type View } from "../view.ts";
 import * as D from "../../../../../packages/report/src/wheel-draw.ts";
 
@@ -9,7 +11,7 @@ const KIND: Record<W.CellKind, string> = { star: "birth star", sign: "birth sign
 const hard = (p: W.Part) => (p.grave ? "the book's hardest place" : p.text);
 export const VIEW: View = {
   id: "wheels", name: "The old wheels", about: "", group: "Other schools", size: "l", moves: true,
-  options: [{ id: "as", name: "Wheel", of: [["sbc", "Sarvatobhadra"], ["fort", "The fort"], ["sun", "Surya Kalanala"], ["moon", "Chandra Kalanala"], ["seven", "Seven lines"], ["five", "Five lines, for weddings"], ["rain", "Seven channels"], ["saturn", "Saturn's figure"], ["land", "The tortoise"]] },
+  options: [{ id: "as", name: "Wheel", of: [["sbc", "Sarvatobhadra"], ["fort", "The fort"], ["sun", "Surya Kalanala"], ["moon", "Chandra Kalanala"], ["seven", "Seven lines"], ["five", "Five lines, for weddings"], ["rain", "Seven channels"], ["saturn", "Saturn's figure"], ["men", "Nine men of stars"], ["land", "The tortoise"]] },
     { id: "sky", name: "Planets", of: [["now", "At the needle"], ["birth", "At birth"]] }],
   async draw(x, o) {
     await x.sky(x.now); const at = o.sky === "birth" ? x.c : x.cast(x.now), sky = Object.fromEntries(GRAHAS.map((g) => [g, { lon: at.p[g].lon, speed: at.p[g].speed }])) as W.Movers;
@@ -23,6 +25,12 @@ export const VIEW: View = {
     if (w === "fort") { const f = W.fort(x.c, sky); return two(D.drawFort(f, sky, s), `<p><b>${{ safe: "Safe", holds: "Holds", mixed: "Undecided", pressed: "Pressed", breached: "Open" }[f.verdict]}.</b> ${f.text}</p>` + table(["Planet", "Stands", "Going"], f.planets.map((p) => ({ cells: [`${name(p.graha)} <small>${p.harsh ? "harsh" : "kind"}</small>`, { outside: "outside", wall: "on the wall", inside: "inside", pillar: "at a pillar" }[p.zone], { in: "in", out: "out", still: "" }[p.going]] })))); }
     if (w === "sun" || w === "moon") { const f = W.fires(x.c, sky), p = w === "sun" ? f.sun : f.moon; return two(w === "sun" ? D.drawSunFire(sky, s) : D.drawMoonFire(sky, s), `<p>The birth star is the ${th(p.n)} from the ${w === "sun" ? "Sun" : "Moon"}'s: <b>${p.part.name}</b>, ${hard(p.part)}.${w === "moon" ? ` By the fierce wheel, which gives three stars to each planet, it falls to ${name(f.fierce.graha)}: ${hard(f.fierce.part)}.` : ""}</p>`); }
     if (w === "seven" || w === "five") { const n = w === "seven" ? 7 : 5, h = W.lineHits(birth, sky, n), far = W.across(birth, n); return two(D.drawLines(n, sky, s), `<p>${esc(nak(birth))} and ${esc(nak(far))} share a line. ${h.struckBy.length ? h.struckBy.map((k) => `${name(k.graha)} strikes ${k.whole ? "the whole star" : `its ${th(k.pada)} quarter`}`).join("; ") + "." : "Nothing strikes it."}${h.shadow.length ? ` ${h.shadow.map((k) => `${name(k.graha)} ${{ held: "stands in it", next: "comes to it next", left: "has just left it" }[k.why]}`).join("; ")}.` : ""}</p>`); }
+    if (w === "men") {
+      const full = msFromJd(fullMoonNear(x.eph, jdFromMs(x.c.ms))), f = figures(x.c, x.cast(full).p.Mo.nak), star = (i: number) => esc(x.L.nak[i % 27]);
+      return `<p>For each planet a man is drawn and the 27 stars are laid on him in order, from the star that planet holds. The limb that catches the birth star, ${star(x.c.p.Mo.nak)}, is lit, and the star is gold.</p><div class="menbox"><div class="men">${f.map((q) => `<figure>${drawMan(q, `${name(q.graha)}: the ${q.laid.limb}`)}<figcaption><b>${name(q.graha)}</b><span class="${q.laid.tone}">${q.laid.limb}</span>${q.laid.grave ? "the book's hardest place" : q.laid.says}</figcaption></figure>`).join("")}</div></div>`
+        + `<details><summary>Every star on every figure</summary>${f.map((q) => { let n = q.from; return `<h3>${name(q.graha)}</h3>` + table(["Limb", "Stars", "The book says"], FIGURES[q.graha].map((l, i) => { const mine = Array.from({ length: l.stars }, () => n++ % 27); return { mark: i === q.at, cells: [l.limb, mine.map((k) => (k === x.c.p.Mo.nak ? `<b>${star(k)}</b>` : star(k))).join(", "), l.grave ? "a hard place" : l.says] }; })); }).join("")}</details>`
+        + `<p class="soft cap">Manasagari, chapter 4. The Moon's man begins from the star of the full moon nearest the birth, ${x.date(full)}. He faces you, so his right hand is on your left. The birth's own sky is used, wherever the needle stands.</p>`;
+    }
     if (w === "rain") { const r = W.rain(sky); return two(D.drawChannels(sky, s), `<p>The book's weather: <b>${{ heavy: "heavy rain", rain: "rain", clouds: "clouds", dry: "dry" }[r.rain]}</b>, by the Moon's channel${r.moonWith.length ? ` and ${r.moonWith.map(name).join(", ")} with it` : ""}.</p><p class="soft cap">An old farmer's rule, shown as the book has it. It is not a forecast.</p>`); }
     if (w === "land") { const t = W.landsTroubled(sky); return two(D.drawTortoise(sky, s, new Map(t.map((k) => [k.part, k.by]))), `<p>${t.map((k) => `${k.part}: ${k.by.map(name).join(", ")}`).join("; ")}.</p><p class="soft cap">Three stars to each part of the land, from Krittika. Brihat Samhita 14.</p>`); }
     const p = W.saturnFigure(x.c, sky.Sa.lon);

@@ -21,6 +21,11 @@ describe("the 249 numbers", () => {
     expect([K.kpNumberOf(0), K.kpNumberOf(359.999), K.kpNumberOf(360)]).toEqual([1, 249, 1]);
     K.KP_TABLE.forEach((t, i) => { expect(t.from).toBeCloseTo(i ? K.KP_TABLE[i - 1].to : 0, 9); expect(K.kpNumberOf(t.from)).toBe(t.number); });
   });
+  it("the finer numbers: 2,193, each inside its own of the 249", () => {
+    const fine = K.kpFine(); expect(fine.length).toBe(2193);
+    fine.forEach((t, i) => { expect(t.from).toBeCloseTo(i ? fine[i - 1].to : 0, 9); const p = K.kpPoint((t.from + t.to) / 2), big = K.KP_TABLE[p.number - 1]; expect([t.sign, t.starLord, t.sub, t.subSub]).toEqual([p.sign, p.starLord, p.subs[0], p.subs[1]]); expect([big.sub, big.sign]).toEqual([t.sub, t.sign]); });
+    expect(fine.at(-1)!.to).toBeCloseTo(360, 9);
+  });
   it("PyJHora's table, to a second of arc, but for three misprinted edges", () => {
     const wrong = fx.table249.flatMap(([sign, from, to, a, b, c], i) => {
       const t = K.KP_TABLE[i], ok = t.sign === sign && t.signLord === AT[a] && t.starLord === AT[b] && t.sub === AT[c] && Math.abs(t.from - sign * 30 - from) < 3e-4 && Math.abs(t.to - sign * 30 - to) < 3e-4;

@@ -23,4 +23,14 @@
   grid(columns: (1fr, 1fr), column-gutter: 6mm, row-gutter: 2.6mm, ..d.small.map(r => grid(columns: (3mm, 1fr), column-gutter: 2mm, box(width: 2.4mm, height: 2.4mm, fill: tint(r.at(5)), baseline: -0.6mm), { text(font: sans, size: 9pt, weight: 700, r.at(0)); if r.at(2) != "" { lab([ star #r.at(2)], size: 8pt) }; lab([, #r.at(1)], size: 8pt); linebreak(); text(size: 9.4pt)[#r.at(3): #r.at(4)] })))
   v(1fr)
   lab([Drawn from Narapati Jayacharya with Harivansha's Jayalakshmi. The sky is that of #d.date. These wheels turn with the sky; the workbench draws them for any day.], size: 8pt)
+  pagebreak(weak: true)
+  name([पुरुषाकारचक्र], "Nine men of stars", []); parbreak()
+  [For each planet a man is drawn and the 27 stars are laid on him in order, beginning with the star that planet holds. Where your birth star, #d.star, falls is what that planet lays on you. The limb is lit and the star is gold.]
+  v(4mm)
+  grid(columns: (1fr,) * 3, column-gutter: 5mm, row-gutter: 5mm, ..d.men.map(m => align(center, block(breakable: false, {
+    image(bytes(m.svg), format: "svg", width: 31.5mm); v(-1.5mm)
+    text(font: sans, weight: 700, size: 11.5pt, m.n); text(font: sans, weight: 600, size: 9.5pt, fill: if m.tone == "good" { patta } else if m.tone == "hard" { kumkum } else { neel })[#h(1.6mm)#m.limb]; linebreak()
+    text(size: 10pt, m.says); linebreak(); lab([star #m.at from #m.from], size: 7.8pt) }))))
+  v(1fr)
+  lab([Manasagari, chapter 4. The Moon's man begins from the star of the full moon nearest the birth, #d.full. He faces you, so his right hand is on your left.], size: 8pt)
 }
