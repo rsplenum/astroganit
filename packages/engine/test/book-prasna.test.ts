@@ -109,6 +109,21 @@ test("by hand: the lord of the first, and long life", () => {
   // 9.12 the lords of the first and the eighth together (Mars rules both for Aries, so Gemini: Mercury and Saturn).
   expect(told(asks(sky("Me Sa Aq; Le", "Ge")), "9.12")).toContain("together"); expect(told(asks(sky("Me Sc, Sa Ar; Le", "Ge")), "9.12")).toBe("");
 });
+test("by hand: verses read a second time", () => {
+  const at = (text: string, v: string, touched: string | null = null, rising = "Ar") => told(asks(sky(text, rising), touched), v);
+  // 2.98 the touched sign counts with the fourth and the tenth; 2.99 Rahu has eight feet, the Moon creeps.
+  expect(at("Ma Ar; Ge", "2.98", "Ar")).toContain("bad ones"); expect(at("Ma Ta; Ge", "2.98", "Ar")).toBe("");
+  expect(at("Ra Cn; Ge", "2.99", "Ar")).toContain("eight-legged"); expect(at("Mo Cn; Ge", "2.99", "Ar")).toContain("a snake"); expect(at("Mo Ta; Ge", "2.99", "Ar")).toBe("");
+  // 8.25 the touched sign is the east, the fourth the south; a planet outside the angles shows no tree.
+  expect(at("Ma Ar; Ge", "8.25", "Ar")).toMatch(/Thorn trees.*east side/); expect(at("Ve Ta; Ge", "8.25", "Aq")).toMatch(/Coconut palms.*south side/); expect(at("Ve Ta; Ge", "8.25", "Ar")).toBe("");
+  // 9.10 lost in the Sun's light: the Sun himself is not the hard company the verse asks for.
+  expect(at("Ma* Sa Vi; Le", "9.10")).toContain("maimed"); expect(at("Ma* Su Vi; Le", "9.10")).toBe("");
+  // 9.70-71 the Moon's deadly degree in Capricorn is the 25th. 12.50 Saturn and Rahu both in the eighth.
+  expect(born(sky("Mo Cp:24.5; Ge"), "9.70")).toContain("25th"); expect(born(sky("Mo Cp:20.5; Ge"), "9.70")).toBe("");
+  expect(at("Sa Ra Sc, Su Le; Ge", "12.50")).toContain("falling sickness"); expect(at("Sa Sc, Su Le; Ge", "12.50")).toBe("");
+  // 14.109 the middle third of Cancer has a serpent in Brihat Jataka 27.11; the first third has none.
+  expect(at("Ma Cp; Ta", "14.109", null, "Cn:15")).toContain("serpent's"); expect(at("Ma Cp; Ta", "14.109", null, "Cn:5")).toBe("");
+});
 test("by hand: illness", () => {
   // 12.6 above the neck: a movable sign that looks up; between: a fixed one that looks to the side; below the waist: a dual one that looks down.
   expect(told(asks(sky("Su Ta; Vi", "Ar")), "12.6")).toContain("above the neck"); expect(told(asks(sky("Su Cn; Vi", "Le")), "12.6")).toContain("between the neck"); expect(told(asks(sky("Su Pi; Vi", "Pi")), "12.6")).toContain("below the waist"); expect(told(asks(sky("Su Ge; Vi", "Ar")), "12.6")).toBe("");

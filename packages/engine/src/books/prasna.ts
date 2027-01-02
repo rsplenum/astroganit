@@ -53,7 +53,7 @@ const good = (k: Kit, g: Graha) => (k.soft(g) ? ![3, 6, 8, 12].includes(k.h(g)) 
 const well = (k: Kit, g: Graha) => good(k, g) && !k.unable(g), ill = (k: Kit, g: Graha) => !good(k, g) && !k.able(g);
 /** Who sickens (12.5): weak hard planets outside 2, 3, 10 and 11, gentle ones in 6, 8 and 12. */
 const sickens = (k: Kit, g: Graha) => (k.soft(g) ? k.dusthana(g) : ![2, 3, 10, 11].includes(k.h(g)) && !k.able(g));
-/** Serpent thirds of signs, and the boar's and the vulture's (9.25). The boar's third of Scorpio is read two ways, so it is not used. */
+/** Serpent thirds of signs (the English edition's three; 14.109, a verse of Brihat Jataka, adds the two others that book draws with a serpent), and the boar's and the vulture's (9.25). The boar's third of Scorpio is read two ways, so it is not used. */
 const third = (k: Kit, x: Graha | "As") => `${SIGN[k.sign(x)]}${k.third(x)}`;
 const SERPENT = ["Sc1", "Cn3", "Pi3"], BOAR = ["Cn1", "Cp1"], VULTURE = ["Le1", "Aq1", "Li2"];
 /** Every third star from Krittika is a star of ending (16.37). */
@@ -170,9 +170,9 @@ ask("a", "2.96", "any", "fortune", "- The week just past brought something unwel
 ask("a", "2.97", "any", "fortune", "+ The week just past brought something good, on the weekdays of these planets.", goodDays(""));
 ask("u", "2.97", "any", "fortune", "+ The coming week brings something good, on the weekdays of these planets.", goodDays("from the rising sign, "));
 ask("u", "2.97", "any", "fortune", "- The coming week brings something unwelcome, on the weekdays of these planets.", badDays("from the rising sign, "));
-ask("a", "2.98", "any", "travel", "- The signs met on the road here were bad ones.", (k) => { const g = [4, 7, 10].flatMap((n) => hardIn(k, n)).filter((x) => k.able(x)); return say(g.length && !(softIn(k, 7).length), `${puts(k, g)}, strong`, ...g); });
-ask("a", "2.98", "any", "travel", "+ The signs met on the road here were good ones.", (k) => { const g = [4, 7, 10].flatMap((n) => softIn(k, n)).filter((x) => k.able(x)); return say(g.length && !(hardIn(k, 7).length), `${puts(k, g)}, strong`, ...g); });
-for (const [who, at, met] of [["Su/Ma", "2.99", "a four-footed beast"], ["Me/Sa", "2.99", "birds"], ["Mo", "2.99", "a creeping thing or an insect"], ["Ra", "2.99", "a snake"], ["Mo/Ve", "2.100", "a woman"], ["Me", "2.100", "a learned person"], ["Ju", "2.100", "a holy man"], ["Ma", "2.100", "someone armed"], ["Su", "2.100", "a leading man"]])
+ask("a", "2.98", "any", "travel", "- The signs met on the road here were bad ones.", (k) => { const g = [1, 4, 7, 10].flatMap((n) => hardIn(k, n)).filter((x) => k.able(x)); return say(g.length && !(softIn(k, 7).length), `${puts(k, g)}, strong`, ...g); });
+ask("a", "2.98", "any", "travel", "+ The signs met on the road here were good ones.", (k) => { const g = [1, 4, 7, 10].flatMap((n) => softIn(k, n)).filter((x) => k.able(x)); return say(g.length && !(hardIn(k, 7).length), `${puts(k, g)}, strong`, ...g); });
+for (const [who, at, met] of [["Su/Ma", "2.99", "a four-footed beast"], ["Me/Sa", "2.99", "birds"], ["Mo", "2.99", "a snake or another creeping thing"], ["Ra", "2.99", "a spider or another eight-legged creature"], ["Mo/Ve", "2.100", "a woman"], ["Me", "2.100", "a learned person"], ["Ju", "2.100", "a holy man"], ["Ma", "2.100", "someone armed"], ["Su", "2.100", "a leading man"]])
   ask("a", at, "any", "travel", `~ On the road the asker met ${met}.`, `${who} in angle`);
 
 // ---------------------------------------------------------------- past, present and future (6.24, 16.8-10, 8.42, 8.57)
@@ -218,7 +218,7 @@ ask("a", "8.6", "any", "fortune", "+ All good fortune comes.", "L1 L9 able", (k)
 /** 8.8-13: the strongest of the lords of the rising, the touched and the umbrella sign tells the asker's state by where it stands. */
 const STATES: [string, string, (k: Kit, g: Graha) => boolean, string][] = [
   ["a king", "+ He is as a king: many follow and serve him.", (k, g) => k.exalted(g), "exalted"], ["young", "~ He is as one in the prime of youth, given to love and pleasure.", (k, g) => !k.exalted(g) && k.root(g), "in its root sign"],
-  ["a boy", "+ He is as a boy at his lessons: keen to learn and full of trust.", (k, g) => k.own(g) && !k.root(g) && !k.exalted(g), "at home"], ["a child", "~ He is as a child: play takes him up.", (k, g) => !k.strong(g) && k.befriended(g), "in a friend's sign"],
+  ["a pupil", "+ He is as a pupil at his lessons: keen to learn and full of trust.", (k, g) => k.own(g) && !k.root(g) && !k.exalted(g), "at home"], ["a child", "~ He is as a child: play takes him up.", (k, g) => !k.strong(g) && k.befriended(g), "in a friend's sign"],
   ["an infant", "~ He is as an infant: he can do little, and can hardly say what he needs.", (k, g) => !k.strong(g) && !k.fallen(g) && k.dignity(g) === "neutral", "in a neutral sign"],
   ["old", "- He is as one grown old: he cannot do the work.", (k, g) => !k.strong(g) && !k.fallen(g) && k.inFoeSign(g), "in a foe's sign"], ["gone", "- He is as one in a faint: nothing stirs.", (k, g) => k.fallen(g), "in its fall"]];
 for (const [, text, is, where] of STATES) ask("u", "8.13", "any", "self", text, (k, q) => { if (q.arudha === null) return null; const g = k.strongest([k.lord(1), LORDS[q.arudha], LORDS[chatra(q.arudha, k.sign("As"), k.sign("Su"))]]); return say(is(k, g), `${k.name(g)}, the strongest of the lords of the rising, the touched and the umbrella sign, is ${where}`, g); });
@@ -237,6 +237,9 @@ ask("u", "8.22", "health", "longevity", "death- Life is in danger.", (k) => say(
 const touchedSeen = (signs: string) => (k: Kit): Found => { const s = k.sign("As"), g = k.seenBy(s).filter((x) => k.hard(x)); return say(signs.split(" ").includes(SIGN[s]) && g.length, `the touched sign is ${k.signName(s)}, seen by ${k.names(g)}`, ...g); };
 ask("a", "8.23", "health any", "health", "illness- The asker is lame, or his legs are weak.", touchedSeen("Pi"));
 ask("a", "8.23", "health any", "health", "illness- A fall into a well or other water.", touchedSeen("Sc Cn"));
+/** 8.24-25: the touched sign is the east, and a strong planet in an angle shows its tree on that side. The Sanskrit names seven trees for the seven planets; the English edition shifts four of them. */
+const TREE: [Graha, string][] = [["Su", "Hill trees"], ["Mo", "Plantains"], ["Ma", "Thorn trees"], ["Me", "Bamboos"], ["Ju", "Areca palms"], ["Ve", "Coconut palms"], ["Sa", "Palmyra palms"]];
+for (const [g, tree] of TREE) ask("a", "8.25", "home", "home", `~ ${tree} stand near the place.`, `${g} able`, (k) => say(k.kendra(g), `${k.put(g)}: on the ${["east", "south", "west", "north"][(k.h(g) - 1) / 3]} side`, g));
 const faces = (f: number, which: string) => (k: Kit): Found => say(face(k, k.sign("As")) === f, `the ${which} sign, ${k.signName(k.sign("As"))}, ${FACE[f]}: the Sun is in ${k.signName(k.sign("Su"))}`, "Su");
 ask("a", "8.26", "any", "fortune", "+ The asker rises and prospers.", faces(0, "touched"));
 ask("a", "8.26", "any", "fortune", "- The asker's fortune wastes away.", faces(1, "touched"));
@@ -303,7 +306,7 @@ const HOUSES: [number, string, string, string, string, string][] = [
   [8, "14.59", "health", "longevity", "- Work is blocked; he quarrels with everyone and is blamed. || illness- Hidden illness, no appetite; servants are ill. || loss- Thieves, rulers or foes take his goods. || death- Death is to be feared.", "+ No illness, a long life and a firm mind; a house or rest-house is gained."],
   [9, "14.61", "luck", "fortune father", "- Luck, merit and heaven's favour wane, and the heart hardens. || illness- Father, teachers or grandchildren are ill.", "+ The favour of father, teachers and heaven; luck, duty and mercy grow, and grandchildren bring joy."],
   [10, "14.62", "work", "work fame", "- Work is blocked. || illness- Trouble of the knees. || loss- A bad name; servants and support are lost, and he lives away from home.", "+ Work succeeds; roads, halls and temples are built; servants, fame and command."],
-  [11, "14.63", "gain any", "gains", "+ Copper and other goods of that planet are gained. || illness- Sons or an elder brother are ill; pain in the shins or the left ear.", "+ Grief ends, wishes are met, and the goods of that planet come."],
+  [11, "14.63", "gain any", "gains", "+ Copper and other goods of that planet are gained. || illness- Children or an elder brother are ill; pain in the shins or the left ear.", "+ Grief ends, wishes are met, and the goods of that planet come."],
   [12, "14.64", "abroad money", "fortune", "illness- Pain in the feet or the left eye. || conduct- Wrong deeds grow. || loss- Money is badly spent; place is lost, and he falls.", "+ He spends on gifts; no new wrong is done, and the old is ended."],
 ];
 /** Hard planets that hurt a house: not its own lord (14.25-26), nor the lord of the ninth (14.34). */
@@ -358,13 +361,13 @@ for (const [years, is] of [["a child under five", (k, g) => g === "Ma" || (g ===
   ask("u", "14.2", "traveller lost", "travel", `~ The person asked about is ${years}.`, aged(is));
 const jailed = (k: Kit, from: Graha | "As") => { const g = [5, 7, 9].filter((n) => FIERCE.includes(LORDS[k.at(n, from)])).flatMap((n) => hardIn(k, n, from)).filter((x) => x !== from); return g; };
 const AWAY = ["far away", "near by", "on the way"];
-const KIN: [Graha, string, string, string][] = [["Su", "father", "father", "luck contest"], ["Mo", "mother", "mother", "home contest"], ["Ma", "brother", "siblings", "effort contest"], ["Ju", "son", "children", "child contest"]];
+const KIN: [Graha, string, string, string][] = [["Su", "father", "father", "luck contest"], ["Mo", "mother", "mother", "home contest"], ["Ma", "brother", "siblings", "effort contest"], ["Ju", "child", "children", "child contest"]];
 for (const [x, kin, on, about] of KIN) for (const [strong, why] of [[true, "some act the ruler disliked"], [false, "a debt"]] as [boolean, string][])
   ask("u", "14.106", about, on, `loss- The asker's ${kin} is held in prison, over ${why}.`, (k) => { const g = jailed(k, x), n = cap(k.name(x)); return say(g.length > 1 && k.able(x) === strong, `${k.names(g)} are in the 5th, 7th or 9th from ${n}, in signs of hard planets; ${n} is ${strong ? "strong" : "not strong"}, and the place is ${AWAY[k.mode(x)]}`, x, ...g); });
 ask("u", "14.107", "contest", "rivals", "loss- The asker is held, or will be.", (k) => { const g = jailed(k, "As"); return say(g.length > 1, `${puts(k, g)}, in signs of hard planets; the place is ${AWAY[k.mode("As")]}`, ...g); });
 ask("u", "14.109", "contest", "rivals", "loss- Prison, or bonds.", (k) => { const pair = [[2, 12], [5, 9]].find((p) => p.every((n) => hardIn(k, n).length)); return pair && say(true, pair.map((n) => puts(k, hardIn(k, n))).join("; "), ...pair.flatMap((n) => hardIn(k, n))); });
-ask("u", "14.109", "contest", "rivals", "loss- Prison, or bonds.", (k) => { const g = FIERCE.filter((x) => k.sees(x, "As") && k.able(x)); return say([...SERPENT, "Cp1"].includes(third(k, "As")) && g.length, `the ${th(k.third("As"))} third of ${k.signName(k.sign("As"))} rises, a serpent's or a fetter's, seen by ${k.names(g)}`, ...g); });
-for (const [n, why] of [[12, "debt, or a dancer"], [2, "the ruler's charge"], [5, "a son"], [9, "the father"]] as [number, string][]) ask("u", "14.110", "contest", "rivals", `loss- If he is held, the cause is ${why}.`, (k) => { const on = [2, 5, 9, 12].filter((x) => hardIn(k, x).length); return say(on.length > 1 && on.includes(n), puts(k, hardIn(k, n)), ...hardIn(k, n)); });
+ask("u", "14.109", "contest", "rivals", "loss- Prison, or bonds.", (k) => { const g = FIERCE.filter((x) => k.sees(x, "As") && k.able(x)); return say([...SERPENT, "Cn2", "Sc2", "Cp1"].includes(third(k, "As")) && g.length, `the ${th(k.third("As"))} third of ${k.signName(k.sign("As"))} rises, a serpent's or a fetter's, seen by ${k.names(g)}`, ...g); });
+for (const [n, why] of [[12, "debt, or a dancer"], [2, "the ruler's charge"], [5, "a child"], [9, "the father"]] as [number, string][]) ask("u", "14.110", "contest", "rivals", `loss- If he is held, the cause is ${why}.`, (k) => { const on = [2, 5, 9, 12].filter((x) => hardIn(k, x).length); return say(on.length > 1 && on.includes(n), puts(k, hardIn(k, n)), ...hardIn(k, n)); });
 ask("u", "14.111", "contest", "rivals", "loss- Prison, or bonds.", (k) => say((LORDS[k.varga(3, "As")] === "Sa" || SERPENT.includes(third(k, "As"))) && k.sees("Mo", "As") && k.sees("Sa", "As"), `the ${th(k.third("As"))} third of ${k.signName(k.sign("As"))} rises, seen by the Moon and Saturn`, "Mo", "Sa"));
 const saturnBinds = (k: Kit) => [4, 5, 7, 8, 9].includes(k.h("Sa")) && FIERCE.includes(k.host("Sa")) && k.seenBy("Sa").some((g) => k.hard(g));
 ask("u", "14.112", "contest", "rivals", "loss- Saturn so placed brings bonds.", (k) => say(saturnBinds(k), `${k.put("Sa")}, in a hard planet's sign and seen by ${k.names(k.seenBy("Sa").filter((g) => k.hard(g)))}`, "Sa"));
@@ -402,11 +405,12 @@ ask("s", "14.85", "any", "fortune", "~ It comes late: days or months by the coun
 ask("s", "14.86", "any", "fortune", "~ It comes when the Moon, the Sun or the giver passes the first sign, the giver's place, or the giver's sign of exaltation.", (k, q) => { const m = matter(k, q); return say(!k.dusthana(m.l) && !k.unable(m.l), `${GIVER(k, q)}; the signs are ${[...new Set([k.sign("As"), k.sign(m.l), EXALT[m.l][0]])].map((s) => k.signName(s)).join(", ")}`, m.l); });
 
 // ---------------------------------------------------------------- life and health (chapters 9, 11, 12 and 13)
+// The verse names a movable sign and a movable ninth-part; the English edition takes either, and so do we.
 ask("s", "9.7", "any health", "health", "+ The question is not one of illness: friends, wealth and children are in view.", (k) => { const l = k.lord(1); return say(k.kendra(l) && k.able(l) && (k.mode(l) === 0 || k.nav(l) % 3 === 0), `${k.putLord(1)}, strong, in an angle, and in a movable sign or ninth-part`, l); });
 ask("s", "9.7", "any health", "health", "illness- The question is one of serious illness.", (k) => { const l = k.lord(1); return say([6, 12].includes(k.h(l)) && !k.able(l) && k.mode(l) === 1, `${k.putLord(1)}, not strong, in a fixed sign`, l); });
 for (const [at, text, is, where] of [["9.8", "+ Wealth, strength and a good name; he leads, and beats his foes.", (k, g) => k.exalted(g), "exalted"], ["9.8", "+ Clothes, ornaments and great ease.", (k, g) => k.root(g) && !k.exalted(g), "in its root sign"],
   ["9.9", "+ Joy with wife, children, kin and money, and his foes are ended.", (k, g) => !k.exalted(g) && !k.root(g) && (k.own(g) || k.befriended(g)), "in its own or a friend's sign"], ["9.9", "illness- Long illness. || loss- Loss of children, friends or wife, and trouble from ruler, fire or thieves.", (k, g) => !k.fallen(g) && k.inFoeSign(g), "in a foe's sign"],
-  ["9.10", "loss- Foes drive him to another country; he falls from his place, and is poor.", (k, g) => k.fallen(g), "in its fall"], ["9.10", "loss- Foes maim him or send him to another country.", (k, g) => k.combust(g) && k.with(g).some((x) => k.hard(x)), "lost in the Sun's light, with a hard planet"]] as [string, string, (k: Kit, g: Graha) => boolean, string][])
+  ["9.10", "loss- Foes drive him to another country; he falls from his place, and is poor.", (k, g) => k.fallen(g), "in its fall"], ["9.10", "death- Through a ruler or a foe he is maimed, lives in another country, or loses his life.", (k, g) => k.combust(g) && (withGulika(k, g) || k.with(g).some((x) => x !== "Su" && k.hard(x))), "lost in the Sun's light, with Gulika or a hard planet besides the Sun"]] as [string, string, (k: Kit, g: Graha) => boolean, string][])
   ask("s", at, "any", "fortune", text, (k) => { const l = k.lord(1); return say(is(k, l), `${k.name(l)}, lord of the first, is ${where}`, l); });
 ask("s", "9.11", "health any", "longevity", "death- A broken mind, a body always in pain, and a short life; he leaves his own place.", (k) => { const a = k.lord(1), e = k.lord(8); return say((k.fallen(a) && k.fallen(e)) || (k.combust(a) && k.combust(e)), a === e ? `${k.name(a)} rules both the first and the eighth, and is ${k.fallen(a) ? "fallen" : "lost in the Sun's light"}` : `${k.name(a)} and ${k.name(e)}, lords of the first and eighth, are both ${k.fallen(a) ? "fallen" : "lost in the Sun's light"}`, a, e); });
 ask("s", "9.12", "health any", "longevity", "+ A long life.", (k) => { const a = k.lord(1), e = k.lord(8); return say(a !== e && (k.joined(a, e) || [a, e].every((g) => k.strong(g) || k.befriended(g))), `${puts(k, [a, e])}: the lords of the first and eighth, ${k.joined(a, e) ? "together" : "both in good signs"}`, a, e); });
@@ -435,9 +439,9 @@ for (const [m, text] of [[0, "above the neck"], [1, "between the neck and the wa
 const PARTS_OF: Record<string, string> = { Su: "belly", Mo: "heart", Ma: "head", Me: "chest", Ju: "thighs", Ve: "face", Sa: "knees", Ra: "feet" }, HUMOUR: Record<string, string> = { Su: "bile, with wind", Mo: "wind and phlegm", Ma: "bile", Me: "all three humours", Ju: "phlegm, with wind", Ve: "wind and phlegm", Sa: "wind, with bile" };
 const ELEMENT: Record<string, [string, string]> = { Su: ["12.13", "from heat"], Ma: ["12.13", "from heat"], Mo: ["12.13", "from water"], Ve: ["12.13", "from water"], Sa: ["12.13", "from wind"], Ju: ["12.14", "from the ether, such as deafness"] };
 const SIGNS_OF: [Graha, string, string][] = [
-  ["Su", "12.67", "illness- Bile, hot fever, burning, falls and fits; trouble of the heart, belly, eyes, skin and bones; harm by fire, weapon or poison. || loss- Fear of foes, thieves, rulers and beasts; mishap to wife or son."],
+  ["Su", "12.67", "illness- Bile, hot fever, burning, falls and fits; trouble of the heart, belly, eyes, skin and bones; harm by fire, weapon or poison. || loss- Fear of foes, thieves, rulers and beasts; mishap to wife or child."],
   ["Mo", "12.68", "illness- Sleepiness and sloth, phlegm, loose bowels, boils and cold fever; poor digestion, thinness, jaundice, a tired mind and bad blood. || illness- Harm by horned or water animals, and fear of water."],
-  ["Ma", "12.69", "illness- Thirst, bad blood, bile and fever; harm by fire, poison or weapon; trouble of the skin, eyes and marrow; fits, and a broken limb. || - Fights with brother, son, friend or foe, and trouble from rulers and thieves."],
+  ["Ma", "12.69", "illness- Thirst, bad blood, bile and fever; harm by fire, poison or weapon; trouble of the skin, eyes and marrow; fits, and a broken limb. || - Fights with brother, child, friend or foe, and trouble from rulers and thieves."],
   ["Me", "12.70", "illness- A wandering mind; trouble of the eyes, throat and nose; fever, itch, pallor and poison; a fall. || - Harsh words, bad dreams and toil. || loss- Bonds are to be feared."],
   ["Ju", "12.71", "illness- A lump in the belly, fever of the bowels, grief, fainting and ear trouble. || - Trouble over a temple or a hoard, and the displeasure of teachers and holy men."],
   ["Ve", "12.72", "illness- Pallor, phlegm and wind; trouble of the eyes, mouth, private parts and urine; weariness and swelling. || loss- Clothes, crops and good looks suffer; a break with dear friends."],
@@ -470,12 +474,12 @@ ask("s", "12.46", "health", "mind", `${WHY} fasting, or of meals too large, too 
 ask("s", "12.47", "health", "mind", `${WHY} unclean food.`, (k) => { const g = [...new Set<Graha>(["Mo", "Ve", k.lord(8)])].filter((x) => k.joined(x, "Ra") || k.joined(x, "Ke") || withGulika(k, x)); return say(g.length > 1, `with Rahu, Ketu or Gulika are ${puts(k, g)}`, ...g); });
 ask("s", "12.47", "health", "mind", `${WHY} fear, or of a longing denied.`, (k) => { const g = hardIn(k, 5); return say(g.length && !g.includes("Ma"), puts(k, g), ...g); });
 ask("s", "12.47", "health", "mind", `${WHY} anger.`, "Ma in 5");
-ask("s", "12.50", "health", "health", "illness- The falling sickness.", "Sa in 8", (k) => { const g = [5, 9].flatMap((n) => hardIn(k, n)); return say(g.length, puts(k, g), ...g); });
+ask("s", "12.50", "health", "health", "illness- The falling sickness.", "Sa Ra in 8", (k) => { const g = [5, 9].flatMap((n) => hardIn(k, n)).filter((x) => k.able(x)); return say(g.length, `${puts(k, g)}, strong`, ...g); });
 ask("s", "12.63", "health", "health", "illness- He cannot take food.", "As seen hard; H8 seen Sa; L8 weak");
 ask("s", "12.64", "health", "health", "illness- Diabetes.", "As seen hard; L1 fallen | L1 foe; H8 touch Ve");
 ask("s", "12.75", "health", "health", "illness- Trouble in the belly.", "H6 with hard");
 ask("s", "12.75", "health", "health", "illness- Fever.", "Ma in 8");
-ask("s", "12.75", "health", "health", "illness- Food does not digest, and fever comes of it.", "Ma in 1 7");
+ask("s", "12.75", "health", "health", "illness- Food does not digest, and illness comes of it.", "Ma in 1 7");
 ask("s", "12.75", "health contest", "rivals", "- Foes trouble him.", "Mo in 6");
 // The verse itself gives Rahu a look here, so the look at the seventh that every planet has is used.
 ask("s", "12.75", "health", "health", "illness- Poison taken by sight or smell.", (k) => { const s = k.more.gulika, n = s === k.sign("As") ? 1 : s === k.at(8) ? 8 : 0; return say(s !== undefined && n && k.sign("Ra") === mod(s + 6, 12), `Gulika is in ${k.signName(s ?? 0)}, house ${n}, with Rahu facing it`, "Ra"); });
@@ -549,8 +553,8 @@ AGES.forEach(([signs, text, age], i) => ask("s", ["16.123", "16.124", "16.125", 
 const SHADES: [string, (house: number) => number, (sun: number) => number, string[]][] = [
   ["Dhuma", (h) => (h < 9 ? 73 : 74), (s) => s + 400 / 3, ["illness- Falls into a well.", "- Halting in speech.", "illness-[siblings] Has a lame brother.", "~ His mother's brother keeps a temple's goods.", "- Quick to anger.", "illness- Hurt by a tiger.", "loss- Falls from his station.", "illness- Wounded by a weapon.", "conduct- Little given to penance and worship.", "death- Lightning strikes him.", "+ Gains another house.", "- Lives away from his home."]],
   ["Vyatipata", (h) => (h < 8 ? 74 : 75), (s) => -s - 400 / 3, ["illness- Spots on the skin.", "+ Skilled in speech.", "+ A singer.", "+ Has horses.", "- Sorrow through a child.", "- Quarrels in the family.", "loss- Poor.", "+ Knows many arts.", "- Without luck.", "illness- In danger from fire.", "+ Honoured by the ruler.", "conduct- Falls from right ways."]],
-  ["Parivesha", (h) => (h < 7 ? 75 : 76), (s) => 180 - s - 400 / 3, ["death- Killed by a snake.", "+ Finds a hoard.", "- Confused in mind.", "- Does not live in his own house.", "loss- Held in bonds.", "conduct- Thieves.", "illness- Loses an eye.", "illness- In danger from weapons.", "", "+ Open-handed.", "- Slow of speech.", "illness- A long illness."]],
-  ["Chapa", (h) => (h < 4 ? 76 : h < 11 ? 77 : 78), (s) => 180 + s + 400 / 3, ["illness- An illness of wind.", "illness- Deaf.", "", "conduct- Wastes what belongs to all.", "", "- Lives in fear of foes.", "illness- Has a limb that is marred. || women- Little joy of his wife.", "", "", "conduct- Few clothes, and fond of drink.", "+ Of great courage, and a hunter.", "loss- Sent from his home by the ruler."]],
+  ["Parivesha", (h) => (h < 7 ? 75 : 76), (s) => 180 - s - 400 / 3, ["death- Killed by a snake.", "+ Finds a hoard.", "- Confused in mind.", "- Does not live in his own house.", "loss- Held in bonds.", "conduct- Thieves.", "illness- Loses an eye.", "illness- In danger from weapons.", "conduct- Shows no respect to elders and teachers.", "+ Open-handed.", "- Slow of speech.", "illness- A long illness."]],
+  ["Chapa", (h) => (h < 4 ? 76 : h < 11 ? 77 : 78), (s) => 180 + s + 400 / 3, ["illness- An illness of wind.", "illness- Deaf.", "", "conduct- Wastes what belongs to all.", "", "- Lives in fear of foes.", "illness- Has a limb that is marred. || women- Little joy of his wife.", "- Goes about in want, bound by great hopes.", "death- Dies in bonds, or through a child.", "conduct- Few clothes, and fond of drink.", "+ Of great courage, and a hunter.", "loss- Sent from his home by the ruler."]],
   ["Upaketu", (h) => (h < 6 ? 78 : 79), (s) => 180 + s + 150, ["~ Bald in front.", "- Weak of speech, which comes through the nose.", "- Speaks through the nose.", "+ Fond of sweet scents.", "illness- A shooting pain in the belly.", "illness- Poor of sight. || death- Dies in another's house.", "death- Dies while stealing.", "death- Dies of poisoned food.", "+ Brave. || death- A bad death.", "death- Dies by a fall, or struck by a tree.", "+ Finds a hoard.", "- Sleepless, and sorrowful; he spends much."]]];
 const SHADE_ON = ["health", "learning", "siblings", "home", "children", "rivals", "marriage wealth", "longevity", "fortune", "work", "gains", "release"];
 const shade = ([name, , where]: (typeof SHADES)[number], i: number) => (k: Kit): Found => { const s = Math.floor(norm360(where(k.lon("Su"))) / 30); return say(s === k.at(i + 1), `${name}, a point made from the Sun's place, is in ${k.signName(s)}, house ${i + 1}`, "Su"); };
@@ -559,10 +563,10 @@ SHADES.forEach((x) => x[3].forEach((t, i) => { if (t) ask("u", `14.${x[1](i + 1)
 const letter = (i: number) => (i < 26 ? "" : String.fromCharCode(96 + Math.floor(i / 26))) + String.fromCharCode(97 + (i % 26));
 /** The book's rules for a question, in the order of its subjects. */
 export const ASK_RULES: AskRule[] = (() => { const n = new Map<string, number>(), seen = new Map<string, number>(); for (const r of asked) n.set(r.at, (n.get(r.at) ?? 0) + 1); return asked.map((r) => { const i = seen.get(r.at) ?? 0; seen.set(r.at, i + 1); return { ...r, id: `prasna.ask.${r.at}${n.get(r.at)! > 1 ? letter(i) : ""}` }; }); })();
-/** What the book says of a question. `about` is a matter's id: the rules that name it come first, then those that speak of every question. Without it, or a matter in the question itself, every rule that holds is given. */
-export function consultQuestion(q: Question, about?: string): { rule: AskRule; reason: Reason }[] {
+/** What a book says of a question: this one, or the one whose `rules` are given. `about` is a matter's id: the rules that name it come first, then those that speak of every question. Without it, or a matter in the question itself, every rule that holds is given. */
+export function consultQuestion(q: Question, about?: string, rules: AskRule[] = ASK_RULES): { rule: AskRule; reason: Reason }[] {
   const m = about ?? q.matter, at: Question = m === q.matter ? q : { ...q, matter: m }, out: { rule: AskRule; reason: Reason }[] = [];
-  for (const rule of ASK_RULES) { if (m && !rule.about.includes("any") && !rule.about.includes(m)) continue; const reason = rule.when(at); if (reason) out.push({ rule, reason }); }
+  for (const rule of rules) { if (m && !rule.about.includes("any") && !rule.about.includes(m)) continue; const reason = rule.when(at); if (reason) out.push({ rule, reason }); }
   return m ? [...out.filter((x) => x.rule.about.includes(m)), ...out.filter((x) => !x.rule.about.includes(m))] : out;
 }
 
@@ -593,8 +597,8 @@ w("9.66", "longevity", SHORT, (k) => say((["As", "Mo"] as const).every((x) => ha
 w("9.67", "longevity", SHORT, (k) => { const a = k.lord(1), b = k.host("Mo"); return say(a !== b && k.unable(a) && k.unable(b), `${k.name(a)}, lord of the first, and ${k.name(b)}, lord of the Moon's sign, are both without strength`, a, b); });
 w("9.67", "longevity", SHORT, (k) => { const a = k.lord(1), b = k.host("Mo"); return say(a !== b && k.dusthana(a) && [6, 8, 12].includes(k.h(b, "Mo")), `${k.putLord(1)}; ${k.name(b)}, lord of the Moon's sign, is in the ${th(k.h(b, "Mo"))} from her`, a, b); });
 w("9.68", "longevity", "death- Birth at the knot where a water sign meets a fire sign takes from length of life.", (k) => say(knot(k), `the ascendant is at ${Math.floor(k.deg("As"))} degrees of ${k.signName(k.sign("As"))}`));
-/** 9.69 and 9.71 give the deadly degrees in letter numbers. The Moon's for Capricorn is read two ways (21 or 25), so it is not used. */
-const RISE_ENDS = [1, 9, 22, 22, 25, 2, 4, 23, 18, 20, 24, 10], MOON_ENDS = [26, 12, 13, 25, 24, 11, 26, 14, 13, 0, 5, 12];
+/** 9.69 and 9.71 give the deadly degrees in letter numbers. The Moon's for Capricorn is 25: the verse is Phaladeepika's, which has 25 there, as the English edition has; the 21 our copy of the Sanskrit seems to show is one letter misread. */
+const RISE_ENDS = [1, 9, 22, 22, 25, 2, 4, 23, 18, 20, 24, 10], MOON_ENDS = [26, 12, 13, 25, 24, 11, 26, 14, 13, 25, 5, 12];
 w("9.69", "longevity", SHORT, (k) => { const n = Math.floor(k.deg("As")) + 1; return say(n === RISE_ENDS[k.sign("As")], `the ${th(n)} degree of ${k.signName(k.sign("As"))} rises, the deadly one of that sign`); });
 w("9.70", "longevity", SHORT, (k) => { const n = Math.floor(k.deg("Mo")) + 1; return say(n === MOON_ENDS[k.sign("Mo")] && [1, 4, 7, 8, 10].includes(k.h("Mo")), `the Moon is in the ${th(n)} degree of ${k.signName(k.sign("Mo"))}, the deadly one for her, in house ${k.h("Mo")}`, "Mo"); });
 w("9.72", "longevity", SHORT, (k) => { const g = k.seenBy("Mo").filter((x) => k.hard(x)); return say([6, 8].includes(k.h("Mo")) && g.length && !k.seenBy("Mo").some((x) => k.soft(x)), `${k.put("Mo")}, seen by ${k.names(g)}`, "Mo", ...g); });
@@ -607,6 +611,7 @@ w("9.74", "longevity", "death- Flaws without a merit: a short life.", (k) => tal
 const ender22 = (k: Kit) => LORDS[mod(k.sign("As") + [7, 11, 3][k.third("As") - 1], 12)];
 /** The ruler of the third of a sign that is the twenty-second from the rising one: the same third of the eighth sign. */
 const MENACE = (k: Kit, g: Graha): string => (g === k.lord(8) ? "it rules the eighth" : g === k.lord(8, "Mo") ? "it rules the eighth from the Moon" : k.h(g) === 8 ? "it is in the eighth" : k.h(g, "Mo") === 8 ? "it is in the eighth from the Moon" : k.more.gulika !== undefined && LORDS[k.more.gulika] === g ? "it rules the sign that holds Gulika" : g === ender22(k) ? "it rules the twenty-second third of a sign" : k.sees(g, k.at(8)) ? "it looks at the eighth" : g === "Sa" || g === "Ra" ? "it is of those that end life" : "");
+// 10.4: the verse can be read as asking for a bad house and hard company both; the English edition takes either, and so do we.
 for (const g of GRAHAS.filter((x) => x !== "Ke")) period(g, "10.4", "longevity", "death- In its period, or its share of another's, life is in danger.", (k) => { const why = MENACE(k, g), b = near(k, g, (x) => k.hard(x)); return say(why && k.unable(g) && (k.dusthana(g) || b.length), `${k.put(g)}, without strength; ${why}`, g); });
 for (const g of VIM_ORDER) period(g, "10.5", "longevity", "death- Its period, as lord of the third, fifth or seventh star from the birth star, is to be feared.", (k) => { const n = [3, 5, 7].find((x) => VIM_ORDER[(k.star("Mo") + x - 1) % 9] === g); return say(n, `${k.name(g)} rules the ${th(n ?? 0)} star from the birth star`, g, "Mo"); });
 for (const g of GRAHAS) period(g, "10.7", "longevity", "death- The period of a planet in its fall, or lost in the Sun's light, is deadly.", (k) => say(k.fallen(g) || (g !== "Su" && SEVEN.includes(g) && k.combust(g)), `${k.put(g)}, ${k.fallen(g) ? "in its fall" : "lost in the Sun's light"}`, g));
@@ -673,7 +678,7 @@ AGES.forEach(([signs, text, age], i) => {
   for (const g of GRAHAS) period(g, "16.126", "wealth", text.replace(/^(.) Money/, "$1 In its period money"), (k) => say(signs.includes(k.sign(g)), `${k.put(g)}, a sign of ${age}`, g));
 });
 
-// A son and his father (16.66-68), and rank (16.78)
+// A child and the father (16.66-68), and rank (16.78)
 w("16.66", "father", "+ Serves his father with love.", "L9 in 11", (k) => { const l = k.lord(9, "Mo"); return say(k.h(l, "Mo") === 11, `${k.name(l)}, lord of the ninth from the Moon, is in the eleventh from her`, l, "Mo"); });
 w("16.66", "father", "+ Is like his father in work, learning and ways.", "L1 in 9 | L1 with Su/L9");
 w("16.68", "father", "death- Is not near his father at the end.", (k) => { const l = k.lord(9), g = ([l, "Su"] as Graha[]).filter((x) => [8, 12].includes(k.h(x))); return say((k.at(9) % 3 === 0 || k.mode(l) === 0) && g.length, `the ninth house is ${k.signName(k.at(9))}; ${puts(k, [...new Set([l, ...g])])}`, l, ...g); });
@@ -700,11 +705,11 @@ export const RULES: BookRule[] = done();
  *
  * Needs a second chart, a star of onset, or the sky of another day: 2.19 (the asker's own stars), 9.43-44, 10.8-36, 10.53-58, 13.13, 13.16-22, 14.49, 16.64-65, 16.67, 16.69-77.
  *
- * Left out by rule: spirits, curses, spells, caste, and the rites against them (2.77-78, 11.18, 12.48-49, 13.29-39, 14.101-103, 15.8 to the end); what tells the sex or the making of an unborn child (2.57-58, 14.78 in part);
+ * Left out by rule: spirits, curses, spells, caste, and the rites against them (2.77-78, 11.18, 12.48-49, 13.29-39, 14.76 in part, 14.101-103, 15.8 to the end); what tells the sex or the making of an unborn child (2.57-58, 14.78 in part);
  * lines that shame women (2.79 in part). Of chapter 15 only the gods the planets stand for are kept (deityOf).
  *
- * Read only in part, for the text is unclear or our two sources differ: 2.84-90 (what the ninth-part adds, save the creeping signs), 8.24-25 (trees by the house), 9.25 (the boar's third of Scorpio), 9.71 (the Moon's degree in Capricorn),
- * 12.50 (the other ways the falling sickness comes), 14.76 (Parivesha in the ninth, Chapa in the third), 14.77 (Chapa in the fifth, eighth and ninth), 14.109 (which thirds hold a noose), 16.79 (the star groups of rank).
+ * Read only in part, for the text is unclear or our two sources differ: 2.84-90 (which ninth-parts are mineral, root and living: by the sign, or counted in threes; only the creeping signs are plain), 9.25 (the boar's third of Scorpio),
+ * 12.50 (the gloss lets the Sun or Mars alone, ill placed, bring the falling sickness, which would be said of far too many), 14.77 (Chapa in the fifth), 16.79 (the star groups of rank).
  *
  * Definitions, used in the rules above but not rules themselves: 9.18-23, 9.26-35, 9.42-59, 11.3-4, 12.1-4, 12.9-12, 12.17-21, 12.78-86, 14.3-24, 14.31, 14.33, 14.35, 14.37, 14.47-48, 14.50, 14.65-66, 14.98, 14.115, 14.119.
  *
