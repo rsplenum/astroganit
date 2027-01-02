@@ -5,6 +5,7 @@
     v(-2.4mm); lab([#m.from to #m.to]); v(-1.6mm)
     grid(columns: (1fr, auto), row-gutter: 1.35mm, lab([part], size: 7pt), align(right, lab([until], size: 7pt)), ..m.subs.map(((n, t, on, gone)) => { let c = if gone { line-c } else { neel }; (box(fill: if on { haldi }, outset: (x: 0.8mm, y: 0.8mm), fig(size: 8.6pt, weight: if on { 700 } else { 400 }, fill: c, n)), align(right, box(fill: if on { haldi }, outset: (x: 0.8mm, y: 0.8mm), fig(size: 8.6pt, weight: if on { 700 } else { 400 }, fill: c, t)))) }).flatten())
   })))
+  if d.not.len() > 0 { [== Counts kept for other births]; block(below: 2mm)[Vimshottari is read for everyone. Some others the books allow only when a condition is met, and for this birth it is not.]; chart-table((38mm, 1fr), ("Count", "Why it is not read here"), d.not, size: 8pt, pad: 0.9mm) }
   for t in d.third {
     pagebreak(weak: true)
     [== The period of #t.name, to the third level]
@@ -28,7 +29,6 @@
     chart-table((auto, auto, 1fr), ("Part", "From", "What it brings, Brihat Parashara Hora 64"), d.kala.subs.map(p => (sign(p), p.from, told(p.says))), mark: if s == none { () } else { (s,) }) })
   }
   [== Other counts by star, day and planet]
-  block(below: 2.5mm, [Each strip is a life from birth to a hundred, read by another rule. The red line is today. Counts that the books keep for other births are named at the end, with the reason.])
+  block(below: 2.5mm, [Each strip is a life from birth to a hundred, read by another rule. The red line is today. Counts that the books keep for other births are named on the first page of this part, with the reason.])
   for r in d.use { life-strip(r.name, r.source, r.list, d.now) }
-  if d.not.len() > 0 { [== Kept for other births]; chart-table((38mm, 1fr), ("Count", "Why it is not read here"), d.not, size: 8pt, pad: 0.9mm) }
 }

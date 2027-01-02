@@ -189,7 +189,7 @@
 /// A chart with its name under it.
 #let titled(ch, L, name, note: none, style: "north", size: 54mm, degrees: false) = block(breakable: false, { kundli(ch, L, style: style, size: size, degrees: degrees); v(-1.2mm); text(font: sans, size: 9pt, weight: 600, name); if note != none { linebreak(); lab(note) } })
 /// A life from birth to a hundred as one strip. `list`: (n: label, a, z: ages, g: colour key, on: running now).
-#let life-strip(name, source, list, now, h: 7.4mm) = block(breakable: false, spacing: 2mm, grid(columns: (33mm, 1fr), column-gutter: 3mm, { set par(leading: 0.4em); fig(weight: 600, size: 8.6pt, name); linebreak(); lab(size: 7pt, source) },
+#let life-strip(name, source, list, now, h: 6.2mm) = block(breakable: false, spacing: 1.5mm, grid(columns: (33mm, 1fr), column-gutter: 3mm, { set par(leading: 0.4em); fig(weight: 600, size: 8.6pt, name); linebreak(); lab(size: 7pt, source) },
   layout(s => box(width: s.width, height: h, clip: true, {
     for p in list { let w = (p.z - p.a) / 100 * s.width; place(dx: p.a / 100 * s.width, rect(width: w, height: h, fill: hue.at(p.g, default: wash), stroke: 0.35pt + white, inset: 0.6mm, if w > 7mm { align(left + horizon, text(font: sans, size: calc.min(7.6pt, w / (0.56 * calc.max(4, p.n.clusters().len()))), weight: if p.on { 700 } else { 400 }, p.n)) })) }
     if now > 0 and now < 100 { place(dx: now / 100 * s.width, line(angle: 90deg, length: h, stroke: 1pt + kumkum)) }
