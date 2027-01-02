@@ -8,5 +8,8 @@
   [== Planets]
   chart-table((auto, 1fr, auto, auto, auto, auto, auto, auto), ("", "At", "Star lord", "Sub lord", "Sub-sub", "House", "Rules", "Speaks for"), d.planets.map(r => r.enumerate().map(((i, c)) => if i in (0, 3) { text(weight: 700, c) } else { c })), size: 8pt, pad: 0.9mm)
   grid(columns: (1.25fr, 1fr), column-gutter: 8mm, { [== Who speaks for each house]; chart-table((auto, 1fr, auto, 1fr, auto, auto), ("House", "In the star of who sits there", "Sits there", "In the star of its lord", "Lord", "By the nodes"), d.houses, size: 7.8pt, pad: 0.9mm) }, { [== The four steps]; chart-table((auto, 1fr, 1fr, 1fr, 1fr), ("", "Itself", "Star lord", "Sub lord", "Its star lord"), d.steps.map(r => r.enumerate().map(((i, c)) => if i == 0 { text(weight: 700, c) } else { c })), size: 7.4pt, pad: 0.9mm); lab([In brackets: houses given only weakly.]) })
+  [== How the cusps hang together]
+  block(width: 130mm, below: 2.5mm)[A house works through the sub lord of its cusp, and so is tied to every house that planet speaks for.]
+  chart-table((auto, auto, 1fr, 1fr, 1fr, 1fr), ("House", "Sub lord", "Ties it to", "Has the same sub lord as", "That planet is star lord of", "and sub-sub lord of"), d.links.map(r => r.enumerate().map(((i, c)) => if i == 1 { text(weight: 700, c) } else { c })), size: 8pt, pad: 0.9mm)
   if d.ruling.len() > 0 { [Ruling planets at #d.now, when this report was made: #d.ruling.map(r => r.at(1) + " (" + r.at(0) + ")").join(", ").] }
 }

@@ -35,4 +35,7 @@
   grid-of(d.tags, d.looks.planets, d.looks.net)
   v(3mm); [== And at the houses]
   grid-of(range(1, 13).map(str), d.looks.houses, d.looks.nets)
+  grid(columns: (1fr, 62mm), column-gutter: 7mm, { [== Stars each planet looks at]
+    chart-table((auto, auto, 1fr), ("", "In", "Looks at"), d.stars.map(r => (text(weight: 600, r.at(0)), r.at(1), r.at(2).map(q => if q.at(1) == "" { q.at(0) } else { strong(q.at(0) + " (" + q.at(1) + ")") }).join(", "))), size: 7.8pt, pad: 0.7mm) }, { [== Stars they kick]
+    chart-table((auto, 1fr, auto), ("", "Star", "Who stands there"), d.kicks.map(r => (text(weight: 600, r.at(0)), r.at(1), r.at(2))), size: 7.8pt, pad: 0.7mm) })
 }
