@@ -1,6 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
-import { books, count, rules, rulesIn, unprinted } from "../../lib/shelf.ts";
+import { books, count, rules, rulesIn, told, unprinted } from "../../lib/shelf.ts";
 const verses = books.reduce((s, b) => s + count(b), 0), n = (x: number) => x.toLocaleString("en-IN");
 // A bundle is as thick as the book is long, in six steps.
 const thick = (v: number) => Math.min(6, 1 + Math.floor(Math.sqrt(v) / 11));
@@ -8,8 +8,8 @@ const thick = (v: number) => Math.min(6, 1 + Math.floor(Math.sqrt(v) / 11));
 <Base title="The old books of Jyotish, verse by verse, free | AstroGanit" description={`${n(verses)} Sanskrit verses from ${books.length} classics, in your own script, with what each says in plain English and whether it holds in your chart.`}>
   <section class="band shelf-top"><div class="wrap">
     <h1>The old books</h1>
-    <p class="text-lg">{n(verses)} verses in Sanskrit, in the letters you read. Beside {n(books.reduce((s, b) => s + rulesIn(b), 0))} statements stands their meaning in plain words, and your own chart can be held against every one.</p>
-    <form id="find" role="search" class="find"><label class="sr-only" for="q">A word in English or Sanskrit</label><input id="q" class="field" type="search" placeholder="king, kesari, गजकेसरी" autocomplete="off" /><button class="btn">Find</button></form>
+    <p class="text-lg">{n(verses)} verses in Sanskrit, in the letters you read. Beside {n(books.reduce((s, b) => s + rulesIn(b), 0))} statements stands their meaning in plain words, and your own chart can be held against every one. {n(books.reduce((s, b) => s + told(b), 0))} verses already have their full meaning in Hindi and in English, and more are added.</p>
+    <form id="find" role="search" class="find"><label class="sr-only" for="q">A word in English, Hindi or Sanskrit</label><input id="q" class="field" type="search" placeholder="king, राजा, गजकेसरी" autocomplete="off" /><button class="btn">Find</button></form>
   </div></section>
   <section id="found" class="wrap" hidden aria-live="polite"></section>
   <section class="wrap bundles" id="bundles">

@@ -1,4 +1,6 @@
 /** The cover: the sky at the birth, drawn true. The level line is the horizon, the rising degree at the left; what was up is above it. */
+import quoted from "../../../words/meaning/quoted.json" with { type: "json" };
+import { tongue } from "../said.ts";
 import { GRAHAS, NAK, norm360 } from "@astroganit/engine";
 import type { Ctx } from "../part.ts";
 
@@ -40,6 +42,6 @@ export function skyWheel(x: Ctx, o: Ink = INK) {
   return { svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-105 -105 210 210" width="210" height="210">${out.join("")}</svg>`, words };
 }
 export function cover(x: Ctx) {
-  const c = x.c, w = x.who;
-  return { ...skyWheel(x, inkOn(x)), name: w.name ?? "", date: x.date(c.ms), time: x.time(c.ms, !!w.second), place: w.place.split(",").slice(0, 2).join(","), invocation: x.pick.invocation !== false ? x.L.verse("जननी जन्मसौख्यानां वर्धनी कुलसम्पदाम्।\nपदवी पूर्वपुण्यानां लिख्यते जन्मपत्रिका॥") : null, heading: x.L.verse("जन्मपत्रिका") };
+  const c = x.c, w = x.who, say = tongue(x);
+  return { ...skyWheel(x, inkOn(x)), name: w.name ?? "", date: x.date(c.ms), time: x.time(c.ms, !!w.second), place: w.place.split(",").slice(0, 2).join(","), invocation: x.pick.invocation !== false ? x.L.verse(quoted.cover.sa) : null, means: say ? quoted.cover[say] : "", heading: x.L.verse("जन्मपत्रिका") };
 }

@@ -44,11 +44,11 @@
     let lower = if F == none { 0mm } else { 30mm }
     if F != none { place(top + left, dx: 18mm, dy: 13mm, block(width: 174mm, { letterhead(F, ink, if dark { white } else { soft.darken(25%) }); v(3mm); line(length: 100%, stroke: 0.8pt + mark) })) }
     if pair { place(top + left, dx: 18mm, dy: 26mm + lower * 0.8, block(width: 174mm, two(c, ink, mark))) } else { place(top + center, dy: 20mm + lower, {
-      if c.invocation != none { block(text(font: serif, size: 11.5pt, fill: mark, c.invocation.split("\n").join(linebreak()))); v(5mm) }
+      if c.invocation != none { block(text(font: serif, size: 11.5pt, fill: mark, c.invocation.split("\n").join(linebreak()))); if c.means != "" { block(above: 2.2mm, width: 120mm, { set par(leading: 0.5em); text(font: serif, size: 9pt, fill: ink, c.means) }) }; v(if c.means != "" { 2.5mm } else { 5mm }) }
       born(c, ink, mark)
     }) }
     place(top + center, dy: 79mm + lower, wheel(c, 196mm - lower, sign: if F == none { 9.5pt } else { 8.2pt }, nak: if F == none { 6pt } else { 5.2pt }, graha: if F == none { 9.5pt } else { 8.4pt }, ink: ink, sign-ink: mark))
     if F == none { place(bottom + left, dx: 18mm, dy: -13mm, text(font: sans, size: 9pt, fill: ink)[AstroGanit]) }
-    place(bottom + right, dx: -18mm, dy: -13mm, text(font: sans, size: 9pt, fill: ink)[Made #D.made])
+    place(bottom + right, dx: -18mm, dy: -13mm, text(font: sans, size: 9pt, fill: ink, if D.at("patra", default: false) { D.made } else [Made #D.made]))
   })
 }

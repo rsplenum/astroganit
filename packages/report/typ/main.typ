@@ -5,5 +5,6 @@
 #cover.show-part(D)
 #if D.parts.len() > 9 { import "parts/contents.typ" as c; c.show-part(D) }
 #counter(page).update(1)
-#for p in D.parts { import "parts/" + p.id + ".typ" as m; part(p.sa, p.title, p.lead, id: p.id); m.show-part(p.d, D) }
-#if D.from != none { signed(D.from, D.made) }
+#let own = D.at("digits", default: none)
+#for p in D.parts { import "parts/" + p.id + ".typ" as m; part(p.sa, p.title, p.lead, id: p.id); { show regex("[0-9]"): it => if own == none { it } else { own.at(int(it.text)) }; m.show-part(p.d, D) } }
+#if D.from != none { signed(D.from, D.made, plain: D.at("patra", default: false)) }

@@ -56,7 +56,8 @@ test("over 2,500 births nothing fails, facts are always given, and every rule is
   const made = new Set(MADE.map(([id]) => full(id)));
   expect(RULES.filter((r) => !seen.has(r.id) && !RARE.has(r.id) && !made.has(r.id)).map((r) => r.id)).toEqual([]);
   // 23.1 promises children or marriage when the house is well kept from the ascendant or from the Moon, and most births have one of the two.
-  expect([...seen].filter(([id, n]) => n > BIRTHS * 0.62 && !/^bj\.23\.1[ac]$/.test(id)).map(([id, n]) => `${id} ${n}`)).toEqual([]);
+  // lj.8.11 asks only for a gentle planet, or the lord of the Moon's sign, in an angle: the print has केन्द्रे, and three births in four have it.
+  expect([...seen].filter(([id, n]) => n > BIRTHS * 0.62 && !/^(bj\.23\.1[ac]|lj\.8\.11)$/.test(id)).map(([id, n]) => `${id} ${n}`)).toEqual([]);
   expect(MADE.filter(([id]) => id.endsWith("*") && seen.has(full(id))).map(([id]) => id)).toEqual([]);
 }, 60_000);
 test("the rarest yogas hold in the skies their verses describe", () => {

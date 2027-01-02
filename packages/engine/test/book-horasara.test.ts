@@ -29,7 +29,7 @@ const MADE: [string, Kit][] = [
   ["6.43", sky("Sg; Ju Sg, Su Ma Sa Pi 28, Mo Ta, Me Ve Ar; Ge")], ["6.47", sky("Ar; Su Ma Sa Ar 1, Ju Ve Ta 15, Mo Ar 8, Me Ar 8; Ge")], ["6.57", sky("Ar; Su Me Ar, Sa Ju Ta; Ge")], ["26.38", sky("Ar; Mo Ar, Su Me Ve Sc, Ju Pi, Sa Cn; Ge", ["Su"])],
   ["19.54", sky("Ar; Su Me Ar 29, Ve Ge 10, Mo Le, Ma Li, Ju Sg, Sa Aq; Ta")], ["19.54", sky("Pi; Su Me Ar 29, Ve Ge 10, Mo Le, Ma Li, Ju Sg, Sa Aq; Ta")], ["19.54", sky("Ar; Su Me Ve Ta, Mo Le, Ma Sc, Ju Sa Aq; Ge")], ["19.54", sky("Ar; Su Me Ve Sg, Mo Aq, Ma Ar, Ju Sa Cn; Ge")],
   ["6.22", sky("Ar; Su Mo Ar, Me Ve Ta, Ju Ge; Le", [], [], { gulika: 0 })], ["24.45", sky("Ar; Ma Cn, Sa Le, Ju Pi, Mo Vi, Me Ve Su Cp; Cp")], ["26.27", sky("Ar; Mo Sc, Su Cn, Sa Li, Ma Ta; Le")], ["26.28", sky("Cp; Mo Li, Ma Vi, Sa Cp, Su Ta; Ge")], ["5.30", sky("Ar; Su Me Ve Vi, Mo Ma Ge, Ju Sa Sg 5; Ge", [...SEVEN])],
-  ["26.33", sky("Ar; Su Ma Pi, Mo Ra Li, Ju Cn; Ar")], ["24.5", sky("Ar; Sa Li, Su Sc, Ma Cn; Ge", [], [], { gulika: 0 })], ["6.9", sky("Ar; Su Ra Ju Ma Li, Mo Vi; Ar")], ["6.12", sky("Ar; Ma Mo Li, Su Me Sc, Ve Sg, Ju Ta; Ge")], ["19.42", sky("Ar; Su Me Ve Ge, Mo Vi, Ma Sg, Ju Sa Pi; Ta")],
+  ["26.33", sky("Ar; Su Ma Pi, Mo Ra Li, Ju Cn; Ar")], ["24.5", sky("Ar; Sa Li, Su Sc, Ma Cn; Ge", [], [], { gulika: 0 })], ["6.9", sky("Ar; Su Ar, Ra Ju Ma Li, Mo Vi; Ar")], ["6.51", sky("Ar; Me Ju Ve Ar 15, Sa Sg; Ge")], ["6.54", sky("Ar; Su Ju Cn 22, Ma Cp 2, Mo Ar 28; Ge")], ["6.12", sky("Ar; Ma Mo Li, Su Me Sc, Ve Sg, Ju Ta; Ge")], ["19.42", sky("Ar; Su Me Ve Ge, Mo Vi, Ma Sg, Ju Sa Pi; Ta")],
 ];
 const kits: Kit[] = [], BIRTHS = 2500; let seed = 4242; const rnd = () => ((seed = (seed * 48271) % 2147483647) / 2147483647);
 beforeAll(async () => {
@@ -93,8 +93,8 @@ test("by hand: periods", () => {
   expect([whose(kits[0], "18.18"), whose(kits[0], "18.19")]).toEqual([["Mo-Ju"], ["Mo-Ve"]]);
   // 18.57: the 7th lord for Aries is Venus; at 15 Taurus it is in the ninth part of Taurus, its own.
   expect(whose(sky("Ar; Ve Ta; Ge"), "18.57")).toEqual(["Ve"]); expect(whose(sky("Ar; Ve Ar 1; Ge"), "18.57")).toEqual(["Ma"]);
-  // 18.58: Aries: 6th lord Mercury, 8th lord Mars, either way round.
-  expect(whose(sky("Ar; Su Ar; Ge"), "18.58").sort()).toEqual(["Ma-Me", "Me-Ma"]);
+  // 18.58: Aries: 8th lord Mars, 6th lord Mercury: the 6th lord's turn in the 8th lord's period, not the other way.
+  expect(whose(sky("Ar; Su Ar; Ge"), "18.58").sort()).toEqual(["Ma-Me"]);
   // 31.4: Mars in Ashwini, a star of Ketu: Ketu's period brings sorrow.
   expect(whose(sky("Ar; Ma Ar 5; Ta"), "31.4")).toContain("Ke"); expect(whose(sky("Ar; Ma Ar 15; Ta"), "31.4")).not.toContain("Ke");
 });
@@ -110,12 +110,12 @@ test("by hand: yogas", () => {
   expect(said(sky("Le 15; Su Le, Me Vi; Ta"), "20.10").length).toBe(1); expect(said(sky("Le 5; Su Le, Me Vi; Ta"), "20.10")).toEqual([]);
   // 20.20: from Mars, Jupiter 5th, the Moon 3rd, the Sun 9th. 20.22: an exalted planet, and the Moon rising in Cancer.
   expect(said(sky("Ta; Ma Ar, Ju Le, Mo Ge, Su Sg; Cp"), "20.20").length).toBe(1); expect(said(sky("Cn; Mo Cn, Sa Li; Ge"), "20.22").length).toBe(1); expect(said(sky("Cn; Mo Cn, Sa Sc; Ge"), "20.22")).toEqual([]);
-  // 24.23: the Moon in a sign of Saturn, Saturn in an angle, Jupiter in the 12th: begs. 24.27: the Sun in the ninth part of Libra.
-  expect(said(sky("Ar; Mo Aq, Sa Cn, Ju Pi; Ta"), "24.23")).toEqual(["Lives by begging."]); expect(marks(sky("Ge; Su Ar 21; Ta"), "24.27")).toBe("loss-"); expect(marks(sky("Ge; Su Ar 15; Ta"), "24.27")).toBe("");
+  // 24.23: the Moon rising in a sign of Saturn, Saturn in an angle, Jupiter in the 12th: begs. 24.27: the Sun in the ninth part of Libra.
+  expect(said(sky("Aq; Mo Aq, Sa Le, Ju Cp; Ta"), "24.23")).toEqual(["Lives by begging."]); expect(said(sky("Ar; Mo Aq, Sa Cn, Ju Pi; Ta"), "24.23")).toEqual([]); expect(marks(sky("Ge; Su Ar 21; Ta"), "24.27")).toBe("loss-"); expect(marks(sky("Ge; Su Ar 15; Ta"), "24.27")).toBe("");
 });
 test("by hand: houses, meetings, work, star and sign", () => {
-  // 21.10: the Moon rising is good in Aries, Taurus and Cancer only. 21.40: Saturn rising at home makes a ruler.
-  expect(marks(sky("Cn; Mo Cn; Ge"), "21.10")).toBe("+"); expect(marks(sky("Le; Mo Le; Ge"), "21.10")).toBe("-"); expect(said(sky("Aq; Sa Aq; Ge"), "21.40").length).toBe(1); expect(said(sky("Ar; Sa Ar; Ge"), "21.40")).toEqual([]);
+  // 21.10: the Moon rising is good in Aries, Taurus and Cancer; elsewhere she is hard when weak. 21.40: Saturn rising at home makes a ruler.
+  expect(marks(sky("Cn; Mo Cn; Ge"), "21.10")).toBe("+"); expect(marks(sky("Sc; Mo Sc; Ge"), "21.10")).toBe("-"); expect(marks(sky("Ta; Mo Ta; Ge"), "21.10")).toBe("+"); expect(said(sky("Aq; Sa Aq; Ge"), "21.40").length).toBe(1); expect(said(sky("Ar; Sa Ar; Ge"), "21.40")).toEqual([]);
   // 21.27: Jupiter rising lengthens life, but not in Capricorn.
   expect(marks(sky("Sg; Ju Sg; Ge"), "21.27")).toBe("death+ +"); expect(marks(sky("Cp; Ju Cp; Ge"), "21.27")).toBe("");
   // 22.8: the 10th lord for Aries is Saturn; at 15 Aries it is in the ninth part of Leo, so the Sun names the work.
@@ -128,5 +128,5 @@ test("by hand: houses, meetings, work, star and sign", () => {
   expect(marks(sky("Ar; Sa Cn, Mo Li, Ma Cp; Ge"), "26.17")).toBe("death-"); expect(said(sky("Pi; Su Ar; Ge"), "26.51")[0]).toBe("After death the soul goes to heaven.");
   // 28.4: the Moon at 15 Taurus is in Rohini, the fourth star. 29.2: and in Taurus. 30: 15 Aries rises in the ninth part of Leo.
   const k = sky("Ar; Mo Ta; Ge"); expect([...Array(27)].flatMap((_, i) => (held(k, `28.${i + 1}`).length ? [i + 1] : []))).toEqual([4]); expect([...Array(12)].flatMap((_, i) => (held(k, `29.${i + 1}`).length ? [i + 1] : []))).toEqual([2]);
-  expect(said(k, "30.10")).toEqual(["Years of danger to life or health: 20, 10, 30 and 60."]);
+  expect(said(k, "30.10")).toEqual(["Years of danger to life or health: 10, 20, 30, 60 and 82."]);
 });

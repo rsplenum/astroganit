@@ -2,12 +2,14 @@
 import { bookOf, BOOKS, everyRule, type BookRule } from "@astroganit/engine/books/index.ts";
 import examples from "@astroganit/engine/books/examples.json";
 import rarity from "@astroganit/engine/books/rarity.json";
+import { joined, type Meaning } from "../../../../packages/words/meaning.ts";
 import NAMES from "../i18n/chapters.json";
 
-export interface Verse { n: string; sa: string; head?: string; unsure?: boolean; /** An old translation that is out of copyright. */ en?: string; note?: string }
+export interface Verse { n: string; sa: string; head?: string; unsure?: boolean; /** An old translation that is out of copyright. */ en?: string; note?: string; /** What it says in Hindi and in English, written by us from the Sanskrit. */ mean?: Meaning }
 export interface Chapter { n: number | string; title: string; en?: string | null; verses: Verse[] }
 export interface Book { id: string; title: string; sanskrit: string; author: string; licence: string; source: string; translator?: string; chapters: Chapter[] }
-const FILES = import.meta.glob<Book>("../../../../library/*.json", { eager: true, import: "default" }), EX = examples as Record<string, string>, RARE = (rarity as unknown as { rules: Record<string, number> }).rules;
+const FILES = import.meta.glob<Book>("../../../../library/*.json", { eager: true, import: "default" }), MEANS = import.meta.glob<Record<string, Meaning>>("../../../../packages/words/meaning/*.json", { eager: true, import: "default" }), EX = examples as Record<string, string>, RARE = (rarity as unknown as { rules: Record<string, number> }).rules;
+for (const b of Object.values(FILES)) joined(b, Object.entries(MEANS).find(([f]) => f.endsWith(`/${b.id}.json`))?.[1] ?? {});
 /** What a reader should know before opening it. */
 export const ABOUT: Record<string, string> = {
   bphs: "Taught, it says, by the sage Parashara to his pupil Maitreya. It was gathered over many centuries, and most of today's practice rests on it: the sixteen divisions, Vimshottari, ashtakavarga and the yogas.",
@@ -30,6 +32,8 @@ export const ABOUT: Record<string, string> = {
 export const books: Book[] = ["bphs", "bj", "lj", "saravali", "phala", "jparijata", "dvallabha", "shat", "laghup", "mchintamani", "vivaha", "yogayatra", "samhita", "ssiddhanta", "vedanga", "krishi", ...Object.keys(FILES).map((f) => f.split("/").pop()!.slice(0, -5))].filter((b, i, a) => a.indexOf(b) === i).map((b) => Object.values(FILES).find((f) => f.id === b)!).filter((b) => b?.chapters.length);
 export const english = (book: string, i: number) => (NAMES as Record<string, string[]>)[book]?.[i] ?? books.find((b) => b.id === book)?.chapters[i]?.en ?? "";
 export const by = (b: Book) => (b.author === "not named" ? "its author is not named" : b.author.startsWith("after") ? b.author : `by ${b.author}`);
+/** Verses of a book, or of one chapter, that have their meaning in Hindi and English. */
+export const told = (b: Book, c?: Chapter) => (c ? [c] : b.chapters).reduce((s, q) => s + q.verses.filter((v) => v.mean).length, 0);
 export const count = (b: Book) => b.chapters.reduce((s, c) => s + c.verses.length, 0);
 
 export const rules = await everyRule();

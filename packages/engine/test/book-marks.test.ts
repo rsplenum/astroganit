@@ -1,7 +1,7 @@
 import { readdirSync } from "node:fs";
 import { expect, it } from "vitest";
 import { everyRule, consult } from "../src/books/index.ts";
-import { alone, ills, marked, unsaid, type Line } from "../src/books/marks.ts";
+import { alone, ills, marked, slur, unsaid, type Line } from "../src/books/marks.ts";
 import { YEAR_RULES } from "../src/books/tajika-year.ts";
 import { tell } from "../src/books/tell.ts";
 
@@ -21,6 +21,11 @@ it("nobody is told of taking their own life, whatever is switched on", async () 
   const held = [...(await everyRule()), ...YEAR_RULES].filter((r) => r.grave === "death" && unsaid(r)); expect(held.length).toBeGreaterThan(8);
   for (const r of held) expect(r.says).toMatch(/hand|hanging|noose|rope/);
   expect(consult.toString()).toContain("unsaid");
+});
+it("nobody is told of chastity, desire or a doubtful birth, whatever is switched on", async () => {
+  const all = [...(await everyRule()), ...YEAR_RULES], held = all.filter(slur); expect(held.length).toBeGreaterThan(150);
+  const BARRED = /\b(other (?:men's|people's) wives|others' wives|another's wife|paramour|prostitutes?|courtesans?|adulterer|unfaithful|unchaste|bad wom[ae]n|low wom[ae]n|bad wife|lustful|low birth|castes?|outcaste?|shudra|chandala)\b/i;
+  expect(all.filter((r) => !unsaid(r) && BARRED.test(r.says)).map((r) => `${r.id}: ${r.says}`)).toEqual([]);
 });
 it("nobody is told whether a child is a boy or a girl, in any book, switched on or not", async () => {
   // India's Pre-Conception and Pre-Natal Diagnostic Techniques Act, 1994. A child is a child here; a verse that turns on the child's sex is not written down as a rule at all.

@@ -4,11 +4,13 @@ import type { Graha } from "@astroganit/engine";
 import { moreOf } from "../../engine/src/books/more.ts";
 import rarity from "../../engine/src/books/rarity.json" with { type: "json" };
 import type { Ctx } from "./part.ts";
+import type { Meaning } from "../../words/meaning.ts";
+import { unsaid } from "../../engine/src/books/marks.ts";
 
 const RARE = rarity as unknown as { births: number; rules: Record<string, number>; topics: Record<string, number[]> };
 /** Share of births, 0 to 1, whose books speak less well of this matter. */
 export const placed = (topic: string, net: number): number | null => { const q = RARE.topics[topic]; if (!q) return null; const below = q.filter((v) => v < net).length, same = q.filter((v) => v === net).length; return (below + same / 2) / q.length; };
-export interface Verse { n: string; sa: string; en?: string }
+export interface Verse { n: string; sa: string; en?: string; mean?: Meaning }
 export interface Book { id: string; title: string; sanskrit: string; author: string; licence: string; source: string; chapters: { n: number | string; title: string; en?: string; verses: Verse[] }[] }
 export interface Line { rule: BookRule; book: string; because: string[]; by: Graha[]; rare: number | null; /** Minutes the birth can move before it stops holding: earlier, later; 31 when it holds throughout. */ hold: [number, number] | null }
 export interface Spoken { lines: Line[]; /** Minutes the birth can move, earlier and later, before another sign rises; 31 when it holds throughout. */ rise: [number, number]; /** Left out because they speak of death, illness, disgrace and the like. */ left: number; /** Those left out. */ shut: BookRule[]; rules: number; more: More }
@@ -30,11 +32,23 @@ export const title = (b: string) => (BOOKS as unknown as Record<string, readonly
 export const MATTER: Record<string, string> = { self: "Body and bearing", character: "Character", mind: "Mind", learning: "Learning", wealth: "Money", family: "Family", siblings: "Brothers and sisters", home: "Home and land", mother: "Mother", father: "Father", children: "Children", rivals: "Rivals and debts", health: "Health", marriage: "Marriage", fortune: "Fortune", work: "Work", fame: "Name and honour", gains: "Gains and friends", travel: "Travel", release: "Faith and release", longevity: "Length of life" };
 /** Where a rule is written, for the margin: "Phaladeepika 6.17". */
 export const cite = (r: BookRule) => { const b = bookOf(r), m = /^(raman|practice)\.(.+)$/.exec(r.at); return m ? (m[1] === "raman" ? `Raman, Three Hundred Combinations, ${m[2]}` : "common practice") : `${title(b)} ${r.at}`; };
+/** The tongue a verse's meaning is given in: English in the report, Hindi in the Hindi patrika, none yet in the other patrikas. */
+export const tongue = (x: Ctx): keyof Meaning | null => (x.pick.parts !== "patra" || x.y ? "en" : x.L.lang === "hi" ? "hi" : null);
+/** Where a rule stands, as one key for a whole verse. */
+export const spot = (r: BookRule) => `${bookOf(r)} ${r.at}`;
+const kinds = new Map<string, Promise<Set<string>>>(), held = (id: string, f: (r: BookRule) => unknown) => kinds.get(id) ?? (kinds.set(id, everyRule().then((all) => new Set(all.filter(f).map(spot)))), kinds.get(id)!), still = (r: BookRule) => r.grave || (r.topics.length && r.topics.every((t) => t === "longevity"));
+/** Verses whose lines are said to nobody, even when the astrologer has asked for the grave ones. */
+const never = () => held("never", unsaid);
+/** The patrika goes into the client's hands with no word of ours, so a verse with anything hard in it stays out of it; the English report says hard things in its own words, and keeps back only verses on death, illness and disgrace. */
+const shut = (x: Ctx) => (x.pick.parts === "patra" && !x.y ? held("hard", (r) => r.tone === "hard" || still(r)) : held("grave", still));
+/** Whether the reader may be given the whole of this rule's verse. */
+export const open = async (x: Ctx, r: BookRule) => !(await (x.pick.grave ? never() : shut(x))).has(spot(r));
+const find = async (x: Ctx, r: BookRule) => { const b = await x.lib(bookOf(r)), i = r.at.lastIndexOf("."), ch = r.at.slice(0, i), n = r.at.slice(i + 1); return b?.chapters.find((c) => String(c.n) === ch)?.verses.find((q) => q.n === n); };
+/** What a rule's verse says, in the reader's tongue, or nothing where we have not written it yet or he may not read all of it. */
+export async function meant(x: Ctx, r: BookRule): Promise<string> { const t = tongue(x); return t && (await open(x, r)) ? ((await find(x, r))?.mean?.[t] ?? "") : ""; }
 /** The Sanskrit of a rule's verse, in the reader's letters, or null where the library does not hold that book. */
 export async function verseOf(x: Ctx, r: BookRule): Promise<string | null> {
-  const b = await x.lib(bookOf(r)); if (!b) return null;
-  const at = r.at.split("."), v = at.pop()!, ch = at.join("."), hit = b.chapters.find((c) => String(c.n) === ch)?.verses.find((q) => q.n === v);
-  return hit ? x.L.verse(hit.sa) + " ॥" : null;
+  const hit = await find(x, r); return hit?.sa ? x.L.verse(hit.sa.trim().replace(/[।॥\s]+$/, "")) + " ॥" : null;
 }
 /** "1 in 40 births", "6 in 10 births". */
 export const howRare = (p: number | null) => (p === null ? "" : p >= 0.15 ? `${Math.round(p * 10) === 10 ? "nearly all births" : `${Math.max(1, Math.round(p * 10))} in 10 births`}` : p <= 0 ? "fewer than 1 in 10,000 births" : `1 in ${1 / p >= 100 ? Math.round(1 / p / 10) * 10 : Math.round(1 / p)} births`);
