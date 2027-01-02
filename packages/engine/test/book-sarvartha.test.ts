@@ -24,6 +24,7 @@ const said = (k: Kit, text: string) => { const [at, ...lords] = text.split(" ");
 const RARE = new Set("2.96 2.101 2.108a 2.108b 3.24 3.45 4.155 5.28 7.9 9.1b 9.11 10.35a 10.35b 12.5a 12.16a 12.16b 12.20a 12.20b 12.36a 12.36b 12.44a 12.44b 12.45 12.50a 12.50b 12.50c 12.50d 16.3.9ba".split(" ").map((x) => `sarvartha.${x}`));
 /** Not met in the births below, and some not even there: a sky made for each. */
 const MADE: [id: string, sky: string, combust?: Graha[], more?: Kit["more"]][] = [
+  ["sarvartha.5.21", "Ar 13; Su Ar 2.7, Mo Ge 6.7, Ma Cp 7.4, Me Ar 13.5, Ju Cn 28.2, Ve Ta 18.4, Sa Ra Sc, Ke Ta; Ar"],
   ["sarvartha.9.1a", "Ar; Su Ar 10, Mo Ta 3, Ma Cp 28, Ju Cn 5, Ve Pi 27, Sa Li 20, Me Ar; Ge"],
   ["sarvartha.9.2.9a", "Ar; Su Sc, Mo Vi, Ma Ta, Sa Pi; Ge"],
   ["sarvartha.3.4b", "Le; Su Le 12, Mo Le 24, Ma Ta 8, Me Le 24, Ju Sg 19, Ve Cn 7, Sa Sc 4, Ra Li 28; Ar"],
