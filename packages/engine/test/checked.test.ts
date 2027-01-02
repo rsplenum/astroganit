@@ -20,7 +20,7 @@ import { transitPoints, binduSet } from "../src/deep/bindus.ts";
 import { burntSigns } from "../src/deep/points.ts";
 import { planetStates } from "../src/deep/states.ts";
 import { gochara, saturnLife } from "../src/deep/transit.ts";
-import { avasthas, GRAHAS, sadeSatis, transits } from "../src/index.ts";
+import { avasthas, dayFacts, DEFAULTS, GRAHAS, NAKSHATRAS, sadeSatis, transits, vimshottari } from "../src/index.ts";
 import { houseSignificators, kpFrame, signifies } from "../src/deep/kp-deep.ts";
 import { STAR_TABLE } from "../src/deep/points.ts";
 import { link, readPair, TARAS } from "../src/deep/tajika.ts";
@@ -116,7 +116,7 @@ test("what is burnt, who a node speaks for, whose light is gathered: one rule in
   let n = 0; for (const b of births.slice(0, 150)) for (const t of transitPoints(eph, b, binduSet(b), b.jdUT).planets) if (t.id !== "Su" && b.p[t.id as Graha].combust) { n++; expect(t.hindered, t.id).toBe(true); } expect(n).toBeGreaterThan(50);
   // Ketu, looked at by the Moon, speaks for her: every house list must hold what he signifies.
   const f = kpFrame(await at(Date.UTC(2011, 0, 30, 13, 5, 14), 13.08, 80.27, { ayanamsa: "kp" }))!; expect(houseSignificators(f)[0].order).toContain("Ke");
-  for (const k of [f, ...births.slice(0, 60).map((b) => kpFrame(b)!)]) { const houses = houseSignificators(k); for (const g of Object.keys(k.planets) as Graha[]) for (const s of signifies(k, g)) expect(houses[s.house - 1].order, `${g} ${s.house}`).toContain(g); }
+  for (const k of [f, ...births.map((b) => kpFrame(b)!)]) { const houses = houseSignificators(k); for (const g of Object.keys(k.planets) as Graha[]) for (const s of signifies(k, g)) expect(houses[s.house - 1].order, `${g} ${s.house}`).toContain(g); }
   // The Moon and Mars do not see each other, and both apply to Saturn: he gathers their light.
   const y = await at(Date.UTC(2013, 6, 8, 22, 51, 35), 8.31, 42.32); expect(readPair(y, "Mo", "Ma").yogas.some((q) => q.id === "yamaya" && q.through === "Sa")).toBe(true);
   let held = 0; for (const b of births.slice(0, 200)) for (const p of TARAS) for (const q of TARAS) { if (p >= q || link(b, p, q).aspect) continue; for (const t of TARAS) { const l = [link(b, p, t), link(b, q, t)]; if (t !== p && t !== q && l.every((z) => z.slow === t && z.state === "itthashala")) { held++; expect(readPair(b, p, q).yogas.some((z) => z.id === "yamaya" && z.through === t)).toBe(true); } } } expect(held).toBeGreaterThan(5);
@@ -172,4 +172,21 @@ test("Saravali read whole against its Sanskrit: the conditions that were wrong h
   }
   expect(n.half).toBeGreaterThan(5); expect(n.money).toBeGreaterThan(0); expect(n.work).toBeGreaterThan(5); expect(n.blest / births.length).toBeLessThan(0.05); // "free of every misfortune" asks strong gentle planets and weak hard ones
   const said = SARAVALI.map((r) => r.says).join("\n"); for (const wrong of [/hostile to good people/, /song and reading/, /skilled in science and song/, /gives orders to others/, /Ketu has risen/]) expect(said).not.toMatch(wrong);
+});
+test("another ayanamsa, a far place, the ends of the tables: no pane falls back on Lahiri or on India, and none fails for want of a year it does not need", async () => {
+  const { worldYear } = await import("../src/deep/world-year.ts"), { shared, planetReturns } = await import("../src/deep/returns.ts"), { whoOf } = await import("../src/deep/elect.ts"), { moment } = await import("../src/deep/moment.ts"), { everything, row } = await import("../src/deep/everything.ts");
+  const raman = { ...DEFAULTS, ayanamsa: "raman" as const }, delhi = { lat: 28.6139, lon: 77.209, zone: "Asia/Kolkata" }; await eph.cover(jdFromMs(Date.UTC(2026, 0, 1)), jdFromMs(Date.UTC(2028, 2, 1)));
+  for (const c of await crossings(eph, delhi, 2027, raman)) { const at = grahaLon(eph, "Su", jdFromMs(c.at), raman); expect(Math.abs(((at - c.sign * 30 + 180 + 360) % 360) - 180)).toBeLessThan(1e-4); expect(c.holy!.end).toBeGreaterThan(c.holy!.start); }
+  // Apia keeps the day of the far side of the date line: the Sun enters Cancer there on Saturday 17 July 2027.
+  const apia = (await crossings(eph, { lat: -13.83, lon: -171.76, zone: "Pacific/Apia" }, 2027)).find((c) => c.sign === 3)!; expect([apia.weekday, apia.year]).toEqual([6, 5]);
+  const w = await worldYear(eph, Date.UTC(2026, 5, 1), delhi, { settings: raman }); expect(w.council[0].planet).toBe("Su"); // by Raman the Sun enters Aries on Sunday 12 April
+  const c = makeChart(eph, Date.UTC(2027, 0, 9, 12, 28), delhi.lat, delhi.lon, raman), own = moment(eph, c, dayFacts(eph, c, 19800)!), star = Math.floor(c.p.Mo.lon / (40 / 3)); expect(own.faults.every((f) => !/Moon is in/.test(f.says) || f.says.includes(NAKSHATRAS[star].en))).toBe(true);
+  // A birth whose star turns with the ayanamsa is judged for hours by Lahiri, as the almanacs are.
+  let turned = 0; for (const b of births) { await eph.cover(b.jdUT - 2, b.jdUT + 2); const r = makeChart(eph, b.ms, b.lat, b.lon, raman), who = whoOf(r); expect([who.star, who.sign, who.asc]).toEqual([b.p.Mo.nak, b.signs.Mo, b.ascSign]); if (r.p.Mo.nak !== b.p.Mo.nak) turned++; } expect(turned).toBeGreaterThan(2);
+  // An event's periods open with their balance and hold 120 years, no more.
+  const v = vimshottari(c), year = shared(v, c.ms, 0, 365); expect(year[0].start).toBe(0); expect(year.at(-1)!.end).toBeCloseTo(365, 6); expect(year[0].end).toBeCloseTo(((v[0].end - c.ms) / (v[9].start - v[0].start)) * 365, 6);
+  const at = Date.UTC(2027, 0, 2), born = (y: number, month: number, day: number, hour: number) => ({ year: y, month, day, hour, minute: 0, ...delhi });
+  for (const b of [born(1851, 1, 10, 9), born(2012, 5, 10, 10)]) { const all = (await everything(eph, b, { at })) as Record<string, { none?: string }>; expect(Object.entries(all).filter(([, q]) => q?.none).map(([k]) => k)).toEqual([]); }
+  const late = makeChart(eph, Date.UTC(2012, 4, 10, 4, 30), delhi.lat, delhi.lon), sa = await planetReturns(eph, late, "Sa", late.ms, late.ms + 100 * 365.2564 * 864e5); expect(sa.length).toBeGreaterThan(2);
+  const dawn = born(1990, 4, 14, 3), day = ((await everything(eph, dawn, { at, only: ["panchang"] })) as { panchang: { weekday: number } }).panchang.weekday; expect([day, (await row(eph, dawn)).weekday]).toEqual([5, "Friday"]);
 });

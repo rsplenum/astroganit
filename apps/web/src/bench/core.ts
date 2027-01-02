@@ -44,7 +44,7 @@ function names(): Names {
 }
 async function context(k: Kept, now: number): Promise<Ctx> {
   const b = k.birth, s: Partial<Settings> = { ayanamsa: T.ayanamsa as Settings["ayanamsa"] }, t = resolveCivil(b, b.zone, b.later, b.lon), jd = jdFromMs(t.ms);
-  await eph.cover(jd - 400, jd + 400); await eph.coverSlow();
+  await eph.around(jd, 400); await eph.coverSlow();
   const c = makeChart(eph, t.ms, b.lat, b.lon, { ...s, ...(b.unknown ? { lagna: "moon" as const } : {}) }), shelf = new Map<string, unknown>(), at = (ms: number) => new Date(ms + townOffset(ms, b.zone, b.lon) * 1000);
   return {
     eph, who: k, c, day: dayFacts(eph, c, t.offsetSeconds), offset: t.offsetSeconds, s, L: names(), style: T.style, now, maha: vimshottari(c), others: T.births.filter((o) => o.id !== k.id),

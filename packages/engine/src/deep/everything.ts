@@ -11,8 +11,8 @@
 import { DEFAULTS, makeChart, type Chart, type Settings } from "../chart.ts";
 import { dayFacts } from "../depth.ts";
 import type { DayFacts } from "../shadbala.ts";
-import type { Ephemeris } from "../ephemeris.ts";
-import { karanaName, limbsAt, panchang } from "../panchang.ts";
+import { FIRST_JD, LAST_JD, type Ephemeris } from "../ephemeris.ts";
+import { karanaName, limbsAt, panchangAt } from "../panchang.ts";
 import { vimshottari } from "../dashas.ts";
 import { GRAHA_NAMES, GRAHAS, NAKSHATRAS, SIGNS } from "../zodiac.ts";
 import { jdFromMs, resolveCivil, type Civil } from "../time.ts";
@@ -28,7 +28,7 @@ export interface Section { id: string; about: string; /** Left out of "everythin
 const running = <S extends { start: number; end: number }>(l: S[], at: number) => l.find((s) => s.start <= at && at < s.end);
 export const SECTIONS: Section[] = [
   { id: "chart", about: "Planets, ascendant, houses, signs, stars, quarters, dignity, motion and burning", make: ({ c }) => c },
-  { id: "panchang", about: "The five limbs of the day of birth, sunrise and sunset, and its good and bad hours", make: ({ eph, b, c }) => panchang(eph, b, b.lat, b.lon, b.zone, c.settings) },
+  { id: "panchang", about: "The five limbs of the day of birth, which runs from sunrise, its sunrise and sunset, and its good and bad hours", make: ({ eph, b, c }) => panchangAt(eph, c.ms, b, b.lat, b.lon, b.zone, c.settings) },
   { id: "sky", about: "Every ayanamsa, the cusps in every house system, and the Moon as seen from the birthplace itself", make: async ({ eph, b, c }) => {
     const S = await import("./sky-deep.ts"), sky = await import("../sky.ts"), a = sky.angles(c.jdUT, b.lat, b.lon);
     return { ayanamsas: S.AYANAMSAS.map((q) => ({ id: q.id, name: q.name, degrees: S.deepAyanamsa(q.id, c.jdTT) })), houses: S.HOUSE_SYSTEMS.map((h) => ({ id: h.id, name: h.name, ...S.houses(a, b.lat, h.id, c.ayan) })), moonHere: S.topocentric(eph, "moon", c.jdUT, { lat: b.lat, lon: b.lon }) };
@@ -68,7 +68,7 @@ export const SECTIONS: Section[] = [
     const r = await import("./returns.ts"), year = 365.2564 * 864e5, age = Math.max(0, Math.floor((at - c.ms) / year)), all = [] as unknown[]; let t = await r.pravesha(eph, c, "tithi", age); if (at >= t.end) t = await r.pravesha(eph, c, "tithi", age + 1); else if (at < t.start && age > 0) t = await r.pravesha(eph, c, "tithi", age - 1);
     for (const g of ["Ju", "Sa", "Ra"] as const) all.push(...(await r.planetReturns(eph, c, g, c.ms, c.ms + 100 * year))); return { tithi: t, returns: all, moon: at > c.ms + 30 * 864e5 ? await r.lunarReturn(eph, c, at) : null }; } },
   { id: "sankranti", about: "The Sun's twelve crossings in the year of the moment asked for, as Muhurta Chintamani reads them, and what each brings to this birth star", make: async ({ eph, b, c, at }) => { const S = await import("./sankranti.ts"); const y = new Date(at).getUTCFullYear(); await eph.cover(jdFromMs(Date.UTC(y, 0, 1)) - 45, jdFromMs(Date.UTC(y, 11, 31)) + 45); return (await S.crossings(eph, { lat: b.lat, lon: b.lon, zone: b.zone }, y, c.settings)).map((x) => ({ ...x, brings: S.brings(x.star, c.p.Mo.nak) })); } },
-  { id: "hours", shy: true, about: "Good hours in the ninety days after the moment asked for, for each kind of work in Kalaprakashika, judged for this birth and place. Long, so given only when named", make: async ({ eph, b, c, at }) => { const E = await import("./elect.ts"), me = { star: c.p.Mo.nak, sign: c.signs.Mo, asc: c.ascSign }, out: Record<string, unknown> = {}; for (const a of E.ACTS) out[a.id] = { name: a.name, hours: await E.find(eph, a, at, at + 90 * 864e5, b.lat, b.lon, b.zone, me, { most: 5 }) }; return out; } },
+  { id: "hours", shy: true, about: "Good hours in the ninety days after the moment asked for, always by the Lahiri ayanamsa, for each kind of work in Kalaprakashika, judged for this birth and place. Long, so given only when named", make: async ({ eph, b, c, at }) => { const E = await import("./elect.ts"), me = E.whoOf(c), out: Record<string, unknown> = {}; for (const a of E.ACTS) out[a.id] = { name: a.name, hours: await E.find(eph, a, at, at + 90 * 864e5, b.lat, b.lon, b.zone, me, { most: 5 }) }; return out; } },
   { id: "numbers", about: "The numbers of the birth date by Cheiro's scheme, which is modern", make: async ({ b }) => (await import("./numbers.ts")).numbers(b.year, b.month, b.day) },
   { id: "siddhanta", about: "The same sky by the Surya Siddhanta, and how far it stands from the true one", make: async ({ c }) => (await import("./siddhanta.ts")).against(c) },
   { id: "lifespan", shy: true, about: "The old arithmetic of length of life. Given only when named; it is no forecast", make: async ({ eph, c, day }) => { const P = await import("./periods.ts"); return (["pinda", "nisarga", "amsha"] as const).map((k) => ({ kind: k, shares: P.ayurdaya(c, k, { eph, day }) })); } },
@@ -82,17 +82,20 @@ const plain = (v: unknown): unknown => v === null || v === undefined ? null : ty
 export async function everything(eph: Ephemeris, b: Birth, o: EverythingOptions = {}): Promise<Record<string, unknown>> {
   const unknown = (o.only ?? []).filter((id) => !SECTIONS.some((s) => s.id === id)); if (unknown.length) throw new Error(`No section called ${unknown.join(", ")}. There are: ${SECTIONS.map((s) => s.id).join(", ")}.`);
   const t = resolveCivil(b, b.zone, b.later, b.lon), jd = jdFromMs(t.ms), at = o.at ?? Date.now(), settings = { ...DEFAULTS, ...o.settings };
-  await eph.cover(jd - 400, jd + 400); await eph.cover(jdFromMs(at) - 400, jdFromMs(at) + 400); await eph.coverSlow();
+  await eph.around(jd, 400); await eph.around(jdFromMs(at), 400); await eph.coverSlow();
   const c = makeChart(eph, t.ms, b.lat, b.lon, settings), x: X = { eph, b, c, day: dayFacts(eph, c, t.offsetSeconds), offset: t.offsetSeconds, at, depth: Math.min(5, Math.max(1, o.depth ?? 3)) };
   const out: Record<string, unknown> = { birth: { ms: t.ms, offsetSeconds: t.offsetSeconds, note: t.note, lat: b.lat, lon: b.lon, zone: b.zone }, settings, at };
-  for (const s of SECTIONS) if (o.only ? o.only.includes(s.id) : !s.shy) out[s.id] = plain(await s.make(x));
+  for (const s of SECTIONS) if (o.only ? o.only.includes(s.id) : !s.shy) {
+    // Near the two ends of the tables a section may need a year that is not there. The rest still stands.
+    try { out[s.id] = plain(await s.make(x)); } catch (e) { if (o.only || ![jd, jdFromMs(at)].some((t) => t < FIRST_JD + 800 || t > LAST_JD - 800)) throw e; out[s.id] = { none: "This needs years before 1850 or after 2149, which the tables do not hold" }; }
+  }
   return out;
 }
 
 /** One birth as one line of a spreadsheet: names first, then places to five decimals of a degree. */
 export const COLUMNS = ["ascendant", "asc_sign", "asc_star", ...GRAHAS.flatMap((g) => { const n = GRAHA_NAMES[g].en.toLowerCase(); return [n, `${n}_sign`, `${n}_house`, `${n}_star`, `${n}_quarter`, `${n}_retro`]; }), "tithi", "yoga", "karana", "weekday", "first_period_lord", "first_period_ends"];
 export async function row(eph: Ephemeris, b: Birth, settings: Partial<Settings> = {}): Promise<Record<string, string | number>> {
-  const t = resolveCivil(b, b.zone, b.later, b.lon), jd = jdFromMs(t.ms), s = { ...DEFAULTS, ...settings }; await eph.cover(jd - 40, jd + 40); await eph.coverSlow();
+  const t = resolveCivil(b, b.zone, b.later, b.lon), jd = jdFromMs(t.ms), s = { ...DEFAULTS, ...settings }; await eph.around(jd, 40); await eph.coverSlow();
   const c = makeChart(eph, t.ms, b.lat, b.lon, s), l = limbsAt(eph, c.jdUT, s), first = vimshottari(c)[0], day = dayFacts(eph, c, t.offsetSeconds), star = (lon: number) => NAKSHATRAS[Math.floor(lon / (360 / 27))].en;
   const line: (string | number)[] = [+c.asc.toFixed(5), SIGNS[c.ascSign].en, star(c.asc), ...GRAHAS.flatMap((g) => { const p = c.p[g]; return [+p.lon.toFixed(5), SIGNS[c.signs[g]].en, p.house, star(p.lon), p.pada, p.retro ? "R" : ""]; }), l.tithi + 1, l.yoga + 1, karanaName(l.karana), ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][day?.weekday ?? new Date(t.ms + t.offsetSeconds * 1000).getUTCDay()], GRAHA_NAMES[first.lord].en, new Date(first.end).toISOString().slice(0, 10)];
   return Object.fromEntries(COLUMNS.map((n, i) => [n, line[i]]));

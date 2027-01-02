@@ -5,11 +5,11 @@
  * The chapter also ties crossings to castes (verses 1-3 and 16). Those lines are not worked out here.
  */
 import { mod, norm360 } from "../angle.ts";
-import { jdFromMs, msFromJd, ttFromUt } from "../time.ts";
+import { jdFromMs, msFromJd, townOffset, ttFromUt } from "../time.ts";
 import { ayanamsa, nutation, riseSet, whenReaches } from "../sky.ts";
 import { DEFAULTS, grahaLon, type Settings } from "../chart.ts";
 import { karanaName, limbsAt } from "../panchang.ts";
-import { festivals, type Interval, type Place } from "../festivals.ts";
+import { festivals, holyHours, type Interval, type Place } from "../festivals.ts";
 import type { Ephemeris } from "../ephemeris.ts";
 
 /** What the crossing rides, wears and holds, by the half of the lunar day it falls in, from Bava. Verses 14-17. */
@@ -54,7 +54,8 @@ const KIND = (s: number): Crossing["kind"] => (s === 3 || s === 9 ? "ayana" : s 
 
 /** The weekday an instant belongs to when days run from sunrise. */
 function dayFromSunrise(eph: Ephemeris, jd: number, place: Place): number {
-  const day = Math.floor(jd + 0.5 + place.lon / 360), up = riseSet(eph, "sun", day - 0.5 - place.lon / 360, place.lat, place.lon, "rise");
+  // The day is named by the town's clock, which near the date line is not the day its longitude would give.
+  const turn = townOffset(msFromJd(jd), place.zone, place.lon) / 86400, day = Math.floor(jd + 0.5 + turn), up = riseSet(eph, "sun", day - 0.5 - turn, place.lat, place.lon, "rise");
   return mod(day + 1 - (up !== null && jd < up ? 1 : 0), 7);
 }
 
@@ -68,13 +69,16 @@ export function brings(star: number, birth: number): { says: string; tone: -1 | 
 /** The crossings of one civil year at a place, in the order they come. */
 export async function crossings(eph: Ephemeris, place: Place, year: number, settings: Settings = DEFAULTS): Promise<Crossing[]> {
   const all = (await festivals(eph, place, { year, month: 1, day: 1 }, { year, month: 12, day: 31 })).filter((f) => f.id.startsWith("sankranti-") && f.why.sankranti);
-  return all.map((f): Crossing => {
-    const { sign, at } = f.why.sankranti!, jd = jdFromMs(at), l = limbsAt(eph, jd + 1e-5, settings), karana = karanaName(l.karana), r = RIDES.find((x) => x[0] === karana)!, weekday = dayFromSunrise(eph, jd, place), byStar = CALLED.find((c) => (c[1] as readonly number[]).includes(l.nak))![0];
+  // The festival pages keep the almanacs' ayanamsa. By any other the Sun crosses at another hour, often on another day.
+  const ours = settings.ayanamsa === DEFAULTS.ayanamsa, sun = (t: number) => grahaLon(eph, "Su", t, settings), open = jdFromMs(Date.UTC(year, 0, 1) - townOffset(Date.UTC(year, 0, 1), place.zone, place.lon) * 1000);
+  const list = ours ? all.map((f) => ({ ...f.why.sankranti!, holy: f.muhurta })) : Array.from({ length: 12 }, (_, sign) => { const jd = whenReaches(sun, sign * 30, open, 0.9856); return { sign, at: msFromJd(jd), holy: holyHours(eph, place, sign, jd) }; }).sort((a, b) => a.at - b.at);
+  return list.map(({ sign, at, holy }): Crossing => {
+    const jd = jdFromMs(at), l = limbsAt(eph, jd + 1e-5, settings), karana = karanaName(l.karana), r = RIDES.find((x) => x[0] === karana)!, weekday = dayFromSunrise(eph, jd, place), byStar = CALLED.find((c) => (c[1] as readonly number[]).includes(l.nak))![0];
     const aya = ayanamsa(settings.ayanamsa, ttFromUt(jd)), posture = LIES.includes(karana) ? "lying" : STANDS.includes(karana) ? "standing" : "sitting", muhurtas = LONG.includes(l.nak) ? 45 : SHORT.includes(l.nak) ? 15 : 30;
     return {
       sign, at, weekday, star: l.nak, karana, kind: KIND(sign), called: { day: CALLED[weekday][0], star: byStar, full: byStar === CALLED[weekday][0] },
       ride: { mount: r[1], cloth: r[2], weapon: r[3], food: r[4], paste: r[5], flower: r[6] }, posture, muhurtas, grain: muhurtas === 45 ? 1 : muhurtas === 15 ? -1 : 0, rain: posture === "standing" ? 1 : posture === "lying" ? -1 : 0,
-      ...(sign === 3 ? { year: YEAR[weekday] } : {}), ...(f.muhurta ? { holy: f.muhurta } : {}), moving: msFromJd(whenReaches((t) => { const tt = ttFromUt(t); return norm360(eph.at("sun", tt).lon + nutation(tt).dpsi); }, sign * 30, jd - aya * 1.02 - 1, 0.9856)),
+      ...(sign === 3 ? { year: YEAR[weekday] } : {}), ...(holy ? { holy } : {}), moving: msFromJd(whenReaches((t) => { const tt = ttFromUt(t); return norm360(eph.at("sun", tt).lon + nutation(tt).dpsi); }, sign * 30, jd - aya * 1.02 - 1, 0.9856)),
     };
   });
 }

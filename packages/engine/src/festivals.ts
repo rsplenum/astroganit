@@ -316,6 +316,9 @@ function punya(a: Almanac, x: { sign: number; t: number }): { n: number; window:
   return { n, window: [Math.max(d.rise, x.t - left[0] * GHATI), Math.min(d.set, x.t + left[1] * GHATI)] };
 }
 
+/** The holy hours of an entry worked out by another ayanamsa than the almanacs', by the same rule. */
+export function holyHours(eph: Ephemeris, place: Place, sign: number, jd: number): Interval { const w = punya(new Almanac(eph, place, jd - 3, jd + 3), { sign, t: jd }).window; return { start: msFromJd(w[0]), end: msFromJd(w[1]) }; }
+
 /** When the fast of day n is broken: after Dvadashi's first quarter (Harivasara), in the first fifth of the next day, before Dvadashi ends; if it is over by sunrise, in Trayodashi. In an arctic day too short for that, any time before Dvadashi ends. */
 function parana(a: Almanac, D: Span, n: number): [number, number] {
   const d = a.day(n + 1), early = d.rise + (d.set - d.rise) / 5, from = Math.max(d.rise, D.s + (D.e - D.s) / 4);

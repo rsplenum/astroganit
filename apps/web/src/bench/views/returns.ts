@@ -1,5 +1,5 @@
 import { GRAHAS, NAKSHATRAS, running, timed, TITHIS, vimshottari, YOGAS_27, type Chart, type Graha } from "@astroganit/engine";
-import { compress, lunarReturn, planetReturns, pravesha, progression, type PraveshaKind } from "@astroganit/engine/deep/returns.ts";
+import { lunarReturn, planetReturns, shared, pravesha, progression, type PraveshaKind } from "@astroganit/engine/deep/returns.ts";
 import { kundli } from "../../lib/draw.ts";
 import { drawing, esc, HUE, table, th, type Ctx, type View } from "../view.ts";
 import { words } from "./chart.ts";
@@ -14,7 +14,7 @@ async function yearly(x: Ctx, kind: PraveshaKind): Promise<Round> {
 }
 const planet = (g: Graha) => async (x: Ctx): Promise<Round | string> => {
   const r = await planetReturns(x.eph, x.c, g, x.now - 1, x.now + 1), name = esc(x.L.graha[g]), all = await planetReturns(x.eph, x.c, g, x.c.ms, x.c.ms + 100 * YEAR), more = all.map((q) => [th(q.cycle), q.start] as [string, number]);
-  if (!r.length) return `<p>${name} has not yet come back to its birth place. It first does on ${x.date(all[0].start)}.</p>${steps(more, x)}`;
+  if (!r.length) return !all.length || x.now >= all[0].start ? `<p>The return of ${name} that runs now, or the one after it, lies past 2149, where our tables end.</p>${steps(more, x)}` : `<p>${name} has not yet come back to its birth place. It first does on ${x.date(all[0].start)}.</p>${steps(more, x)}`;
   const q = r[0]; return { title: `The ${th(q.cycle)} return of ${name}`, why: `${name} stands where it stood at birth.${q.passes.length > 1 ? ` It turned back and crossed the place ${q.passes.length} times: ${q.passes.map((p) => x.date(p.at)).join(", ")}. The first is used.` : ""}`, start: q.start, end: q.end, chart: x.cast(q.start), more };
 };
 const KINDS: Record<string, [string, (x: Ctx) => Promise<Round | string>]> = {
@@ -36,7 +36,7 @@ export const VIEW: View = {
   options: [{ id: "as", name: "Chart", of: Object.entries(KINDS).map(([k, [n]]) => [k, n]) }],
   async draw(x, o) {
     const r = await (KINDS[o.as ?? ""] ?? KINDS[""])[1](x); if (typeof r === "string") return r;
-    const c = r.chart, name = (g: string) => esc(x.L.graha[g as "Su"]), span = compress(vimshottari(c), r.start, r.end), house = (s: number) => ((s - x.c.ascSign + 12) % 12) + 1;
+    const c = r.chart, name = (g: string) => esc(x.L.graha[g as "Su"]), span = shared(vimshottari(c), c.ms, r.start, r.end), house = (s: number) => ((s - x.c.ascSign + 12) % 12) + 1;
     return `<p class="cap"><b>${r.title}</b>, from ${x.date(r.start)}, ${x.time(r.start)}, to ${x.date(r.end)}. ${r.why}</p>
 <div class="two wide"><div>${kundli(drawing(c), x.style, r.title.replace(/<[^>]+>/g, ""), { names: words(x) })}</div><div>
 ${table(["", "Place", "House here", "House at birth"], [{ cells: ["Ascendant", `${esc(x.L.rashi[c.ascSign])} ${x.deg(c.asc % 30)}`, 1, house(c.ascSign)] }, ...GRAHAS.map((g) => ({ cells: [name(g), `${esc(x.L.rashi[c.p[g].sign])} ${x.deg(c.p[g].deg)}${c.p[g].retro && g !== "Ra" && g !== "Ke" ? " R" : ""}`, c.p[g].house, house(c.p[g].sign)] }))])}</div></div>

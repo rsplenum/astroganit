@@ -13,7 +13,7 @@
  * Where the book contradicts itself the row's `note` says so. Lists that differ by caste, and effects on an unborn child, are not used.
  */
 import { diff, mod, norm360, sep } from "../angle.ts";
-import { aspects, grahaLon } from "../chart.ts";
+import { aspects, grahaLon, timed, type Chart } from "../chart.ts";
 import type { Ephemeris } from "../ephemeris.ts";
 import { karanaName, MONTHS, tithiName, YOGAS_27 } from "../panchang.ts";
 import { angles, ayanamsa, riseSet, whenReaches } from "../sky.ts";
@@ -714,6 +714,12 @@ const people = (who?: Who | Who[]) => (who ? (Array.isArray(who) ? who : [who]) 
  */
 export function judge(eph: Ephemeris, act: Act | string, ms: number, lat: number, lon: number, offsetSeconds: number, who?: Who | Who[]): Judged {
   return read(facts(clockOf(eph, lat, lon), jdFromMs(ms), offsetSeconds), actOf(act), people(who));
+}
+
+/** The asker as these rules want them. The hours are always reckoned by Lahiri, as the almanacs are, so the birth star is too, whatever the chart was cast by. */
+export function whoOf(c: Chart): { star: number; sign: number; asc: number } {
+  const turn = c.ayan - ayanamsa("lahiri", c.jdTT), moon = norm360(c.p.Mo.lon + turn), sign = signOf(moon);
+  return { star: Math.floor(moon / NAK) % 27, sign, asc: timed(c) ? signOf(norm360(c.asc + turn)) : sign };
 }
 
 /* ---------- Finding good hours ---------- */

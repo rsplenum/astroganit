@@ -6,7 +6,7 @@
 import { diff, mod, norm360 } from "../angle.ts";
 import { grahaLon, makeChart, type Chart, type Settings } from "../chart.ts";
 import { subPeriods, type Period } from "../dashas.ts";
-import type { Ephemeris } from "../ephemeris.ts";
+import { LAST_JD, type Ephemeris } from "../ephemeris.ts";
 import { ayanamsa, nutation, riseSet, root, whenReaches } from "../sky.ts";
 import { jdFromMs, msFromJd, ttFromUt } from "../time.ts";
 import { NAK, signOf, type Graha } from "../zodiac.ts";
@@ -138,7 +138,7 @@ const PERIOD: Record<Graha, number> = { Su: 365.2564, Mo: 27.3217, Me: 365.2564,
 export async function planetReturns(eph: Ephemeris, c: Chart, planet: Graha, from: number, to: number): Promise<PlanetReturn[]> {
   const a = Math.max(jdFromMs(from), c.jdUT + 1), b = jdFromMs(to), span = PERIOD[planet], lon: Angle = (jd) => grahaLon(eph, planet, jd, c.settings), gap = planet === "Mo" ? 5 : Math.min(320, span * 0.45);
   // Look more than a whole round either side: the return running at `from` may have begun that long ago, and the end of the last one must be known.
-  const lo = Math.max(c.jdUT + 1, a - span * 1.35 - gap), hi = b + span * 1.35 + 60;
+  const lo = Math.max(c.jdUT + 1, a - span * 1.35 - gap), hi = Math.min(b + span * 1.35 + 60, LAST_JD - 43); if (!(hi > lo)) return []; // the tables end in 2149: a return whose end lies past them is not given
   await eph.cover(lo - 2, hi + 2);
   const groups: { jd: number; forward: boolean }[][] = [];
   for (const x of passes(lon, c.p[planet].lon, lo, hi, STEP[planet])) { const g = groups[groups.length - 1]; if (g && x.jd - g[0].jd < gap) g.push(x); else groups.push([x]); }
@@ -217,6 +217,10 @@ export async function entries(eph: Ephemeris, planet: Graha, size: number, from:
 /* ---------- squeezing a period system into any span ---------- */
 export interface Span { start: number; end: number }
 export interface Tree<P extends Span> { period: P; sub?: Tree<P>[] }
+/** The great periods as they stood at an event, its balance and then the rest, fitted into the time the event rules. */
+export function shared(periods: readonly Period[], event: number, start: number, end: number): Period[] {
+  return compress(periods, start, end, { start: event, end: event + periods[9].start - periods[0].start });
+}
 /** Fit periods into a new span, in proportion: "swearing-in" mode. A term of office, a year, a month or the time between two meetings of planets then carries the whole system.
  *  `whole` is the stretch of the old system that becomes the new span; left out, it runs from the first period's start to the last one's end. Periods outside it are dropped, and those that
  *  cross its edge are cut there. Give birth to birth + 120 years (`{ start: c.ms, end: c.ms + 120 years }`) to keep the balance of the first period. */
