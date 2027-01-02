@@ -55,7 +55,7 @@ export const NAK_TEXT: [symbol: string, deity: string, text: string][] = [
 ];
 export const GRAHA_THEME: Record<Graha, string> = {
   Su: "confidence, authority and father", Mo: "mind, mother and comfort", Ma: "drive, courage and property", Me: "speech, trade and learning",
-  Ju: "wisdom, children and good fortune", Ve: "love, art and comfort", Sa: "work, patience and time", Ra: "ambition and the unfamiliar", Ke: "detachment and insight",
+  Ju: "wisdom, children and good fortune", Ve: "love, art and comfort", Sa: "work, patience and time", Ra: "ambition and the unfamiliar", Ke: "letting go and seeing plainly",
 };
 /** Planet by house, 1 to 12. */
 export const IN_HOUSE: Record<Graha, string[]> = {
@@ -78,7 +78,7 @@ export const DASHA: Record<Graha, string> = {
   Ve: "a time of relationship and comfort: love, marriage, art, vehicles and income come forward",
   Sa: "a time of work and settling accounts: discipline, delays that teach, elders and lasting results come forward",
   Ra: "a time of ambition and the unfamiliar: sudden rises, foreign links and restlessness come forward",
-  Ke: "a time of letting go: endings, insight, research and the inner life come forward",
+  Ke: "a time of letting go: endings, study, research and the inner life come forward",
 };
 /** Simple customary practices. Nothing for sale, nothing that replaces a doctor, lawyer or accountant. */
 export const PRACTICE: Record<Graha, string> = {

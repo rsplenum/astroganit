@@ -1,0 +1,315 @@
+{
+"about": "Chosen on 2 January 2027, before any was counted. Each is a rule of the library that speaks of a calling and needs only the day of birth, set against the people of that calling. Nothing is added or dropped after the count.",
+"sayings": [
+[
+"bj.14.4a",
+"stage"
+],
+[
+"bj.14.1e",
+"stage"
+],
+[
+"bj.19.8i",
+"stage"
+],
+[
+"saravali.15.6",
+"stage"
+],
+[
+"saravali.27.13",
+"stage"
+],
+[
+"bj.18.6a",
+"music"
+],
+[
+"bj.19.6e",
+"music"
+],
+[
+"bj.16.12b",
+"music"
+],
+[
+"saravali.13.16",
+"music"
+],
+[
+"saravali.15.17",
+"music"
+],
+[
+"saravali.25.4a",
+"music"
+],
+[
+"saravali.25.34",
+"music"
+],
+[
+"saravali.28.6",
+"music"
+],
+[
+"bj.14.5a",
+"writer"
+],
+[
+"bj.19.5i",
+"writer"
+],
+[
+"bj.21.9b",
+"writer"
+],
+[
+"bj.17.9a",
+"writer"
+],
+[
+"bj.17.10a",
+"writer"
+],
+[
+"saravali.13.11",
+"writer"
+],
+[
+"saravali.15.9",
+"writer"
+],
+[
+"saravali.24.5a",
+"writer"
+],
+[
+"bphs.33.41a",
+"writer"
+],
+[
+"bphs.33.40b",
+"writer"
+],
+[
+"saravali.26.1",
+"writer"
+],
+[
+"saravali.15.22",
+"painter"
+],
+[
+"bj.14.5a",
+"painter"
+],
+[
+"saravali.13.10",
+"officer"
+],
+[
+"saravali.15.8",
+"officer"
+],
+[
+"saravali.23.5",
+"officer"
+],
+[
+"saravali.23.32",
+"officer"
+],
+[
+"saravali.23.60",
+"officer"
+],
+[
+"saravali.25.1",
+"officer"
+],
+[
+"bj.19.7h",
+"officer"
+],
+[
+"bj.18.5a",
+"officer"
+],
+[
+"bj.14.3c",
+"boxer"
+],
+[
+"bj.19.5c",
+"boxer"
+],
+[
+"saravali.15.8",
+"boxer"
+],
+[
+"saravali.16.6a",
+"boxer"
+],
+[
+"saravali.29.39",
+"boxer"
+],
+[
+"saravali.27.4",
+"physician"
+],
+[
+"bphs.33.77b",
+"physician"
+],
+[
+"bphs.33.44b",
+"mathematician"
+],
+[
+"saravali.15.15a",
+"mathematician"
+],
+[
+"saravali.27.40",
+"astrologer"
+],
+[
+"saravali.23.23a",
+"astrologer"
+],
+[
+"bj.14.1a",
+"engineer"
+],
+[
+"saravali.13.12",
+"teacher"
+],
+[
+"saravali.23.20",
+"teacher"
+],
+[
+"saravali.23.37a",
+"teacher"
+],
+[
+"bj.18.8c",
+"teacher"
+],
+[
+"saravali.15.20",
+"teacher"
+],
+[
+"saravali.14.9a",
+"trade"
+],
+[
+"saravali.27.14",
+"trade"
+],
+[
+"bphs.33.5a",
+"trade"
+],
+[
+"bj.13.2a",
+"politician"
+],
+[
+"bj.13.5b",
+"politician"
+],
+[
+"saravali.13.4",
+"politician"
+],
+[
+"saravali.13.19a",
+"politician"
+],
+[
+"saravali.13.25",
+"politician"
+],
+[
+"saravali.15.5",
+"politician"
+],
+[
+"saravali.33.11",
+"politician"
+],
+[
+"bj.18.19a",
+"politician"
+]
+],
+"places": {
+"bj.14.4a": "Mercury with Jupiter",
+"bj.14.1e": "The Sun with Venus",
+"bj.19.8i": "The Sun in a navamsha of Mercury, seen by the Moon",
+"saravali.15.6": "The Sun with Venus, and no other planet",
+"saravali.27.13": "Jupiter in Libra",
+"bj.18.6a": "Mars in Gemini or Virgo",
+"bj.19.6e": "The Moon in a navamsha of Mercury, seen by Venus",
+"bj.16.12b": "The Moon in Dhanishta",
+"saravali.13.16": "Mercury alone in the 12th from the Moon",
+"saravali.15.17": "Mercury with Jupiter, and no other planet",
+"saravali.25.4a": "Mars in Taurus",
+"saravali.25.34": "Mars in Taurus or Libra, seen by Jupiter",
+"saravali.28.6": "Venus in Gemini",
+"bj.14.5a": "Venus with Saturn",
+"bj.19.5i": "The Moon in a navamsha of Venus, seen by Mercury",
+"bj.21.9b": "Mercury in its own thirtieth part",
+"bj.17.9a": "The Moon in Sagittarius",
+"bj.17.10a": "The Moon in Capricorn",
+"saravali.13.11": "Mercury alone in the 2nd from the Moon",
+"saravali.15.9": "The Moon with Mercury, and no other planet",
+"saravali.24.5a": "The Moon in a navamsha of Venus, seen by Jupiter",
+"bphs.33.41a": "The Moon and Jupiter in the karakamsha, or the 5th from it",
+"bphs.33.40b": "Venus in the 5th from the karakamsha",
+"saravali.26.1": "Mercury in Aries",
+"saravali.15.22": "Venus with Saturn, and no other planet",
+"saravali.13.10": "Mars alone in the 2nd from the Moon",
+"saravali.15.8": "The Moon with Mars, and no other planet",
+"saravali.23.5": "The Moon in Aries, seen by Jupiter",
+"saravali.23.32": "The Moon in Leo, seen by Mars",
+"saravali.23.60": "The Moon in Sagittarius, seen by Mars",
+"saravali.25.1": "Mars in Aries",
+"bj.19.7h": "The Moon in a navamsha of Jupiter, seen by Mars",
+"bj.18.5a": "Mars in its own sign",
+"bj.14.3c": "Mars with Venus",
+"bj.19.5c": "The Moon in a navamsha of Mars, seen by Mercury",
+"saravali.16.6a": "The Sun, Mars and Mercury together",
+"saravali.29.39": "Saturn in Gemini or Virgo, seen by Mars",
+"saravali.27.4": "Jupiter in Taurus",
+"bphs.33.77b": "The Moon in the karakamsha, seen by Mercury",
+"bphs.33.44b": "Ketu in the karakamsha, or the 5th from it",
+"saravali.15.15a": "Mars with Venus, and no other planet",
+"saravali.27.40": "Jupiter in Gemini or Virgo, seen by Mercury",
+"saravali.23.23a": "The Moon in Cancer",
+"bj.14.1a": "The Sun with the Moon",
+"saravali.13.12": "Jupiter alone in the 2nd from the Moon",
+"saravali.23.20": "The Moon in Gemini, seen by Jupiter",
+"saravali.23.37a": "The Moon in Virgo",
+"bj.18.8c": "Mercury in Taurus or Libra",
+"saravali.15.20": "Jupiter with Venus, and no other planet",
+"saravali.14.9a": "Saturn alone in the 12th from the Sun",
+"saravali.27.14": "Jupiter in Libra",
+"bphs.33.5a": "The karakamsha in Libra",
+"bj.13.2a": "Mercury, Jupiter and Venus all within the 6th, 7th and 8th from the Moon",
+"bj.13.5b": "Planets in the 12th from the Moon, none in the 2nd",
+"saravali.13.4": "Planets in the 2nd from the Moon, none in the 12th",
+"saravali.13.19a": "Saturn alone in the 12th from the Moon",
+"saravali.13.25": "Mercury and Venus on the two sides of the Moon",
+"saravali.15.5": "The Sun with Jupiter, and no other planet",
+"saravali.33.11": "Jupiter alone in the 10th from the Moon",
+"bj.18.19a": "Saturn in Sagittarius or Pisces"
+}
+}

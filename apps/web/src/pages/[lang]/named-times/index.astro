@@ -1,0 +1,6 @@
+---
+import Named from "../../../components/Named.astro";
+import { has, OTHERS } from "../../../i18n/languages.ts";
+export const getStaticPaths = () => OTHERS.filter((l) => has(l.code, "named-times")).map((l) => ({ params: { lang: l.code } }));
+---
+<Named lang={Astro.params.lang!} />

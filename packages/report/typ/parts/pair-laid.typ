@@ -1,0 +1,5 @@
+#import "../kit.typ": *
+#let show-part(d, D) = {
+  grid(columns: (1fr, 1fr), column-gutter: 8mm, ..d.two.map(p => { block(below: 2.5mm, text(font: sans, weight: 700, size: 10.5pt, [#p.name's planets in #p.of's chart])); chart-table((auto, 1fr, auto, auto, auto), ("", "Sign", "House", "From Moon", "Points"), p.rows.map(r => (text(weight: 600, r.at(0)), r.at(1), r.at(2), r.at(3), { let n = r.at(4); if n >= 30 { good(str(n)) } else if n <= 25 { bad(str(n)) } else { str(n) } })), size: 8.8pt); v(2.5mm); chart-table((auto, 1fr, 1fr), ([#p.of's], "Holds", "Is seen by"), p.seen.map(r => (text(weight: 600, r.at(0)), r.at(1), r.at(2))), size: 8.8pt) }))
+  grid(columns: (1fr, 1fr), column-gutter: 8mm, { [== Within five degrees]; if d.near.len() > 0 { chart-table((1fr, 1fr, auto, auto), (d.M, d.W, "", "Off by"), d.near, size: 8.8pt) } else [None.] }, { [== The lords of both]; chart-table((1.3fr, 1fr, 1fr, auto), ("", d.M, d.W, "By nature"), d.lords.map(r => (text(weight: 600, r.at(0)), ..r.slice(1))), size: 8.8pt) })
+}

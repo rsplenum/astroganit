@@ -1,5 +1,5 @@
 /** The words of one language, as a page needs them. They come from packages/words, where its source is noted; a gap is filled with the Sanskrit term carried into the language's own script by rule, and only where that cannot be done with the name in Latin letters. */
-import { GANAS, GOWRI, MONTHS, NADIS, NAKSHATRAS, PURPOSES, SIGNS, TITHIS, YOGAS_27, YONIS, type SolarSystem, type Graha } from "@astroganit/engine";
+import { DAY_NAMES, GANAS, GOWRI, MONTHS, NADIS, NAKSHATRAS, PURPOSES, SIGNS, TITHIS, YOGAS_27, YONIS, type DayNameId, type SolarSystem, type Graha } from "@astroganit/engine";
 import { carry, SANSKRIT } from "../../../../packages/words/sanskrit.ts";
 import almanac from "../../../../packages/words/almanac.json";
 import hours from "../../../../packages/words/cldr.json";
@@ -11,6 +11,8 @@ export interface Words {
   grahas: Record<Graha, string>; short: Record<Graha, string>; rashis: string[]; nakshatras: string[]; tithis: string[]; yogas: string[]; karanas: string[];
   weekdays: string[]; weekdaysShort: string[]; months: string[]; monthsShort: string[]; lunarMonths: string[]; /** The region's own solar calendar, its months from the Sun in Mesha, for the languages that count by one. */ solar: { system: SolarSystem; months: string[]; note?: string } | null;
   pakshas: { shukla: string; krishna: string }; ritus: string[]; choghadiya: string[]; times: Record<"rahu" | "yama" | "gulika" | "abhijit" | "brahma" | "vijaya" | "dur" | "varjyam" | "amrita", string>;
+  /** Names of the times made by weekday, star and tithi; null where the language does not use them or we cannot write them. */
+  named: Record<DayNameId, string> | null;
   /** Tamil readers divide the day by Gowri, not by choghadiya: the eight names and the heading. */
   gowri: { title: string; names: string[] } | null;
   /** Matching two births: null in the five languages for which we have no such words. `ten` is there where families match by the ten poruthams. */
@@ -33,7 +35,7 @@ const EN = {
   ritus: ["Vasanta", "Grishma", "Varsha", "Sharad", "Hemanta", "Shishira"],
   times: { rahu: "Rahu Kalam", yama: "Yamaganda", gulika: "Gulika Kalam", abhijit: "Abhijit", brahma: "Brahma muhurta", vijaya: "Vijaya muhurta", dur: "Durmuhurta", varjyam: "Varjyam", amrita: "Amrita kala" },
   w: {
-    panchang: "Panchang", tithi: "Tithi", nakshatra: "Nakshatra", yoga: "Yoga", karana: "Karana", sunrise: "Sunrise", sunset: "Sunset", moonrise: "Moonrise", moonset: "Moonset", today: "Today", tomorrow: "Tomorrow", yesterday: "Yesterday",
+    panchang: "Panchang", calendar: "Calendar", tithi: "Tithi", nakshatra: "Nakshatra", yoga: "Yoga", karana: "Karana", sunrise: "Sunrise", sunset: "Sunset", moonrise: "Moonrise", moonset: "Moonset", today: "Today", tomorrow: "Tomorrow", yesterday: "Yesterday",
     kundli: "Birth chart", rashi: "Moon sign", lagna: "Ascendant", dasha: "Dasha", festival: "Festivals", now: "Now", until: "until {0}", dosha: "Dosha", muhurta: "Muhurta", parana: "Breaking the fast", someAlmanacs: "In some almanacs", close: "Close", back: "Back", next: "Next", previous: "Previous", dateOfBirth: "Date of birth", placeOfBirth: "Place of birth", timeOfBirth: "Time of birth",
     time: "Time", place: "Place", city: "Town", marriage: "Match", choghadiya: "Choghadiya", hora: "Hora", sadeSati: "Sade sati", mangalDosha: "Mangal dosha", kaalSarp: "Kaal sarp", year: "Year", month: "Month", day: "Day", night: "Night",
     sun: "Sun", moon: "Moon", planet: "Planet", degree: "Degree", house: "House", language: "Language", print: "Print", pada: "Quarter", unknown: "I don't know it", birthStar: "Birth star", vikramSamvat: "Vikram Samvat", shakaSamvat: "Shaka era",
@@ -69,6 +71,7 @@ export function words(lang: string): Words {
     pakshas: { shukla: f.pakshas?.shukla ?? own(SANSKRIT.pakshas.shukla) ?? "Shukla", krishna: f.pakshas?.krishna ?? own(SANSKRIT.pakshas.krishna) ?? "Krishna" }, ritus: list("ritus", EN.ritus), choghadiya: CHOG_KEYS.map((k, i) => f.choghadiya?.[k] ?? own((SANSKRIT.choghadiya as any)[k], true) ?? CHOGHADIYA[i]),
     times: Object.fromEntries(Object.entries(EN.times).map(([k, v]) => [k, f.times?.[k] ?? own((SANSKRIT.times as any)[k], true) ?? v])) as Words["times"],
     match: lang === "en" ? MATCH_EN : f.match ?? null, purposes: lang === "en" ? PURPOSES.map((p) => p.name) : f.purposes ?? null, has: lang === "en" ? ["Not there", "Cancelled", "There"] : f.has ?? null, seasons: lang === "en" ? { extra: "Adhika, an extra month", chaturmas: "Chaturmas", jupiter: "Jupiter hidden by the Sun", venus: "Venus hidden by the Sun", kharmas: "Kharmas", middling: "Second choice" } : f.seasons ?? null,
+    named: lang === "en" ? (Object.fromEntries(Object.entries(DAY_NAMES).map(([k, v]) => [k, v.name])) as Record<DayNameId, string>) : own("पुष्य") ? (Object.fromEntries(Object.entries(SANSKRIT.named).map(([k, v]) => [k, f.named?.[k] ?? own(v)!])) as Record<DayNameId, string>) : null,
     gowri: lang === "ta" || lang === "en" ? { title: f.gowri?.title ?? "Gowri", names: GOWRI.map((g) => f.gowri?.[g.toLowerCase()] ?? g) } : null,
     w: lang === "en" ? EN.w : Object.fromEntries(Object.keys(EN.w).map((k) => [k, f.words?.[k] ?? f.ui?.[k] ?? f.cldr?.[k] ?? own((SANSKRIT.words as any)[k], !MASCULINE.includes(k)) ?? null])),
   };

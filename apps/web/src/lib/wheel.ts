@@ -35,7 +35,7 @@ export function wheel(p: Panchang, e: number, now: number | null, south = false)
   if (b) { const n = (p.nextSunrise - p.sunset) / 15; arc({ start: p.nextSunrise - 2 * n, end: p.nextSunrise - n }, 108, 120, "fair"); }
   out.push({ d: disc(C, C, 46), cls: "moon" }, { d: moonLit(e, C, C, 46, south), cls: "lit" });
   if (now !== null && now >= p.sunrise && now < p.nextSunrise) {
-    const a = angleAt(p, now), [x, y] = spot(a, 137), [x1, y1] = spot(a, 62), [x2, y2] = spot(a, 122);
+    const a = angleAt(p, now), [x, y] = spot(a, 137), [x1, y1] = spot(a, 84), [x2, y2] = spot(a, 122);
     out.push({ d: `M${f2(x1)} ${f2(y1)}L${f2(x2)} ${f2(y2)}`, cls: "hand" + night(now) }, { d: disc(x, y, 12), cls: "here" + night(now) });
   }
   return out;

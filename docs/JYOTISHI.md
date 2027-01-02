@@ -47,6 +47,7 @@ Good schools differ on each. The program needs one answer. The first is what it 
 | Makar Sankranti when the Sun enters at night | The next day leads, the day of entry is shown beside it | The day of entry | |
 | Tulsi Vivah | The day the Ekadashi fast is broken; the evening of the twelfth is shown beside it | On Ekadashi | |
 | The Vaishnava fast when the eleventh or twelfth is long | The next day | The Ekadashi itself. The two cases to look at are 26 November 2024 and 23 August 2026 | |
+| *Argha* in the Brihat Samhita | What a crop buys in 8.5, where it grows threefold in a good year, so we say cheaper; the price itself in 17.25, 39.11 and 41.14 | The same meaning throughout, either way | |
 
 ## 3. How it weighs a part of life
 
@@ -93,3 +94,23 @@ The site is free. One thing is paid: a question to you, at ₹49. I propose that
 - **48 hours.** After that the money goes back by itself. Is it long enough for you?
 - **What we refuse:** illness, length of life, pregnancy, lottery, share prices, court cases. Would you add any?
 - **Three questions in 30 days for one chart**, then the site stops selling to that person. Worry should not become a habit.
+
+## 9. Verses we could not settle
+
+Jataka Tattva, where the English and our rule differ and the Sanskrit page was not clear or not opened. Please read the verse and say which is right.
+
+| Verse | The doubt |
+|---|---|
+| 2.90 | The English has "retrograde or malefic". Our rule asks for both |
+| 2.93 | The English has "eclipsed, or beaten in a war of planets". Ours asks for burnt and joined |
+| 2.123 | A gentle planet in the 2nd, or in the 2nd from the Sun? Ours asks for both |
+| 3.1.220 | The English says the 1st or the 12th. Ours asks for both |
+| 3.1.319 | The English adds "with another hard planet". Ours does not |
+| 3.4.90, 3.7.5 | "Or in a gentle sixtieth part" is left out of ours |
+| 3.5.133 | युतदृष्टे: joined and seen, or either? Ours asks for both here and takes either elsewhere |
+| 3.5.185 | Venus and Mars: seen by either, by both, or by neither? Ours asks for both |
+| 3.7.137 | High in rank, or strong? |
+| 3.8.16 | A second case, a hard planet in the 8th, is left out of ours |
+| 3.9.17 | Gulika's look is left out of ours |
+| 3.9.22 | सपापौ: does each need a hard planet beside it? |
+| 3.10.82 | The case of the Sun in a gentle sixtieth part is left out of ours |

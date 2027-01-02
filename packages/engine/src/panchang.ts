@@ -32,7 +32,7 @@ export function limbsAt(eph: Ephemeris, jdUT: number, s: Settings = DEFAULTS) {
 export interface Panchang {
   weekday: number; vara: string; sunrise: number; sunset: number; nextSunrise: number; moonrise: number | null; moonset: number | null;
   tithi: Span[]; nakshatra: Span[]; yoga: Span[]; karana: Span[];
-  paksha: string; month: { amanta: string; purnimanta: string; extra: boolean }; shaka: number; vikram: number;
+  paksha: string; month: { amanta: string; purnimanta: string; extra: boolean; /** When the Sun enters two signs between two new Moons, one month holds two names and the year has one fewer: the second name, by each way of counting. From 1850 to 2149 it falls in 1963, 1983 and 2123. */ also: { amanta: string; purnimanta: string } | null }; shaka: number; vikram: number;
   sunSign: string; moonSign: string; ayana: "Uttarayana" | "Dakshinayana"; ritu: string;
   avoid: Span[]; good: Span[]; choghadiya: Slot[];
   /** Hours the South keeps. Durmuhurta: the day's spoilt fifteenths. Varjyam and amrita: the poisoned and the sweet part of each star the Moon passes. Gowri: the Tamil eighths. */
@@ -48,7 +48,7 @@ function lunarMonth(eph: Ephemeris, jdUT: number, s: Settings) {
   const next = whenReaches(e, 0, start + 20, 12.1908);
   const a = signOf(grahaLon(eph, "Su", start, s)), b = signOf(grahaLon(eph, "Su", next, s));
   // A month in which the Sun changes no sign is extra (adhika) and borrows the next month's name.
-  return { index: (a + 1) % 12, extra: a === b, start, next };
+  return { index: (a + 1) % 12, extra: a === b, two: (b - a + 12) % 12 === 2, start, next };
 }
 
 // Muhurta Chintamani names the lords of each weekday's spoilt hours; these are their places among the fifteen of the day, or of the night.
@@ -114,7 +114,7 @@ export async function panchang(eph: Ephemeris, date: { year: number; month: numb
   });
   // The Shaka year turns at Chaitra's new Moon, so late lunar months early in the civil year belong to the year before.
   const early = date.month <= 4 && m.index >= 8, shaka = date.year - (early ? 79 : 78);
-  const sunTrop = signOf(eph.at("sun", sunrise).lon);
+  const sunTrop = signOf(eph.at("sun", sunrise).lon), named = (i: number) => ({ amanta: MONTHS[i % 12], purnimanta: MONTHS[(dark && !m.extra ? i + 1 : i) % 12] });
   const rise = riseSet(eph, "moon", sunrise, lat, lon, "rise"), set = riseSet(eph, "moon", sunrise, lat, lon, "set");
   return {
     weekday, vara: VARAS[weekday][0], sunrise: ms(sunrise), sunset: ms(sunset), nextSunrise: ms(nextSunrise),
@@ -124,7 +124,7 @@ export async function panchang(eph: Ephemeris, date: { year: number; month: numb
     yoga: spans(y, NAK, 14.1624, 27, (i) => YOGAS_27[i], (i) => (HARD_YOGAS.includes(i) ? "held to be hard" : undefined)),
     karana: spans(e, 6, 12.1908, 60, karanaName, (i) => (karanaName(i) === "Vishti" ? "Bhadra: avoid new starts" : undefined)),
     paksha: paksha(at.tithi),
-    month: { amanta: MONTHS[m.index], purnimanta: MONTHS[dark && !m.extra ? (m.index + 1) % 12 : m.index], extra: m.extra },
+    month: { ...named(m.index), extra: m.extra, also: m.two ? named(m.index + 1) : null },
     shaka, vikram: shaka + 135,
     sunSign: SIGNS[signOf(at.sun)].en, moonSign: SIGNS[signOf(at.moon)].en,
     ayana: sunTrop >= 9 || sunTrop <= 2 ? "Uttarayana" : "Dakshinayana",
@@ -132,4 +132,10 @@ export async function panchang(eph: Ephemeris, date: { year: number; month: numb
     avoid: [eighth(RAHU[weekday], "Rahu Kalam"), eighth([5, 4, 3, 2, 1, 7, 6][weekday], "Yamaganda"), eighth([7, 6, 5, 4, 3, 2, 1][weekday], "Gulika Kalam")],
     good, choghadiya, hora, durmuhurta: dur, varjyam: within(VARJYAM, "Varjyam"), amrita: within(AMRITA, "Amrita"), gowri,
   };
+}
+
+/** The day an instant belongs to: one before sunrise is still in the day before. */
+export async function panchangAt(eph: Ephemeris, ms: number, date: { year: number; month: number; day: number }, lat: number, lon: number, zone: string, settings: Partial<Settings> = {}): Promise<Panchang | null> {
+  const p = await panchang(eph, date, lat, lon, zone, settings); if (!p || ms >= p.sunrise) return p;
+  const d = new Date(Date.UTC(date.year, date.month - 1, date.day - 1)); return panchang(eph, { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() }, lat, lon, zone, settings);
 }

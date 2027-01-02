@@ -46,7 +46,7 @@ export type KootaId = "varna" | "vashya" | "tara" | "yoni" | "maitri" | "gana" |
 export interface Koota { id: KootaId; of: [number, number] | [Graha, Graha]; eased: boolean; name: string; about: string; got: number; max: number; why: string; relief?: string }
 export interface Match {
   kootas: Koota[]; total: number;
-  mangal: { a: Dosha; b: Dosha; balanced: boolean; /** False when a birth time is missing, so Mars from the ascendant is not known. */ settled: boolean };
+  mangal: { a: Dosha; b: Dosha; balanced: boolean; /** 0 when Mars weighs alike in both, 1 when nearly so, 2 when fully in one and not at all in the other: the one word every page gives. */ gap: number; /** False when a birth time is missing, so Mars from the ascendant is not known. */ settled: boolean };
   /** A plain reading of the score; the number alone never decides. */
   band: "below the usual line" | "passes" | "good" | "very good";
   flags: string[];
@@ -74,21 +74,26 @@ export function matchStars(a: StarPlace, b: StarPlace): StarMatch {
   add("Graha maitri", "friendship of mind", 5, gm, `Moon-sign lords ${la} and ${lb}`, undefined, [la, lb]);
   const ga = GANA_OF[a.nak], gb = GANA_OF[b.nak];
   add("Gana", "nature", 6, GANA[ga][gb], `${GANAS[ga]} and ${GANAS[gb]}`, GANA[ga][gb] < 5 && friendly ? "The Moon-sign lords are friends, which softens this." : undefined, [ga, gb]);
-  const d = houseFrom(a.sign, b.sign), bad = [2, 12, 5, 9, 6, 8].includes(d);
-  add("Bhakoot", "family life and prosperity", 7, bad ? 0 : 7, `Moon signs ${d} and ${houseFrom(b.sign, a.sign)} apart`, bad && friendly ? "The Moon-sign lords are the same or friends, a recognised exception." : undefined, [d, houseFrom(b.sign, a.sign)]);
-  const na = nadiOf(a.nak), nb = nadiOf(b.nak), same = na === nb;
+  const d = houseFrom(a.sign, b.sign), bad = [2, 12, 5, 9, 6, 8].includes(d), na = nadiOf(a.nak), nb = nadiOf(b.nak), same = na === nb;
+  // Muhurta Chintamani 6.32: one lord over both signs excuses it outright; friendship between two lords does so only when the nadi is clean.
+  const excused = bad && (la === lb || (friendly && !same));
+  add("Bhakoot", "family life and prosperity", 7, bad ? 0 : 7, `Moon signs ${d} and ${houseFrom(b.sign, a.sign)} apart`, excused ? (la === lb ? "One planet rules both Moon signs, a recognised exception." : "The Moon-sign lords are friends and the nadis differ, a recognised exception.") : undefined, [d, houseFrom(b.sign, a.sign)]);
   const relief = !same ? undefined : a.nak === b.nak && a.pada !== b.pada ? "Same star but different quarters, a recognised exception."
     : a.sign === b.sign && a.nak !== b.nak ? "Same Moon sign but different stars, a recognised exception." : undefined;
   add("Nadi", "constitution and children", 8, same ? 0 : 8, `${NADIS[na]} and ${NADIS[nb]}`, relief, [na, nb]);
   const total = kootas.reduce((s, k) => s + k.got, 0);
   if (same && !relief) flags.push("Nadi is the same and no exception applies.");
-  if (bad && !friendly) flags.push(`Bhakoot is ${d === 2 || d === 12 ? "2/12" : d === 5 || d === 9 ? "5/9" : "6/8"} and no exception applies.`);
+  if (bad && !excused) flags.push(`Bhakoot is ${d === 2 || d === 12 ? "2/12" : d === 5 || d === 9 ? "5/9" : "6/8"} and no exception applies.`);
   return { kootas, total, band: total < 18 ? "below the usual line" : total < 25 ? "passes" : total < 33 ? "good" : "very good", flags };
 }
 export function match(groom: Chart, bride: Chart): Match {
   const stars = matchStars(groom.p.Mo, bride.p.Mo);
   const ma = mangalDosha(groom), mb = mangalDosha(bride), weigh = (d: typeof ma) => ({ none: 0, cancelled: 0, mild: 1, full: 2 })[d.strength], gapM = Math.abs(weigh(ma) - weigh(mb)), balanced = gapM === 0, settled = !ma.open && !mb.open;
   if (settled && gapM === 2) stars.flags.push("Mars weighs fully in one chart and not at all in the other.");
-  return { ...stars, mangal: { a: ma, b: mb, balanced, settled } };
+  return { ...stars, mangal: { a: ma, b: mb, balanced, gap: gapM, settled } };
 }
 export type { Graha };
+
+/** Mars in both charts, said in one way wherever it is shown. */
+export const MARS_WORD = ["Balanced", "Nearly balanced", "Not balanced"] as const;
+export const MARS_SAYS = ["It weighs the same in both, which tradition accepts.", "The difference is small and is not usually held against a match.", "An astrologer would look at how strong it is before objecting."] as const;

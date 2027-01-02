@@ -79,27 +79,27 @@ export function ashtottari(c: Chart): { applies: boolean; periods: Period[] } {
     t += yrs * year;
     return { lord, start, end: t, level: 1 };
   });
-  // Parashara: Rahu in a kendra or trikona from the lagna lord, but not in the lagna itself.
-  const d = houseFrom(c.signs.Ra, c.signs[LORDS[c.ascSign]]);
-  return { applies: [1, 4, 5, 7, 9, 10].includes(d) && c.p.Ra.house !== 1, periods };
+  // Parashara (BPHS 46.17, 46.23): Rahu in an angle or trine from the ascendant's lord but not in the ascendant, or a birth by day in the dark half, or by night in the bright half.
+  const d = houseFrom(c.signs.Ra, c.signs[LORDS[c.ascSign]]), day = norm360(c.asc - c.p.Su.lon) < 180, bright = norm360(c.p.Mo.lon - c.p.Su.lon) < 180;
+  return { applies: ([1, 4, 5, 7, 9, 10].includes(d) && c.p.Ra.house !== 1) || day !== bright, periods };
 }
 
 /** Signs counted forward in Jaimini's reckoning (the "odd-footed" ones). */
 const FORWARD = [0, 1, 2, 6, 7, 8];
-/** The one of a sign's two lords that rules it for Jaimini work (Scorpio: Mars or Ketu; Aquarius: Saturn or Rahu). */
-export function jaiminiLord(c: Chart, sign: number): Graha {
+/** The one of a sign's two lords that rules it for Jaimini work (Scorpio: Mars or Ketu; Aquarius: Saturn or Rahu).
+ * "rao": company first, then exaltation, kind of sign and degree, as K. N. Rao counts the Chara periods. "parashara": exaltation first, then company, kind of sign, the longer period and degree (BPHS 46.158-166), as the padas are counted. */
+export function jaiminiLord(c: Chart, sign: number, rule: "rao" | "parashara" = "rao"): Graha {
   const pair: [Graha, Graha] | null = sign === 7 ? ["Ma", "Ke"] : sign === 10 ? ["Sa", "Ra"] : null;
   if (!pair) return LORDS[sign];
   const [a, b] = pair, at = (g: Graha) => c.signs[g];
   if (at(a) === sign && at(b) !== sign) return b;
   if (at(b) === sign && at(a) !== sign) return a;
   const company = (g: Graha) => GRAHAS.filter((x) => x !== g && at(x) === at(g)).length;
-  if (company(a) !== company(b)) return company(a) > company(b) ? a : b;
-  const high = (g: Graha) => (EXALT[g][0] === at(g) ? 1 : 0);
-  if (high(a) !== high(b)) return high(a) > high(b) ? a : b;
-  const kind = (g: Graha) => [0, 1, 2][modality(at(g))];
-  if (kind(a) !== kind(b)) return kind(a) > kind(b) ? a : b;
-  return degIn(c.p[a].lon) >= degIn(c.p[b].lon) ? a : b;
+  const high = (g: Graha) => (EXALT[g][0] === at(g) ? 1 : 0), years = (g: Graha) => mod(FORWARD.includes(sign) ? at(g) - sign : sign - at(g), 12) || 12;
+  // The nodes go backward, so what they have covered is counted from the end of the sign.
+  const gone = (g: Graha) => (g === "Ra" || g === "Ke" ? 30 - degIn(c.p[g].lon) : degIn(c.p[g].lon)), kind = (g: Graha) => modality(at(g));
+  for (const by of rule === "rao" ? [company, high, kind, gone] : [high, company, kind, years, gone]) if (by(a) !== by(b)) return by(a) > by(b) ? a : b;
+  return a;
 }
 /** Jaimini Chara dasha as taught by K. N. Rao: sign periods whose length is the count to the sign's lord. */
 export function chara(c: Chart): Period<string>[] {

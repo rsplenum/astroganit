@@ -1,0 +1,6 @@
+---
+import Calendar from "../../components/Calendar.astro";
+import { OTHERS } from "../../i18n/languages.ts";
+export const getStaticPaths = () => OTHERS.map((l) => ({ params: { lang: l.code } }));
+---
+<Calendar lang={Astro.params.lang!} />

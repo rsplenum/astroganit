@@ -84,6 +84,23 @@ try {
   for (const k of [4, 5, 6]) { await ask("1994-04-04"); await pay(null, "pay_" + k); sql(`UPDATE questions SET status = 'answered', closed_at = ${Date.now()} WHERE payment_id = 'pay_${k}'`); }
   ok("after three in a month we stop selling", (await ask("1994-04-04")).body.error === "enough");
   sql(`UPDATE questions SET closed_at = ${Date.now() - 181 * 864e5}`); await hour(); ok("old questions are forgotten, with their voices", sql("SELECT (SELECT count(*) FROM questions WHERE status <> 'new') + (SELECT count(*) FROM voices) AS n")[0].n === 0);
+
+  // 4. The astrologer's month: bought in a browser, spent on real reports, and never more than was paid for.
+  const b2 = await chromium.launch(), room2 = await b2.newContext({ viewport: { width: 1200, height: 900 } }), g = await room2.newPage(), wrong = []; g.on("pageerror", (e) => wrong.push(e.message)); g.on("console", (m) => m.type() === "error" && wrong.push(m.text().slice(0, 200)));
+  await room2.route("https://checkout.razorpay.com/**", (r) => r.fulfill({ contentType: "text/javascript", body: `window.Razorpay = class { constructor(o) { this.o = o; } open() { window.__order = this.o; } };` }));
+  await g.goto(base + "/astrologers"); await g.waitForSelector("#look[data-ready]", { timeout: 60_000 }); await g.fill("#h-name", "Acharya Devdatt Joshi"); await g.click("#buy"); await g.waitForFunction(() => window.__order, null, { timeout: 15_000 });
+  const mo = await g.evaluate(() => ({ id: window.__order.order_id, amount: window.__order.amount })); ok("a month is 99 rupees", mo.amount === 9900 && calls.at(-1).body.amount === 9900);
+  await g.evaluate(({ id, s }) => window.__order.handler({ razorpay_payment_id: "pay_m1", razorpay_signature: s }), { id: mo.id, s: sign(KEY.RAZORPAY_KEY_SECRET, `${mo.id}|pay_m1`) }); await g.waitForFunction(() => /^30 left/.test(document.getElementById("left").textContent));
+  const make = async (day) => { await g.goto(base + "/report"); await g.fill("#me-day", day); await g.selectOption("#me-month", "8"); await g.fill("#me-year", "1990"); await g.fill("#me-time", "10:30"); await g.fill("#me-place", "Pune"); await g.click("#me-list [role=option]"); await g.check("[name=size][value=short]"); await g.click("[data-birth=me] button[type=submit]"); await g.locator("#done").waitFor({ timeout: 90_000 }); return sql("SELECT left_ FROM passes WHERE payment_id = 'pay_m1'")[0].left_; };
+  ok("a report takes one", (await make("15")) === 29); ok("the same client again takes none", (await make("15")) === 29); ok("another client takes one", (await make("16")) === 28);
+  const secret = await g.evaluate(() => JSON.parse(localStorage.getItem("ag.pass"))[0]); ok("the month's secret is not in the database, nor anything of a client", !new RegExp(`${secret}|Devdatt|1990|Pune`).test(JSON.stringify(sql("SELECT * FROM passes"))));
+  ok("no error while buying and printing: " + wrong.join(" / "), !wrong.length); await b2.close();
+  const m2 = await post("/api/pass/buy", {}), T = m2.body.token; ok("an unpaid month prints nothing", (await post("/api/pass/use", { token: T })).code === 402 && (await post("/api/pass/see", { token: T })).code === 402);
+  ok("a forged payment buys nothing", (await post("/api/pass/paid", { token: T, payment: "pay_x", signature: "0".repeat(64) })).code === 403);
+  const hook = (id, order) => { const raw = JSON.stringify({ event: "order.paid", payload: { payment: { entity: { id, amount: 9900 } }, order: { entity: { id: order, notes: { site: "astroganit" } } } } }); return post("/api/razorpay", raw, { "x-razorpay-signature": sign(KEY.RAZORPAY_WEBHOOK_SECRET, raw) }); };
+  await hook("pay_m2", m2.body.order); const at = calls.length; await post("/api/pass/use", { token: T }); await hook("pay_m2", m2.body.order); ok("told twice, it begins once and nothing is sent back", (await post("/api/pass/see", { token: T })).body.left === 29 && calls.length === at);
+  const rush = await Promise.all(Array.from({ length: 40 }, () => post("/api/pass/use", { token: T }))); ok("forty at once take only what is left", rush.filter((x) => x.code === 200).length === 29 && (await post("/api/pass/see", { token: T })).body.left === 0);
+  const m3 = await post("/api/pass/buy", {}); await hook("pay_m3", m3.body.order); sql("UPDATE passes SET ends = 1000 WHERE payment_id = 'pay_m3'"); ok("a month that has ended prints nothing", (await post("/api/pass/use", { token: m3.body.token })).code === 402);
 } catch (e) { bad.push(e.stack); if (process.env.LOG) console.log(log.slice(-3000)); } finally { stop(); }
 if (bad.length) { console.log("Failed:\n" + bad.map((x) => "- " + x).join("\n")); process.exit(1); }
-console.log("the paid question works from end to end");
+console.log("the paid question and the astrologer's month work from end to end");

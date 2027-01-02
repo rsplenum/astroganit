@@ -1,0 +1,45 @@
+---
+import Base from "../layouts/Base.astro";
+import { LANGUAGES } from "../i18n/languages.ts";
+const site = new URL("/", Astro.site).href.replace(/\/$/, "");
+const code = `<p id="chart"></p>
+<script type="module">
+  import { open, everything, SIGNS } from "${site}/v1/astroganit.js";
+
+  const sky = open();
+  const birth = { year: 1990, month: 4, day: 14, hour: 6, minute: 25,
+    lat: 18.52, lon: 73.86, zone: "Asia/Kolkata" };
+  const { chart, periods } = await everything(sky, birth, { only: ["chart", "periods"] });
+
+  document.querySelector("#chart").textContent =
+    SIGNS[chart.ascSign].en + " rises. Running now: " + periods[0].now.map((p) => p.lord).join(", ");
+</` + `script>`;
+---
+<Base title="Put today's panchang on your website, free, in 23 languages | AstroGanit" description="A free box for a temple, newspaper, school or blog: today's tithi, nakshatra, Rahu Kalam, sunrise and Moon for your own town, in 23 languages. Copy one line. No account, no tracking.">
+  <section class="band"><div class="wrap above"><div><h1>Today's panchang on your own website</h1><p class="sub">For a temple, a newspaper, a school or a blog. Choose the town and the language, copy the line, and it keeps itself right.</p></div></div></section>
+  <section class="wrap two items-start">
+    <form id="make" class="grid gap-5 content-start" autocomplete="off">
+      <div><label class="label" for="lang">Language</label><select id="lang" class="field own">{LANGUAGES.map((l) => <option value={l.code}>{l.native}{l.code === "en" ? "" : `, ${l.en}`}</option>)}</select></div>
+      <div class="relative"><label class="label" for="box-place">Town</label><input class="field" id="box-place" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="box-list" spellcheck="false" placeholder="Madurai" /><ul id="box-list" class="list" role="listbox" hidden></ul></div>
+      <div><label class="label" for="shown">The town's name, as it should appear</label><input class="field" id="shown" maxlength="60" placeholder="மதுரை" /></div>
+      <div role="radiogroup" aria-label="Size"><p class="label">Size</p><div class="grid gap-2"><label><input type="radio" name="show" value="" checked /> The whole day, with the wheel</label><label><input type="radio" name="show" value="line" /> A small strip</label></div></div>
+      <div><label class="label" for="code">Paste this into your page</label><textarea id="code" class="field code-box" rows="5" readonly spellcheck="false"></textarea><button id="copy" type="button" class="btn mt-3">Copy</button><span id="done" role="status" class="ms-3"></span></div>
+      <p class="text-soft">Free, for any site. It carries no advertisement, sets no cookie and tells us nothing about your readers. The name at its foot is the only thing we ask you to keep.</p>
+    </form>
+    <div><iframe id="try" title="Today's panchang, as it will appear" src="/embed/en" width="360" height="780" class="try"></iframe></div>
+  </section>
+  <section class="wrap part" id="code-for-software">
+    <h2>For people who write software</h2>
+    <p class="mt-3">Load the whole engine as one module. It works out every figure on your reader's own device, so there is no key, no limit and no bill, and no birth leaves their phone. It runs in Node, Deno and Bun as well.</p>
+    <pre class="sample mt-4" tabindex="0"><code set:text={code} /></pre>
+    <p class="mt-4">Ask only for the sections you need: the first load is about 100 KB and the rest comes as it is used. Times are UTC milliseconds, places are sidereal degrees, signs and stars count from 0 and houses from 1. <a href="/engine">Try every section here</a>, and see <a href="/method">how each figure is worked out and what it was checked against</a>.</p>
+  </section>
+</Base>
+<script>
+  import { start } from "../lib/make-box.ts";
+  start();
+</script>
+<style>
+  .sample { overflow-x: auto; max-width: 100%; background: var(--night); color: var(--night-ink); padding: 1rem 1.1rem; font-size: 0.92rem; line-height: 1.55; } .two > * { min-width: 0; }
+  .try { border: 0; width: min(100%, 22.5rem); display: block; margin-inline: auto; } .code-box { font-family: ui-monospace, monospace; font-size: 0.95rem; line-height: 1.5; white-space: pre-wrap; word-break: break-all; height: auto; } .two { padding-block: 2rem; }
+</style>

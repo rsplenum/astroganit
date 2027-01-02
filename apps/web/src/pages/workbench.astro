@@ -1,0 +1,50 @@
+---
+import Base from "../layouts/Base.astro";
+import BirthForm from "../components/BirthForm.astro";
+import { LANGUAGES } from "../i18n/languages.ts";
+import { words } from "../i18n/words.ts";
+const SET = LANGUAGES.map((l) => l.code).filter((l) => { const w = words(l); return l !== "en" && w.grahas?.Su && w.rashis?.length === 12 && w.nakshatras?.length === 27; });
+const lists = Object.fromEntries(SET.map((l) => { const w = words(l); return [l, { lang: l, grahas: w.grahas, short: w.short, rashis: w.rashis, nakshatras: w.nakshatras }]; }));
+const AYAN = [["lahiri", "Lahiri"], ["trueChitra", "True Chitra"], ["raman", "Raman"], ["kp", "Krishnamurti"], ["truePushya", "True Pushya"], ["yukteshwar", "Yukteshwar"], ["faganBradley", "Fagan-Bradley"]];
+---
+<Base title="Workbench for astrologers, free | AstroGanit" description="A full astrology program in the browser: every chart, 58 period systems, strength, old books, birth time from events, and a sky you can question. Free, nothing to install, nothing sent anywhere.">
+  <div id="bench">
+    <section id="start" class="wrap two items-start" hidden>
+      <div>
+        <h1 class="mb-3">Workbench</h1>
+        <p class="text-lg mb-6">A whole astrology program in this page. It keeps your births on this device and sends nothing anywhere.</p>
+        <div class="mb-4"><label class="label" for="name">Name</label><input id="name" class="field" autocomplete="off" maxlength="60" /></div>
+        <BirthForm id="me" button="Open the chart" />
+      </div>
+      <div><h2 class="text-2xl! mb-3">Kept on this device</h2><ul class="people" data-people></ul><p class="keep-io"><label class="btn-quiet">Bring in a file<input type="file" data-bring multiple accept=".json,.csv,.tsv,.txt,.jhd" /></label></p><p data-brought role="status"></p></div>
+    </section>
+    <div id="desk" hidden>
+      <div class="bar1">
+        <button id="change" type="button" class="whose"><b id="who"></b><span id="line"></span></button>
+        <div class="sets"><a id="to-report" class="btn-quiet tiny">Make the report</a><a id="to-sheet" class="btn-quiet tiny">Design a sheet</a>
+          <label><span class="sr-only">Chart drawn as in the</span><select id="style"><option value="north">North</option><option value="south">South</option><option value="east">East</option></select></label>
+          <label><span class="sr-only">Names in</span><select id="lang" class="own"><option value="en">English</option>{SET.map((l) => <option value={l} lang={l}>{LANGUAGES.find((x) => x.code === l)!.native}</option>)}</select></label>
+          <label><span class="sr-only">Ayanamsa</span><select id="ayan">{AYAN.map(([k, n]) => <option value={k}>{n}</option>)}</select></label>
+        </div>
+      </div>
+      <div class="bar2"><div id="tabs" role="tablist" aria-label="Boards"></div><button id="board-new" type="button" aria-label="New board">＋</button><button id="add" type="button" class="btn tiny">Add a pane</button></div>
+      <div id="board"></div>
+      <div class="foot">
+        <div class="moment"><input id="moment" type="datetime-local" aria-label="The moment looked at" /><button id="today" type="button" class="btn-quiet tiny">Now</button><p id="said" aria-live="polite"></p></div>
+        <div id="rail" role="slider" tabindex="0" aria-label="Move through the life" aria-valuemin="0" aria-valuemax="100"></div>
+      </div>
+    </div>
+    <dialog id="book" class="sheet" aria-label="Births kept on this device"><form method="dialog"><button class="shut" aria-label="Close">✕</button></form><h2 class="text-2xl! mb-3">Kept on this device</h2><ul class="people" data-people></ul><p class="keep-io"><button id="new" type="button" class="btn">Add a birth</button><button type="button" class="btn-quiet" data-save>Save all to a file</button><button type="button" class="btn-quiet" data-jhd>Save the open birth as .jhd</button><label class="btn-quiet">Bring in a file<input type="file" data-bring multiple accept=".json,.csv,.tsv,.txt,.jhd" /></label></p><p class="soft cap">A .jhd file opens in Jagannatha Hora.</p><p data-brought role="status"></p></dialog>
+    <dialog id="panes" class="sheet" aria-label="Add a pane"><form method="dialog"><button class="shut" aria-label="Close">✕</button></form><div id="shelf"></div><p class="mt-6"><button id="board-reset" type="button" class="link">Put the boards back as they came</button></p></dialog>
+  </div>
+  <noscript><p class="wrap">The workbench needs JavaScript, because every chart is worked out on your own device.</p></noscript>
+  <script type="application/json" id="words" set:html={JSON.stringify(lists).replace(/</g, "\\u003c")} />
+</Base>
+<script>
+  import { start } from "../bench/core.ts";
+  start();
+</script>
+<style is:global>
+  @import "../styles/hour.css";
+  @import "../bench/bench.css";
+</style>

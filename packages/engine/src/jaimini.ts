@@ -23,7 +23,7 @@ export function rasiSees(a: number, b: number): boolean {
 }
 /** Arudha pada of a house: as far beyond the lord as the lord is from the house, never the house itself or its 7th. */
 export function arudha(c: Chart, house: number): number {
-  const h = mod(c.ascSign + house - 1, 12), l = c.signs[jaiminiLord(c, h)];
+  const h = mod(c.ascSign + house - 1, 12), l = c.signs[jaiminiLord(c, h, "parashara")];
   const a = mod(2 * l - h, 12), d = houseFrom(a, h);
   return d === 1 || d === 7 ? mod(a + 9, 12) : a;
 }

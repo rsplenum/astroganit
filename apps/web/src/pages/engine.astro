@@ -1,0 +1,39 @@
+---
+import Base from "../layouts/Base.astro";
+import BirthForm from "../components/BirthForm.astro";
+import { SECTIONS } from "@astroganit/engine/deep/everything.ts";
+const AYAN = [["lahiri", "Lahiri, as most almanacs"], ["trueChitra", "True Chitra"], ["truePushya", "True Pushya"], ["raman", "Raman"], ["kp", "Krishnamurti"], ["yukteshwar", "Yukteshwar"], ["faganBradley", "Fagan-Bradley"]];
+const ON = ["chart", "divisions", "periods", "yogas"];
+---
+<Base title="Vedic astrology figures as data: one birth or ten thousand, free | AstroGanit" description="Every figure the engine works out, as JSON or a spreadsheet: charts, divisions, 58 period systems, strengths, yogas. One birth or a whole file, on your own device.">
+  <section class="wrap pt-10">
+    <h1>Every figure, as data</h1>
+    <p class="text-lg mt-3">For astrologers with a shelf of charts, for students testing a rule, and for anyone writing software. It is worked out on your device, and no birth is sent anywhere.</p>
+    <div class="two items-start">
+      <div>
+        <BirthForm id="me" legend="One birth" button="Give me the figures" />
+        <div class="mt-8"><h2 class="text-2xl!">Many births</h2><label id="drop" class="drop mt-3"><b>Choose files, or drop them here</b><span>A table with name, 1990-04-14, 06:25, latitude, longitude, Asia/Kolkata, place. Or .jhd files from Jagannatha Hora, or a file saved from the workbench.</span><input id="file" type="file" class="sr-only" multiple accept=".csv,.tsv,.txt,.json,.jhd" /></label></div>
+        <p id="said" class="bar mt-6" role="status" hidden></p>
+        <div id="given" class="mt-6" hidden><p id="about"></p><p class="mt-3"><a id="keep" class="btn"></a></p><pre id="sample" class="code mt-4" tabindex="0" aria-label="The start of the file"></pre></div>
+      </div>
+      <div class="grid gap-5">
+        <div role="radiogroup" aria-label="Form"><p class="label">In what form</p><div class="grid gap-2"><label><input type="radio" name="as" value="table" checked /> A spreadsheet: one line for each birth</label><label><input type="radio" name="as" value="json" /> JSON: everything, for software</label></div></div>
+        <fieldset id="sections" class="parts" hidden><legend class="label">Which sections</legend>{SECTIONS.filter((s) => !s.shy).map((s) => <label><input type="checkbox" value={s.id} checked={ON.includes(s.id)} /><span><b>{s.id}</b> {s.about}</span></label>)}</fieldset>
+        <div><label class="label" for="ayan">Ayanamsa</label><select id="ayan" class="field">{AYAN.map(([v, n]) => <option value={v}>{n}</option>)}</select></div>
+        <div><label class="label" for="node">Rahu and Ketu</label><select id="node" class="field"><option value="mean">Mean node</option><option value="true">True node</option></select></div>
+      </div>
+    </div>
+    <p class="mt-8">Writing software? <a href="/on-your-site#code-for-software">Load the engine as a module</a>, with no key and no limit.</p>
+    <p class="mt-8 text-soft">In JSON, times are UTC milliseconds and places are sidereal degrees; signs and stars count from 0, houses from 1. How each figure is worked out, and what it was checked against, is on <a href="/method">the method page</a>.</p>
+  </section>
+</Base>
+<script>
+  import { start } from "../lib/figures.ts";
+  start();
+</script>
+<style>
+  .drop { display: grid; gap: 0.4rem; padding: 1.4rem 1.2rem; border: 2px dashed var(--ink); cursor: pointer; } .drop span { color: var(--soft); } .drop b { font-size: 1.1rem; } .drop:hover, .drop.over, .drop:focus-within { background: var(--mark); } .drop:hover span, .drop.over span, .drop:focus-within span { color: inherit; }
+  .parts { display: grid; gap: 0.5rem; } .parts[hidden] { display: none; } .parts label { display: grid; grid-template-columns: auto 1fr; gap: 0.6rem; align-items: baseline; line-height: 1.35; }
+  .bar { padding: 0.7rem 0.9rem; background: linear-gradient(var(--mark), var(--mark)) no-repeat 0 0 / var(--at, 0%) 100%; border: 2px solid var(--ink); font-weight: 600; } .bar[hidden] { display: none; }
+  .code { font: 0.9rem/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace; padding: 1rem 1.1rem; border-inline-start: 4px solid var(--ink); background: color-mix(in srgb, var(--ink) 5%, transparent); overflow: auto; max-height: 24rem; white-space: pre; direction: ltr; }
+</style>

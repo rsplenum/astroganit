@@ -1,0 +1,110 @@
+---
+import Base from "../layouts/Base.astro";
+import { words } from "../i18n/words.ts";
+import { PASS, rupees } from "../lib/terms.ts";
+// Razorpay's own window opens here too, and the cover is drawn on the page itself.
+Astro.csp?.insertScriptResource("https://checkout.razorpay.com");
+Astro.csp?.insertScriptResource("'self'");
+Astro.csp?.insertScriptResource("'wasm-unsafe-eval'");
+Astro.csp?.insertStyleResource("'unsafe-inline'");
+Astro.csp?.insertStyleResource("'self'");
+Astro.csp?.insertDirective("frame-src https://api.razorpay.com https://checkout.razorpay.com");
+Astro.csp?.insertDirective("connect-src 'self' https://lumberjack.razorpay.com https://api.razorpay.com");
+Astro.csp?.insertDirective("img-src 'self' data: blob: https://*.razorpay.com");
+const w = words("en"), names = { lang: "en", digits: w.digits, grahas: w.grahas, short: w.short, rashis: w.rashis, nakshatras: w.nakshatras };
+const GROUNDS = [["haldi", "Turmeric", "#f5b90a"], ["white", "White", "#ffffff"], ["kumkum", "Vermilion", "#b81a36"], ["patta", "Leaf", "#14614a"], ["neel", "Indigo", "#1c1b5a"]];
+---
+<Base title="Horoscope reports on your own letterhead, for astrologers | AstroGanit" description={`Your name, your mark and your cover on a full horoscope report. ${PASS.reports} reports a month for ${rupees(PASS.paise)}. Every figure can be checked by hand.`}>
+  <section class="wrap two items-start own">
+    <div>
+      <h1>Your name on the whole chart</h1>
+      <p class="text-lg mt-3 mb-6">You read the chart. This works it out, prints it on your letterhead and shows the working, so that you can check any figure by hand.</p>
+      <form id="head" novalidate class="grid gap-4">
+        <div><label class="label" for="h-name">Your name, as it should print</label><input id="h-name" class="field" maxlength="48" autocomplete="name" placeholder="Pandit Ramnarayan Sharma" /></div>
+        <div><label class="label" for="h-title">One line under it</label><input id="h-title" class="field" maxlength="70" autocomplete="off" placeholder="Jyotishacharya, Vastu and muhurta" /></div>
+        <div><label class="label" for="h-lines">Address, telephone, hours</label><textarea id="h-lines" class="field" rows="3" maxlength="200" placeholder={"12 Temple Road, Ujjain\n98260 00000"}></textarea></div>
+        <div><label class="label" for="h-logo">Your mark or photograph</label><div class="flex flex-wrap items-center gap-3"><input id="h-logo" type="file" accept="image/*" class="file" /><button type="button" id="no-logo" class="btn-quiet" hidden>Take it off</button></div></div>
+        <fieldset><legend class="label">The cover</legend><div class="grounds">{GROUNDS.map(([v, n, c]) => <label><input type="radio" name="ground" value={v} /><svg viewBox="0 0 30 42" aria-hidden="true"><rect width="30" height="42" fill={c} /></svg>{n}</label>)}<label><input type="radio" name="ground" value="own" /><svg viewBox="0 0 30 42" aria-hidden="true"><path d="M0 42V30l9-10 8 9 5-5 8 8v10z" fill="currentColor" opacity=".35" /><circle cx="21" cy="11" r="4" fill="currentColor" opacity=".35" /></svg>My own</label></div>
+          <div id="art" class="grid gap-3 mt-3" hidden><div><label class="label" for="h-art">A picture of your cover, upright, as on A4 paper</label><input id="h-art" type="file" accept="image/*" class="file" /></div>
+            <div class="flex flex-wrap gap-3"><div><label class="label" for="h-at">Client's name goes</label><select id="h-at" class="field"><option value="top">near the top</option><option value="middle">in the middle</option><option value="foot">near the foot</option></select></div><div><label class="label" for="h-ink">in letters that are</label><select id="h-ink" class="field"><option value="dark">dark</option><option value="light">light</option></select></div></div></div></fieldset>
+        <p id="h-said" role="status" class="text-soft">Kept in this browser. Your pictures are not sent anywhere.</p>
+        <p><a class="btn" href="/report">Make a report on it</a></p>
+      </form>
+    </div>
+    <figure class="paper"><canvas id="look" width="840" height="1188" role="img" aria-label="Your cover, as it will print"></canvas><figcaption id="look-said">Drawing the cover</figcaption></figure>
+  </section>
+  <section class="slab mt-12"><div class="wrap py-10 two items-start">
+    <div><h2>{rupees(PASS.paise)} a month, {PASS.reports} reports</h2><p class="mt-3">About ₹{Math.round(PASS.paise / PASS.reports / 100)} a client. Our name is nowhere in the report and there is no advertisement in it. The same client printed again is not counted again.</p>
+      <p class="mt-3" id="shut">Payment is not open yet. Until it is, the letterhead costs nothing.</p>
+      <div id="till" hidden><p class="mt-3" id="left" role="status"></p><p class="mt-4"><button id="buy" type="button" class="btn">Pay {rupees(PASS.paise)} for {PASS.days} days</button></p><p id="buy-said" class="mt-3" role="alert"></p><p class="mt-3">UPI, card or net banking, by Razorpay. It does not renew by itself: you pay again when you want another month.</p><p class="mt-3" id="carry" hidden>To print from another phone or computer, open <a id="carry-to" href="/astrologers">this link</a> there. Keep it to yourself: whoever has it can use your month.</p></div></div>
+    <div><h3>Free, and staying free</h3><p class="mt-3">The same report without a letterhead, for anyone. The <a href="/workbench">workbench</a>, the <a href="/sheet">one-page sheet</a>, the <a href="/good-hour">good hours</a> and the <a href="/library">old books</a>. An astrologer pays for his name on the paper, never for a figure.</p></div>
+  </div></section>
+  <section class="wrap two items-start mt-10">
+    <div><h2>Check us first</h2><p class="mt-3">Take a birth you have worked by hand or in the program you use now. Make the report here and compare. One part of it, the working, lists the steps from the clock to the running period, with every number on the way, so a difference can be traced to one line.</p><p class="mt-3">Two good programs can differ and both be right, when one uses another ayanamsa or another length of year. The report prints the chart under each.</p></div>
+    <div><h2>What we have measured</h2><p class="mt-3">The planets come from NASA's tables and agree with Swiss Ephemeris to a fifth of an arcsecond. The rules from the old books are being read a second time against the Sanskrit. What we had wrong is <a href="/method#wrong">printed on the method page</a>, book by book, and has been put right.</p></div>
+  </section>
+  <script type="application/json" id="names" set:html={JSON.stringify(names).replace(/</g, "\\u003c")} />
+</Base>
+<script>
+  import { headed, keep, mine, picture, type Letterhead } from "../lib/letterhead.ts";
+  import { hold, left, onSale, passes, post } from "../lib/pass.ts";
+  import type { Ask, Told } from "../lib/press.worker.ts";
+  import { screen } from "../../../../packages/report/src/screen.ts";
+  import files from "../press.json";
+  const unpack = async (f: string) => { const r = await fetch("/press/" + f); if (!r.ok) throw new Error("not loaded"); return new Uint8Array(await new Response(r.body!.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()); };
+  let paint: ReturnType<typeof screen> | null = null;
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T, w = JSON.parse($("names").textContent!), L: Letterhead = mine(), said = $("h-said"), note = $("look-said"), canvas = $<HTMLCanvasElement>("look");
+  const box = { name: $<HTMLInputElement>("h-name"), title: $<HTMLInputElement>("h-title"), lines: $<HTMLTextAreaElement>("h-lines"), at: $<HTMLSelectElement>("h-at"), ink: $<HTMLSelectElement>("h-ink") };
+  const grounds = [...document.querySelectorAll<HTMLInputElement>("[name=ground]")];
+  for (const k of Object.keys(box) as (keyof typeof box)[]) box[k].value = L[k];
+  let worker: Worker | null = null, n = 0, busy = false, again = false, timer = 0;
+  const draw = () => {
+    if (busy) { again = true; return; }
+    busy = true; again = false; note.textContent = "Drawing the cover";
+    worker ??= Object.assign(new Worker(new URL("../lib/press.worker.ts", import.meta.url), { type: "module" }), {
+      onerror: () => { busy = false; note.textContent = "This browser could not draw the cover. The report will still print it."; },
+      onmessage: async ({ data: m }: MessageEvent<Told>) => {
+        if ("step" in m) return;
+        busy = false; if (again) return draw();
+        if ("error" in m) { note.textContent = m.error; return; }
+        if ("look" in m) { try { paint ??= unpack(files.screen).then((w) => screen(w)); const c = await (await paint)(m.look, 0, Math.min(1240, Math.round(canvas.clientWidth * devicePixelRatio)) || 840); canvas.width = c.width; canvas.height = c.height; canvas.getContext("2d")!.drawImage(c, 0, 0); } catch { paint = null; note.textContent = "This browser could not draw the cover. The report will still print it."; return; } note.textContent = "As it will print. The client is made up."; canvas.dataset.ready = String(m.n); }
+      },
+    });
+    const h = headed(L.name.trim() ? L : { ...L, name: box.name.placeholder, title: L.title || box.title.placeholder, lines: L.lines || box.lines.placeholder })!;
+    const ask: Ask = { who: { name: "Asha Verma", year: 1990, month: 1, day: 1, hour: 6, minute: 30, place: "New Delhi, Delhi", lat: 28.6139, lon: 77.209, zone: "Asia/Kolkata" }, settings: {}, pick: { style: "north", parts: [], now: Date.now(), from: h.from }, pictures: h.pictures, look: true, n: ++n,
+      names: { lang: "en", digits: null, graha: w.grahas, tag: w.short, rashi: w.rashis, nak: w.nakshatras, w: { lagna: "Ascendant" } } };
+    worker.postMessage(ask);
+  };
+  const show = () => { $("art").hidden = L.ground !== "own"; $("no-logo").hidden = !L.logo; for (const g of grounds) g.checked = g.value === L.ground; };
+  const save = (wait = 350) => { said.textContent = keep(L) ? "Kept in this browser. Your pictures are not sent anywhere." : "This browser has no room to keep it, so it will be gone when you leave. A smaller picture may fit."; show(); clearTimeout(timer); timer = window.setTimeout(draw, wait); };
+  for (const k of Object.keys(box) as (keyof typeof box)[]) box[k].addEventListener("input", () => { (L as unknown as Record<string, string>)[k] = box[k].value; save(); });
+  for (const g of grounds) g.addEventListener("change", () => { L.ground = g.value as Letterhead["ground"]; save(0); });
+  const file = (id: string, as: "logo" | "art") => $<HTMLInputElement>(id).addEventListener("change", async (e) => { const f = (e.target as HTMLInputElement).files?.[0]; if (!f) return; try { L[as] = await picture(f, as); save(0); } catch { said.textContent = "That file did not open as a picture. A JPG or PNG will."; } });
+  file("h-logo", "logo"); file("h-art", "art");
+  $("no-logo").addEventListener("click", () => { L.logo = ""; $<HTMLInputElement>("h-logo").value = ""; save(0); });
+  $("head").addEventListener("submit", (e) => e.preventDefault());
+  show(); draw();
+
+  // The month.
+  const WHY: Record<string, string> = { closed: "Payment is not open yet. Nothing was charged.", slow: "Too many tries. Wait a minute and try again." }, told = $("buy-said"), buy = $<HTMLButtonElement>("buy");
+  const given = /^#month=([\w-]{24})$/.exec(location.hash); if (given) { hold(given[1]); history.replaceState(null, "", location.pathname); }
+  const count = async () => { const n = await left(), t = passes().at(-1); $("left").textContent = !n ? "" : n.left ? `${n.left} left, until ${new Date(n.ends).toLocaleDateString("en-IN", { day: "numeric", month: "long" })}.` : "Your month is used up."; $("carry").hidden = !n?.left; if (t) $<HTMLAnchorElement>("carry-to").href = "/astrologers#month=" + t; };
+  void onSale().then((yes) => { $("shut").hidden = yes; $("till").hidden = !yes; if (yes) void count(); });
+  const checkout = () => new Promise<any>((ok, bad) => { const x = window as any; if (x.Razorpay) return ok(x.Razorpay); const s = document.createElement("script"); s.src = "https://checkout.razorpay.com/v1/checkout.js"; s.onload = () => ok(x.Razorpay); s.onerror = () => bad(new Error("The payment page did not load. Check your connection. Nothing was charged.")); document.head.append(s); });
+  buy.addEventListener("click", async () => {
+    buy.disabled = true; told.textContent = "";
+    try {
+      const Razorpay = await checkout(), o = await post("buy", {}); if (o.code !== 200) throw new Error(WHY[o.body.error] ?? "That did not go through. Nothing was charged. Try again in a minute.");
+      // Held before paying, so that a closed tab never loses a month that was paid for.
+      hold(o.body.token);
+      new Razorpay({ key: o.body.key, order_id: o.body.order, amount: o.body.paise, currency: "INR", name: "AstroGanit", description: "30 reports on your letterhead", theme: { color: "#1c1b5a" },
+        handler: async (p: any) => { await post("paid", { token: o.body.token, payment: p.razorpay_payment_id, signature: p.razorpay_signature }).catch(() => {}); buy.disabled = false; told.textContent = "Paid. Thank you."; await count(); },
+        modal: { ondismiss: () => { buy.disabled = false; told.textContent = "You closed the payment. If you have already paid, your month will show here within the hour."; } } }).open();
+    } catch (x) { told.textContent = (x as Error).message; buy.disabled = false; }
+  });
+</script>
+<style>
+  .paper { position: sticky; top: 1rem; margin: 0; } .paper canvas { display: block; width: 100%; height: auto; border: 1px solid var(--line); } .paper figcaption { margin-top: 0.6rem; color: var(--soft); }
+  .grounds { display: flex; flex-wrap: wrap; gap: 0.9rem 1.1rem; } .grounds label { display: grid; justify-items: center; gap: 0.35rem; cursor: pointer; } .grounds input { position: absolute; opacity: 0; } .grounds svg { width: 3.1rem; border: 1.5px solid var(--edge); } .grounds input:checked + svg { outline: 4px solid var(--mark); outline-offset: 2px; } .grounds input:focus-visible + svg { outline: 4px solid var(--ink); outline-offset: 2px; }
+  .file { max-width: 100%; } .file::file-selector-button { font: inherit; font-weight: 600; min-height: 2.75rem; padding: 0 1rem; margin-right: 0.8rem; background: none; color: inherit; border: 2px solid var(--edge); cursor: pointer; }
+</style>

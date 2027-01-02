@@ -78,7 +78,7 @@ export const RULES = {
   "regular-month": { en: "The same tithi in the regular month that follows the extra one.", basis: RP },
   "rath-return": { en: "The ninth day counted from Rath Yatra.", basis: CUSTOM },
   "punya-kala": { en: "The day holding the holy hours of the Sun's entry: an entry before midnight belongs to the day before, after midnight to the next.", basis: DS },
-  "makara-punya": { en: "The day of the Sun's entry into Makara; the next day if it enters at night.", basis: DS },
+  "makara-punya": { en: "The day of the Sun's entry into Makara; the next day if it enters at night, except in the three ghatis of dusk after sunset, which keep to the day just gone.", basis: DS },
   "transit-day": { en: "The day, sunrise to sunrise, on which the Sun enters the sign.", basis: RP },
   "transit-date": { en: "The day, midnight to midnight, on which the Sun enters the sign.", basis: RP },
   "tamil-month": { en: "The month begins on the day the Sun enters the sign, if before sunset; otherwise the next day.", basis: RP },
@@ -316,6 +316,9 @@ function punya(a: Almanac, x: { sign: number; t: number }): { n: number; window:
   return { n, window: [Math.max(d.rise, x.t - left[0] * GHATI), Math.min(d.set, x.t + left[1] * GHATI)] };
 }
 
+/** The holy hours of an entry worked out by another ayanamsa than the almanacs', by the same rule. */
+export function holyHours(eph: Ephemeris, place: Place, sign: number, jd: number): Interval { const w = punya(new Almanac(eph, place, jd - 3, jd + 3), { sign, t: jd }).window; return { start: msFromJd(w[0]), end: msFromJd(w[1]) }; }
+
 /** When the fast of day n is broken: after Dvadashi's first quarter (Harivasara), in the first fifth of the next day, before Dvadashi ends; if it is over by sunrise, in Trayodashi. In an arctic day too short for that, any time before Dvadashi ends. */
 function parana(a: Almanac, D: Span, n: number): [number, number] {
   const d = a.day(n + 1), early = d.rise + (d.set - d.rise) / 5, from = Math.max(d.rise, D.s + (D.e - D.s) / 4);
@@ -374,9 +377,10 @@ export async function festivals(eph: Ephemeris, place: Place, from: Ymd, to: Ymd
       const x = span(t), p = a.pick(x, rule), rise = rule === "moonrise" ? a.moonrise(p.n) : undefined;
       add(id, "vrat", [], rule, p, x, M, rise === undefined ? {} : { muhurta: rise === null ? null : [rise, a.day(p.n + 1).rise], why: { moonrise: rise && msFromJd(rise) } });
     }
-    for (const half of [0, 1]) if (!skip(EKADASHIS[M.extra ? 12 : M.m][half])) {
+    // A month that swallows the next one carries the Ekadashis of both.
+    for (const m of M.extra ? [12] : M.lost === null ? [M.m] : [M.m, M.lost]) for (const half of [0, 1]) if (!skip(EKADASHIS[m][half])) {
       const E = span(10 + 15 * half), x = ekadashi(a, E, span(11 + 15 * half));
-      add(EKADASHIS[M.extra ? 12 : M.m][half], "vrat", [], "ekadashi-smarta", x.pick, E, M, { muhurta: parana(a, span(11 + 15 * half), x.pick.n), also: [[x.vaishnava, "ekadashi-vaishnava"]] });
+      add(EKADASHIS[m][half], "vrat", [], "ekadashi-smarta", x.pick, E, M, { muhurta: parana(a, span(11 + 15 * half), x.pick.n), also: [[x.vaishnava, "ekadashi-vaishnava"]] });
     }
     // Ganga Dussehra alone is kept in the extra month when Jyeshtha has one.
     if (M.m === 2 && a.months[k - 1]?.m !== 2 && !skip("ganga-dussehra")) {

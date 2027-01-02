@@ -76,3 +76,9 @@ test("sunrise, sunset and moonrise", () => {
   expect(report["sunrise centre s"]).toBeLessThan(10);
   expect(report["moonrise s"]).toBeLessThan(60);
 });
+
+test("the degree that rises always follows the midheaven within half a circle, to the poles", () => {
+  const off: string[] = []; let n = 0;
+  for (let lat = -89; lat <= 89; lat += 2) for (let h = 0; h < 24; h += 0.5) { const a = angles(2451545 + h / 24, lat, 0), up = norm360(a.asc - a.mc); n++; if (!(up >= 0 && up < 180)) off.push(`${lat} ${h}`); }
+  expect(n).toBe(4320); expect(off).toEqual([]);
+});

@@ -27,7 +27,7 @@ test("the calendar: known days of 2026 at Delhi", async () => {
   const newYear = (await day(3, 20))!; // Chaitra Shukla
   expect([newYear.month.amanta, newYear.paksha, newYear.shaka, newYear.vikram]).toEqual(["Chaitra", "Shukla", 1948, 2083]);
   const extra = (await day(6, 1))!; // 2026 has an extra Jyeshtha, 17 May to 15 June
-  expect(extra.month).toEqual({ amanta: "Jyeshtha", purnimanta: "Jyeshtha", extra: true });
+  expect(extra.month).toEqual({ amanta: "Jyeshtha", purnimanta: "Jyeshtha", extra: true, also: null });
   const diwali = (await day(11, 8))!; // Diwali: the new-Moon tithi is running at dusk
   const dusk = diwali.tithi.find((t) => t.start <= diwali.sunset && t.end > diwali.sunset)!;
   expect([dusk.name, diwali.month.purnimanta, diwali.month.amanta]).toEqual(["Amavasya", "Kartika", "Ashwina"]);
@@ -108,3 +108,7 @@ test("a wrong clock is measured, not ignored", async () => {
   expect(s.dashaShiftDays).toBeGreaterThan(1);
   expect(s.dashaShiftDays).toBeLessThan(40);
 });
+test("a lunar month in which the Sun enters two signs carries both names: Kartika and Margashirsha in 1963, Pausha and Magha in 1983", async () => {
+  const at = async (year: number, month: number, day: number) => { await eph.cover(E.jdFromMs(Date.UTC(year, month - 1, day)) - 40, E.jdFromMs(Date.UTC(year, month - 1, day)) + 40); const m = (await E.panchang(eph, { year, month, day }, 25.32, 82.97, "Asia/Kolkata"))!.month; return [m.extra ? "extra" : "", m.amanta, m.also?.amanta ?? "", m.also?.purnimanta ?? ""].join(" ").trim(); };
+  expect(await Promise.all([[1963, 11, 20], [1983, 1, 20], [1983, 2, 5], [1982, 10, 1], [1983, 2, 20], [1983, 3, 20]].map(([y, m, d]) => at(y, m, d)))).toEqual(["Kartika Margashirsha Margashirsha", "Pausha Magha Magha", "Pausha Magha Phalguna", "extra Ashwina", "extra Phalguna", "Phalguna"]);
+}, 60_000);

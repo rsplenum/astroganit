@@ -1,6 +1,8 @@
 ---
+import { FIRST } from "../fonts/files.ts";
 import "../styles/global.css";
 import { EVERYWHERE, has, href, inLanguage, language, LANGUAGES } from "../i18n/languages.ts";
+import { num } from "../i18n/format.ts";
 import { words } from "../i18n/words.ts";
 interface Props { title: string; description: string; index?: boolean; lang?: string; /** The page without its language: "", "festivals", "kundli". */ path?: string; image?: string; /** Languages this page exists in, when not all. */ alternates?: string[] }
 const { description, index = true, lang = "en", image = `/share/${lang}.png`, alternates } = Astro.props;
@@ -8,8 +10,9 @@ const here = Astro.url.pathname.replace(/(\.html|\/)$/, "") || "/";
 const path = Astro.props.path ?? here.slice(1);
 const me = language(lang), W = words(lang), w = W.w, everywhere = EVERYWHERE.includes(path.split("/")[0]);
 // Where a language still lacks the word, the link is shown in English: a page nobody can reach is worse than a foreign label.
+const now = new Date(), month = `${W.months[now.getUTCMonth()]} ${num(now.getUTCFullYear(), W)}`;
 const PLAIN: Record<string, string> = { "": "Panchang", festivals: "Festivals", kundli: "Kundli", dosha: "Dosha", match: "Match", muhurta: "Good days" };
-const nav = ([["", w.panchang], ["festivals", w.festival], ["kundli", w.kundli], ["dosha", lang === "en" ? "Dosha check" : w.dosha], ["match", W.match?.title], ["muhurta", lang === "en" ? "Good days" : w.muhurta], ...(lang === "en" ? [["ask", "Ask"]] : [])] as [string, string | null | undefined][]).filter(([p, x]) => (p === "ask" ? x : has(lang, p))).map(([p, x]) => [p, x || PLAIN[p], !x] as [string, string, boolean]);
+const nav = ([["", w.panchang], ["calendar", w.calendar ?? month], ["festivals", w.festival], ["kundli", w.kundli], ["dosha", lang === "en" ? "Dosha check" : w.dosha], ["match", W.match?.title], ["muhurta", lang === "en" ? "Good days" : w.muhurta], ...(lang === "en" ? [["report", "Report"], ["workbench", "Workbench"], ["library", "Old books"], ["ask", "Ask"]] : [])] as [string, string | null | undefined][]).filter(([p, x]) => (["ask", "report", "workbench", "library"].includes(p) ? x : has(lang, p))).map(([p, x]) => [p, x || PLAIN[p], !x] as [string, string, boolean]);
 const canonical = new URL(here, Astro.site);
 // Languages that share a script share many words, so the title also names the language.
 const title = lang === "en" ? Astro.props.title : Astro.props.title.replace(/AstroGanit$/, `AstroGanit ${me.native}`);
@@ -33,6 +36,7 @@ const title = lang === "en" ? Astro.props.title : Astro.props.title.replace(/Ast
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#f5b90a" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href={FIRST} />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icon-180.png" />
     <link rel="manifest" href="/app.webmanifest" />
@@ -47,7 +51,7 @@ const title = lang === "en" ? Astro.props.title : Astro.props.title.replace(/Ast
         <a href={href(lang)} class="brand" lang="en">AstroGanit</a>
         <button id="lang-open" type="button" class="chip" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" /></svg><span>{me.native}</span></button>
         <nav aria-label={lang === "en" ? "Main" : "AstroGanit"}>
-          <ul>{nav.map(([to, label, plain]) => <li><a href={href(lang, to)} lang={plain ? "en" : undefined} aria-current={path.split("/")[0] === to ? "page" : undefined}>{label}</a></li>)}</ul>
+          <ul class:list={[nav.length < 8 && "few"]}>{nav.map(([to, label, plain]) => <li><a href={href(lang, to)} lang={plain ? "en" : undefined} aria-current={path.split("/")[0] === to ? "page" : undefined}>{label}</a></li>)}</ul>
         </nav>
       </div>
     </header>
@@ -55,7 +59,7 @@ const title = lang === "en" ? Astro.props.title : Astro.props.title.replace(/Ast
     <footer>
       <div class="wrap">
         {lang === "en" && <p>Jyotish is a tradition of interpretation. It is offered for reflection, and is no substitute for a doctor, lawyer or financial adviser. <a href="/method#limits">What a chart can and cannot tell you</a></p>}
-        <p lang="en" dir="ltr"><a href="/method">How it is worked out</a>, <a href="/privacy">Privacy</a>, <a href="/terms">Terms and refunds</a>. Planets: NASA/JPL DE440. Places: <a href="https://www.geonames.org/">GeoNames</a>, CC BY 4.0. <button id="theme" type="button">Theme: auto</button></p>
+        <p lang="en" dir="ltr"><a href="/method">How it is worked out</a>, <a href="/on-your-site">For your website</a>, <a href="/engine">Figures as data</a>, <a href="/privacy">Privacy</a>, <a href="/terms">Terms and refunds</a>. Planets: NASA/JPL DE440. Places: <a href="https://www.geonames.org/">GeoNames</a>, CC BY 4.0. <button id="theme" type="button">Theme: auto</button></p>
       </div>
     </footer>
     <dialog id="lang-box" class="sheet" aria-label="Language">
@@ -84,6 +88,11 @@ const title = lang === "en" ? Astro.props.title : Astro.props.title.replace(/Ast
       document.getElementById("lang-open")!.addEventListener("click", () => box.showModal());
       // A tap outside a sheet closes it.
       for (const d of document.querySelectorAll("dialog")) d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
+      // What has been opened opens again without the internet. On a first visit the worker came after the files, so it is told which they were.
+      if (import.meta.env.PROD && "serviceWorker" in navigator) addEventListener("load", async () => {
+        const first = !navigator.serviceWorker.controller; try { await navigator.serviceWorker.register("/sw.js"); } catch { return; }
+        if (first) (await navigator.serviceWorker.ready).active?.postMessage({ keep: [...new Set([location.pathname, ...performance.getEntriesByType("resource").map((e) => e.name).filter((u) => u.startsWith(location.origin))])] });
+      });
     </script>
   </body>
 </html>

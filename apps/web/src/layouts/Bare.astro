@@ -1,0 +1,19 @@
+---
+/** A page made to stand inside someone else's: no header, no advertisement, nothing stored. */
+import "../styles/global.css";
+import { FIRST } from "../fonts/files.ts";
+import { language } from "../i18n/languages.ts";
+interface Props { title: string; lang: string; /** The page on our own site that this is a part of. */ of: string }
+const { title, lang, of } = Astro.props;
+---
+<!doctype html>
+<html lang={lang} dir={language(lang).dir}>
+  <head>
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="robots" content="noindex" /><link rel="canonical" href={new URL(of, Astro.site)} />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href={FIRST} />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  </head>
+  <body class="bare"><slot /></body>
+</html>

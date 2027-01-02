@@ -60,6 +60,8 @@ export class Ephemeris {
     }));
     return this;
   }
+  /** Load a stretch on either side of an instant, cut where the tables end. What needs more than is there says so itself. */
+  async around(jd: number, days: number): Promise<this> { return this.cover(Math.min(jd, Math.max(jd - days, FIRST_JD + 41)), Math.max(jd, Math.min(jd + days, LAST_JD - 41))); }
   async coverSlow(): Promise<this> {
     this.slow ??= decode(new Uint8Array(await this.load("slow.bin")), manifest.slow.bodies, manifest.chunkDays * manifest.chunks);
     return this;

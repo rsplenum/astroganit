@@ -1,4 +1,7 @@
 ---
+import Book from "./Book.astro";
+import Pro from "./Pro.astro";
+import Rooms from "./Rooms.astro";
 import Ad from "./Ad.astro";
 import Town from "./Town.astro";
 import Base from "../layouts/Base.astro";
@@ -36,6 +39,7 @@ const title = en ? "Today's panchang for your town, free | AstroGanit" : `${w.pa
     <section class="hours">
       {en && <h2>Hours to avoid for new starts</h2>}<ul id="d-avoid" set:html={h["d-avoid"]} />
       {en && <h2>Good hours</h2>}<ul id="d-good" set:html={h["d-good"]} />
+      {W.named && <>{en && <h2>Named times of this day</h2>}<ul id="d-named" class="named" set:html={h["d-named"]} /></>}
     </section>
   </div>
   <div class="wrap"><Ad lang={lang} slot="today" /></div>
@@ -57,8 +61,10 @@ const title = en ? "Today's panchang for your town, free | AstroGanit" : `${w.pa
     <h2>{lang === "ta" ? W.gowri!.title : w.choghadiya ?? "Choghadiya"}</h2>
     <div class="two hours"><div><h3>{en ? "Day" : <svg viewBox="0 0 24 24" class="glyph" role="img" aria-label={w.sun ?? "☀"}><circle cx="12" cy="12" r="4.5" /><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2" /></svg>}</h3><ul id="d-day" set:html={h["d-day"]} /></div><div><h3>{en ? "Night" : <svg viewBox="0 0 24 24" class="glyph" role="img" aria-label={w.moon ?? "☾"}><path d="M19 14.5A8 8 0 1 1 9.5 5a6.500 6.500 0 0 0 9.500 9.500Z" /></svg>}</h3><ul id="d-night" set:html={h["d-night"]} /></div></div>
     <details class="more-hours"><summary>{w.hora ?? "Hora"}{en && ": each hour belongs to a planet, in turn"}</summary><div class="two hours"><ul id="d-hora-1" set:html={h["d-hora-1"]} /><ul id="d-hora-2" set:html={h["d-hora-2"]} /></div></details>
-    {en && <details class="more-hours"><summary>The southern almanac: Gowri, durmuhurta, varjyam</summary><ul class="hours" id="d-south" set:html={h["d-south"]} /><div class="two hours"><ul id="d-gowri-1" set:html={h["d-gowri-1"]} /><ul id="d-gowri-2" set:html={h["d-gowri-2"]} /></div></details>}
+    {en && <details class="more-hours"><summary>Gowri, durmuhurta, varjyam and the 28 yogas</summary><ul class="hours" id="d-south" set:html={h["d-south"]} /><ul class="hours named" id="d-ananda" set:html={h["d-ananda"]} /><div class="two hours"><ul id="d-gowri-1" set:html={h["d-gowri-1"]} /><ul id="d-gowri-2" set:html={h["d-gowri-2"]} /></div></details>}
   </section>
+
+  {en && <><Pro /><Book invite /><Rooms /></>}
 
   <script type="application/json" id="words" set:html={JSON.stringify({ W, town: spot, names, own: home(lang) }).replace(/</g, "\\u003c")} />
 </Base>

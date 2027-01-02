@@ -1,0 +1,17 @@
+---
+/** For astrologers, on the front page: real covers on a made-up letterhead, and the page of working. */
+import { PASS, rupees } from "../lib/terms.ts";
+const PAGES = [["head-kumkum", "A cover in vermilion, with an astrologer's own name at the head"], ["head-white", "The same on white"], ["working", "The page that shows the working, sum by sum"]];
+---
+<section class="pro wrap">
+  <div><h2>Are you an astrologer?</h2>
+    <p class="text-lg">Print the whole chart on your own letterhead, with your mark and your cover. Our name is nowhere on it. One part shows the working, sum by sum, so you can check a figure before you put your name to it.</p>
+    <p>{PASS.reports} reports for {rupees(PASS.paise)}. Free until payment opens.</p>
+    <p class="mt-5"><a class="btn" href="/astrologers">Set up your letterhead</a></p></div>
+  <ul>{PAGES.map(([id, say]) => <li><img src={`/book/${id}.webp`} width="600" height="849" loading="lazy" decoding="async" alt={say} /></li>)}</ul>
+</section>
+<style>
+  .pro { display: grid; gap: 2rem; margin-top: 4rem; align-items: center; } .pro p { margin-top: 0.8rem; max-width: 34rem; }
+  .pro ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(0.5rem, 1.5vw, 1.25rem); list-style: none; } .pro img { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
+  @media (min-width: 60rem) { .pro { grid-template-columns: 1fr 1.35fr; gap: 3.5rem; } }
+</style>

@@ -1,5 +1,5 @@
-/** The one part of the site that runs on a server: paid questions. Everything else is files. */
-import { HOURS, KEEP_DAYS, MAX_WORDS, PAISE, PER_MONTH, QUEUE, REFUSALS, TOPICS } from "../src/lib/terms.ts";
+/** The one part of the site that runs on a server: paid questions, and the astrologer's month. Everything else is files. */
+import { HOURS, KEEP_DAYS, MAX_WORDS, PAISE, PASS, PER_MONTH, QUEUE, REFUSALS, TOPICS } from "../src/lib/terms.ts";
 
 interface Env {
   ASSETS: Fetcher; DB: D1Database; ASKING?: RateLimit;
@@ -19,6 +19,8 @@ const same = (a: string, b: string) => { const x = utf.encode(a), y = utf.encode
 const token = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18)))).replace(/\+/g, "-").replace(/\//g, "_");
 /** The public site has no database until paid questions open. */
 const open = (e: Env) => !!(e.DB && e.RAZORPAY_KEY_ID && e.RAZORPAY_KEY_SECRET && e.RAZORPAY_WEBHOOK_SECRET && e.PERSON_SALT && deskOpen(e));
+/** The astrologer's month needs no desk, only a till. */
+const till = (e: Env) => !!(e.DB && e.RAZORPAY_KEY_ID && e.RAZORPAY_KEY_SECRET && e.RAZORPAY_WEBHOOK_SECRET);
 /** A short key could be guessed, so the desk stays shut until a long one is set. */
 const deskOpen = (e: Env) => (e.DESK_KEY?.length ?? 0) >= 24;
 
@@ -70,6 +72,30 @@ async function ask(e: Env, r: Request, now: number) {
   await e.DB.prepare("INSERT INTO questions (id, status, created, topic, question, birth, person, order_id, paise) VALUES (?, 'new', ?, ?, ?, ?, ?, ?, ?)").bind(id, now, q.topic, text, birth, person, order.id, PAISE).run();
   return json({ token: t, order: order.id, key: e.RAZORPAY_KEY_ID, paise: PAISE });
 }
+/** Starts his month when the money is in: once, however many times we are told. */
+const begin = (e: Env, order: string, payment: string, now: number) => e.DB.prepare("UPDATE passes SET payment_id = ?, paid_at = ?, ends = ?, left_ = ? WHERE order_id = ? AND paid_at IS NULL").bind(payment, now, now + PASS.days * DAY, PASS.reports, order).run();
+async function pass(e: Env, r: Request, path: string, now: number) {
+  if (!till(e)) return no("closed", 503);
+  const q = await body(r);
+  if (path === "buy") {
+    if (e.ASKING && !(await e.ASKING.limit({ key: "pass" + (r.headers.get("cf-connecting-ip") ?? "?") })).success) return no("slow", 429);
+    const t = token(), id = await sha(t);
+    const order = await razorpay(e, "/v1/orders", { amount: PASS.paise, currency: "INR", receipt: id.slice(0, 32), notes: { site: "astroganit", what: "letterhead" }, payment: { capture: "automatic", capture_options: { automatic_expiry_period: 12, refund_speed: "normal" } } });
+    await e.DB.prepare("INSERT INTO passes (id, created, order_id, paise) VALUES (?, ?, ?, ?)").bind(id, now, order.id, PASS.paise).run();
+    return json({ token: t, order: order.id, key: e.RAZORPAY_KEY_ID, paise: PASS.paise });
+  }
+  if (typeof q.token !== "string" || q.token.length !== 24) return no("unknown", 404);
+  const row = await e.DB.prepare("SELECT order_id, left_, ends FROM passes WHERE id = ?").bind(await sha(q.token)).first<{ order_id: string; left_: number; ends: number | null }>();
+  if (!row) return no("unknown", 404);
+  if (path === "paid") {
+    if (typeof q.payment !== "string" || typeof q.signature !== "string" || !same(await hmac(e.RAZORPAY_KEY_SECRET!, `${row.order_id}|${q.payment}`), q.signature)) return no("signature", 403);
+    await begin(e, row.order_id, q.payment, now); return json({ ok: true });
+  }
+  if (path === "see") return row.ends ? json({ left: row.ends > now ? row.left_ : 0, ends: row.ends }) : no("unpaid", 402);
+  // One report off the month. The count falls in the same step that checks it, so two at once cannot both take the last.
+  if (path === "use") { const u = await e.DB.prepare("UPDATE passes SET left_ = left_ - 1 WHERE order_id = ? AND left_ > 0 AND ends > ? RETURNING left_, ends").bind(row.order_id, now).first<{ left_: number; ends: number }>(); return u ? json({ left: u.left_, ends: u.ends }) : no("used", 402); }
+  return no("unknown", 404);
+}
 async function confirm(e: Env, r: Request, now: number) {
   const q = await body(r), row = await byToken(e, q.token);
   if (!row || !e.RAZORPAY_KEY_SECRET || typeof q.payment !== "string" || typeof q.signature !== "string") return no("unknown", 404);
@@ -82,6 +108,7 @@ async function webhook(e: Env, r: Request, now: number) {
   if (!e.RAZORPAY_WEBHOOK_SECRET || !same(await hmac(e.RAZORPAY_WEBHOOK_SECRET, raw), r.headers.get("x-razorpay-signature") ?? "")) return no("signature", 403);
   const m = JSON.parse(raw), payment = m.payload?.payment?.entity, order = m.payload?.order?.entity;
   if (m.event === "order.paid" && payment?.id && order?.id) {
+    if ((await begin(e, order.id, payment.id, now)).meta.changes || (await e.DB.prepare("SELECT 1 FROM passes WHERE order_id = ?").bind(order.id).first())) return json({ ok: true });
     const done = await paid(e, order.id, payment.id, now);
     // Paid for a question we no longer hold: the money goes straight back.
     if (!done.meta.changes && order.notes?.site === "astroganit" && !(await e.DB.prepare("SELECT 1 FROM questions WHERE order_id = ?").bind(order.id).first())) await razorpay(e, `/v1/payments/${payment.id}/refund`, { amount: payment.amount, speed: "normal" }, { "X-Refund-Idempotency": "lost-" + payment.id });
@@ -129,13 +156,14 @@ export default {
     const url = new URL(r.url), path = url.pathname, now = Date.now();
     if (!path.startsWith("/api/")) return e.ASSETS.fetch(r);
     try {
-      if (path === "/api/open" && r.method === "GET") return json({ open: open(e) });
+      if (path === "/api/open" && r.method === "GET") return json({ open: open(e), till: till(e) });
       if (!e.DB) return no("closed", 503);
       if (path === "/api/razorpay" && r.method === "POST") return await webhook(e, r, now);
       // Every other call comes from our own pages.
       if (r.method !== "POST" || r.headers.get("origin") !== url.origin) return no("origin", 403);
       if (path === "/api/ask") return await ask(e, r, now);
       if (path === "/api/paid") return await confirm(e, r, now);
+      if (path.startsWith("/api/pass/")) return await pass(e, r, path.slice(10), now);
       if (path.startsWith("/api/desk/")) return await desk(e, r, path.slice(10), now);
       const q = await body(r), row = await byToken(e, q.token);
       if (!row || row.status === "new") return no("unknown", 404);
@@ -153,7 +181,10 @@ export default {
     // A payment whose notice never reached us: ask Razorpay, soon after the order and again a day later.
     const quiet = await e.DB.prepare("SELECT order_id FROM questions WHERE status = 'new' AND (created BETWEEN ? AND ? OR created BETWEEN ? AND ?) LIMIT 40").bind(now - 3 * HOUR, now - HOUR / 3, now - 26 * HOUR, now - 24 * HOUR).all<{ order_id: string }>();
     for (const q of quiet.results) try { const got = (await razorpay(e, `/v1/orders/${q.order_id}/payments`)).items?.find((p: any) => p.status === "captured"); if (got) await paid(e, q.order_id, got.id, got.created_at * 1000); } catch (x) { console.error("could not ask about an order", (x as Error).message); }
+    const still = await e.DB.prepare("SELECT order_id FROM passes WHERE paid_at IS NULL AND (created BETWEEN ? AND ? OR created BETWEEN ? AND ?) LIMIT 40").bind(now - 3 * HOUR, now - HOUR / 3, now - 26 * HOUR, now - 24 * HOUR).all<{ order_id: string }>();
+    for (const q of still.results) try { const got = (await razorpay(e, `/v1/orders/${q.order_id}/payments`)).items?.find((p: any) => p.status === "captured"); if (got) await begin(e, q.order_id, got.id, now); } catch (x) { console.error("could not ask about an order", (x as Error).message); }
     await e.DB.batch([
+      e.DB.prepare("DELETE FROM passes WHERE ends < ? OR (paid_at IS NULL AND created < ?)").bind(now - KEEP_DAYS * DAY, now - 7 * DAY),
       e.DB.prepare("DELETE FROM voices WHERE id IN (SELECT id FROM questions WHERE closed_at < ?)").bind(now - KEEP_DAYS * DAY),
       e.DB.prepare("DELETE FROM questions WHERE closed_at < ? OR (status = 'new' AND created < ?)").bind(now - KEEP_DAYS * DAY, now - 7 * DAY),
     ]);

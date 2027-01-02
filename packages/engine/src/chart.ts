@@ -28,7 +28,7 @@ export interface Chart {
 }
 
 /** Orbs from the Sun within which a planet is lost in its light (Surya Siddhanta); second value when retrograde. */
-const COMBUST: Partial<Record<Graha, [number, number]>> = { Mo: [12, 12], Ma: [17, 17], Me: [14, 12], Ju: [11, 11], Ve: [10, 8], Sa: [15, 15] };
+export const COMBUST: Partial<Record<Graha, [number, number]>> = { Mo: [12, 12], Ma: [17, 17], Me: [14, 12], Ju: [11, 11], Ve: [10, 8], Sa: [15, 15] };
 const BODY = { Su: "sun", Mo: "moon", Ma: "mars", Me: "mercury", Ju: "jupiter", Ve: "venus", Sa: "saturn" } as const;
 
 /** Sidereal longitude of one graha at an instant (UT Julian day). */
@@ -110,13 +110,14 @@ export function benefic(c: Chart, g: Graha): boolean {
   if (g === "Me") return !(["Su", "Ma", "Sa", "Ra", "Ke"] as Graha[]).some((x) => together(c, "Me", x));
   return false;
 }
-/** What each planet is for each ascendant, by the houses it rules (Parashara's chapter on lordship, as commonly tabled). "yoga" = rules both an angle and a trine. */
+/** What each planet is for each ascendant, by the houses it rules: Brihat Parashara Hora 34.19-44, read in two editions. "yoga" = rules both an angle and a trine.
+ *  A planet the verse calls even, or does not name, is left out; only a lord of the ascendant it does not name is counted good, by 34.2-7. So Venus is hard for Taurus though she rules it, and Mars for Scorpio, Venus for Libra and Jupiter for Sagittarius are even. */
 const FOR: Partial<Record<Graha, "good" | "bad" | "yoga">>[] = [
-  { Su: "good", Ma: "good", Ju: "good", Me: "bad", Ve: "bad", Sa: "bad" }, { Sa: "yoga", Su: "good", Me: "good", Ju: "bad", Mo: "bad" },
+  { Su: "good", Ma: "good", Ju: "good", Me: "bad", Ve: "bad", Sa: "bad" }, { Sa: "yoga", Su: "good", Me: "good", Ju: "bad", Mo: "bad", Ve: "bad" },
   { Ve: "good", Me: "good", Ma: "bad", Ju: "bad", Su: "bad" }, { Ma: "yoga", Ju: "good", Mo: "good", Ve: "bad", Me: "bad" },
   { Ma: "yoga", Su: "good", Ju: "good", Me: "bad", Ve: "bad", Sa: "bad" }, { Me: "good", Ve: "good", Ma: "bad", Ju: "bad", Mo: "bad" },
-  { Sa: "yoga", Me: "good", Ve: "good", Ju: "bad", Su: "bad", Ma: "bad" }, { Ju: "good", Mo: "good", Ma: "good", Ve: "bad", Me: "bad", Sa: "bad" },
-  { Ma: "good", Su: "good", Ju: "good", Ve: "bad" }, { Ve: "yoga", Me: "good", Sa: "good", Ma: "bad", Ju: "bad", Mo: "bad" },
+  { Sa: "yoga", Me: "good", Ju: "bad", Su: "bad", Ma: "bad" }, { Ju: "good", Mo: "good", Su: "good", Ve: "bad", Me: "bad", Sa: "bad" },
+  { Ma: "good", Su: "good", Me: "good", Ve: "bad" }, { Ve: "yoga", Me: "good", Sa: "good", Ma: "bad", Ju: "bad", Mo: "bad" },
   { Ve: "yoga", Sa: "good", Ju: "bad", Mo: "bad", Ma: "bad" }, { Ma: "good", Mo: "good", Ju: "good", Sa: "bad", Ve: "bad", Su: "bad", Me: "bad" },
 ];
 export const lordship = (c: Chart, g: Graha) => FOR[c.ascSign][g] ?? null;

@@ -1,0 +1,35 @@
+{
+ "births": 20000,
+ "share": {
+  "mangal": {
+   "named": 0.883,
+   "mild": 0.492,
+   "full": 0.26
+  },
+  "kaalsarp": {
+   "named": 0.076,
+   "mild": 0.039,
+   "full": 0.037
+  },
+  "pitra": {
+   "named": 0.312,
+   "mild": 0.273,
+   "full": 0.016
+  },
+  "grahan": {
+   "named": 0.244,
+   "mild": 0.076,
+   "full": 0.168
+  },
+  "moola": {
+   "named": 0.227,
+   "mild": 0.227,
+   "full": 0
+  },
+  "gandanta": {
+   "named": 0.108,
+   "mild": 0,
+   "full": 0.108
+  }
+ }
+}

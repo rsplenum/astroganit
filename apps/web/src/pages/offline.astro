@@ -1,0 +1,22 @@
+---
+/** Shown by the worker when the internet is away and the page asked for was never opened here. Lists those that were. */
+import Base from "../layouts/Base.astro";
+---
+<Base title="No internet | AstroGanit" description="The pages you have opened before still work." index={false}>
+  <article class="wrap prose pt-10">
+    <h1>No internet</h1>
+    <p>This page has not been opened on this device before, so it is not here yet. These are, and they work without the internet:</p>
+    <ul id="here" class="text-lg"></ul>
+  </article>
+</Base>
+<script>
+  // The worker keeps this file together with the page, since neither is ever opened while the internet is there.
+  const list = document.getElementById("here")!, seen = new Map<string, string>();
+  for (const k of "caches" in window ? await caches.keys() : []) {
+    const c = await caches.open(k);
+    for (const q of await c.keys()) { const at = new URL(q.url).pathname; if (at === "/offline" || /\.|^\/_/.test(at)) continue; const r = await c.match(q); if (r?.headers.get("content-type")?.includes("html")) seen.set(at, new DOMParser().parseFromString(await r.text(), "text/html").title || at); }
+  }
+  for (const [at, title] of [...seen].sort()) { const a = document.createElement("a"), li = document.createElement("li"); a.href = at; a.textContent = title.replace(/ \| AstroGanit.*$/, ""); li.append(a); list.append(li); }
+  // The line is back: try again the page that was asked for.
+  addEventListener("online", () => location.reload());
+</script>
