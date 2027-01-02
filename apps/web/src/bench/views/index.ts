@@ -20,6 +20,7 @@ export const VIEWS = {
   transit: v("Sky at the needle", "Where the planets stand against this birth, and what blocks them", "Time", "m", () => import("./transit.ts")),
   roads: v("The planets through time", "Their roads through the signs, over a year or a life, against the birth planets", "Time", "l", () => import("./roads.ts")),
   world: v("The world's charts", "The Sun's entries, the new year and the moons, and the council of the year", "Time", "l", () => import("./world.ts")),
+  sankranti: v("The Sun's twelve crossings", "What each sankranti of the year rides, says of grain and rain, and brings to this birth star", "Time", "l", () => import("./sankranti.ts")),
   strength: v("Strength", "Shadbala with every part shown, for planets and houses", "Strength", "m", () => import("./strength.ts")),
   hours: v("Good hours ahead", "For 111 kinds of work, judged for this birth, from the moment shown", "Time", "l", () => import("./hours.ts")),
   course: v("Strength, day by day", "How strong each planet stands in the sky over the coming days", "Strength", "l", () => import("./course.ts")),
