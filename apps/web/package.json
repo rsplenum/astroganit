@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "prepare-data": "node scripts/copy-data.mjs && node scripts/fonts.mjs && node scripts/press.mjs",
+    "prepare-data": "node scripts/copy-data.mjs && node scripts/fonts.mjs && node scripts/press.mjs && node scripts/module.mjs",
     "dev": "npm run prepare-data && astro dev",
     "build": "npm run prepare-data && astro build",
     "preview": "astro preview"
@@ -32,6 +32,7 @@
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
+    "esbuild": "^0.28.2",
     "subset-font": "^2.10.0",
     "wrangler": "^4.177.0"
   }

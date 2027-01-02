@@ -15,3 +15,4 @@ apps/web/.dev.vars
 apps/web/src/fonts
 apps/web/public/births.bin
 apps/web/public/library/text
+apps/web/public/v1

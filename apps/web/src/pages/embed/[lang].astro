@@ -1,0 +1,30 @@
+---
+/** Today's wheel for another site's page. The town comes in the address; see /on-your-site. */
+import Bare from "../../layouts/Bare.astro";
+import { href, LANGUAGES, nameOf } from "../../i18n/languages.ts";
+import { townOf } from "../../i18n/towns.ts";
+import { words } from "../../i18n/words.ts";
+import { eph } from "../../lib/server.ts";
+import { fill, work } from "../../lib/today.ts";
+export const getStaticPaths = () => LANGUAGES.map((l) => ({ params: { lang: l.code } }));
+const lang = Astro.params.lang!, W = words(lang), spot = townOf(lang), d = (await work(eph, spot))!, h = fill(d, W, Date.now());
+---
+<Bare lang={lang} of={href(lang)} title={`${W.w.panchang ?? "Panchang"} | AstroGanit`}>
+  <main class="box" id="box">
+    <div class="above"><div id="d-head" set:html={h["d-head"]} /><p class="place" id="d-town">{nameOf(spot, lang)}</p></div>
+    <div id="d-wheel" set:html={h["d-wheel"]} />
+    <div class="below"><p id="d-now" class="now" aria-live="polite" set:html={h["d-now"]} /><ul id="d-rise" class="rises" set:html={h["d-rise"]} /><ul id="d-avoid" class="shut-hours" set:html={h["d-avoid"]} /><p class="by"><a href={href(lang)} target="_blank" lang="en">AstroGanit</a></p></div>
+  </main>
+  <script type="application/json" id="words" set:html={JSON.stringify({ W, town: spot }).replace(/</g, "\\u003c")} />
+</Bare>
+<script>
+  import { start } from "../../lib/box.ts";
+  start();
+</script>
+<style is:global>
+  .bare { background: var(--night); } .box { display: grid; min-height: 100vh; align-content: start; background: linear-gradient(var(--day) 50%, var(--night) 50%); } .box #d-wheel { display: grid; justify-items: center; background: linear-gradient(var(--day) 50%, var(--night) 50%); } .box .wheel { width: min(100vw, 26rem); }
+  .box .above { padding: 0.9rem 1rem 0.2rem; align-items: baseline; } .box .above h1 { font-size: 1.7rem; } .box .above .sub { font-size: 1rem; margin-top: 0.1rem; } .box .above .wd { font-size: 0.95rem; } .box .place { font-weight: 600; }
+  .box .below { grid-area: auto; padding: 0.2rem 1rem 1rem; gap: 0.8rem; align-content: start; } .box .now { font-size: 1.1rem; }
+  .box .shut-hours { width: 100%; display: grid; gap: 0.25rem; } .box .shut-hours li { display: flex; align-items: center; gap: 0.6rem; } .box .shut-hours li > :last-child { margin-inline-start: auto; } .box .by { margin: 0; font-size: 0.9rem; } .box .by a { color: inherit; }
+  .box[data-show="line"] { background: var(--night); min-height: 0; } .box[data-show="line"] :is(#d-wheel, .now, .shut-hours li + li) { display: none; } .box[data-show="line"] .above { padding-bottom: 0.7rem; } .box[data-show="line"] .below { padding-top: 0.8rem; }
+</style>
