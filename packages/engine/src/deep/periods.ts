@@ -338,7 +338,7 @@ const ayusApplies = (b: Body, what: string) => (c: Chart, ctx: PeriodContext = {
   const f = leader(weights(c, ctx, o, false)), n = { As: "ascendant", Su: "Sun", Mo: "Moon" } as Record<string, string>;
   return { applies: timed(c) ? f === b : null, why: timed(c) ? `${what}; here the ${n[f]} is the strongest of the three` : "needs a birth time" };
 };
-/** Rays (rashmi) of the seven planets: a full number at deepest exaltation, none at deepest fall, then tripled, doubled or cut by the sign (BPHS 73.1-7). */
+/** Rays (rashmi) of the seven planets: a full number at deepest exaltation, none at deepest fall, then tripled, doubled or cut by the sign, and none to Mars, Mercury and Jupiter lost in the Sun's light (BPHS 73.1-7). */
 const RAYS = [10, 9, 5, 5, 7, 8, 5];
 export function rays(c: Chart): Record<string, { base: number; rays: number }> {
   const by: Record<Dignity, number> = { exalted: 3, moolatrikona: 2, own: 3 / 2, "great-friend": 4 / 3, friend: 6 / 5, neutral: 1, enemy: 1 / 2, "great-enemy": 2 / 5, debilitated: 1 };
@@ -346,7 +346,7 @@ export function rays(c: Chart): Record<string, { base: number; rays: number }> {
     const p = c.p[g], base = RAYS[i] * (1 - sep(p.lon, EXALT[g][0] * 30 + EXALT[g][1]) / 180), lord = LORDS[p.sign];
     // A fallen planet is still judged by the friendship of its host.
     const d: Dignity = p.dignity === "debilitated" ? (["great-enemy", "enemy", "neutral", "friend", "great-friend"] as const)[compound(g, lord, c.signs) + 2] : p.dignity;
-    return [g, { base, rays: base * by[d] }];
+    return [g, { base, rays: p.combust && (g === "Ma" || g === "Me" || g === "Ju") ? 0 : base * by[d] }];
   }));
 }
 

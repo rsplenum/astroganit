@@ -151,7 +151,7 @@ export function binduSet(c: Chart, o: BinduOptions = {}): BinduSet {
 
 /* ---------------------------------------------------- kakshya --------------------------------------------------- */
 
-/** Lords of the eight parts of a sign, 3 45' each. "orbits": Saturn inward to the Moon, then the ascendant (Jataka Parijata; BPHS 71). "horaprakasha": Shambhu Hora Prakasha and Manasagari. */
+/** Lords of the eight parts of a sign, 3 45' each. "orbits": Saturn inward to the Moon, then the ascendant (Jataka Parijata). "horaprakasha": Shambhu Hora Prakasha and Manasagari. */
 export const KAKSHYA_ORDER = { orbits: ["Sa", "Ju", "Ma", "Su", "Ve", "Me", "Mo", "As"], horaprakasha: ["Su", "Sa", "Ju", "Ve", "Ma", "Me", "Mo", "As"] } as const satisfies Record<string, Giver[]>;
 export type KakshyaOrder = keyof typeof KAKSHYA_ORDER;
 export interface Kakshya { index: number; lord: Giver; from: number; to: number }

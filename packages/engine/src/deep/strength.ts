@@ -36,8 +36,8 @@ export const SEVEN_VARGAS = [1, 2, 3, 7, 9, 12, 30] as const;
 /**
  * Graded aspect (0-60) of planet `g` on a point `d` degrees ahead of it.
  * "sripati" adds 15, 30, 45 to the common scale in the special aspects of Mars, Jupiter, Saturn (Sripati, Raman GBB 115, and what nearly all programs do).
- * "parashara" follows BPHS 26.9-12 to the letter, where those planets have their own slopes; the letter leaves jumps at 150 and 270 (Jupiter) and 210 degrees (Mars).
- * "joined" is the same with the slopes drawn to meet the common scale, so nothing jumps. Jagannatha Hora's printed table does this.
+ * "parashara" follows BPHS 26.9-12 to the letter, where those planets have their own slopes; the letter leaves one jump, at 270 degrees for Jupiter.
+ * "joined" is the same with that one slope drawn to meet the common scale, so nothing jumps. Jagannatha Hora's printed table does this.
  */
 export type DrishtiRule = "sripati" | "parashara" | "joined";
 export function sphutaDrishti(g: Graha, d: number, rule: DrishtiRule = "sripati"): number {
@@ -45,8 +45,8 @@ export function sphutaDrishti(g: Graha, d: number, rule: DrishtiRule = "sripati"
   if (rule === "sripati") return drishti(g, a);
   const slab = Math.floor(a / 30), x = a - 30 * slab, joined = rule === "joined";
   if (g === "Sa") { if (slab === 1) return 2 * x; if (slab === 2) return 60 - x / 2; if (slab === 8) return 30 + x; if (slab === 9) return 2 * (30 - x); }
-  if (g === "Ma") { if (slab === 2) return 15 + 1.5 * x; if (slab === 3 || slab === 7) return 60 - x; if (slab === 6 && joined) return 60; }
-  if (g === "Ju") { if (slab === 3 || slab === 7) return 45 + x / 2; if (slab === 4) return 60 - (joined ? 2 : 1) * x; if (slab === 8) return 60 - (joined ? 1.5 : 1) * x; }
+  if (g === "Ma") { if (slab === 2) return 15 + 1.5 * x; if (slab === 3 || slab === 7) return 60 - x; if (slab === 6) return 60; }
+  if (g === "Ju") { if (slab === 3 || slab === 7) return 45 + x / 2; if (slab === 4) return 60 - 2 * x; if (slab === 8) return 60 - (joined ? 1.5 : 2) * x; }
   return drishti("Su", a); // the common scale
 }
 const shareOf = (helps: boolean, virupas: number, whole: boolean) => (virupas ? ((helps ? 1 : -1) * virupas) / (whole ? 1 : 4) : 0);
@@ -80,7 +80,7 @@ export interface YearMonthLords { year: Tara; month: Tara; rule: string }
 export interface StrengthOptions {
   /** Points for the seven charts. "sripati": 45 30 22.5 15 7.5 3.75 1.875, moolatrikona only in the rasi chart (GBB 31). "parashara": 45 30 20 15 10 4 2, and moolatrikona signs count in all seven (BPHS 27.2-4). */
   saptavargaja?: "sripati" | "parashara";
-  /** "sripati": male planets first, hermaphrodite second, female third decanate. "parashara": female second, hermaphrodite third (BPHS 27.6). */
+  /** "sripati": male planets first, hermaphrodite second, female third decanate; the Sanskrit of BPHS 27.6 says the same. "parashara": female second, hermaphrodite third, as some printed translations of that verse have it. */
   drekkana?: "sripati" | "parashara";
   /** Count angles by whole signs (BPHS 27.5) or by bhava (Sripati's commentators, Hora Ratna). */
   kendradi?: "sign" | "bhava";
@@ -228,9 +228,9 @@ export function ramanMeans(jdUT: number): Record<Exclude<Tara, "Mo">, number> {
   return { Su: m(257.4568, 0.98560265, 0), Ma: m(270.22, 0.524019, 0), Ju: m(220.04, 0.083096, -3.33 - 0.0067 * t), Sa: m(236.74, 0.033439, 5 + 0.001 * t), Me: m(164, 4.092318, 6.67 - 0.00133 * t), Ve: m(328.51, 1.602147, -5 - 0.001 * t) };
 }
 export type Motion = "vakra" | "anuvakra" | "vikala" | "mandatara" | "manda" | "sama" | "chara" | "atichara";
-const MOTION: Record<Motion, number> = { vakra: 60, anuvakra: 30, vikala: 15, manda: 30, mandatara: 15, sama: 7.5, chara: 45, atichara: 30 };
+const MOTION: Record<Motion, number> = { vakra: 60, anuvakra: 30, vikala: 15, manda: 15, mandatara: 7.5, sama: 30, chara: 45, atichara: 30 };
 const DAILY: Partial<Record<Tara, number>> = { Ma: 0.524, Me: 0.9856, Ju: 0.0831, Ve: 0.9856, Sa: 0.0335 };
-/** Kind of motion (BPHS 27.21-23). The verse names the kinds; the bounds against mean motion (a tenth, a half, nine tenths, eleven tenths) are ours.
+/** Kind of motion and its worth (BPHS 27.21-23: backing 60, backing out of a sign 30, still 15, mean 30, slow 15, slower 7.5, quick 45, hastening out 30). The verse names the kinds; the bounds against mean motion (a tenth, a half, nine tenths, eleven tenths) are ours.
  * Anuvakra and atichara are backing or hastening out of the sign within a day. */
 function motionOf(c: Chart, g: Tara): { kind: Motion; ratio: number; value: number } | null {
   const mean = DAILY[g];
@@ -442,10 +442,12 @@ export function vimsopakaTable(c: Chart, padaSign?: number, seven: "size" | "tra
 /* --------------------------------------------------- rays ------------------------------------------------------- */
 
 export interface RayLine { max: number; raw: number; factors: { why: string; by: number }[]; rays: number; facing: "toward" | "away" }
+/** Planets that lose their rays beside the Sun; Venus and Saturn keep theirs (BPHS 73.6-7). */
+export const DIMMED: readonly Graha[] = ["Ma", "Me", "Ju"];
 /** Rays at deepest exaltation (BPHS 73.1-2, Saravali 36.2); nothing at debility. */
 export const FULL_RAYS: Record<Tara, number> = { Su: 10, Mo: 9, Ma: 5, Me: 5, Ju: 7, Ve: 8, Sa: 5 };
 /**
- * Rashmi. "parashara": one factor by dignity (BPHS 73.3-6). "saravali": by the lord of the dwadasamsa, own sign, retreat and combustion (Saravali 36.7-9).
+ * Rashmi. "parashara": one factor by dignity, and none at all to Mars, Mercury and Jupiter lost in the Sun's light (BPHS 73.3-7). "saravali": by the lord of the dwadasamsa, own sign, retreat and combustion (Saravali 36.7-9).
  * Saravali 36.9 also doubles a planet just turning back and takes an eighth from one just turning forward; it sets no limit to "just", so those two are left out.
  * `full` "seven" gives every planet seven rays, the larger school by Saravali 36.3-4. Keshava's other rays, from uchcha and cheshta, are in the ledger under `ishta.rashmi`.
  */
@@ -455,7 +457,7 @@ export function planetRays(c: Chart, rule: "parashara" | "saravali" = "parashara
     if (rule === "parashara") {
       const root = p.sign === mt[0] && p.deg >= mt[1] && p.deg < mt[2], link = compound(g, lord, c.signs);
       const [why, by] = p.sign === up && !root && !(g === "Me" && p.deg >= 20) ? ["exalted", 3] as const : root ? ["moolatrikona", 2] as const : lord === g ? ["own", 1.5] as const : ([["great-enemy", 2 / 5], ["enemy", 1 / 2], ["neutral", 1], ["friend", 6 / 5], ["great-friend", 4 / 3]] as const)[link + 2];
-      factors.push({ why, by });
+      factors.push({ why, by }); if (p.combust && DIMMED.includes(g)) factors.push({ why: "lost in the Sun's light", by: 0 });
     } else {
       const twelfth = LORDS[vargaSign(12, p.lon)], link = compound(g, twelfth, c.signs);
       if (twelfth === g || lord === g || p.sign === up || (p.retro && g !== "Su" && g !== "Mo")) factors.push({ why: twelfth === g ? "own dwadasamsa" : lord === g ? "own sign" : p.sign === up ? "exalted" : "retrograde", by: 3 });

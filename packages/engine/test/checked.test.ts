@@ -1,13 +1,22 @@
 /** Faults found by independent checks, each held here so that it cannot come back. */
 import { expect, test } from "vitest";
 import { eph } from "./load.ts";
-import { jdFromMs, makeChart, match, msFromJd } from "../src/index.ts";
+import { arudhas, chara, festivals, grahaLon, jdFromMs, LORDS, makeChart, match, msFromJd, SEVEN, SIGNS, yearChart, yogas, type Chart, type Graha } from "../src/index.ts";
 import { goodDays, PURPOSES } from "../src/muhurta.ts";
 import { eclipses, localEclipse } from "../src/deep/eclipses.ts";
 import { find } from "../src/deep/elect.ts";
 import { nameNumber } from "../src/deep/states.ts";
 import { birthStar } from "../src/deep/points.ts";
 import { sahams } from "../src/deep/sahams.ts";
+import { divisionChart } from "../src/deep/divisions.ts";
+import { padaTable, rajaFacts } from "../src/deep/jaimini-deep.ts";
+import { rays } from "../src/deep/periods.ts";
+import { crossings } from "../src/deep/sankranti.ts";
+import { SINES } from "../src/deep/siddhanta.ts";
+import { SIGN_SYSTEMS, signSubSpans } from "../src/deep/sign-periods.ts";
+import { planetRays, sphutaDrishti } from "../src/deep/strength.ts";
+import { mudda, solarChart } from "../src/deep/tajika.ts";
+import { consult } from "../src/books/index.ts";
 const iso = (x: number) => new Date(x).toISOString().slice(5, 16), act = (id: string) => PURPOSES.find((p) => p.id === id)!, IST = "Asia/Kolkata";
 test("a Moon that sets eclipsed is fasted for from the night before, not from the next sunset", async () => {
   const jd = jdFromMs(Date.UTC(2021, 4, 20)); await eph.cover(jd - 20, jd + 20);
@@ -32,4 +41,58 @@ test("the sign rule in a match is excused by friendship only when the nadi is cl
   // Ashwini 1 and Uttara Phalguni 1: Aries and Leo, lords friends, one nadi.
   const at = async (star: number, from: number) => { for (let h = 0; h < 720; h++) { const ms = from + h * 36e5, jd = jdFromMs(ms); await eph.cover(jd - 1, jd + 1); const c = makeChart(eph, ms, 28.61, 77.21); if (c.p.Mo.nak === star && c.p.Mo.pada === 1) return c; } throw new Error("no such birth"); };
   const k = match(await at(0, Date.UTC(1990, 0, 1)), await at(11, Date.UTC(1992, 0, 1))).kootas.find((x) => x.id === "bhakoot")!; expect(k.got).toBe(0); expect(k.eased).toBeFalsy();
+});
+
+// The third and fourth checks: periods, strengths, festivals, years and yogas, each against its verse.
+const births: Chart[] = []; for (let i = 0; i < 400; i++) { const ms = Date.UTC(1930, 0, 1) + i * 86.37 * 864e5 + i * 3.71e6, jd = jdFromMs(ms); await eph.cover(jd - 2, jd + 2); births.push(makeChart(eph, ms, 28.6139, 77.209)); }
+const house = (s: number, from: number) => ((s - from + 12) % 12) + 1, ANGLES = [1, 4, 7, 10];
+test("a lost month gives up its name but not its Ekadashis", async () => {
+  const delhi = { lat: 28.6139, lon: 77.209, zone: IST }, on = async (y: number, id: string) => (await festivals(eph, delhi, { year: y, month: 1, day: 1 }, { year: y, month: 12, day: 31 }, id)).map((f) => `${f.date.year}-${f.date.month}-${f.date.day}`);
+  expect(await on(1963, "mokshada-ekadashi")).toEqual(["1963-11-27"]); expect(await on(1963, "saphala-ekadashi")).toContain("1963-12-11"); expect(await on(1983, "jaya-ekadashi")).toHaveLength(1); expect(await on(1983, "vijaya-ekadashi")).toHaveLength(1);
+});
+test("Pachaka shares thirty-one parts as six, three threes and eight twos (BPHS 46.205-206)", () => {
+  const s = SIGN_SYSTEMS.find((x) => x.id === "panchaka")!, sub = signSubSpans(s, births[0], s.periods(births[0])[0]), all = sub.reduce((t, x) => t + x.end - x.start, 0); expect(sub.map((x) => Math.round(((x.end - x.start) / all) * 31))).toEqual([6, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2]);
+});
+test("three raja yogas count from what the verse names (BPHS 39.8, 40.6, 40.14)", () => {
+  let met = [0, 0, 0];
+  for (const c of births) {
+    const f = rajaFacts(c), ak = [...SEVEN].sort((a, b) => c.p[b].deg - c.p[a].deg), got = (id: string) => f.find((x) => x.id === id)!, e = got("ak-amk-angle-trine").evidence as { AK: Graha; AmK: Graha }, from = c.signs[e.AK]; expect(ak.slice(0, 3)).toContain(e.AK === "Ra" ? ak[0] : e.AK);
+    const want = [got("l9-ak").met, [1, 4, 5, 7, 9, 10].includes(house(c.signs[e.AmK], from)), house(c.signs.Ve, from) === 4 && house(c.signs.Mo, from) === 4];
+    if (want[0]) { expect((got("l9-ak").evidence as { lord: Graha }).lord).toBe(LORDS[(c.ascSign + 8) % 12]); for (const g of [e.AK, LORDS[(c.ascSign + 8) % 12]]) expect([1, 5, 7]).toContain(house(c.signs[g], c.ascSign)); }
+    expect([got("ak-amk-angle-trine").met, got("venus-moon-4-ak").met]).toEqual(want.slice(1)); met = met.map((n, i) => n + +want[i]);
+  }
+  expect(met.every((n) => n > 0)).toBe(true);
+});
+test("Mars, Mercury and Jupiter lost in the Sun's light give no rays; Venus and Saturn keep theirs (BPHS 73.6-7)", () => {
+  const dark = (["Ma", "Me", "Ju", "Ve", "Sa"] as Graha[]).map((g) => births.filter((c) => c.p[g].combust).map((c) => [rays(c)[g].rays > 0, planetRays(c).planets[g as "Ma"].rays > 0])); for (const d of dark) expect(d.length).toBeGreaterThan(5);
+  expect(dark.slice(0, 3).flat(2).some(Boolean)).toBe(false); expect(dark.slice(3).flat(2).every(Boolean)).toBe(true);
+});
+test("the looks of Mars and Jupiter by the letter (BPHS 26.11-12)", () => { expect([180, 195, 209].map((d) => sphutaDrishti("Ma", d, "parashara"))).toEqual([60, 60, 60]); expect([120, 135, 149, 240, 255, 269].map((d) => sphutaDrishti("Ju", d, "parashara"))).toEqual([60, 30, 2, 60, 30, 2]); });
+test("the Sun turns south at the solstice, to the minute", async () => { const x = (await crossings(eph, { lat: 28.61, lon: 77.21, zone: IST }, 2024)).find((k) => k.sign === 3)!; expect(Math.abs(x.moving - Date.UTC(2024, 5, 20, 20, 50, 56))).toBeLessThan(2e4); });
+test("the eighteenth sine of Surya Siddhanta (2.20) is 3177", () => { expect(SINES[18]).toBe(3177); SINES.forEach((v, i) => expect(Math.abs(v - 3438 * Math.sin((i * 3.75 * Math.PI) / 180))).toBeLessThan(1.5)); });
+test("the everyday pages and the workbench count padas and Chara years alike", () => {
+  const deep = SIGN_SYSTEMS.find((x) => x.id === "chara")!; for (const c of births) { expect(arudhas(c)).toEqual(padaTable(c).map((p) => p.sign)); expect(chara(c).map((p) => [p.lord, Math.round(p.end / 864e5)])).toEqual(deep.periods(c, { school: "rao" }).slice(0, 12).map((p) => [SIGNS[p.sign].en, Math.round(p.end / 864e5)])); }
+});
+test("Mudda runs alike in the everyday year and the workbench's", async () => {
+  const ms = Date.UTC(1965, 3, 22, 8), jd = jdFromMs(ms); await eph.cover(jd - 3, jd + 3); const c = makeChart(eph, ms, 14.57, 178.52), a = (await yearChart(eph, c, 33)).mudda, b = mudda(c, await solarChart(eph, c, 33)).periods;
+  a.forEach((p, i) => { expect(b[i].lord).toBe(p.lord); if (i < a.length - 1) expect(Math.abs(b[i].end - p.end)).toBeLessThan(36e5); });
+});
+test("a planet that turns leaves a small part when the sky says, not when its speed at birth would have it", async () => {
+  // Saturn a few days short of standing still: looked for day by day, and compared.
+  let tried = 0;
+  for (let i = 0; i < 40; i++) {
+    const ms = Date.UTC(1985, 0, 1) + i * 189.1 * 864e5, jd = jdFromMs(ms); await eph.cover(jd - 400, jd + 400); const c = makeChart(eph, ms, 28.61, 77.21), p = divisionChart(c, 60, { eph }).points.find((x) => x.id === "Sa")!, l = p.leaves!, part = (t: number) => Math.floor((grahaLon(eph, "Sa", t) % 30) * 2), now = part(jd);
+    const edge = (d: number) => { let t = jd; while (part(t) === now) t += d / 24; return Math.abs(t - jd) * 1440; }; expect(Math.abs(l.earlier! - edge(-1))).toBeLessThan(61); expect(Math.abs(l.later! - edge(1))).toBeLessThan(61); if (Math.abs(c.p.Sa.speed) < 0.02) tried++;
+  }
+  expect(tried).toBeGreaterThan(2);
+});
+test("yogas by their verses: numbers give way to shapes, and no yoga stands on a missing leg", async () => {
+  const COUNT = ["gola", "yuga", "shula", "kedara", "pasha", "dama", "veena"], n = { shape: 0, kema: 0, aries: 0 };
+  for (const c of births) {
+    const y = yogas(c), has = (id: string) => y.some((x) => x.id === id), h = (g: Graha) => c.p[g].house, shapes = (await consult(c)).filter((f) => f.rule.id.startsWith("bphs.35.") && /^35\.(7|8|9|1[0-5])/.test(f.rule.at));
+    if (shapes.length) { n.shape++; expect(y.filter((x) => COUNT.includes(x.id)).map((x) => x.id)).toEqual([]); }
+    if (has("kemadruma")) { n.kema++; for (const g of SEVEN) if (g !== "Mo") { expect(ANGLES).not.toContain(h(g)); if (g !== "Su") expect([1, 2, 12]).not.toContain(house(c.signs[g], c.signs.Mo)); } }
+    if (c.ascSign === 0) { const r = y.find((x) => x.id === "rajayoga"); n.aries++; expect(r?.because.some((b) => /^Lords of 10 and 9 /.test(b)) ?? false).toBe(false); }
+  }
+  for (const v of Object.values(n)) expect(v).toBeGreaterThan(3);
 });

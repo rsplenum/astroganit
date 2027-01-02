@@ -149,7 +149,7 @@ export const SUB_RULES: Record<SubRule, string> = {
   parts: "the signs of its nine navamshas and on, from its first when the ascendant is odd, and backward from its last when even (BPHS old 31.99-105)",
   navamsha: "onward from a start fixed by the kind of sign (Sanjay Rath)", "navamsha-lord": "onward from the sign its lord holds, or the sign facing that when it is even (Iranganti Rangacharya)", "navamsha-sastri": "from the sign its lord holds when odd, and backward from that sign's mirror when even (P. S. Sastri)",
   mandooka: "from a start fixed by the kind of sign, one sign after another (Sanjay Rath)", years: "one year each, as many as the sign has years, from the sign its lord holds (MindSutra)",
-  counted: "from the sign itself onward, one part for the first, two for the next, up to twelve", pachaka: "from the sign itself onward: six parts in 31, then three parts to each of three signs, then one to each of eight (BPHS 46.205-206)", atmakaraka: "onward from the sign of the Atmakaraka",
+  counted: "from the sign itself onward, one part for the first, two for the next, up to twelve", pachaka: "from the sign itself onward: six parts in 31, then three parts to each of three signs, then two to each of eight (BPHS 46.205-206)", atmakaraka: "onward from the sign of the Atmakaraka",
 };
 type Share = { sign: number; w: number }[];
 const even = (signs: number[]): Share => signs.map((sign) => ({ sign, w: 1 }));
@@ -178,7 +178,7 @@ const SUB: Record<SubRule, (x: Ctx, s: number, p: Plan) => Share> = {
   mandooka: (_, s) => { const k = modality(s), back = k === 1 || isOdd(s) || k === 2, a = k === 1 ? 3 : k === 0 ? (isOdd(s) ? 3 : 8) : isOdd(s) ? 1 : 8; return even(go(a, back ? -1 : 1)); },
   years: (_, s, p) => { const l = p.seat!(s); return even(go(l, parity(l), TWELVE.slice(0, p.years(s, 0)))); },
   counted: (_, s) => go(s, 1).map((sign, i) => ({ sign, w: i + 1 })),
-  pachaka: (_, s) => go(s, 1).map((sign, i) => ({ sign, w: i === 0 ? 6 : i < 4 ? 3 : 1 })),
+  pachaka: (_, s) => go(s, 1).map((sign, i) => ({ sign, w: i === 0 ? 6 : i < 4 ? 3 : 2 })),
   atmakaraka: (x) => even(go(x.at(karakaOrder(x.v, x.o.scheme ?? 8)[0]), 1)),
 };
 
@@ -247,7 +247,7 @@ const DEFS: Def[] = [
   { id: "chara", name: "Chara", about: "Each sign rules for as many years as it is signs away from its lord; the most used of Jaimini's systems.",
     plan: (x) => ({ signs: go(x.v.asc, foot(x.v.asc + 8)), years: own(x) }),
     schools: [
-      S("rao", "K. N. Rao", "Predicting through Jaimini's Chara Dasha; Jaimini 1.1.25-29, 2.3.29", "next", { plan: (x) => ({ signs: go(x.v.asc, foot(x.v.asc + 8)), years: (s) => lordYears(x.v, s, x.r, false) }) }),
+      S("rao", "K. N. Rao", "Predicting through Jaimini's Chara Dasha; Jaimini 1.1.25-29, 2.3.29", "next", { strength: { lords: ["away", "company", "exalted", "natural", "degree"] }, plan: (x) => ({ signs: go(x.v.asc, foot(x.v.asc + 8)), years: (s) => lordYears(x.v, s, x.r, false) }) }),
       S("parashara", "Parashara", "BPHS 46.155-167, 51.5-12", "stronger-gait", BPHS),
       S("pvr", "P. V. R. Narasimha Rao", "Jagannatha Hora; BPHS 46.155-167 with his rules of strength, two rounds, and nothing added for exaltation", "stronger-gait", { ...RAO, rounds: 2, plan: (x) => ({ signs: go(x.v.asc, foot(x.v.asc + 8)), years: (s) => lordYears(x.v, s, x.r, false) }) }),
       S("iranganti", "Iranganti Rangacharya", "Jaimini Sutramritam, as his students set it out", "gait-next", { plan: (x) => rangacharya(x, (s) => (x.o.woman ? wideYears(x.v, s, "to-sign", 1) : wideYears(x.v, s, "lord"))) }),
@@ -367,7 +367,7 @@ const DEFS: Def[] = [
     schools: [S("parashara", "Parashara", "BPHS 46.50-51: by day from the lagna lord's sign, by night from the lagna, in twilight from the 2nd. Its example takes Saturn, not Rahu, for Aquarius, so a sign has one lord here", "lord-direct", { strength: { lords: ["planet"] } })] },
   { id: "sandhya", name: "Sandhya", about: "Ten years a sign from the lagna onward, the twelve making the full 120.",
     plan: (x) => ({ signs: go(x.v.asc, 1), years: flat(10) }), schools: [S("parashara", "Parashara", "BPHS 46.204", "itself")] },
-  { id: "panchaka", name: "Pachaka (Panchaka)", about: "Sandhya's ten years shared unequally: the sign itself takes six parts in 31, the next three take three each and the last eight one each.",
+  { id: "panchaka", name: "Pachaka (Panchaka)", about: "Sandhya's ten years shared unequally: the sign itself takes six parts in 31, the next three take three each and the last eight two each.",
     plan: (x) => ({ signs: go(x.v.asc, 1), years: flat(10) }), schools: [S("parashara", "Parashara", "BPHS 46.205-206", "pachaka")] },
   { id: "rashiyanka", name: "Rashiyanka", about: "Starts from the lagna lord's navamsha sign; used when the lagna lord is strong.",
     applies: (x) => { const g = x.lord(x.v.asc), l = x.at(g), home = signLords(l).includes(g), high = isHigh(x.v, g), ok = high || home || natural(g, LORDS[l]) > 0; return { applies: ok, reason: ok ? `the lagna lord is ${high ? "exalted" : home ? "at home" : "with a friend"}` : "the lagna lord is not exalted, at home or with a friend" }; },

@@ -1,11 +1,12 @@
 /**
  * The Sun's twelve crossings of a year, as chapter 3 of Muhurta Chintamani (Rama Daivajna, Kashi, 1600) reads them: what each is called, what it rides and wears,
- * what it says of grain and rain, when its holy hours fall, and what it brings to each birth star.
+ * what it says of grain and rain, and what it brings to each birth star.
+ * The holy hours are those of the festival pages, by Dharma Sindhu. Verse 5 of the chapter is broader: sixteen ghatis on either side of any crossing.
  * The chapter also ties crossings to castes (verses 1-3 and 16). Those lines are not worked out here.
  */
 import { mod, norm360 } from "../angle.ts";
 import { jdFromMs, msFromJd, ttFromUt } from "../time.ts";
-import { ayanamsa, riseSet, whenReaches } from "../sky.ts";
+import { ayanamsa, nutation, riseSet, whenReaches } from "../sky.ts";
 import { DEFAULTS, grahaLon, type Settings } from "../chart.ts";
 import { karanaName, limbsAt } from "../panchang.ts";
 import { festivals, type Interval, type Place } from "../festivals.ts";
@@ -73,7 +74,7 @@ export async function crossings(eph: Ephemeris, place: Place, year: number, sett
     return {
       sign, at, weekday, star: l.nak, karana, kind: KIND(sign), called: { day: CALLED[weekday][0], star: byStar, full: byStar === CALLED[weekday][0] },
       ride: { mount: r[1], cloth: r[2], weapon: r[3], food: r[4], paste: r[5], flower: r[6] }, posture, muhurtas, grain: muhurtas === 45 ? 1 : muhurtas === 15 ? -1 : 0, rain: posture === "standing" ? 1 : posture === "lying" ? -1 : 0,
-      ...(sign === 3 ? { year: YEAR[weekday] } : {}), ...(f.muhurta ? { holy: f.muhurta } : {}), moving: msFromJd(whenReaches((t) => norm360(grahaLon(eph, "Su", t, settings) + aya), sign * 30, jd - aya * 1.02 - 1, 0.9856)),
+      ...(sign === 3 ? { year: YEAR[weekday] } : {}), ...(f.muhurta ? { holy: f.muhurta } : {}), moving: msFromJd(whenReaches((t) => { const tt = ttFromUt(t); return norm360(eph.at("sun", tt).lon + nutation(tt).dpsi); }, sign * 30, jd - aya * 1.02 - 1, 0.9856)),
     };
   });
 }

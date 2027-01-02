@@ -6,7 +6,7 @@
  */
 import { mod } from "../angle.ts";
 import { aspects, benefic, strongDignity, type Chart } from "../chart.ts";
-import { GRAHAS, houseFrom, LORDS, type Graha } from "../zodiac.ts";
+import { EXALT, GRAHAS, houseFrom, LORDS, type Graha } from "../zodiac.ts";
 import { divisionChart } from "./divisions.ts";
 
 export type From = "As" | "Mo" | "Su";
@@ -14,10 +14,11 @@ export interface RingHouse { sign: number; planets: Graha[]; /** Those that look
 export interface WheelHouse { house: number; rings: Record<From, RingHouse>; good: number; bad: number; verdict: "good" | "hard" | "even" }
 export interface SudarshanaWheel { applies: boolean; why: string; houses: WheelHouse[] }
 
-/** Verses 8, 9, 15 and 16: the Sun is good only in the first house; a hard planet exalted is not hard; and a planet goes with the company it keeps in the six divisions. */
+/** Verses 8, 9, 15 and 16: the Sun is good only in the first house; a hard planet in its sign of exaltation is not hard; and a planet goes with the company it keeps in the six divisions.
+ * The verses say "more" of the six without a number: we ask for five. */
 function kindly(c: Chart): (g: Graha, house: number) => boolean {
   const six = [1, 2, 3, 9, 12, 30].map((n) => divisionChart(c, n)), count = (g: Graha) => six.reduce((n, d) => n + (benefic(c, LORDS[d.signs[g]]) ? 1 : -1), 0);
-  return (g, house) => (g === "Su" && house === 1) || (g !== "Su" && benefic(c, g) ? count(g) > -4 || strongDignity(c.p[g].dignity) : c.p[g].dignity === "exalted" || count(g) >= 4);
+  return (g, house) => (g === "Su" && house === 1) || (g !== "Su" && benefic(c, g) ? count(g) > -4 || strongDignity(c.p[g].dignity) : c.p[g].sign === EXALT[g][0] || count(g) >= 4);
 }
 export function sudarshanaWheel(c: Chart): SudarshanaWheel {
   const start = { As: c.ascSign, Mo: c.p.Mo.sign, Su: c.p.Su.sign }, apart = new Set(Object.values(start)).size === 3, kind = kindly(c);
@@ -33,7 +34,7 @@ export function sudarshanaWheel(c: Chart): SudarshanaWheel {
   return { applies: apart, why: apart ? "The Sun, the Moon and the ascendant are in three different signs, which is when Parashara would have the wheel read." : "Two of the Sun, the Moon and the ascendant share a sign. Parashara then reads from the ascendant alone.", houses };
 }
 export interface SudarshanaSpell { /** The house of the wheel whose turn it is. */ house: number; start: number; end: number; /** Planets that speak well or ill when that house is taken as the ascendant, by each of the three counts. */ good: { graha: Graha; from: From; house: number }[]; bad: { graha: Graha; from: From; house: number }[] }
-/** Verses 24 and 25. Gentle planets do good in the angles, trines and the eighth, and anywhere but the sixth and twelfth; hard ones in the third, sixth and eleventh. Rahu harms the house he is in. */
+/** Verses 24 and 25. Gentle planets do good in the angles, trines and the eighth and harm in the sixth and twelfth; in the second, third and eleventh they are left uncounted. Hard ones do good in the third, sixth and eleventh. Rahu harms the house he is in. */
 function spell(c: Chart, house: number, start: number, end: number): SudarshanaSpell {
   const good: SudarshanaSpell["good"] = [], bad: SudarshanaSpell["bad"] = [];
   for (const [from, s] of [["As", c.ascSign], ["Mo", c.p.Mo.sign], ["Su", c.p.Su.sign]] as [From, number][]) for (const g of GRAHAS) { const h = houseFrom(c.p[g].sign, mod(s + house - 1, 12)), q = { graha: g, from, house: h }; if (g !== "Su" && benefic(c, g)) { if ([1, 4, 7, 10, 5, 9, 8].includes(h)) good.push(q); else if (h === 6 || h === 12) bad.push(q); } else if ([3, 6, 11].includes(h)) good.push(q); else if (h === 1) bad.push(q); }

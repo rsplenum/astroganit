@@ -1,5 +1,5 @@
 /** The feared combinations, each reported with what causes it, what cancels it, and how firm it is. */
-import { norm360 } from "./angle.ts";
+import { norm360, sep } from "./angle.ts";
 import { aspectsSign, strongDignity, timed, type Chart } from "./chart.ts";
 import { GRAHAS, houseFrom, LORDS, NAK, NAKSHATRAS, SEVEN, SIGNS, type Graha } from "./zodiac.ts";
 
@@ -18,6 +18,7 @@ export function mangalDosha(c: Chart): Dosha {
   spots.forEach(([from, h, heavy]) => { if (houses.includes(h)) { raised += heavy; because.push(`Mars is in house ${h} from ${from}`); } });
   if (raised) {
     if (strongDignity(m.dignity)) relief.push(`Mars is ${m.dignity === "own" ? "in its own sign" : m.dignity}, so it behaves`);
+    // In a sign of its own or of exaltation that the lists also name for that house, Mars is excused on two grounds, and the dosha is held to be undone.
     const h = spots[0][1], s = m.sign;
     if (timed(c)) if ((h === 2 && [2, 5].includes(s)) || (h === 4 && [0, 7].includes(s)) || (h === 7 && [3, 9].includes(s)) || (h === 8 && [8, 11].includes(s)) || (h === 12 && [1, 6].includes(s)) || (h === 1 && s === 0))
       relief.push(`Mars in ${SIGNS[s].en} is a listed exception for house ${h}`);
@@ -34,7 +35,9 @@ export function kaalSarp(c: Chart): Dosha {
   const TYPES = ["Anant", "Kulik", "Vasuki", "Shankhpal", "Padma", "Mahapadma", "Takshak", "Karkotak", "Shankhachud", "Ghatak", "Vishdhar", "Sheshnag"];
   const because = ahead || behind ? [`All seven planets lie between ${ahead ? "Rahu and Ketu" : "Ketu and Rahu"}`, ...(timed(c) ? [`Rahu is in house ${c.p.Ra.house}: the ${TYPES[c.p.Ra.house - 1]} form`] : [])] : [];
   const relief = because.length && SEVEN.some((g) => c.signs[g] === c.signs.Ra || c.signs[g] === c.signs.Ke) ? ["A planet shares a sign with Rahu or Ketu, which loosens the hold"] : [];
-  return done({ id: "kaalsarp", name: "Kaal Sarp yoga", because, relief, note: "Not found in Parashara, Varahamihira or the other classical texts; it is a modern addition. Weigh it lightly." }, because.length ? 2 : 0);
+  // The Moon goes some thirteen degrees in a day: without the hour it may be on either side of the line.
+  const open = !timed(c) && Math.min(sep(c.p.Mo.lon, c.p.Ra.lon), sep(c.p.Mo.lon, c.p.Ke.lon)) < 8 ? "The Moon is close to the line that day and may be on either side of it; it needs a birth time." : undefined;
+  return done({ id: "kaalsarp", name: "Kaal Sarp yoga", because, relief, open, note: "Not found in Parashara, Varahamihira or the other classical texts; it is a modern addition. Weigh it lightly." }, because.length ? 2 : 0);
 }
 
 /** Gandanta: the last or first 3°20' where a water sign meets a fire sign. */

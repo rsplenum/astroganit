@@ -14,7 +14,7 @@ import { compareLords, isHigh, isLow, orderSigns, signLord, signLords, signView,
 
 export interface JaiminiOptions {
   /** Divisional chart to read: 1 is the birth chart. */ varga?: number;
-  /** School that decides the stronger of two signs or two lords (see STRENGTHS). Default here "parashara" (BPHS 46.158-166): the verse on padas sends the reader there, the rest of this engine counts padas so, and the padas printed for ten nativities in Sanjay Rath's Crux come out with it. "pvr" is how Jagannatha Hora weighs them. */ strength?: StrengthRule;
+  /** School that decides the stronger of two signs or two lords (see STRENGTHS). Default here "parashara" (BPHS 46.158-166): the verse on padas sends the reader there, the everyday pages count padas so, and the padas printed for ten nativities in Sanjay Rath's Crux come out with it. "pvr" is how Jagannatha Hora weighs them. */ strength?: StrengthRule;
   /** Where the nodes are exalted. */ nodes?: NodesHigh }
 const RULE: StrengthRule = "parashara", by = (o: JaiminiOptions) => o.strength ?? RULE;
 const viewOf = (c: Chart, o: JaiminiOptions, n = o.varga ?? 1) => signView(c, n, o.nodes ?? "taurus");
@@ -215,7 +215,7 @@ export function rajaFacts(c: Chart, o: RajaOptions = {}): RajaFact[] {
   F("l1-l5-exchange", "Lagna lord and fifth lord in each other's signs", "BPHS 39.6", "rule", l1 !== l5 && LORDS[v.sign[l1]] === l5 && LORDS[v.sign[l5]] === l1, { lords: [l1, l5], signs: [v.sign[l1], v.sign[l5]] });
   const placed = (g: Graha) => house(g) === 1 || house(g) === 5 || proud(g) || own(g, n9);
   F("ak-pk-placed", "Atmakaraka and Putrakaraka both well placed and helped by a benefic", "BPHS 39.6-7", "rule", placed(AK) && placed(PK) && !!helped(AK).length && !!helped(PK).length, { AK, PK, houses: [house(AK), house(PK)], placed: [placed(AK), placed(PK)], helped: [helped(AK), helped(PK)] });
-  F("l1-ak", "Lagna lord and Atmakaraka in the 1st, 5th or 7th with a benefic", "BPHS 39.8", "rule", [l1, AK].every((g) => [1, 5, 7].includes(house(g)) && !!helped(g).length), { lord: l1, AK, houses: [house(l1), house(AK)], helped: [helped(l1), helped(AK)] });
+  F("l9-ak", "Ninth lord and Atmakaraka in the 1st, 5th or 7th with or seen by a benefic", "BPHS 39.8", "rule", [l9, AK].every((g) => [1, 5, 7].includes(house(g)) && !!helped(g).length), { lord: l9, AK, houses: [house(l9), house(AK)], helped: [helped(l9), helped(AK)] });
   for (const [id, g, name] of [["l1", l1, "lagna lord"], ["ak", AK, "Atmakaraka"]] as const) {
     const s = v.sign[g], g245 = [2, 4, 5].map((h) => soft(nth(s, h))), m36 = [3, 6].map((h) => harsh(nth(s, h)));
     F("benefics-245-" + id, `Benefics in the 2nd, 4th and 5th from the ${name}`, "BPHS 39.9; Jaimini 1.3.30-32", "rule", g245.every((x) => x.length), { from: g, houses: [2, 4, 5], planets: g245 }); F("malefics-36-" + id, `Malefics in the 3rd and 6th from the ${name}`, "BPHS 39.10; Jaimini 1.3.31-32", "rule", m36.every((x) => x.length), { from: g, houses: [3, 6], planets: m36 });
@@ -259,7 +259,7 @@ export function rajaFacts(c: Chart, o: RajaOptions = {}): RajaFact[] {
   F("amk-ak-host", "Amatyakaraka with the host of the Atmakaraka", "BPHS 40.3", "office", AmK === host(AK) || v.sign[AmK] === v.sign[host(AK)], { AmK, host: host(AK), signs: [v.sign[AmK], v.sign[host(AK)]] });
   const amkSoft = soft(v.sign[AmK]).filter((g) => g !== AmK);
   F("amk-strong", "Amatyakaraka exalted, at home, or with a benefic", "BPHS 40.4", "office", proud(AmK) || !!amkSoft.length, { AmK, exalted: high(AmK), own: own(AmK), with: amkSoft }); F("amk-trine", "Amatyakaraka in the 1st, 5th or 9th", "BPHS 40.5", "office", TRINE.includes(house(AmK)), { AmK, house: house(AmK) });
-  F("ak-amk-angle-trine", "Atmakaraka or Amatyakaraka in an angle or trine", "BPHS 40.6", "honour", [AK, AmK].some((g) => goodPlace(house(g))), { AK, AmK, houses: [house(AK), house(AmK)] });
+  F("ak-amk-angle-trine", "Amatyakaraka in an angle or trine from the Atmakaraka", "BPHS 40.6", "honour", goodPlace(houseFrom(v.sign[AmK], v.sign[AK])), { AK, AmK, house: houseFrom(v.sign[AmK], v.sign[AK]) });
   const bands = Object.entries({ Atmakaraka: v.sign[AK], AL, lagna: asc }).map(([from, s]) => ({ from, planets: [3, 6].map((h) => harsh(nth(s, h))) }));
   F("malefics-36", "Malefics in the 3rd and 6th from Atmakaraka, Arudha Lagna or ascendant", "BPHS 40.7; Jaimini 1.3.36", "command", bands.some((b) => b.planets.every((x) => x.length)), { from: bands });
   F("ak-l9", "Atmakaraka in an angle, trine, exaltation or own sign, seen by the ninth lord", "BPHS 40.8", "office", (goodPlace(house(AK)) || proud(AK)) && l9 !== AK && meets(l9, v.sign[AK]), { AK, house: house(AK), proud: proud(AK), ninthLord: l9, seen: l9 !== AK && meets(l9, v.sign[AK]) });
@@ -269,7 +269,7 @@ export function rajaFacts(c: Chart, o: RajaOptions = {}): RajaFact[] {
   const l11 = lord(11), e = nth(asc, 11), spoil = HARSH.filter((g) => g !== l11 && sees(g, e));
   F("l11-home", "Eleventh lord at home and unseen by malefics, and the Atmakaraka with a benefic", "BPHS 40.12", "wealth", v.sign[l11] === e && !spoil.length && soft(v.sign[AK]).some((g) => g !== AK), { lord: l11, sign: v.sign[l11], malefics: spoil, with: soft(v.sign[AK]).filter((g) => g !== AK) });
   F("l1-l10-exchange", "Lagna lord and tenth lord in each other's signs", "BPHS 40.13", "office", l1 !== l10 && LORDS[v.sign[l1]] === l10 && LORDS[v.sign[l10]] === l1, { lords: [l1, l10], signs: [v.sign[l1], v.sign[l10]] });
-  F("venus-moon-4-karakamsha", "Venus and the Moon in the 4th from the karakamsha", "BPHS 40.14", "honour", (["Ve", "Mo"] as Graha[]).every((g) => holds(g, nth(KL, 4))), { sign: nth(KL, 4), planets: inSign(v, nth(KL, 4)) });
+  F("venus-moon-4-ak", "Venus and the Moon in the 4th from the Atmakaraka", "BPHS 40.14", "honour", (["Ve", "Mo"] as Graha[]).every((g) => holds(g, nth(v.sign[AK], 4))), { sign: nth(v.sign[AK], 4), planets: inSign(v, nth(v.sign[AK], 4)) });
   const with5 = [l1, AK].filter((g) => g !== l5 && v.sign[g] === v.sign[l5] && goodPlace(house(g)));
   F("with-l5", "Lagna lord or Atmakaraka with the fifth lord in an angle or trine", "BPHS 40.15", "office", !!with5.length, { planets: with5, fifthLord: l5, house: house(l5) });
   return out;

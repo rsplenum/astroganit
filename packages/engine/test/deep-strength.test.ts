@@ -189,7 +189,7 @@ test("graded aspects: Jagannatha Hora's printed table for 7 December 1996, 10:34
   const { c } = await birth(1996, 12, 7, 10, 34, 13.0878, 80.2785, 5.5), rules = ["joined", "parashara", "sripati"] as const;
   const off = rules.map((rule) => G.flatMap((g, i) => book[i].flatMap((v, j) => { const at = j < 9 ? c.p[G[j]].lon : c.asc + 30 * (j - 9), ours = S.sphutaDrishti(g, at - c.p[g].lon, rule) / 0.6; return j === i || near(ours, v, 1.6) ? [] : [`${g} ${j < 9 ? G[j] : "H" + (j - 8)}`]; })));
   expect(off[0]).toEqual([]);
-  expect(off[1]).toEqual(["Ma Sa", "Ma Ke", "Ma H3", "Ju Ra", "Ju H5", "Ju H9"]); // where the letter of BPHS 26.9-12 leaves a jump
+  expect(off[1]).toEqual(["Ju Ra", "Ju H9"]); // where the letter of BPHS 26.9-12 leaves a jump
   expect(off[2].length).toBeGreaterThan(off[1].length);
 });
 test("graded aspects at the corners: the common scale and the special aspects of Mars, Jupiter and Saturn (BPHS 26.2-12)", () => {
@@ -201,7 +201,7 @@ test("graded aspects at the corners: the common scale and the special aspects of
   // "joined" never jumps.
   const jump = (rule: S.DrishtiRule) => (["Su", "Ma", "Ju", "Sa"] as const).flatMap((g) => Array.from({ length: 3600 }, (_, k) => k / 10).filter((d) => Math.abs(at(g, d, rule) - at(g, d + 0.1, rule)) > 1).map((d) => `${g} ${d + 0.1}`));
   expect(jump("joined")).toEqual([]);
-  expect(jump("parashara").map((x) => x.split(" ")[0])).toEqual(["Ma", "Ju", "Ju"]);
+  expect(jump("parashara").map((x) => x.split(" ")[0])).toEqual(["Ju"]);
 });
 
 test("lords of year and month: Santhanam's day, 1 June 1984; and by the Sun's ingress", async () => {
@@ -405,7 +405,7 @@ describe("the readings that are not the default, each by its own verse", () => {
   test("eight kinds of motion and their marks (27.21-23)", () => {
     const mars = (deg: number, speed: number) => { const c = at({ Ma: 60 + deg }); return led({ ...c, p: { ...c.p, Ma: { ...c.p.Ma, speed } } }, { cheshta: "motion" }).Ma.cheshta; };
     const say8 = ([[15, -0.3], [0.1, -0.3], [15, 0.01], [15, 0.2], [15, 0.4], [15, 0.524], [15, 0.7], [29.8, 0.7]] as const).map(([d, v]) => { const x = mars(d, v); return `${x.motion!.kind} ${x.value}`; });
-    expect(say8).toEqual(["vakra 60", "anuvakra 30", "vikala 15", "mandatara 15", "manda 30", "sama 7.5", "chara 45", "atichara 30"]);
+    expect(say8).toEqual(["vakra 60", "anuvakra 30", "vikala 15", "mandatara 7.5", "manda 15", "sama 30", "chara 45", "atichara 30"]);
   });
   test("rays by Saravali 36.6-9: the twelfth part's lord, home, height, retreat, and the Sun's fire", () => {
     const ray = (lon: Partial<Record<E.Graha, number>>, g: T, retro: E.Graha[] = [], full: "ten" | "seven" = "ten") => S.planetRays(at({ Su: 100, ...lon }, { retro }), "saravali", full).planets[g];

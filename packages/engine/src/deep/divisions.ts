@@ -3,7 +3,7 @@
  * BPHS verses are numbered as in Santhanam's edition, ch. 6. The default scheme of every chart gives the same sign as `vargaSign` in vargas.ts. */
 import type { Ephemeris } from "../ephemeris.ts";
 import { angles } from "../sky.ts";
-import { mod, norm360, sep } from "../angle.ts";
+import { diff, mod, norm360, sep } from "../angle.ts";
 import { MORE_VARGAS, VARGAS } from "../vargas.ts";
 import { compound, element, EXALT, GRAHA_NAMES, GRAHAS, houseFrom, isOdd, LORDS, modality, MOOLA, natural, signOf, degIn, type Dignity, type Graha } from "../zodiac.ts";
 import { grahaLon, type Chart } from "../chart.ts";
@@ -277,12 +277,14 @@ export function signDignity(g: Graha, sign: number, signs: Record<Graha, number>
   return relations === "natural" ? (["enemy", "neutral", "friend"] as const)[natural(g, lord) + 1] : (["great-enemy", "enemy", "neutral", "friend", "great-friend"] as const)[compound(g, lord, signs) + 2];
 }
 /** Time from `jd` to the edge of a part, walking in steps of `dt` days until the point is outside it. */
-function walk(lonAt: (jd: number) => number, jd: number, x: PartPlace, dt: number, steps: number): number | null {
+/** The most each planet covers in a day, in degrees: the steps of the walk are fitted to it. */
+const FASTEST: Partial<Record<Graha, number>> = { Su: 1.02, Ma: 0.8, Me: 2.2, Ju: 0.25, Ve: 1.27, Sa: 0.14, Ra: 0.25, Ke: 0.25 };
+function walk(lonAt: (jd: number) => number, jd: number, x: PartPlace, dt: number, steps: number): { min: number; side: 1 | -1 } | null {
   const mid = (x.from + x.to) / 2, half = (x.to - x.from) / 2, inside = (t: number) => sep(lonAt(t), mid) <= half + 1e-9;
   for (let i = 1; i <= steps; i++) if (!inside(jd + i * dt)) {
     let a = jd + (i - 1) * dt, b = jd + i * dt;
     for (let j = 0; j < 40 && Math.abs(b - a) > 1e-8; j++) { const m = (a + b) / 2; if (inside(m)) a = m; else b = m; }
-    return Math.abs((a + b) / 2 - jd) * 1440;
+    return { min: Math.abs((a + b) / 2 - jd) * 1440, side: diff(lonAt(b), mid) > 0 ? 1 : -1 };
   }
   return null;
 }
@@ -292,20 +294,21 @@ function leaves(c: Chart, id: string, lon: number, n: number, x: PartPlace, o: D
   if (id === "As") {
     if (c.settings.lagna === "moon") return null;
     const asc = (jd: number) => { const a = angles(jd, c.lat, c.lon); return norm360(a.asc - a.dpsi - c.ayan); }, dt = width / 1440;
-    return { earlier: walk(asc, c.jdUT, x, -dt, 4000), later: walk(asc, c.jdUT, x, dt, 4000), before: neighbour(n, x, o, -1), after: neighbour(n, x, o, 1) };
+    return { earlier: walk(asc, c.jdUT, x, -dt, 4000)?.min ?? null, later: walk(asc, c.jdUT, x, dt, 4000)?.min ?? null, before: neighbour(n, x, o, -1), after: neighbour(n, x, o, 1) };
   }
   const p = c.p[id as Graha];
   if (!p) return null;
   const back = p.speed < 0, rate = Math.abs(p.speed), ahead = back ? lon - x.from : x.to - lon, behind = width - ahead;
   const line = (gap: number) => (rate < 1e-6 ? null : (gap / rate) * 1440);
-  let earlier = line(behind), later = line(ahead);
+  let earlier = line(behind), later = line(ahead), from: 1 | -1 = back ? 1 : -1, to: 1 | -1 = back ? -1 : 1;
   if (o.eph) {
-    const at = (jd: number) => grahaLon(o.eph!, id as Graha, jd, c.settings), dt = Math.min(width / (id === "Mo" ? 60 : 8), 5);
+    const at = (jd: number) => grahaLon(o.eph!, id as Graha, jd, c.settings), dt = Math.min(width / (id === "Mo" ? 60 : 8 * (FASTEST[id as Graha] ?? 1)), 5);
     // Outside the days loaded the ephemeris throws; the straight-line answer then stands.
-    const traced = (d: number, or: number | null) => { try { return walk(at, c.jdUT, x, d, 400) ?? or; } catch { return or; } };
-    earlier = traced(-dt, earlier); later = traced(dt, later);
+    const traced = (d: number) => { try { return walk(at, c.jdUT, x, d, 1000); } catch { return null; } }, a = traced(-dt), b = traced(dt);
+    // A planet that turns within the part leaves by the side it came in.
+    if (a) { earlier = a.min; from = a.side; } if (b) { later = b.min; to = b.side; }
   }
-  return { earlier, later, before: neighbour(n, x, o, back ? 1 : -1), after: neighbour(n, x, o, back ? -1 : 1) };
+  return { earlier, later, before: neighbour(n, x, o, from), after: neighbour(n, x, o, to) };
 }
 /** The whole chart of a division: ascendant ("As"), nine planets, the three outer ones, and any points passed in. */
 export function divisionChart(c: Chart, n: number, o: DivisionOptions = {}): DivisionChart {

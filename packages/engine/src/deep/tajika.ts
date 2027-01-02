@@ -284,6 +284,7 @@ export function readPair(c: Chart, a: Tara, b: Tara, o: YogaOptions = {}, power 
       if (!ta || !tb) continue;
       const quicker = L(t, a).quick === t && L(t, b).quick === t, slower = L(t, a).slow === t && L(t, b).slow === t;
       if (quicker && d <= c.p[front].deg && near(a, orbOf(t, a, o.orb)) && near(b, orbOf(t, b, o.orb))) add("nakta", "helps", "ST 3.11-13", `${NAME[a]} and ${NAME[b]} do not see each other; ${at(c, t)}, quicker than both, sees both and carries the light of ${at(c, back)} to ${at(c, front)}`, { through: t, kind: d >= c.p[back].deg ? "carrying" : "about to carry" });
+      // The verses give no number for the third planet: each pair is held to the orb already in use for it, which is the slow planet's.
       if (slower && near(a, orbOf(t, a, o.orb)) && near(b, orbOf(t, b, o.orb))) add("yamaya", "helps", "ST 3.14-16", `${NAME[a]} and ${NAME[b]} do not see each other; ${at(c, t)}, slower than both, sees both and gathers their light`, { through: t });
     }
   }

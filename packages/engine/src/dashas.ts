@@ -86,20 +86,20 @@ export function ashtottari(c: Chart): { applies: boolean; periods: Period[] } {
 
 /** Signs counted forward in Jaimini's reckoning (the "odd-footed" ones). */
 const FORWARD = [0, 1, 2, 6, 7, 8];
-/** The one of a sign's two lords that rules it for Jaimini work (Scorpio: Mars or Ketu; Aquarius: Saturn or Rahu). */
-export function jaiminiLord(c: Chart, sign: number): Graha {
+/** The one of a sign's two lords that rules it for Jaimini work (Scorpio: Mars or Ketu; Aquarius: Saturn or Rahu).
+ * "rao": company first, then exaltation, kind of sign and degree, as K. N. Rao counts the Chara periods. "parashara": exaltation first, then company, kind of sign, the longer period and degree (BPHS 46.158-166), as the padas are counted. */
+export function jaiminiLord(c: Chart, sign: number, rule: "rao" | "parashara" = "rao"): Graha {
   const pair: [Graha, Graha] | null = sign === 7 ? ["Ma", "Ke"] : sign === 10 ? ["Sa", "Ra"] : null;
   if (!pair) return LORDS[sign];
   const [a, b] = pair, at = (g: Graha) => c.signs[g];
   if (at(a) === sign && at(b) !== sign) return b;
   if (at(b) === sign && at(a) !== sign) return a;
   const company = (g: Graha) => GRAHAS.filter((x) => x !== g && at(x) === at(g)).length;
-  if (company(a) !== company(b)) return company(a) > company(b) ? a : b;
-  const high = (g: Graha) => (EXALT[g][0] === at(g) ? 1 : 0);
-  if (high(a) !== high(b)) return high(a) > high(b) ? a : b;
-  const kind = (g: Graha) => [0, 1, 2][modality(at(g))];
-  if (kind(a) !== kind(b)) return kind(a) > kind(b) ? a : b;
-  return degIn(c.p[a].lon) >= degIn(c.p[b].lon) ? a : b;
+  const high = (g: Graha) => (EXALT[g][0] === at(g) ? 1 : 0), years = (g: Graha) => mod(FORWARD.includes(sign) ? at(g) - sign : sign - at(g), 12) || 12;
+  // The nodes go backward, so what they have covered is counted from the end of the sign.
+  const gone = (g: Graha) => (g === "Ra" || g === "Ke" ? 30 - degIn(c.p[g].lon) : degIn(c.p[g].lon)), kind = (g: Graha) => modality(at(g));
+  for (const by of rule === "rao" ? [company, high, kind, gone] : [high, company, kind, years, gone]) if (by(a) !== by(b)) return by(a) > by(b) ? a : b;
+  return a;
 }
 /** Jaimini Chara dasha as taught by K. N. Rao: sign periods whose length is the count to the sign's lord. */
 export function chara(c: Chart): Period<string>[] {

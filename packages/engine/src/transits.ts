@@ -60,11 +60,12 @@ export function saturnPhases(eph: Ephemeris, moonSign: number, fromMs: number, t
   });
 }
 
-/** Houses from the Moon where a passing planet is held to give good results, and the house that blocks each (vedha); -1 where none is named. */
+/** Houses from the Moon where a passing planet is held to give good results, and the house that blocks each (vedha; Phaladeepika 26.2-8, Muhurta Chintamani 4.1-3); -1 where none is named.
+ * Rahu and Ketu are good where the Sun is (Phaladeepika 26.2) and blocked as Saturn is (Muhurta Chintamani 4.1), which says nothing of the tenth. */
 const GOCHAR: Record<Graha, Record<number, number>> = {
   Su: { 3: 9, 6: 12, 10: 4, 11: 5 }, Mo: { 1: 5, 3: 9, 6: 12, 7: 2, 10: 4, 11: 8 }, Ma: { 3: 12, 6: 9, 11: 5 },
   Me: { 2: 5, 4: 3, 6: 9, 8: 1, 10: 8, 11: 12 }, Ju: { 2: 12, 5: 4, 7: 3, 9: 10, 11: 8 },
-  Ve: { 1: 8, 2: 7, 3: 1, 4: 10, 5: 9, 8: 5, 9: 11, 11: 6, 12: 3 }, Sa: { 3: 12, 6: 9, 11: 5 }, Ra: { 3: 12, 6: 9, 10: -1, 11: 5 }, Ke: { 3: 12, 6: 9, 11: 5 },
+  Ve: { 1: 8, 2: 7, 3: 1, 4: 10, 5: 9, 8: 5, 9: 11, 11: 3, 12: 6 }, Sa: { 3: 12, 6: 9, 11: 5 }, Ra: { 3: 12, 6: 9, 10: -1, 11: 5 }, Ke: { 3: 12, 6: 9, 10: -1, 11: 5 },
 };
 const passing = (at: Record<Graha, number>, moon: number) => GRAHAS.map((g) => {
   const sign = signOf(at[g]), fromMoon = houseFrom(sign, moon), block = GOCHAR[g][fromMoon];

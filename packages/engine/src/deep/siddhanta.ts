@@ -26,7 +26,7 @@ const SIGHRA: Record<Star5, [number, number]> = { Ma: [235, 232], Me: [133, 132]
 const TILT: Record<"Mo" | Star5, number> = { Mo: 270, Ma: 90, Me: 120, Ju: 60, Ve: 120, Sa: 120 };
 
 /** The 24 sines of the quadrant for a radius of 3438 minutes (2.17-22). */
-export const SINES = [0, 225, 449, 671, 890, 1105, 1315, 1520, 1719, 1910, 2093, 2267, 2431, 2585, 2728, 2859, 2978, 3084, 3179, 3256, 3321, 3372, 3409, 3431, 3438];
+export const SINES = [0, 225, 449, 671, 890, 1105, 1315, 1520, 1719, 1910, 2093, 2267, 2431, 2585, 2728, 2859, 2978, 3084, 3177, 3256, 3321, 3372, 3409, 3431, 3438];
 const R = 3438, STEP = 3.75;
 /** Sine of an arc of 0-90 degrees by the table, with a straight line between its entries (2.31-32). */
 const tab = (d: number) => { const x = Math.min(23.999999, d / STEP), i = Math.floor(x); return SINES[i] + (SINES[i + 1] - SINES[i]) * (x - i); };
