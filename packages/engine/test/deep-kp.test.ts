@@ -41,13 +41,18 @@ describe("the 249 numbers", () => {
 });
 
 describe("cusps against Swiss Ephemeris", () => {
+  it("a number that starts a sign puts the first house in that sign, at any hour", async () => {
+    const edges = K.KP_TABLE.filter((t) => Math.abs(t.from / 30 - Math.round(t.from / 30)) < 1e-9), wrong: string[] = []; expect(edges.length).toBe(12);
+    for (let i = 0; i < 40; i++) { const c = await at(Date.UTC(2027, 0, 2, 5) + i * 7.3 * 36e5, 8 + i * 0.6, 77.2); for (const t of edges) { const f = K.kpFrame(c, { number: t.number })!; if (f.cusps[0].signLord !== t.signLord || f.cusps[6].sign !== (t.sign + 6) % 12) wrong.push(`${i} ${t.number}`); } }
+    expect(wrong).toEqual([]);
+  });
   it("birth cusps under both KP ayanamsas, and cusps solved from a number", async () => {
     const wrong: string[] = [];
     for (const r of fx.rows) {
       const [y, m, d, h, mi, lat, lon, tz] = r.birth, c = await at(Date.UTC(y, m - 1, d, h, mi) - tz * 36e5, lat, lon);
       for (const k of ["old", "new"] as const) K.kpFrame(c, { ayanamsa: k })!.cusps.forEach((x, i) => { if (sep(x.lon, r[k].cusps[i]) > 3e-4) wrong.push(`${r.birth} ${k} ${i + 1}`); });
       for (const [n, cusps] of r.horary as [number, number[]][]) {
-        const f = K.kpFrame(c, { number: n })!; expect(f.cusps[0].number).toBe(n);
+        const f = K.kpFrame(c, { number: n })!; expect(f.cusps[0].number).toBe(n); const t = K.KP_TABLE[n - 1]; expect([f.cusps[0].sign, f.cusps[0].signLord, f.cusps[6].sign]).toEqual([t.sign, t.signLord, (t.sign + 6) % 12]);
         f.cusps.forEach((x, i) => { if (sep(x.lon, cusps[i]) > 3e-4) wrong.push(`${r.birth} number ${n} ${i + 1}`); });
       }
     }

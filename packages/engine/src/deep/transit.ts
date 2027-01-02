@@ -98,12 +98,13 @@ export function gochara(c: Chart, at: Sides, o: GocharaOptions = {}): Gochara[] 
 // ---------------------------------------------------------------- stars
 
 export const TARAS = ["Janma", "Sampat", "Vipat", "Kshema", "Pratyari", "Sadhaka", "Vadha", "Mitra", "Parama Mitra"];
-export interface Tara { star: number; count: number; round: number; tara: number; name: string; good: boolean; /** The bad third of the star in the second round: 1, 2 or 3. */ badThird: number | null }
-/** Tara of a place from the birth star (MC 4.11-13). The third, fifth and seventh are bad: wholly in the first round, in one third of the star in the second, not at all in the third. */
+export interface Tara { star: number; count: number; round: number; tara: number; name: string; good: boolean; /** The bad quarter of the star in the second round: 1, 4 or 3. */ badPart: number | null }
+/** Tara of a place from the birth star (MC 4.11-13). The third, fifth and seventh are bad: wholly in the first round, in the first, last and third quarter of the star in turn in the second, not at all in the third.
+ *  The Piyushadhara gives quarters as the elders' reading, with Guru's verse for it ("in Vipat the first part, in Pratyari the last, in Vadha the third"); the newer one it names takes thirds of twenty ghatis, first, middle and last. */
 export function tara(birthStar: number, lon: number): Tara {
-  const { index: star, part } = nakOf(lon), count = mod(star - birthStar, 27) + 1, round = Math.ceil(count / 9), n = ((count - 1) % 9) + 1, third = Math.min(3, Math.floor(part * 3) + 1);
-  const hard = [3, 5, 7].indexOf(n), badThird = hard >= 0 && round === 2 ? hard + 1 : null;
-  return { star, count, round, tara: n, name: TARAS[n - 1], good: hard < 0 || round === 3 || (round === 2 && third !== badThird), badThird };
+  const { index: star, part } = nakOf(lon), count = mod(star - birthStar, 27) + 1, round = Math.ceil(count / 9), n = ((count - 1) % 9) + 1, quarter = Math.min(4, Math.floor(part * 4) + 1);
+  const hard = [3, 5, 7].indexOf(n), badPart = hard >= 0 && round === 2 ? [1, 4, 3][hard] : null;
+  return { star, count, round, tara: n, name: TARAS[n - 1], good: hard < 0 || round === 3 || (round === 2 && quarter !== badPart), badPart };
 }
 /** Stars forward (+) or back (-) that each planet kicks, counted from its own as one (PD 26.42-44; MC 6.59 gives the same numbers and the Moon's only when full). */
 export const LATTA: Record<Graha, number> = { Su: 12, Mo: -22, Ma: 3, Me: -7, Ju: 6, Ve: -5, Sa: 8, Ra: -9, Ke: -9 };

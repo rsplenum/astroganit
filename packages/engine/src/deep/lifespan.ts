@@ -32,7 +32,7 @@ export type LifeMethod = "pinda" | "nisarga" | "amsha" | "jivasarman";
 export const FULL_YEARS: Record<Exclude<LifeMethod, "amsha">, Record<Tara, number>> = {
   pinda: { Su: 19, Mo: 25, Ma: 15, Me: 12, Ju: 15, Ve: 21, Sa: 20 }, nisarga: { Su: 20, Mo: 1, Ma: 2, Me: 9, Ju: 18, Ve: 20, Sa: 50 }, jivasarman: each(() => (120 + 5 / 360) / 7),
 };
-export type CutKind = "astangata" | "shatru" | "chakrapata" | "krurodaya";
+export type CutKind = "astangata" | "shatru" | "chakrapata" | "krurodaya" | "neecha";
 export interface LifeOptions {
   /** Sets every reading below at once; any of them can still be given by itself. */
   school?: "parashara" | "varahamihira";
@@ -46,8 +46,10 @@ export interface LifeOptions {
   krurodaya?: "occupant" | "risen" | "aries" | "none";
   /** What the ascendant adds. "rashi": signs from Aries; "navamsa": the same for its navamsa sign; "stronger": whichever lord is stronger (BPHS 43.14-15); "risen": navamsas risen in the sign (BJ 7.2). */
   lagna?: "rashi" | "navamsa" | "stronger" | "risen";
-  /** Amshayu only. "parashara": three times in exaltation or own sign, twice in own navamsa or drekkana (43.20). "satya": three times exalted or retrograde, twice in own sign, own navamsa, own drekkana or vargottama (BJ 7.11). */
+  /** Amshayu only. "parashara": three times in exaltation or own sign, twice in own navamsa, own drekkana or vargottama (BPHS 43.21). "satya": three times exalted or retrograde, twice in own sign, own navamsa, own drekkana or vargottama (BJ 7.11). */
   raise?: "parashara" | "satya";
+  /** Amshayu only: a planet in its fall gives half (BJ 7.11 carries the first count's losses over; LJ 9.4, Saravali 39.10), or keeps its years, as BPHS 43.18-22 names no such loss. In the other counts the distance from exaltation has already taken it. */
+  fall?: "half" | "kept";
   /** Is the ascendant strong? Satya then adds its signs as well (BJ 7.12). */
   lagnaStrong?: boolean;
   /** Strength of each planet, any unit, to find the strongest in a house and the stronger lord. Left out: closeness to exaltation. */
@@ -74,7 +76,7 @@ const bhavaEdges = (c: Chart) => c.bhavaMiddles.map((m, i) => { const before = c
 
 export function ayurdayaSum(c: Chart, method: LifeMethod, options: LifeOptions = {}): LifeSum {
   const school = options.school ?? "parashara", old = school === "varahamihira";
-  const o = { vakra: options.vakra ?? (old ? "mars" : "retrograde"), enmity: options.enmity ?? "natural", chakrapata: options.chakrapata ?? "steps", houses: options.houses ?? "sign", krurodaya: options.krurodaya ?? (old ? "risen" : "occupant"), lagna: options.lagna ?? (old ? "risen" : "stronger"), raise: options.raise ?? (old ? "satya" : "parashara") };
+  const o = { vakra: options.vakra ?? (old ? "mars" : "retrograde"), enmity: options.enmity ?? "natural", chakrapata: options.chakrapata ?? "steps", houses: options.houses ?? "sign", krurodaya: options.krurodaya ?? (old ? "risen" : "occupant"), lagna: options.lagna ?? (old ? "risen" : "stronger"), raise: options.raise ?? (old ? "satya" : "parashara"), fall: options.fall ?? (old ? "half" : "kept") };
   const force = (g: Tara) => options.strength?.[g] ?? 180 - fromExaltation(g, c.p[g].lon), edges = bhavaEdges(c);
   const spot = (lon: number): [number, number] => { const i = edges.findIndex((e, k) => norm360(lon - e) < norm360(edges[(k + 1) % 12] - e)); return [i + 1, norm360(lon - edges[i]) / norm360(edges[(i + 1) % 12] - edges[i])]; };
   const seat = (g: Tara) => (o.houses === "bhava" || o.chakrapata === "proportional" ? spot(c.p[g].lon)[0] : c.p[g].house);
@@ -91,10 +93,11 @@ export function ayurdayaSum(c: Chart, method: LifeMethod, options: LifeOptions =
       if (p.retro && o.raise === "satya") raises.push({ ...G, why: "retrograde", by: 3 });
       if (nine) raises.push({ ...G, why: "own navamsa", by: 2 });
       if (third) raises.push({ ...G, why: "own drekkana", by: 2 });
-      if (p.vargottama && o.raise === "satya") raises.push({ ...G, why: "vargottama", by: 2 });
+      if (p.vargottama) raises.push({ ...G, why: "vargottama", by: 2 });
     }
     const raised = base * Math.max(1, ...raises.map((r) => r.by));
     if (p.combust && id !== "Ve" && id !== "Sa") cut("astangata", 1 / 2, "lost in the Sun's light");
+    if (method === "amsha" && o.fall === "half" && p.sign === (EXALT[id][0] + 6) % 12) cut("neecha", 1 / 2, "in its fall");
     const hostile = lord !== id && (o.enmity === "natural" ? natural(id, lord) : compound(id, lord, c.signs)) < 0, spared = o.vakra === "mars" ? id === "Ma" : p.retro;
     if (hostile && !spared) cut("shatru", 1 / 3, `in the sign of ${lord}, an enemy`);
     const house = seat(id), rivals = TARAS.filter((g) => seat(g) === house);
@@ -117,9 +120,9 @@ export function ayurdayaSum(c: Chart, method: LifeMethod, options: LifeOptions =
   return { ...G, method, school, lines, planets, lagna, whole, total, solar: total * SOLAR };
 }
 
-/** Which count the books would use: by the strongest of the ascendant (amsha), the Sun (pinda) and the Moon (nisarga) (BPHS 43.30-32, BJ 7.13), by full Shadbala and Bhava bala. */
+/** Which count the books would use: by the strongest of the ascendant (amsha), the Sun (pinda) and the Moon (nisarga), by full Shadbala. BPHS 43.31 weighs the ascendant by its lord; Saravali 39.2, and the school of Varahamihira here, by the ascendant itself (Bhava bala). */
 export function ayurdayaSums(c: Chart, day: DayFacts, options: LifeOptions = {}): GraveMark & { strength: Record<"lagna" | Tara, number>; chosen: LifeMethod; counts: Record<LifeMethod, LifeSum> } {
-  const led = shadbalaLedger(c, day), lagna = bhavaBala(c, day, led)[0].total, strength = { lagna, ...each((g) => led.planets[g].total) }, top = Math.max(lagna, strength.Su, strength.Mo), chosen: LifeMethod = top === lagna ? "amsha" : top === strength.Su ? "pinda" : "nisarga";
+  const led = shadbalaLedger(c, day), lagna = bhavaBala(c, day, led)[0].total, strength = { lagna, ...each((g) => led.planets[g].total) }, first = options.school === "varahamihira" ? lagna : strength[LORDS[c.ascSign] as Tara], top = Math.max(first, strength.Su, strength.Mo), chosen: LifeMethod = top === first ? "amsha" : top === strength.Su ? "pinda" : "nisarga";
   const o: LifeOptions = { strength, lagnaStrong: lagna >= Math.max(...TARAS.map((g) => strength[g])), ...options };
   return { ...G, strength, chosen, counts: { pinda: ayurdayaSum(c, "pinda", o), nisarga: ayurdayaSum(c, "nisarga", o), amsha: ayurdayaSum(c, "amsha", o), jivasarman: ayurdayaSum(c, "jivasarman", o) } };
 }

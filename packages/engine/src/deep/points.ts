@@ -318,12 +318,12 @@ export interface Gandanta {
   /** Two ghatis (of sixty) on either side of the ends of the 5th, 10th and 15th lunar days. BPHS 92. */ tithi: { here: boolean; ghatis: number };
   star: { here: boolean; /** Ghatis of the star from the knot, negative before. */ ghatis: number; knot: Knot["knot"] };
   /** Half a ghati on either side of the end of a watery sign rising, about three degrees. */ lagna: { here: boolean; deg: number; knot: Knot["knot"] };
-  /** Last six ghatis of Jyeshtha and first eight of Mula. */ abhuktaMula: boolean;
+  /** Last five ghatis of Jyeshtha and first eight of Mula (BPHS 92.5, MC 2.54). MC 2.53 names shorter spans: Narada four ghatis on each side, Vasishtha one or two, Brihaspati one. */ abhuktaMula: boolean;
   planets: Knot[]; source: string }
 /** Gandanta: the joints of lunar day, star and rising sign, and every planet near one of the three knots. */
 export function gandantas(c: Chart): Gandanta {
   const e = norm360(c.p.Mo.lon - c.p.Su.lon), joint = diff(e, Math.round(e / 60) * 60) * 5, moon = knotOf("Mo", c.p.Mo.lon), asc = knotOf("As", c.asc), ghatis = moon.deg / (NAK / 60);
-  return { tithi: { here: joint >= -2 && joint < 2, ghatis: joint }, star: { here: ghatis >= -2 && ghatis < 2, ghatis, knot: moon.knot }, lagna: { here: asc.deg >= -3 && asc.deg < 3, deg: asc.deg, knot: asc.knot }, abhuktaMula: moon.knot === "Jyeshtha-Mula" && ghatis >= -6 && ghatis < 8, planets: [asc, ...GRAHAS.map((g) => knotOf(g, c.p[g].lon))], source: "BPHS 92; the navamsha width from Balabhadra's notes" };
+  return { tithi: { here: joint >= -2 && joint < 2, ghatis: joint }, star: { here: ghatis >= -2 && ghatis < 2, ghatis, knot: moon.knot }, lagna: { here: asc.deg >= -3 && asc.deg < 3, deg: asc.deg, knot: asc.knot }, abhuktaMula: moon.knot === "Jyeshtha-Mula" && ghatis >= -5 && ghatis < 8, planets: [asc, ...GRAHAS.map((g) => knotOf(g, c.p[g].lon))], source: "BPHS 92; the navamsha width from Balabhadra's notes" };
 }
 
 export interface Edge { id: string; /** Degrees to the nearest sign edge and star edge, negative when still before it. */ sign: number; star: number; nearSign: boolean; nearStar: boolean; /** In a serpent decanate. */ sarpa: boolean; sarpaBrihatJataka: boolean; /** First or last degree of any sign (rashi sandhi). */ orb: number }

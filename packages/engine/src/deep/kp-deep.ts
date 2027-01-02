@@ -103,7 +103,7 @@ export function kpFrame(c: Chart, o: { ayanamsa?: KpAyanamsa; number?: number; f
     if (ramc === null) return null;
     const mc = norm360(Math.atan2(sind(ramc), cosd(ramc) * cosd(eps)) / RAD), p = placidus({ asc, mc, ramc, eps, dpsi }, c.lat);
     if (!p) return null;
-    lons = p.map((x) => norm360(x - turn));
+    lons = p.map((x) => norm360(x - turn)); if (o.number !== undefined) { lons[0] = norm360(wanted + 1e-9); lons[6] = norm360(wanted + 180 + 1e-9); } // the number starts here: turning the sky and back must not drop it into the sign before
   }
   const cusps = lons.map(kpPoint), planets = Object.fromEntries(GRAHAS.map((g) => {
     const pt = kpPoint(c.p[g].lon + shift);

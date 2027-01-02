@@ -1,4 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
+import { readFile } from "node:fs/promises";
+import { Ephemeris } from "../src/ephemeris.ts";
 import { eph } from "./load.ts";
 import { dayFacts } from "../src/depth.ts";
 import { makeChart } from "../src/chart.ts";
@@ -34,6 +36,12 @@ describe("birth time from events", () => {
     const events = ["marriage", "children", "work", "home", "learning", "travel", "fortune", "money"].map((id) => { const rows = list.map((k) => ranked(k, ties(hid, matter(id)))); let best = { ms: 0, v: -1 }; for (let ms = hid.ms + 18 * year; ms < hid.ms + 44 * year; ms += 5 * 864e5) { const v = rows.reduce((s, r) => s + r.find((x) => ms >= x.cell.start && ms < x.cell.end)!.rank, 0); if (v > best.v) best = { ms, v }; } return { matter: id, ms: best.ms }; });
     const r = await rectify(eph, at, events, { window: 40, step: 120, trials: 60, offsetSeconds: 19800 });
     expect(r.chance).toBeLessThan(0.05); expect(Math.abs((r.stretches[0].best - hid.ms) / 60_000)).toBeLessThanOrEqual(4);
+    expect(r.held).toBeGreaterThan(0.5); expect(r.within).toBeLessThan(25);
+  }, 60_000);
+  it("works when all that has happened fell in childhood, on files not yet loaded", async () => {
+    const fresh = new Ephemeris((f) => readFile(new URL("../data/eph/" + f, import.meta.url))), born = Date.UTC(1955, 4, 12, 3, 30), year = 365.25 * 864e5;
+    const r = await rectify(fresh, { ms: born, lat: 28.6, lon: 77.2 }, [4, 10].map((a, i) => ({ matter: ["sibling", "home"][i], ms: born + a * year })), { window: 4, step: 120, trials: 40, offsetSeconds: 19800 });
+    expect(r.held).toBeGreaterThanOrEqual(0); expect(r.chance).toBeGreaterThan(0);
   }, 60_000);
   it("says so when the dates mean nothing", async () => {
     const events = [1995, 2001, 2009, 2013, 2021].map((y, i) => ({ matter: ["home", "learning", "work", "marriage", "children"][i], ms: Date.UTC(y, (i * 5) % 12, 9) }));

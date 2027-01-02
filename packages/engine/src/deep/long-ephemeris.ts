@@ -221,7 +221,8 @@ interface State { p: Vec; v: Vec }
  *
  * `at` speaks the everyday engine's language: it takes the TT that time.ts works out, and counts longitude from the equinox as
  * sky.ts places it. Those formulas drift far from our time, so `at` puts both right inside; take sky.ts's ayanamsa from its
- * answer and the sidereal longitude is true at any date. makeChart and everything above it therefore work unchanged.
+ * answer and the sidereal longitude is true at any date. makeChart, and what reads only the chart it makes, therefore
+ * work unchanged. What searches the sky over time (search.ts, transit.ts, returns.ts) reads the files of 1850 to 2149 and says so by finding nothing outside them.
  * `place` is the plain one: true TT in, longitude from the true long-term mean equinox out.
  */
 export class LongEphemeris extends Ephemeris {

@@ -98,7 +98,7 @@ test("kakshya points add up to the ashtakavarga of every birth", () => {
 });
 test("tara by rounds (MC 4.13)", () => {
   const NAK = 360 / 27, at = (count: number, part: number) => T.tara(5, ((5 + count - 1) % 27) * NAK + part * NAK);
-  expect([3, 5, 7].map((n) => at(n, 0.5).good)).toEqual([false, false, false]); expect([12, 14, 16].map((n) => [0.1, 0.5, 0.9].map((p) => at(n, p).good))).toEqual([[false, true, true], [true, false, true], [true, true, false]]);
+  expect([3, 5, 7].map((n) => at(n, 0.5).good)).toEqual([false, false, false]); expect([12, 14, 16].map((n) => [0.1, 0.4, 0.6, 0.9].map((p) => at(n, p).good))).toEqual([[false, true, true, true], [true, true, true, false], [true, true, false, true]]); // first, last, third quarter
   expect([21, 23, 25].every((n) => at(n, 0.5).good)).toBe(true); expect(at(27, 0.5)).toMatchObject({ count: 27, round: 3, tara: 9, name: "Parama Mitra" });
 });
 test("murti: the worked example printed by A. K. Gour", async () => {

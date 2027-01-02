@@ -225,7 +225,13 @@ describe("marakas by lordship (BPHS 44)", () => {
     expect(bad).toEqual([]);
   });
 });
-test("the choice of a count follows the strongest of ascendant, Sun and Moon", () => {
-  const bad = all.flatMap(({ y, c, day }) => { const a = L.ayurdayaSums(c, day), { lagna, Su, Mo } = a.strength, top = Math.max(lagna, Su, Mo); return a.chosen === (top === lagna ? "amsha" : top === Su ? "pinda" : "nisarga") ? [] : [y]; });
+test("the choice of a count follows the strongest of the ascendant, the Sun and the Moon: by its lord in BPHS 43.31, by itself with Varahamihira", () => {
+  const bad = all.flatMap(({ y, c, day }) => ([["parashara", (a: ReturnType<typeof L.ayurdayaSums>) => a.strength[E.LORDS[c.ascSign] as Tara]], ["varahamihira", (a: ReturnType<typeof L.ayurdayaSums>) => a.strength.lagna]] as const).flatMap(([school, first]) => { const a = L.ayurdayaSums(c, day, { school }), one = first(a), { Su, Mo } = a.strength, top = Math.max(one, Su, Mo); return a.chosen === (top === one ? "amsha" : top === Su ? "pinda" : "nisarga") ? [] : [`${y} ${school}`]; }));
   expect(bad).toEqual([]);
+});
+test("years by navamsas: vargottama doubles in BPHS 43.21 too, and a planet in its fall gives half with Varahamihira (BJ 7.11, LJ 9.4)", () => {
+  const c = chartFromPlaces(sky, { lon: { Su: 100, Mo: 215, Ma: 274, Me: 272, Ju: 300, Ve: 203, Sa: 290 }, asc: 15, mc: 285 });
+  expect([c.p.Me.vargottama, L.ayurdayaSum(c, "amsha").lines.Me.raised / L.ayurdayaSum(c, "amsha").lines.Me.base]).toEqual([true, 2]);
+  const low = (o: L.LifeOptions) => L.ayurdayaSum(c, "amsha", o).lines.Mo.cuts.some((x) => x.kind === "neecha");
+  expect([low({ school: "varahamihira" }), low({}), low({ fall: "half" })]).toEqual([true, false, true]);
 });
