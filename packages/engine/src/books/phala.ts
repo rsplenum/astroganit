@@ -548,7 +548,7 @@ const PARTS: Graha[] = ["Ma", "Sa", "Ju", "Me", "Ve"];
   ["7", ["Ju"], "+ rich in good qualities|women~ of little passion|+ of many good qualities|+ skilled in crafts|women+ very virtuous"],
   ["7", ["Sa"], "- a servant|women- attached to another man|+ with a husband who depends on her|women- unfaithful|loss-[children wealth] without children or money"],
   ["7", ["Su"], "women- a bad wife|women- of low conduct|+ the wife of a ruler|women- of a man's ways|women- attached to another man"]] as [string, Graha[], string][]).forEach(([v, [lord], text]) => text.split("|").forEach((line, i) => {
-  const [, mark, what] = /^(\S+) (.+)$/.exec(line)!;
+  const [, mark, what] = /^([^\s[]+(?:\[[^\]]*\])?) (.+)$/.exec(line)!;
   put(`11.${v}`, "character marriage", `${mark} For a woman: ${what}.`, (k) => { const x = reference(k, ["As", "Mo"]) as "As" | "Mo"; return k.host(x) === lord && LORDS[k.varga(30, x)] === PARTS[i] ? yes([PARTS[i]], `${x === "As" ? "The ascendant" : "The Moon"}, the stronger of the two, is in ${k.signName(k.sign(x))}, in the thirtieth part ruled by ${k.name(PARTS[i])}`) : null; });
 }));
 as("star");
@@ -990,3 +990,4 @@ const EYES: Graha[] = ["Ma", "Me", "Ju", "Ve", "Sa", "Su"];
   if (by !== "Me" && by !== "Ve") put("18.15", topics, `${mark} ${says}`, (k) => (LORDS[k.nav("Su")] === lord && k.sees(by, "Su") ? yes(["Su", by], `The Sun is in the navamsa of ${k.signName(k.nav("Su"))}, ruled by ${k.name(lord)}`, `${k.name(by)} looks at it`) : null));
 }));
 put("18.17", "self", "~ The lord of the Moon's navamsa is strong, so what her navamsa gives under each look comes before what her sign gives.", (k) => { const l = LORDS[k.nav("Mo")], e = k.seenBy("Mo"); return e.length && k.able(l) ? yes(["Mo", l, ...e], `The Moon is in the navamsa of ${k.signName(k.nav("Mo"))}; its lord ${k.name(l)} is strong`, `${k.names(e)} ${e.length > 1 ? "look" : "looks"} at her`) : null; });
+export const RULES: BookRule[] = done();

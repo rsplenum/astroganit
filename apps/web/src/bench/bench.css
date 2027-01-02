@@ -87,3 +87,5 @@
 .wheel circle + text { stroke: none; }
 .wheel.pair { max-width: 72rem; min-width: 44rem; }
 .wheelrow { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 0.5rem 1.5rem; align-items: start; }
+
+.asks { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; align-items: center; } .asks:empty { display: none; } #bench .asks input.num { width: 5.5rem; min-height: 2.75rem; font-weight: 700; border: 0; border-bottom: 2px solid var(--ink); background: transparent; text-align: center; } .asked svg { width: 100%; max-width: 27rem; height: auto; } .asked figcaption { margin-top: 0.4rem; }

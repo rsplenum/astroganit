@@ -1,0 +1,345 @@
+{
+"id": "shat",
+"title": "Shatpanchashika",
+"sanskrit": "षट्पञ्चाशिका",
+"author": "Prithuyashas, son of Varahamihira",
+"language": "Sanskrit",
+"licence": "Out of copyright: N. Chidambaram Iyer, Madura, 1887",
+"source": "https://archive.org/details/shatapancasikhaprithuyasaschidambaramiyenn.astrology_202003_797_a",
+"translator": "N. Chidambaram Iyer, 1887",
+"chapters": [
+{
+"n": 1,
+"title": "होराध्यायः",
+"en": "On general principles",
+"verses": [
+{
+"n": "1",
+"sa": "प्रणिपत्य रविं मूर्ध्ना वराहमिहिरात्मजेन पृथुयशसा ।\nप्रश्ने कृतार्थगहना परार्थमुद्दिश्य सद्यशसा",
+"en": "Prithuyasas, the renowned son of Varaha Mihira, making his salutation to the Sun, writes this work of deep meaning on horary astrology for the benefit of mankind."
+},
+{
+"n": "2",
+"sa": "च्युतिर्विलग्नाद्धिबुकाच्च वृद्धिर्मध्यात्प्रवासोऽस्तमयान्निवृत्तिः ।\nवाच्यं ग्रहैः प्रश्नविलग्नकालाद्गृहं प्रविष्टो हिबुके प्रवासी",
+"en": "Removal from a place shall be determined from the rising sign at the time of query; increase from the 4th house, travel from the 10th house and return from the 7th house. Planetary positions shall also be taken into account. The time of return of a traveller shall be determined from the entry of a planet into the 4th house."
+},
+{
+"n": "3",
+"sa": "यो यो भावः स्वामिदृष्टो युतो वा सौम्यैर्वा स्यात्तस्य तस्यास्ति वृद्धिः ।\nपापैरेवं तस्य भावस्य हानिर्निर्देष्टव्या पृच्छतां जन्मतो वा",
+"en": "The significations of houses either occupied or aspected by their lords or by benefic planets will increase; if the houses be occupied or aspected by malefic planets the significations will suffer. This rule applies both to horoscopy and to horary astrology."
+},
+{
+"n": "4",
+"sa": "सौम्ये विलग्ने यदि वाऽस्य वर्गे शीर्षोदये सिद्धिमुपैति कार्यम् ।\nअतो विपर्यस्तमसिद्धिहेतुः कृच्छ्रेण संसिद्धिकरं विमिश्रम्",
+"en": "If the Prasna Lagna be occupied by benefic planets, if the rising Varga be that of a benefic planet and if such Prasna Lagna be a sign that rises with its head, the querent will gain his object. If the reverse of these be the case, the querent will fail in his object. If the two yogas be found mixed up there may be success after hard attempts."
+},
+{
+"n": "5",
+"sa": "होरास्थितः पूर्णतनुः शशाङ्को जीवेन दृष्टो यदि वा सितेन ।\nक्षिप्रं प्रणष्टस्य करोति लब्धिं लाभोपयातो बलवाञ्छुभश्च",
+"en": "If the Prasna Lagna be occupied by the full Moon and if such Moon be aspected by Jupiter or Venus there will be immediate recovery of property lost or stolen. The recovery of such property may also be predicted if the 11th house from Prasna Lagna be occupied by a powerful benefic planet."
+},
+{
+"n": "6",
+"sa": "स्वांशं विलग्ने यदि वा त्रिकोणे स्वांशे स्थितः पश्यति धातुचिन्ताम् ।\nपरांशकस्थश्च करोति जीवं मूलं परांशोपगतः परांशम्",
+"en": "If, at the time of query, a planet occupying his own Navamsa aspect either the Prasna Lagna containing his Navamsa, or the 5th or the 9th house containing such Navamsa, the query refers to Dhatu or mineral matter. If, at the time, a planet occupying a Navamsa other than his own, aspect as before the query refers to Jeeva or an animal. If, at the time, a planet occupying other than his own Navamsa aspect either the Prasna Lagna or the 5th or the 9th house which does not contain his Navamsa the query refers to Moola or a vegetable."
+},
+{
+"n": "7",
+"sa": "धातुं मूलं जीवमित्योजराशौ युग्मे विद्यादेतदेव प्रतीपम् ।\nलग्ने योंऽशस्तत्क्रमाद्गण्य एवं सङ्क्षेपोऽयं विस्तरात्तत्प्रभेदः",
+"en": "The Navamsas of the odd signs respectively represent Dhatu, Moola and Jeeva over and over again and the Navamsas of the even signs respectively represent objects in the inverse order. The object involved in the query will be that represented by the rising Navamsa. The above is a brief rule."
+}
+]
+},
+{
+"n": 2,
+"title": "गमागमाध्यायः",
+"en": "On fight and the movement of the enemy",
+"verses": [
+{
+"n": "1",
+"sa": "वृषसिंहवृश्चिकघटैर्विद्धि स्थानं गमागमौ न स्तः ।\nन मृतं न चापि नष्टं न रोगशान्तिर्न चाभिभवः",
+"en": "If the rising sign be Taurus, Leo, Scorpio or Aquarius, there will be no removal from one's place; there will be neither travel nor return of a traveller; there will be no death; no loss of property; no recovery from illness and no defeat."
+},
+{
+"n": "2",
+"sa": "तद्विपरीतं तु चरैर्द्विशरीरैर्मिश्रितं फलं भवति ।\nलग्नेन्द्वोर्वक्तव्यं शुभदृष्ट्या शोभनमतोऽन्यत्",
+"en": "If the rising sign be one of the movable signs the reverse of what was stated shall be predicted. If the rising sign be a double-bodied sign, the prediction shall be of a mixed character. If benefic planets aspect both the rising sign and the Moon, success shall be predicted, if not, failure."
+},
+{
+"n": "3",
+"sa": "सुतशत्रुगतैः पापैः शत्रुर्मार्गान्निवर्तते ।\nचतुर्थगैरपि प्राप्तः शत्रुर्भग्नो निवर्तते",
+"en": "If, at the time of query, the 5th or the 6th house from Prasna Lagna be occupied by malefic planets, the enemy will return to his place in the middle of his journey; but if the 4th house be so occupied, the enemy will return after suffering defeat."
+},
+{
+"n": "4",
+"sa": "झषालिकुम्भकर्कटा रसातले यदा स्थिताः ।\nरिपोः पराजयस्तदा चतुष्पदैः पलायनम्",
+"en": "If, at the time of query, the 4th house from the rising sign be Pisces, Scorpio, Aquarius or Cancer, the enemy will suffer defeat. If such 4th house be a quadruped sign, the enemy will run away."
+},
+{
+"n": "5",
+"sa": "चरोदये शुभः स्थितः शुभं करोति यायिनाम् ।\nअशोभनैरशोभनं स्थिरोदयेऽपि वा शुभम्",
+"en": "If the Prasna Lagna be a movable sign and if it be occupied by a benefic planet, the assailant will meet with success; and if such Prasna Lagna be occupied by a malefic planet, he will suffer defeat. If the Prasna Lagna be a fixed sign, there will be success even though such Lagna may be occupied by a malefic planet."
+},
+{
+"n": "6",
+"sa": "स्थिरे शशी चरोदये न चागमो रिपोर्यदा ।\nतदागमं रिपोर्वदेद्विपर्यये विपर्ययम्",
+"en": "If the Prasna Lagna be a movable sign and if the Moon occupy a fixed sign, the enemy will not come to fight. If the case be otherwise then he will."
+},
+{
+"n": "7",
+"sa": "स्थिरे तु लग्नमागते द्विरात्मके तु चन्द्रमाः ।\nनिवर्तते रिपुस्तदा सुदूरमागतोऽपि सन्",
+"en": "If the Prasna Lagna be a fixed sign and the Moon occupy a double-bodied sign, the enemy, though he may have come a great way, will go back to his place."
+},
+{
+"n": "8",
+"sa": "चरे शशी लग्नगतो द्विदेहः पथोऽर्धमागत्य निवर्तते रिपुः ।\nविपर्यये चागमनं द्विधा स्यात्पराजयः स्यादशुभेक्षिते तु",
+"en": "If the Prasna Lagna be a double-bodied sign and if the Moon occupy a movable sign the enemy, having come half-way, will return to his place. If the reverse be the case and if the rising sign and the Moon be aspected by a malefic planet, the enemy will come and inflict a defeat."
+},
+{
+"n": "9",
+"sa": "अर्कार्किज्ञसितानामेकोऽपि चरोदये यदा भवति ।\nप्रवदेत्तदाशु गमनं वक्रगतैर्नेति वक्तव्यम्",
+"en": "If the Prasna Lagna be a movable sign and if the Sun, Saturn, Mercury or Venus occupy it, the king will quit his place and march for fight. But if the planet be retrograde in motion, he will not leave his place."
+},
+{
+"n": "10",
+"sa": "स्थिरोदये जीवशनैश्चरेक्षिते गमागमौ नैव वदेत्तु पृच्छतः ।\nत्रिपञ्चषष्ठा रिपुसङ्गमाय पापाश्चतुर्था विनिवर्तनाय",
+"en": "If the Prasna Lagna be a fixed sign and if Jupiter and Saturn aspect it, the querent will neither go to a place nor return from a place. In the same Yoga, if malefic planets occupy the 3rd, 5th and 6th houses there will be a meeting with the enemy. But if the 4th house be occupied by malefic planets the enemy will return to his place.",
+"note": "The English of 1887 prints \"movable\" here; the verse says \"fixed\", and so does this page."
+},
+{
+"n": "11",
+"sa": "नागच्छति परचक्रं यदार्कचन्द्रौ चतुर्थभवनस्थौ ।\nबुधगुरुशुक्रा हिबुके यदा तदा शीघ्रमायाति",
+"en": "If the Sun and the Moon occupy the 4th house from the Prasna Lagna the army of the enemy will not arrive. But if Jupiter, Mercury and Venus occupy such 4th house, the army of the enemy will arrive soon."
+},
+{
+"n": "12",
+"sa": "मेषधनुःसिंहवृषा यद्युदयस्था भवन्ति हिबुके वा ।\nशत्रुर्निवर्तते ते ग्रहसहिता वा वियुक्ता वा",
+"en": "If Aries, Sagittarius, Leo or Taurus be either Prasna Lagna or the 4th house from it, whether such Prasna Lagna or 4th house is occupied or not by planets, the enemy will return to his place."
+},
+{
+"n": "13",
+"sa": "स्थिरराशौ यद्युदये शनिर्गुरुर्वा स्थितिस्तदा शत्रोः ।\nउदये रविर्गुरुर्वा चरराशौ स्यात्तदागमनम्",
+"en": "If the Prasna Lagna be a fixed sign and if it be occupied by Saturn or Jupiter, the enemy will not move from his place. If the Prasna Lagna be a movable sign and if it be occupied by the Sun or Jupiter, the enemy will arrive."
+},
+{
+"n": "14",
+"sa": "ग्रहः सर्वोत्तमबलो लग्नाद्यस्मिन् गृहे स्थितः ।\nमासैस्तत्तुल्यसङ्ख्याकैर्निवृत्तिं यातुरादिशेत्",
+"en": "The king who has marched out for fight will return in as many months as the sign occupied by the most powerful planet is removed from Prasna Lagna."
+},
+{
+"n": "15",
+"sa": "चरांशस्थे ग्रहे तस्मिन् कालमेवं विनिर्दिशेत् ।\nद्विगुणं स्थिरभागस्थे त्रिगुणं द्व्यात्मकांशके",
+"en": "If the planet occupy a movable Navamsa the time will be just what was stated; if it occupy a fixed Navamsa, such time shall be doubled; and if it occupy a double-bodied Navamsa, it shall be trebled."
+},
+{
+"n": "16",
+"sa": "यातुर्विलग्नाज्जामित्रभवनाधिपतिर्यदा ।\nकरोति वक्रमावृत्तेः कालं तं ब्रुवतेऽपरे",
+"en": "According to some, a person who has gone out for fight will return at the time when the lord of the 7th house begins to retrograde."
+},
+{
+"n": "17",
+"sa": "उदयर्क्षाच्चन्द्रर्क्षं भवति च यावद्दिनानि तावद्भिः ।\nआगमनं स्याच्छत्रोर्यदि मध्ये न ग्रहः कश्चित्",
+"en": "If there be no planets between the rising sign and the sign occupied by the Moon the enemy will arrive after as many days as the latter sign is removed from the former."
+}
+]
+},
+{
+"n": 3,
+"title": "जयपराजयाध्यायः",
+"en": "On victory and defeat",
+"verses": [
+{
+"n": "1",
+"sa": "दशमोदयसप्तमगाः सौम्या नगराधिपस्य विजयकराः ।\nआरार्की ज्ञगुरुसिताः प्रभङ्गदौ विजयदा नवमे",
+"en": "If, at the time of query, the Prasna Lagna, the 10th house and the 7th house be occupied by benefic planets, the king of the town attacked will be victorious. But if the 9th house be occupied by Mars and Saturn the querent will suffer defeat; if it be occupied by Mercury, Jupiter and Venus the querent will win a splendid victory."
+},
+{
+"n": "2",
+"sa": "पौरास्तृतीयभवनाद्धर्माद्या यायिनः शुभैः शुभदाः ।\nव्ययदशमाये पापाः पुरस्य नेष्टाः शुभा यातुः",
+"en": "The six houses from the 3rd to the 8th are those of Poura (the king of the town attacked), and the six from the 9th to the 2nd are those of Yayee (the king attacking). The parties will succeed if their signs be occupied by benefic planets. But if malefic planets occupy the 12th, 10th and 11th houses from Prasna Lagna, the Poura will suffer defeat and the Yayee will win success."
+},
+{
+"n": "3",
+"sa": "नृराशिसंस्था ह्युदये शुभाः स्युर्व्ययायसंस्थाश्च यदा भवन्ति ।\nतदाशु सन्धिं प्रवदेन्नृपाणां पापैर्द्विदेहोपगतैर्विरोधम्",
+"en": "If, at the time of query, benefic planets occupy the biped signs or the 11th and 12th houses from Prasna Lagna, there will be peace between the contending kings: but if malefic planets occupy the double-bodied signs the parties will not come to terms.",
+"unsure": true
+},
+{
+"n": "4",
+"sa": "केन्द्रोपगताः सौम्याः सौम्यैर्दृष्टा नृलग्नगाः प्रीतिम् ।\nकुर्वन्ति पापदृष्टाः पापास्तेष्वेव विपरीतम्",
+"en": "If, at the time of query, benefic planets occupy the Kendra signs or if they occupy biped signs and be aspected by benefic planets, there will be peace and union between the contending kings. But if malefic planets occupy the Kendras, and if they be aspected by malefic planets, there will be fight."
+},
+{
+"n": "5",
+"sa": "द्वितीये वा तृतीये वा गुरुशुक्रौ यदा तदा ।\nआश्वेवागच्छति सेना प्रवासी च न संशयः",
+"en": "If at the time of query Jupiter and Venus occupy the 2nd or the 3rd house from Prasna Lagna, the army will return immediately; also a traveller who has gone abroad will return soon."
+}
+]
+},
+{
+"n": 4,
+"title": "शुभाशुभलक्षणाध्यायः",
+"en": "On good and evil in general",
+"verses": [
+{
+"n": "1",
+"sa": "केन्द्रत्रिकोणेषु शुभान्वितेषु पापेषु केन्द्राष्टमवर्जितेषु ।\nसर्वार्थसिद्धिं प्रवदेन्नराणां विपर्ययस्थेषु विपर्ययः स्यात्",
+"en": "If, at the time of query, benefic planets occupy the Kendra and Trikona houses and malefic planets do not occupy the Kendra houses and the 8th house, the querent will gain all his objects. If the case be otherwise he will fail."
+},
+{
+"n": "2",
+"sa": "त्रिपञ्चलाभास्तमयेषु सौम्या लाभप्रदा नेष्टफलाश्च पापाः ।\nतुलाऽथ कन्या मिथुनं घटश्च नृराशयस्तेषु शुभं वदन्ति",
+"en": "If benefic planets occupy the 3rd, 5th, 11th and 7th houses from Prasna Lagna there will be gain of property and if malefic planets occupy the same places there will be loss of property. Gemini, Virgo, Libra and Aquarius are biped signs. If one of these be the Prasna Lagna and if it be occupied by benefic planets there will be gain."
+},
+{
+"n": "3",
+"sa": "स्थानप्रदा दशमसप्तमगाश्च सौम्या मानार्थदाः स्वसुतलग्नगता भवन्ति ।\nपापा व्ययायसहिता न शुभप्रदाः स्युर्लग्ने शशी न शुभदो दशमे शुभश्च",
+"en": "If benefic planets occupy the 10th and 7th houses from Prasna Lagna the querent will go back to his place; if such planets occupy the Prasna Lagna and the 2nd and 5th houses from it, the querent will be honored and will get wealth. If malefic planets occupy the 11th and 12th houses they will do the querent no good. If the Moon occupy the Prasna Lagna, she will do the querent no good. But if she occupy the 10th house, she will bring prosperity."
+},
+{
+"n": "4",
+"sa": "इन्दुं द्विसप्तदशमायरिपुत्रिसंस्थं पश्येद्गुरुः शुभफलं प्रमदाकृतं स्यात् ।\nलग्नत्रिधर्मसुतनैधनगाश्च पापाः कार्यार्थनाशभयदाः शुभदाः शुभाश्च",
+"en": "If the Moon occupy the 2nd, 7th, 10th, 11th, 6th, or the 3rd house from Prasna Lagna and be aspected by Jupiter there will be gain of property through a woman. If malefic planets occupy the Prasna Lagna and the 3rd, 9th, 5th and 8th houses from the same there will be fear, failure and loss of wealth; but if such houses be occupied by benefic planets there will be success."
+},
+{
+"n": "5",
+"sa": "शुभग्रहाः सौम्यनिरीक्षिताश्च विलग्नसप्ताष्टमपञ्चमस्थाः ।\nत्रिषड्दशाये च निशाकरः स्याच्छुभं भवेद्रोगनिपीडितानाम्",
+"en": "If benefic planets occupy the Prasna Lagna and the 7th, 8th and 5th houses from the same, and if they be aspected by benefic planets and if at the same time the Moon occupy the 3rd, 6th, 10th or 11th house, a person will recover from his illness."
+}
+]
+},
+{
+"n": 5,
+"title": "प्रवासचिन्ताध्यायः",
+"en": "On travellers",
+"verses": [
+{
+"n": "1",
+"sa": "दूरगतस्यागमनं सुतधनसहजस्थितैर्ग्रहैर्लग्नात् ।\nसौम्यैर्नष्टप्राप्तिं लघ्वागमनं गुरुसिताभ्याम्",
+"en": "If all the planets occupy the 2nd, 3rd and 5th houses from Prasna Lagna, a person who has gone abroad will return soon. If the same three signs be occupied by benefic planets a missing person will be found out; and if the same three signs be occupied by Jupiter and Venus, a traveller who has gone abroad will return in a short time.",
+"note": "The English of 1887 names Jupiter alone and is broken at the end; the verse names Jupiter and Venus and says \"a quick coming\", and so does this page."
+},
+{
+"n": "2",
+"sa": "जामित्रे त्वथवा षष्ठे ग्रहः केन्द्रेऽथ वाक्पतिः ।\nप्रोषितागमनं विद्यात्त्रिकोणे ज्ञे सितेऽपि वा",
+"en": "If the 7th or the 6th house from Prasna Lagna be occupied by a planet and if at the same time Jupiter occupy a Kendra house the person who has gone abroad will return soon. Again, if Mercury and Venus occupy the 5th and 9th houses from Prasna Lagna the traveller will return soon."
+},
+{
+"n": "3",
+"sa": "अष्टमस्थे निशानाथे कण्टकैः पापवर्जितैः ।\nप्रवासी सुखमायाति सौम्यैर्लाभसमन्वितः",
+"en": "If the Moon occupy the 8th house from Prasna Lagna and if malefic planets do not occupy the Kendra houses, the traveller will return safe; and if the Kendra houses be occupied by benefic planets he will return with gain."
+},
+{
+"n": "4",
+"sa": "पृष्ठोदये पापनिरीक्षिते वा पापास्तृतीये रिपुकेन्द्रगा वा ।\nसौम्यैरदृष्टा वधबन्धदाः स्युर्नष्टा विनष्टा मुषिताश्च वाच्याः",
+"en": "If the Prasna Lagna be a Prishtodaya sign and if it be aspected by malefic planets the traveller will suffer torture and imprisonment. If malefic planets not being aspected by benefic planets occupy the 3rd house from Prasna Lagna, the traveller will have left for other foreign lands. If such malefic planets occupy the 6th house, the traveller will be dead; and if they occupy one of the Kendra houses he will have been carried away by thieves."
+},
+{
+"n": "5",
+"sa": "ग्रहो विलग्नाद्यतमे गृहे तु तेनाहता द्वादश राशयः स्युः ।\nतावद्दिनान्यागमनस्य विद्यान्निवर्तनं वक्रगतैर्ग्रहैस्तु",
+"en": "Multiply 12 by the number of signs from Prasna Lagna to the first sign occupied by a planet. The product will give the number of days in which a traveller will return. But if such planet be then retrograde in motion, the traveller will return in as many days as the number of signs from Prasna Lagna to the sign occupied by the planet."
+}
+]
+},
+{
+"n": 6,
+"title": "नष्टप्राप्त्यध्यायः",
+"en": "On the recovery of stolen property",
+"verses": [
+{
+"n": "1",
+"sa": "स्थिरोदये स्थिरांशे वा वर्गोत्तमगतेऽपि वा ।\nस्थितं तत्रैव तद्द्रव्यं स्वकीयेनैव चोरितम्",
+"en": "If the Prasna Lagna be a fixed sign, or if the rising Navamsa be a fixed Navamsa or a Vargottama Navamsa, the property may be declared to be still in the house having been stolen by the querent's own people."
+},
+{
+"n": "2",
+"sa": "आदिमध्यावसानेषु द्रेष्काणेषु विलग्नतः ।\nद्वारदेशे तथा मध्ये गृहान्ते च वदेद्धनम्",
+"en": "If the rising Drekkana be the 1st Drekkana of Prasna Lagna, the property will be left near the entrance of the house; if it be the 2nd Drekkana, the property will be found about the middle of the house; and if it be the third Drekkana, the property will be left near the other end of the house."
+},
+{
+"n": "3",
+"sa": "पूर्णः शशी लग्नगतः शुभो वा शीर्षोदये सौम्यनिरीक्षितश्च ।\nनष्टस्य लाभं कुरुते तदाशु लाभोपयातो बलवाञ्छुभश्च",
+"en": "If the full Moon occupy the Prasna Lagna or if the Prasna Lagna be a Sirodaya sign and occupied and aspected by benefic planets or if the 11th house from Prasna Lagna be occupied by a powerful planet, the property lost or stolen will be recovered soon."
+},
+{
+"n": "4",
+"sa": "दिग्वाच्या केन्द्रगतैरसम्भवे वा वदेद्विलग्नर्क्षात् ।\nमध्याच्च्युतैर्विलग्नान्नवांशकैर्योजना वाच्या",
+"en": "The direction in which stolen property has been carried away shall be determined from the planets occupying the Kendras; if there be no planets in the Kendra houses, then such direction shall be determined from the rising sign. The distance to which the property has been carried will be as many Yojanas as the rising Navamsa is removed from the first or the 5th Navamsa of the rising sign."
+},
+{
+"n": "5",
+"sa": "अंशकाज्ज्ञायते द्रव्यं द्रेष्काणैस्तस्कराः स्मृताः ।\nराशिभ्यः कालदिग्देशा वयो जातिश्च लग्नपात्",
+"en": "The nature of the stolen property shall be determined from the rising Navamsa. The description of the thief shall be determined from the rising Drekkana. The time of theft, the direction and place of stolen property shall be determined from the rising sign; and the age and caste of the thief shall be determined from the lord of the rising sign."
+}
+]
+},
+{
+"n": 7,
+"title": "मिश्रकाध्यायः",
+"en": "On miscellaneous matters",
+"verses": [
+{
+"n": "1",
+"sa": "विषमस्थितेऽर्कपुत्रे सुतस्य जन्मान्यथाङ्गनायाश्च ।\nलभ्या वरस्य नारी समस्थितेऽतोऽन्यथा वामम्",
+"en": "If Saturn occupy an odd sign from the Prasna Lagna, the issue will be a male child; if he occupy an even sign, the issue will be a female child. Again, if Saturn occupy an even sign from Prasna Lagna, a person who questions about marriage will get married and not otherwise."
+},
+{
+"n": "2",
+"sa": "गुरुरविसौम्यैर्दृष्टस्त्रिसुतमदायारिगः शशी लग्नात् ।\nभवति च विवाहकर्ता त्रिकोणकेन्द्रेषु वा सौम्याः",
+"en": "If the Moon occupy the 3rd, 5th, 7th, 11th or the 6th house from Prasna Lagna and be aspected by Jupiter, the Sun and Mercury there will be marriage. Also, if the Trikona and Kendra houses from Prasna Lagna be occupied by benefic planets, there will be marriage."
+},
+{
+"n": "3",
+"sa": "चन्द्रार्कयोः सप्तमगौ सितार्की सुखेऽष्टमे वाऽपि तथा विलग्नात् ।\nद्वितीयदुश्चिक्यगतौ तथा च वर्षासु वृष्टिं प्रवदेन्नराणाम्",
+"en": "If Venus and Saturn occupy the 7th places from the Sun and the Moon or the 4th and 8th places from Prasna Lagna or the 2nd and 3rd places from Prasna Lagna there will be rain in the rainy season."
+},
+{
+"n": "4",
+"sa": "सौम्या जलराशिस्थास्तृतीयधनकेन्द्रगाः सिते पक्षे ।\nचन्द्रे वाऽप्युदयगते जलराशिस्थे वदेद्वर्षम्",
+"en": "If the 3rd house, the 2nd house and the Kendra houses, from Prasna Lagna be watery signs, if such signs be occupied by benefic planets and if it be the light half of the month at the time, there will be rain. Also, if the Prasna Lagna be a watery sign and if it be occupied by the Moon, there will be rain."
+},
+{
+"n": "5",
+"sa": "पुंवर्गे लग्नगते पुंग्रहदृष्टे बलान्विते पुरुषः ।\nयुग्मे स्त्रीग्रहदृष्टे स्त्री बुधयुक्ते तु गर्भयुता",
+"en": "If the rising varga be masculine, if it be aspected by male planets and if the Prasna Lagna be powerful the issue will be a male child. If the Prasna Lagna be an even sign and if it be aspected by female planets, the issue will be a female child. Generally, if Mercury occupy the Prasna Lagna a woman may be declared pregnant."
+},
+{
+"n": "6",
+"sa": "कुमारिकां बालशशी बुधश्च वृद्धां शनिः सूर्यगुरू प्रसूताम् ।\nस्त्रीं कर्कशां भौमसितौ विधत्त एवं वयः स्यात्पुरुषेषु चैवम्",
+"en": "If the planet occupying or aspecting the Prasna Lagna be the young Moon or Mercury, the person enquired about is a girl. If it be Saturn, then an old woman. If it be the Sun or Jupiter, then a woman just after delivery and if it be Mars or Venus, then a rough or a robust woman. The same rule applies to men."
+},
+{
+"n": "7",
+"sa": "आत्मसमं लग्नगतैर्भ्राता सहजस्थितैः सुतः सुतगैः ।\nमाता वा भगिनी वा चतुर्थगैः शत्रुगैः शत्रुः",
+"en": "If the most powerful planet occupy the Prasna Lagna, the query will be about a person intimately connected with the querent; if it occupy the 3rd house, the query will be about the querent's brother; if it occupy the 4th house, then about the querent's mother or sister; if it occupy the 5th house, then about the querent's son; if it occupy the 6th house, then about the querent's enemy.",
+"unsure": true
+},
+{
+"n": "8",
+"sa": "जाया सप्तमसंस्थैर्नवमे धर्माश्रितो गुरुर्दशमे ।\nस्वांशपतिमित्रशत्रुषु तथैव वाच्यं बलयुतेषु",
+"en": "If it occupy the 7th house, then about the querent's wife; if it occupy the 9th house then about a person doing acts of charity and if it occupy the 10th house, then about the querent's preceptor. Also, if the planet occupying the rising sign be its lord and if he be powerful, the query will be about the querent himself; if such planet be friendly to the lord of the rising sign and also powerful, the query will be about the querent's friend; but if such planet be inimical, about the querent's enemy.",
+"unsure": true
+},
+{
+"n": "9",
+"sa": "चरलग्ने चरभागे मध्याद्भ्रष्टे प्रवासचिन्ता स्यात् ।\nभ्रष्टः सप्तमभवनात्पुनर्निवृत्तो यदि न वक्री",
+"en": "If both the rising sign and the rising Navamsa be movable and if such Navamsa be one from the 6th to the 9th Navamsa of the sign, the query will refer to a person who has gone abroad. If the planet which has just left the 7th house and gone to the 8th be direct in motion, the traveller will return to his place; and if the planet be retrograde in motion, the person will not return."
+},
+{
+"n": "10",
+"sa": "अस्ते रविसितवक्रैः परजायां स्वां गुरौ बुधे वेश्याम् ।\nचन्द्रे च वयः शशिवत्प्रवदेत्सौरेऽन्त्यजातीनाम्"
+},
+{
+"n": "11",
+"sa": "मन्दः पापसमेतो लग्नान्नवमे शुभैरयुतदृष्टः ।\nरोगार्तः परदेशी चाष्टमगो मृत्युकर एव",
+"en": "If the 9th house from Prasna Lagna be occupied by Saturn accompanied by a malefic planet and if such 9th house be not occupied or aspected by benefic planets, the traveller will be suffering from illness. If the 8th house be so occupied the traveller will have died."
+},
+{
+"n": "12",
+"sa": "सौम्ययुतोऽर्कः सौम्यैः सन्दृष्टश्चाष्टमर्क्षसंस्थश्च ।\nतस्माद्देशादन्यं गतः स वाच्यः पिता तस्य",
+"en": "If the 8th house from Prasna Lagna be occupied by the Sun accompanied by a benefic planet and if such house be also aspected by benefic planets, the querent's father who has gone abroad will have quitted the first country and gone to another."
+}
+]
+}
+]
+}

@@ -190,11 +190,11 @@ describe("rules with no chart of their own", () => {
   });
   test("every fact is met by some sky and failed by some other", () => {
     let seed = 7; const roll = () => (seed = (seed * 48271) % 2147483647) / 2147483647, met: Record<string, number> = {}, missed: Record<string, number> = {}, day = { sunrise: 0, sunset: 0.5, nextSunrise: 1 } as any;
-    for (let n = 0; n < 4000; n++) {
+    for (let n = 0; n < 12000; n++) {
       const at = () => `${SIGNS[Math.floor(roll() * 12)]} ${roll() * 30}`, c = { ...drawn(at(), { Su: at(), Mo: at(), Ma: at(), Me: at(), Ju: at(), Ve: at(), Sa: at(), Ra: at() }), jdUT: roll() };
       for (const f of J.rajaFacts(c, { scheme: "eight", bhava: roll() * 360, hora: roll() * 360, ghati: roll() * 360, day })) { const t = f.met ? met : missed; t[f.id] = (t[f.id] ?? 0) + 1; }
     }
-    const ids = [...new Set([...Object.keys(met), ...Object.keys(missed)])]; expect(ids.length).toBe(46); expect(ids.filter((x) => !missed[x])).toEqual([]); expect(ids.filter((x) => !met[x])).toEqual([]);
+    const ids = [...new Set([...Object.keys(met), ...Object.keys(missed)])]; expect(ids.length).toBe(45); expect(ids.filter((x) => !missed[x])).toEqual([]); expect(ids.filter((x) => !met[x])).toEqual([]);
   });
   test("made-up charts that meet the rarer ones", () => {
     const met = (c: Chart, id: string, o: J.RajaOptions = {}) => J.rajaFacts(c, o).find((x) => x.id === id)!.met, far = { Su: "Ta 3", Mo: "Ta 4", Ma: "Ta 5", Me: "Ta 6", Ju: "Ta 7", Ve: "Ta 8", Sa: "Ta 9", Ra: "Ta 10" } as const;

@@ -1,0 +1,52 @@
+import { dayFacts, GRAHAS, type Graha } from "@astroganit/engine";
+import { KP_QUESTIONS, kpHorary } from "@astroganit/engine/deep/kp-deep.ts";
+import * as P from "@astroganit/engine/deep/prashna.ts";
+import { kundli } from "../../lib/draw.ts";
+import { drawing, esc, table, th, type Ctx, type Opts, type View } from "../view.ts";
+
+const ANSWER = { yes: ["Yes", "yes"], mixed: ["With effort", ""], no: ["No", ""], silent: ["Says nothing", ""] } as Record<string, [string, string]>;
+const KP = { promised: "yes", mixed: "mixed", denied: "no", silent: "silent" } as const, TONE = { good: "for", bad: "against", mixed: "partly", plain: "" } as const, TIMES = { past: "what was", present: "what is", future: "what will be" } as const;
+const WEEK = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const num = (o: Opts, k: string, most: number) => { const n = Math.round(Number(o[k])); return n >= 1 && n <= most ? n : undefined; };
+const box = (k: string, label: string, o: Opts, most: number) => `<label>${label} <input class="num" type="number" inputmode="numeric" min="1" max="${most}" data-num="${k}" value="${num(o, k, most) ?? ""}"></label>`;
+const Verdict: Record<P.TajikaAnswer["verdict"], string> = { yes: "Yes", "with effort": "With effort", "through another": "Yes, through someone else", spoiled: "Promised, then spoiled", no: "No" };
+
+export const VIEW: View = {
+  id: "question", name: "A question", about: "", group: "Finding", size: "l", moves: true,
+  options: [{ id: "matter", name: "About", of: P.MATTERS.map((m) => [m.id, m.name] as [string, string]) },
+    { id: "as", name: "By", of: [["all", "Every school, side by side"], ["shat", "Shatpanchashika"], ["tajika", "Tajika"], ["marga", "Prasna Marga"], ["kp", "Krishnamurti"], ["eight", "Ashtamangala"]] },
+    { id: "touch", name: "Sign touched", of: (x: Ctx) => [["", "None"], ...x.L.rashi.map((r, i) => [String(i + 1), r] as [string, string])] },
+    { id: "rise", name: "Ascendant", of: [["hour", "Of the hour"], ["number", "By a number, 1 to 108"]] }],
+  async draw(x, o) {
+    await x.sky(x.now);
+    const m = P.MATTERS.find((q) => q.id === o.matter) ?? P.MATTERS[0], as = o.as ?? "all", now = x.cast(x.now, { lagna: "ascendant" }), n108 = o.rise === "number" ? num(o, "n108", 108) : undefined, touch = num(o, "touch", 12);
+    const a = P.ask(now, m, { number: n108, arudha: touch === undefined ? undefined : touch - 1, star: x.c.p.Mo.nak, birth: x.c.p.Mo.sign, day: dayFacts(x.eph, now, x.offset) }), c = a.chart, t = a.tajika, n = (g: Graha) => esc(x.L.graha[g]), R = (s: number) => esc(x.L.rashi[s]);
+    const kpq = KP_QUESTIONS.find((q) => q.id === m.kp), n249 = num(o, "n249", 249), kp = kpq && n249 ? kpHorary(x.eph, x.now, now.lat, now.lon, x.offset, n249, kpq, { ayanamsa: "chart" as never }) : null, used = (k: string) => as === "all" || as === k;
+    const asks = `<div class="asks">${o.rise === "number" ? box("n108", "Your number, 1 to 108", o, 108) : ""}${used("kp") && kpq ? box("n249", "For Krishnamurti, 1 to 249", o, 249) : ""}${as === "eight" ? box("h1", "Left heap", o, 999) + box("h2", "Middle heap", o, 999) + box("h3", "Right heap", o, 999) : ""}</div>`;
+    const draw = `<figure class="asked">${kundli(drawing(c), x.style, "The chart of the question")}<figcaption class="soft">${x.date(x.now)}, ${x.time(x.now)}, from the place of birth. ${R(c.ascSign)} ${x.deg(c.asc % 30)} rises${n108 ? `, by the number ${n108}` : ""}.</figcaption></figure>`;
+    const side = (body: string) => `${asks}<div class="two wide">${draw}<div>${body}</div></div>`;
+    const marga = () => !a.sutras ? `<p>Kerala's way begins with a sign: the asker puts a finger, or a piece of gold, on one of the twelve. Choose it above.</p>` : table(["Thread", "It lives, ails or breaks", "From"], a.sutras.map((s) => ({ cells: [`<b>${s.name}</b> <small>${TIMES[s.time]}</small>`, s.state ? `${P.THREADS[s.state].name}: ${P.THREADS[s.state].means}` : "", esc(s.why)] })))
+      + table(["The six signs", "Sign", "For", "Against", ""], a.six!.map((s) => ({ cells: [s.name, R(s.sign), s.good.map(n).join(", "), s.bad.map(n).join(", "), TONE[s.tone]] }))) + `<p class="soft cap">Prasna Marga 6 and 8, Kerala, 1649.</p>`;
+    if (as === "shat") return side(table(["Verse", "It says", "Because"], a.shat.filter((s) => !s.grave).map((s) => ({ cells: [`<a href="/library/shat/${s.at.split(".")[0]}#v${s.at.split(".")[1]}">${s.at}</a>`, `${esc(s.says)}${TONE[s.tone] ? ` <small>${TONE[s.tone]}</small>` : ""}`, esc(P.sentence(s.because))] }))) + `<p class="soft cap">Every rule of the fifty-six verses that holds at this moment.${a.shat.some((s) => s.grave) ? " One or more speaks of illness or death, and is left out." : ""}</p>`);
+    if (as === "tajika") return side(`<div class="verdict ${t.verdict === "yes" || t.verdict === "through another" ? "yes" : ""}"><p class="big">${m.grave ? "Shown, not judged" : Verdict[t.verdict]}</p><p>${esc(P.sentence(t.why))}.</p></div>`
+      + table(["", ""], [{ cells: ["The asker", `${n(t.asker)}, lord of the ascendant`] }, { cells: [esc(m.name), t.same ? `${n(t.matter)} too, lord of the ${th(m.house)}` : `${n(t.matter)}, lord of the ${th(m.house)}`] }, ...(t.pair ? [{ cells: ["Between them", t.pair.yogas.length ? t.pair.yogas.map((y) => `<b>${y.name}</b>: ${esc(y.evidence)}`).join("<br>") : "No yoga"] }] : []), ...t.moon.map((p) => ({ cells: [`${n("Mo")} and ${n(p.a === "Mo" ? p.b : p.a)}`, p.yogas.length ? p.yogas.map((y) => `<b>${y.name}</b>: ${esc(y.evidence)}`).join("<br>") : "No yoga"] })),
+        { cells: ["Who sees whom", t.sights.length ? t.sights.map((s) => esc(P.sentence(s.says))).join("<br>") : "No meeting of the kinds the book lists"] }, { cells: ["How much of it", `${{ 0.25: "A quarter", 0.5: "Half", 0.75: "Three quarters", 1: "The whole" }[t.share]}: ${esc(t.shareWhy)}`] }, { cells: ["Was, is, will be", `${t.past.map(n).join(", ") || "none"}; ${t.now.map(n).join(", ") || "none"}; ${t.coming.map(n).join(", ") || "none"}`] }, ...(t.hurt.length ? [{ cells: ["What hurts it", esc(P.sentence(t.hurt.join("; ")))] }] : []),
+        ...(t.when && !m.grave ? [{ cells: ["When", `${t.when.degrees.toFixed(1)} degrees to go: about ${Math.max(1, Math.round(t.when.degrees))} ${t.when.unit}${t.when.days ? `. By the planets' own motion, ${t.when.days} days` : ""}`] }] : [])]) + `<p class="soft cap">Prashna Tantra of Nilakantha, Kashi, sixteenth century.</p>`);
+    if (as === "marga") return side(marga());
+    if (as === "kp") return side(!kpq ? `<p>Krishnamurti's list has no rule for this. Choose another matter.</p>` : !kp ? `<p>Think of the matter, and write the first number that comes, from 1 to 249.</p>` : m.grave ? `<p>Shown, not judged.</p>` : `<div class="verdict ${kp.verdict.verdict === "promised" ? "yes" : ""}"><p class="big">${ANSWER[KP[kp.verdict.verdict!]][0]}</p><p>The sub lord of the ${th(kp.verdict.cusp)} cusp is ${n(kp.verdict.subLord)}. It speaks for ${kp.verdict.signifies.map((s) => s.house).filter((h, i, l) => l.indexOf(h) === i).sort((p, q) => p - q).join(", ") || "no house"}${kp.verdict.delay ? ", and it is late" : ""}.</p></div>`
+      + table(["Best speakers", ""], [{ cells: ["Ruling planets", kp.ruling?.planets.map(n).join(", ") ?? ""] }, { cells: ["When all agree", kp.windows.filter((w) => w.whole).slice(0, 4).map((w) => `<button type="button" class="go" data-go="${w.start}">${x.date(w.start)}</button>`).join(", ") || "not within three years"] }]) + `<p class="soft cap">Houses wanted: ${kpq.want.join(", ")}. Against: ${kpq.against.join(", ")}.</p>`);
+    if (as === "eight") {
+      const h = ["h1", "h2", "h3"].map((k) => num(o, k, 999)); if (h.some((k) => k === undefined)) return side(`<p>A hundred and eight cowries are divided by hand into three heaps: one to the left, one before you, one to the right. Count each and write it above. Any three counts will do.</p>`);
+      const e = P.ashtamangala(h[0]!, h[1]!, h[2]!);
+      return side(`<p class="big">${e.number}</p>` + table(["", "Number", "Planet", "Yoni", "Creature", "Element", ""], e.digits.map((d) => ({ cells: [TIMES[d.time], d.value, n(d.planet), `${d.yoni}, ${d.yoniEn}`, d.creature, d.element, d.good ? "kindly" : "unkind"] }))) + table(["What is left", ""], [["By 30", `tithi ${e.tithi}`], ["By 27", esc(x.L.nak[e.star])], ["By 7", WEEK[e.weekday]], ["By 12", R(e.sign)], ["By 9", n(e.planet)], ["By 5", e.element]].map((cells) => ({ cells })))
+        + `<p class="soft cap">${e.grave ? "The middle and last creatures are prey and hunter. The book reads harm there; we give no verdict. " : e.clash ? "What is and what will be are ruled by planets that do not agree. " : ""}Prasna Marga 4 and 7.</p>`);
+    }
+    const rows = [...a.schools, ...(kp && kp.verdict.verdict ? [{ school: "Krishnamurti", answer: KP[kp.verdict.verdict], why: `the sub lord of the ${th(kp.verdict.cusp)} cusp, ${GRAHAS.includes(kp.verdict.subLord) ? x.L.graha[kp.verdict.subLord] : ""}, ${kp.verdict.verdict === "denied" ? "speaks only against it" : kp.verdict.verdict === "silent" ? "speaks for none of its houses" : `speaks for the ${kp.verdict.for.map(th).join(", ")}${kp.verdict.against.length ? `, and against it for the ${kp.verdict.against.map(th).join(", ")}` : ""}`}` }] : [])], yes = rows.filter((r) => r.answer === "yes").length, no = rows.filter((r) => r.answer === "no").length;
+    const head = m.grave ? `<p>Questions of health are for a doctor. The workings are shown under each school, and no answer is given.</p>` : `<div class="verdict ${yes === rows.length ? "yes" : ""}"><p class="big">${yes === rows.length ? "All say yes" : no === rows.length ? "All say no" : `${yes} of ${rows.length} say yes`}</p><p>${yes && no ? "The schools do not agree. Where they part, nobody should be sold a certainty." : "Each school reads the same sky by its own rules."}</p></div>`;
+    return side(head + (rows.length ? table(["School", "Answer", "Why"], rows.map((r) => ({ cells: [r.school, `<b>${ANSWER[r.answer][0]}</b>`, esc(P.sentence(r.why))] }))) : "") + (touch === undefined && !m.grave ? `<p class="soft cap">Choose a sign above to hear Prasna Marga too${kpq && !kp ? ", and write a number for Krishnamurti" : ""}.</p>` : ""));
+  },
+  wire(el, x, o, set) {
+    el.querySelectorAll<HTMLInputElement>("[data-num]").forEach((i) => i.addEventListener("change", () => set({ [i.dataset.num!]: i.value })));
+    el.querySelectorAll<HTMLElement>("[data-go]").forEach((b) => b.addEventListener("click", () => x.go(Number(b.dataset.go))));
+  },
+};

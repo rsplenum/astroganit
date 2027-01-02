@@ -1138,8 +1138,8 @@ table(`
 32.103|Mo Ma Ju Sa|fortune|hard|Tormented by thirst, fond of quarrel, without good luck or household.
 32.104|Mo Ma Ve Sa|fortune character|hard|Harsh, and without clean habits.|conduct|Sinful and deceitful.
 32.105|Mo Me Ju Ve|fortune wealth learning|good|Rich, devoted to right conduct, well known in the arts.
-32.105a|Mo Me Ju Ve|fortune work fame|good|Wise, born of rulers, a leader with very great wealth, handsome and famous.
-32.105b|Mo Me Ju Ve|fortune fame|good|To be known as the best of men in the world.
+32.105b|Mo Me Ju Ve|fortune work fame|good|Wise, born of rulers, a leader with very great wealth, handsome and famous.
+32.105c|Mo Me Ju Ve|fortune fame|good|To be known as the best of men in the world.
 32.106|Mo Me Ju Sa|fortune wealth|good|Of excellent policy, prosperous, knows statecraft, well dressed.
 32.107|Mo Me Ve Sa|fortune mind|good|Intelligent, fierce, expert in the ways of people, blessed.
 32.108|Mo Ju Ve Sa|fortune rivals|mixed|Full of tricks, fierce, not to be beaten among men, steady.

@@ -4,9 +4,9 @@ import examples from "@astroganit/engine/books/examples.json";
 import rarity from "@astroganit/engine/books/rarity.json";
 import NAMES from "../i18n/chapters.json";
 
-export interface Verse { n: string; sa: string; head?: string; unsure?: boolean }
+export interface Verse { n: string; sa: string; head?: string; unsure?: boolean; /** An old translation that is out of copyright. */ en?: string; note?: string }
 export interface Chapter { n: number | string; title: string; en?: string | null; verses: Verse[] }
-export interface Book { id: string; title: string; sanskrit: string; author: string; licence: string; source: string; chapters: Chapter[] }
+export interface Book { id: string; title: string; sanskrit: string; author: string; licence: string; source: string; translator?: string; chapters: Chapter[] }
 const FILES = import.meta.glob<Book>("../../../../library/*.json", { eager: true, import: "default" }), EX = examples as Record<string, string>, RARE = (rarity as unknown as { rules: Record<string, number> }).rules;
 /** What a reader should know before opening it. */
 export const ABOUT: Record<string, string> = {
@@ -17,6 +17,7 @@ export const ABOUT: Record<string, string> = {
   phala: "A book from the South on results: houses, periods, transits and ashtakavarga, in clear verse that is still taught first in many homes.",
   jparijata: "The best of the older books gathered in one, with houses and yogas set out at length.",
   dvallabha: "On questions: the chart is cast for the moment someone asks, and it answers about a journey, a loss, rain or a marriage.",
+  shat: "Fifty-six verses, and the whole craft of answering a question from the hour it is asked: what was lost and where it lies, when the traveller comes home, whether the matter will be done. Its author was Varahamihira's son.",
   samhita: "The sixth century's book of everything: the courses of the planets, rain and harvest, earthquakes, building, wells, gems, perfumes, birds. What this book says of weather and omens is where that part of the craft begins.",
   ssiddhanta: "The sums behind the almanac: how to find the Sun, Moon and planets, and foretell an eclipse, with whole numbers and a table of sines. Temple almanacs in the East still follow it, and our workbench can work it step by step.",
   mchintamani: "The book most families' good days come from, written at Kashi in 1600. Each rite has its chapter, and the wedding has the longest.",
@@ -26,7 +27,7 @@ export const ABOUT: Record<string, string> = {
   vedanga: "The oldest book on time in the land, from before there were signs or weekdays: how to find the new Moons, the solstices and the star of the day, for the sake of the rites. It survives in two versions.",
   laghup: "Forty-two verses that hold the key to Vimshottari: how each planet's lordship turns its period good or hard.",
 };
-export const books: Book[] = ["bphs", "bj", "lj", "saravali", "phala", "jparijata", "dvallabha", "laghup", "mchintamani", "vivaha", "yogayatra", "samhita", "ssiddhanta", "vedanga", "krishi", ...Object.keys(FILES).map((f) => f.split("/").pop()!.slice(0, -5))].filter((b, i, a) => a.indexOf(b) === i).map((b) => Object.values(FILES).find((f) => f.id === b)!).filter((b) => b?.chapters.length);
+export const books: Book[] = ["bphs", "bj", "lj", "saravali", "phala", "jparijata", "dvallabha", "shat", "laghup", "mchintamani", "vivaha", "yogayatra", "samhita", "ssiddhanta", "vedanga", "krishi", ...Object.keys(FILES).map((f) => f.split("/").pop()!.slice(0, -5))].filter((b, i, a) => a.indexOf(b) === i).map((b) => Object.values(FILES).find((f) => f.id === b)!).filter((b) => b?.chapters.length);
 export const english = (book: string, i: number) => (NAMES as Record<string, string[]>)[book]?.[i] ?? books.find((b) => b.id === book)?.chapters[i]?.en ?? "";
 export const by = (b: Book) => (b.author === "not named" ? "its author is not named" : b.author.startsWith("after") ? b.author : `by ${b.author}`);
 export const count = (b: Book) => b.chapters.reduce((s, c) => s + c.verses.length, 0);

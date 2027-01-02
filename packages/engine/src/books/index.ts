@@ -7,8 +7,11 @@ export { Kit, type More, type Reason } from "./kit.ts";
 
 const LOAD: Record<string, () => Promise<{ RULES: BookRule[] }>> = {
   "laghup": () => import("./laghup.ts"),
+  "saravali-yogas": () => import("./saravali-yogas.ts"),
   "saravali-signs": () => import("./saravali-signs.ts"),
+  "phala": () => import("./phala.ts"),
   "jparijata": () => import("./jparijata.ts"),
+  "jaimini": () => import("./jaimini.ts"),
   "custom": () => import("./custom.ts"),
 };
 let all: Promise<BookRule[]> | undefined;

@@ -8,7 +8,7 @@ export const BOOKS = {
   uttarak: ["Uttara Kalamrita", "Kalidasa"], jaimini: ["Jaimini Sutras", "Jaimini"], jtattva: ["Jataka Tattva", "Mahadeva"], bhavartha: ["Bhavartha Ratnakara", "Ramanuja"],
   laghup: ["Laghu Parashari", "after Parashara"], bhrigu: ["Bhrigu Sutras", "after Bhrigu"], chamatkar: ["Chamatkara Chintamani", "Narayana Bhatta"], mansagari: ["Manasagari", "Manasagara"],
   prasna: ["Prashna Marga", "of Kerala"], samhita: ["Brihat Samhita", "Varahamihira"], tajika: ["Tajika Neelakanthi", "Neelakantha"], muhurta: ["Muhurta Chintamani", "Rama Daivajna"],
-  horaratna: ["Hora Ratna", "Balabhadra"], jbharana: ["Jatakabharana", "Dhundhiraja"], dvallabha: ["Daivajna Vallabha", "Varahamihira"], custom: ["Common practice", "no single old book"],
+  horaratna: ["Hora Ratna", "Balabhadra"], jbharana: ["Jatakabharana", "Dhundhiraja"], dvallabha: ["Daivajna Vallabha", "Varahamihira"], shat: ["Shatpanchashika", "Prithuyashas"], custom: ["Common practice", "no single old book"],
 } as const;
 export type BookId = keyof typeof BOOKS;
 
