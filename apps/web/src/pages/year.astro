@@ -1,0 +1,45 @@
+---
+/** The year's council of planets, as almanacs read it out on the first day of Chaitra. Worked out when the site is built; nothing runs in the browser. */
+import Base from "../layouts/Base.astro";
+import { GRAHA_NAMES, SIGNS, type Graha } from "@astroganit/engine";
+import { CLOUDS, SAMHITA_YEAR, SIXTY, worldYear } from "@astroganit/engine/deep/world-year.ts";
+import { townOf } from "../i18n/towns.ts";
+import { eph } from "../lib/server.ts";
+const town = townOf("en"), now = Date.now(), this_ = await worldYear(eph, now, town), next = await worldYear(eph, this_.ends + 30 * 864e5, town);
+const HUE: Record<string, string> = { Su: "#ffc2a1", Mo: "#dbe5f4", Ma: "#f4a2a9", Me: "#b5ddb0", Ju: "#ffd95e", Ve: "#f6dcec", Sa: "#9aa4da" };
+const day = (ms: number, year = false) => new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", ...(year ? { year: "numeric" } : {}), timeZone: "Asia/Kolkata" }).format(ms), name = (g: Graha) => GRAHA_NAMES[g].en;
+const shape = (y: typeof this_) => { const names = [SIXTY[y.south], SIXTY[y.north]]; return { y, names, span: `${day(y.firstDay, true)} to ${day(y.ends, true)}`, from: new Date(y.firstDay).getUTCFullYear() }; }, years = [shape(this_), shape(next)];
+---
+<Base title={`The king of the year: ${name(this_.king)} in Vikram ${this_.vikram}, and the council of planets | AstroGanit`} description={`Who rules the Hindu year ${this_.vikram} and ${next.vikram}: king, minister, lords of rain, crops and wealth, worked out from the sky, with what Varahamihira and Krishi Parashara say of it.`}>
+  {years.map(({ y, names, span }, i) => (
+    <section class:list={["reign", i ? "after" : "band"]} style={`--k:${HUE[y.king]}`}>
+      <div class="wrap">
+        {i ? <h2>{name(y.king)} is king of the year that follows</h2> : <h1>{name(y.king)} is king this year</h1>}
+        <p class="sub">{names[0]} in the south; in the north {names[1]}, and {SIXTY[(y.north + 1) % 60]} from {day(y.northTurns)}. Vikram {y.vikram}, Shaka {y.shaka}: {span}.</p>
+        <ol class="council">
+          <li class="king"><b>{name(y.king)}</b><span>King</span><small>lord of the weekday on which Chaitra began, {day(y.firstDay)}</small></li>
+          {y.council.map((o) => <li style={`--p:${HUE[o.planet]}`}><b>{name(o.planet)}</b><span>{o.name}</span><small>{o.over}; {o.event}, {day(o.ms)}{o.midnight && <em>{name(o.midnight)}, where the day is turned at midnight</em>}</small></li>)}
+        </ol>
+        <div class="says">
+          <div><h3>When {name(y.king)} rules, says Varahamihira</h3><p>{SAMHITA_YEAR[y.king]}</p><p class="src">Brihat Samhita 19, in our words</p></div>
+          <div><h3>The farmers' reckoning</h3><p>Krishi Parashara works the king from the Shaka year alone: {name(y.krishi.king)}, with {name(y.krishi.minister)} for minister. He gives {y.krishi.rains}; {y.krishi.people}. The cloud of the year is {CLOUDS[y.krishi.cloud][0]}: {CLOUDS[y.krishi.cloud][1]}.</p>
+            <div class="rain" role="img" aria-label={`${y.krishi.rain} measures of rain out of a hundred`}><i style={`width:${y.krishi.rain}%`}></i></div><p class="src">{y.krishi.rain} measures of rain out of a hundred, for the Moon was in {SIGNS[y.krishi.moon].en} as the Sun entered Cancer. Krishi Parashara 1.12 to 1.28</p></div>
+        </div>
+      </div>
+    </section>))}
+  <section class="wrap pb-16">
+    <h2>Why two almanacs name different ministers</h2>
+    <p class="mt-3">Each office goes to the planet of the weekday on which the Sun makes its entry. The Hindu day runs from sunrise to sunrise. When the Sun enters a sign at two in the morning, the day is still yesterday's by that rule, but an almanac that turns the day at midnight gives the office to the next planet. We follow sunrise, at Delhi, and name the other wherever it would change.</p>
+    <p class="mt-3">These are the old books' words on a year, older than weather science. For rain, look to the India Meteorological Department.</p>
+  </section>
+</Base>
+<style>
+  .reign { padding-block: 2.5rem; } .reign.after { border-top: 1.5px solid var(--line); }
+  .council { list-style: none; padding: 0; margin: 2rem 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; }
+  .council li { background: var(--p, var(--k)); color: #1c1b5a; padding: 0.9rem 0.9rem 1rem; display: grid; align-content: start; gap: 0.15rem; }
+  .council b { font-size: 1.35rem; line-height: 1.1; } .council span { font-weight: 600; } .council small { font-size: 0.84rem; line-height: 1.35; margin-top: 0.4rem; } .council em { display: block; margin-top: 0.4rem; font-style: normal; border-top: 1px solid #1c1b5a66; padding-top: 0.3rem; }
+  .council .king { grid-column: span 3; grid-row: span 1; background: #1c1b5a; color: #fff; } .king b { font-size: clamp(2.4rem, 6vw, 4rem); color: var(--k); } .king span { font-size: 1.2rem; }
+  .says { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 3rem; } .says p { margin-top: 0.4rem; } .src { font-size: 0.86rem; opacity: 0.85; }
+  .rain { height: 1rem; border: 1.5px solid currentColor; margin-top: 0.8rem; } .rain i { display: block; height: 100%; background: #1c1b5a; } .after .rain i { background: var(--k); }
+  @media (max-width: 62rem) { .council { grid-template-columns: repeat(3, 1fr); } } @media (max-width: 40rem) { .council { grid-template-columns: 1fr 1fr; } .council .king { grid-column: 1 / -1; } .says { grid-template-columns: 1fr; } }
+</style>
