@@ -4,6 +4,8 @@ import { eph, esc, fromHash, recall, toHash, when, wire, type Birth } from "../l
 import type { Style } from "../lib/draw.ts";
 import { readBirths } from "@astroganit/engine/files.ts";
 import { HUE, type Ctx, type Kept, type Names, type Opts, type View } from "./view.ts";
+import { clean, msOf } from "./happened.ts";
+import { matter } from "@astroganit/engine/deep/agree.ts";
 import { VIEWS, type ViewId } from "./views/index.ts";
 
 interface Pane { view: ViewId; o: Opts; wide?: 0 | 1 | 2 }
@@ -24,12 +26,12 @@ const KEY = "ag.bench", $ = <T extends HTMLElement = HTMLElement>(id: string) =>
 const fresh = (): Table => ({ births: [], open: null, boards: structuredClone(BOARDS), board: "birth", style: "north", lang: "en", ayanamsa: "lahiri" });
 function load(): Table {
   try {
-    const t = { ...fresh(), ...JSON.parse(localStorage.getItem(KEY) ?? "{}") } as Table & { births: { id: string; name: string; note?: string; h: string }[] };
+    const t = { ...fresh(), ...JSON.parse(localStorage.getItem(KEY) ?? "{}") } as Table & { births: { id: string; name: string; note?: string; events?: unknown; h: string }[] };
     // Births are kept as the same checked text a link carries, so a spoiled store can only lose a birth, never break the page.
-    return { ...t, births: (t.births as unknown as { id: string; name: string; note?: string; h: string }[]).flatMap(({ id, name, note, h }) => { const b = fromHash(h ?? ""); return b ? [{ id: String(id), name: String(name).slice(0, 60), birth: b, ...(note ? { note: String(note).slice(0, 2000) } : {}) }] : []; }), boards: t.boards.map((b) => ({ ...b, panes: b.panes.filter((p) => p.view in VIEWS) })).filter((b) => b.id) };
+    return { ...t, births: (t.births as unknown as { id: string; name: string; note?: string; events?: unknown; h: string }[]).flatMap(({ id, name, note, events, h }) => { const b = fromHash(h ?? ""), ev = clean(events); return b ? [{ id: String(id), name: String(name).slice(0, 60), birth: b, ...(note ? { note: String(note).slice(0, 2000) } : {}), ...(ev.length ? { events: ev } : {}) }] : []; }), boards: t.boards.map((b) => ({ ...b, panes: b.panes.filter((p) => p.view in VIEWS) })).filter((b) => b.id) };
   } catch { return fresh(); }
 }
-const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...T, births: T.births.map(({ id, name, note, birth }) => ({ id, name, note, h: toHash(birth) })) })); } catch {} };
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...T, births: T.births.map(({ id, name, note, events, birth }) => ({ id, name, note, ...(events?.length ? { events } : {}), h: toHash(birth) })) })); } catch {} };
 let T = fresh(), X: Ctx | null = null, drawn = 0;
 const loaded = new Map<ViewId, Promise<View>>(), view = (id: ViewId) => loaded.get(id) ?? (loaded.set(id, VIEWS[id].load()), loaded.get(id)!);
 const board = () => T.boards.find((b) => b.id === T.board) ?? T.boards[0];
@@ -46,10 +48,10 @@ async function context(k: Kept, now: number): Promise<Ctx> {
   const c = makeChart(eph, t.ms, b.lat, b.lon, { ...s, ...(b.unknown ? { lagna: "moon" as const } : {}) }), shelf = new Map<string, unknown>(), at = (ms: number) => new Date(ms + townOffset(ms, b.zone, b.lon) * 1000);
   return {
     eph, who: k, c, day: dayFacts(eph, c, t.offsetSeconds), offset: t.offsetSeconds, s, L: names(), style: T.style, now, maha: vimshottari(c), others: T.births.filter((o) => o.id !== k.id),
-    cast: (ms, o) => makeChart(eph, ms, b.lat, b.lon, { ...c.settings, ...o }), open: (o) => context(o, now),
+    cast: (ms, o) => makeChart(eph, ms, b.lat, b.lon, { ...c.settings, ...o }), open: (o) => context(o, now), show: (id) => void show(id),
     date: (ms) => { const d = at(ms); return `${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`; }, my: (ms) => { const d = at(ms); return `${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`; },
     time: (ms) => { const d = at(ms), h = d.getUTCHours(); return `${h % 12 || 12}:${p2(d.getUTCMinutes())} ${h < 12 ? "am" : "pm"}`; }, deg: (x) => `${Math.floor(x)}°${p2(Math.floor((x % 1) * 60))}′`,
-    once: (key, f) => { if (!shelf.has(key)) shelf.set(key, f()); return shelf.get(key) as never; }, go, note: (t) => { k.note = t.slice(0, 2000); keep(); }, sky: async (ms) => { await eph.cover(jdFromMs(ms) - 400, jdFromMs(ms) + 400); },
+    once: (key, f) => { if (!shelf.has(key)) shelf.set(key, f()); return shelf.get(key) as never; }, go, note: (t) => { k.note = t.slice(0, 2000); keep(); }, events: (l) => { k.events = clean(l); keep(); rail(); }, sky: async (ms) => { await eph.cover(jdFromMs(ms) - 400, jdFromMs(ms) + 400); },
   };
 }
 
@@ -96,7 +98,7 @@ function rail() {
   if (!X) return;
   const x = X, t0 = x.c.ms, W = 1000, at = (ms: number) => ((ms - t0) / LIFE) * W, timed = !x.who.birth.unknown, bands = timed ? x.maha.filter((m) => m.end > t0 && m.start < t0 + LIFE) : [];
   put($("rail"), `<svg viewBox="0 0 ${W} 46" preserveAspectRatio="none" aria-hidden="true">${bands.map((m) => { const a = Math.max(0, at(m.start)), z = Math.min(W, at(m.end)); return `<rect x="${a}" y="14" width="${z - a}" height="22" fill="${HUE[m.lord]}"/>` + subPeriods(m).filter((s) => s.start > t0 && s.start < t0 + LIFE && s.start > m.start).map((s) => `<path d="M${at(s.start)} 29V36" class="sub"/>`).join(""); }).join("")}${Array.from({ length: 21 }, (_, i) => `<path d="M${i * 50} 36V40" class="tick"/>`).join("")}</svg>
-    ${bands.map((m) => { const a = Math.max(0, at(m.start)), z = Math.min(W, at(m.end)); return z - a > 38 ? `<span class="lord" data-g="${m.lord}" style="left:${a / 10}%;width:${(z - a) / 10}%">${esc(x.L.graha[m.lord])}</span>` : ""; }).join("")}${[0, 20, 40, 60, 80, 100].map((y) => `<span class="age" style="left:${y}%">${y ? y : "birth"}</span>`).join("")}<i id="needle"></i>`);
+    ${bands.map((m) => { const a = Math.max(0, at(m.start)), z = Math.min(W, at(m.end)); return z - a > 38 ? `<span class="lord" data-g="${m.lord}" style="left:${a / 10}%;width:${(z - a) / 10}%">${esc(x.L.graha[m.lord])}</span>` : ""; }).join("")}${[0, 20, 40, 60, 80, 100].map((y) => `<span class="age" style="left:${y}%">${y ? y : "birth"}</span>`).join("")}${(x.who.events ?? []).filter((e) => e.d && msOf(e) > t0 && msOf(e) < t0 + LIFE).map((e) => `<i class="pin" style="left:${at(msOf(e)) / 10}%" title="${esc(`${matter(e.m).event}, ${x.date(msOf(e))}`)}"></i>`).join("")}<i id="needle"></i>`);
   // A name too long for its stretch is cut to its short form.
   $("rail").querySelectorAll<HTMLElement>(".lord").forEach((e) => { if (e.scrollWidth > e.clientWidth) e.textContent = x.L.short[e.dataset.g as Graha]; });
   needle();
@@ -133,7 +135,7 @@ export const add = (name: string, birth: Birth, note?: string): Kept => { const 
 /** Births and boards as one file, and back. A file is read as data only: every birth passes the same check as a link. */
 function saveAll() {
   const a = document.createElement("a"), day = new Date().toISOString().slice(0, 10);
-  a.href = URL.createObjectURL(new Blob([JSON.stringify({ astroganit: 1, births: T.births.map(({ name, note, birth }) => ({ name, ...(note ? { note } : {}), ...birth })), boards: T.boards }, null, 1)], { type: "application/json" })); a.download = `astroganit-${day}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ astroganit: 1, births: T.births.map(({ name, note, events, birth }) => ({ name, ...(note ? { note } : {}), ...(events?.length ? { events } : {}), ...birth })), boards: T.boards }, null, 1)], { type: "application/json" })); a.download = `astroganit-${day}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 /** Our own file, a table, or a .jhd. What could not be read is said, line by line. */
 async function bring(files: File[]): Promise<string> {
@@ -143,7 +145,7 @@ async function bring(files: File[]): Promise<string> {
     const t = await f.text(), r = readBirths(t, f.name); if (r.check) checks.add(r.check);
     for (const b of r.births) { const kept = fromHash(new URLSearchParams({ d: `${b.year}-${p2(b.month)}-${p2(b.day)}`, t: b.hour === null ? "" : `${p2(b.hour)}:${p2(b.minute!)}`, p: b.place, la: String(b.lat), lo: String(b.lon), z: b.zone }).toString()); if (kept) { add(b.name, kept, b.note); n++; } else bad.push(`${b.name || "A birth"}: outside 1851 to 2148`); }
     bad.push(...r.bad.map((q) => `${files.length > 1 ? f.name + ", " : ""}line ${q.line}: ${q.why}`));
-    if (/^\s*\{/.test(t)) try { const j = JSON.parse(t) as { boards?: Board[] }; T.boards.push(...(Array.isArray(j.boards) ? j.boards : []).filter((b) => b && typeof b.id === "string" && typeof b.name === "string" && Array.isArray(b.panes) && !T.boards.some((x) => x.id === b.id)).map((b) => ({ id: b.id.slice(0, 20), name: b.name.slice(0, 24), panes: b.panes.filter((p) => p && p.view in VIEWS).map((p) => ({ view: p.view, o: Object.fromEntries(Object.entries(p.o ?? {}).filter(([, v]) => typeof v === "string")), ...(p.wide !== undefined ? { wide: p.wide } : {}) })) }))); } catch { /* said above */ }
+    if (/^\s*\{/.test(t)) try { const j = JSON.parse(t) as { boards?: Board[]; births?: { name?: string; year?: number; month?: number; day?: number; events?: unknown }[] }; for (const q of Array.isArray(j.births) ? j.births : []) { const ev = clean(q?.events), k = ev.length && T.births.find((b) => b.name === String(q.name ?? "").trim().slice(0, 60) && b.birth.year === q.year && b.birth.month === q.month && b.birth.day === q.day); if (k && !k.events?.length) k.events = ev; } T.boards.push(...(Array.isArray(j.boards) ? j.boards : []).filter((b) => b && typeof b.id === "string" && typeof b.name === "string" && Array.isArray(b.panes) && !T.boards.some((x) => x.id === b.id)).map((b) => ({ id: b.id.slice(0, 20), name: b.name.slice(0, 24), panes: b.panes.filter((p) => p && p.view in VIEWS).map((p) => ({ view: p.view, o: Object.fromEntries(Object.entries(p.o ?? {}).filter(([, v]) => typeof v === "string")), ...(p.wide !== undefined ? { wide: p.wide } : {}) })) }))); } catch { /* said above */ }
   }
   keep(); list();
   return [`${n} ${n === 1 ? "birth" : "births"} brought in.`, ...checks, ...(bad.length ? [`Not read: ${bad.slice(0, 5).join("; ")}${bad.length > 5 ? `; and ${bad.length - 5} more` : ""}.`] : []), ...(n ? [] : ["A file can be one saved here, a .jhd from Jagannatha Hora, or a table: name, 1990-04-14, 06:25, latitude, longitude, Asia/Kolkata, place."])].join(" ");

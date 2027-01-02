@@ -7,7 +7,7 @@ export const VIEW: View = {
   options: [{ id: "depth", name: "How deep", of: [["2", "Sub-periods"], ["3", "Third level"]] }],
   draw(x, o) {
     if (x.who.birth.unknown) return `<p class="soft">Needs a time of birth.</p>`;
-    const all = x.once("agree" + (o.depth ?? 2), () => { const list = counts(x.c, { eph: x.eph, day: x.day }, Number(o.depth ?? 2) as 2 | 3); return MATTERS.filter((m) => !m.past).map((m) => agreement(x.c, m, list)); });
+    const all = x.once("agree" + (o.depth ?? 2), () => { const list = x.once("counts" + (o.depth ?? 2), () => counts(x.c, { eph: x.eph, day: x.day }, Number(o.depth ?? 2) as 2 | 3)); return MATTERS.filter((m) => !m.past).map((m) => agreement(x.c, m, list)); });
     const at = (ms: number) => ((ms - x.c.ms) / LIFE) * 100, pick = o.pick ?? "", now = at(x.now);
     return `<p class="soft">Each system counts the years its own way. A row grows tall where many of them, each on its own, bring the same matter to the front. ${all[0].systems.length} systems are asked here.</p><div class="ridge">${all.map((a) => {
       const n = a.share.length, W = 1000, H = 34, step = 4; let d = `M0 ${H}`; for (let i = 0; i < n; i += step) { let s = 0, k = 0; for (let j = i; j < Math.min(n, i + step); j++) { s += a.share[j]; k++; } d += `L${((i / n) * W).toFixed(1)} ${(H - Math.max(0, s / k - 0.15) * (H / 0.72)).toFixed(1)}`; } d += `L${W} ${H}Z`;

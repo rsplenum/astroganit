@@ -3,8 +3,9 @@ import { dms, GRAHAS, type Chart, type DayFacts, type Ephemeris, type Graha, typ
 import type { Birth } from "../lib/birth.ts";
 import { esc } from "../lib/birth.ts";
 import type { Drawing, Style } from "../lib/draw.ts";
+import type { Happened } from "./happened.ts";
 
-export interface Kept { id: string; name: string; birth: Birth; note?: string }
+export interface Kept { id: string; name: string; birth: Birth; note?: string; /** Dates of what has already happened. */ events?: Happened[] }
 export interface Names { lang: string; graha: Record<Graha, string>; short: Record<Graha, string>; rashi: string[]; nak: string[] }
 export type Opts = Record<string, string>;
 export interface Option { id: string; name: string; of: [string, string][] | ((x: Ctx, o: Opts) => [string, string][]) }
@@ -13,12 +14,12 @@ export interface Ctx {
   eph: Ephemeris; who: Kept; c: Chart; day: DayFacts | null; offset: number; s: Partial<Settings>; L: Names; style: Style;
   /** The moment the needle stands on. */
   now: number; maha: Period[]; others: Kept[];
-  cast: (ms: number, s?: Partial<Settings>) => Chart; open: (k: Kept) => Promise<Ctx>;
+  cast: (ms: number, s?: Partial<Settings>) => Chart; open: (k: Kept) => Promise<Ctx>; /** Puts another kept birth on the table. */ show: (id: string) => void;
   date: (ms: number) => string; my: (ms: number) => string; time: (ms: number) => string; deg: (x: number) => string;
   /** Worked out once for this birth and kept. */
   once: <T>(key: string, f: () => T) => T;
   /** Moves the needle. */
-  go: (ms: number) => void; sky: (ms: number) => Promise<void>; /** Keeps the reader's own words on this birth. */ note: (t: string) => void;
+  go: (ms: number) => void; sky: (ms: number) => Promise<void>; /** Keeps the reader's own words on this birth. */ note: (t: string) => void; /** Keeps the dates of what has happened. */ events: (l: Happened[]) => void;
 }
 export interface View {
   id: string; name: string; /** What it answers, in one plain line. */ about: string; group: string; size: "s" | "m" | "l";

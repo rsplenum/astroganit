@@ -1,5 +1,6 @@
 import { GRAHAS, type Graha } from "@astroganit/engine";
 import { meets, plain, readRule, rows, sentence, wireRows, type Plain, type Rule } from "../terms.ts";
+import { packed } from "../births.ts";
 import { esc, type View } from "../view.ts";
 const OLD: [string, Rule][] = [
   ["Gajakesari", { join: "all", terms: [{ who: "Ju", does: "house", what: ["1", "4", "7", "10"], from: "Mo" }] }],
@@ -7,8 +8,6 @@ const OLD: [string, Rule][] = [
   ["Lords of 9 and 10 together", { join: "all", terms: [{ who: "L9", does: "with", what: ["L10"], from: "As" }] }],
   ["Lord of 7 in 6, 8 or 12", { join: "all", terms: [{ who: "L7", does: "house", what: ["6", "8", "12"], from: "As" }] }],
 ];
-let births: Promise<Uint16Array> | undefined;
-const packed = () => (births ??= fetch("/births.bin").then(async (r) => { if (!r.ok) throw new Error("The births to compare with did not load."); return new Uint16Array(await r.arrayBuffer()); }).catch((e) => { births = undefined; throw e; }));
 /** How many of the twenty thousand a rule holds for. One moving view is used for all, so nothing is made in the loop. */
 async function among(r: Rule): Promise<[number, number]> {
   const d = await packed(), n = d.length / 11, lon = {} as Record<Graha, number>; let at = 0, hit = 0;
