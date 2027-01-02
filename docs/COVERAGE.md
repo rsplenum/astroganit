@@ -2,20 +2,20 @@
 
 Written by `node tools/coverage.mjs` from the code. Do not edit by hand.
 
-**29,875 rules: 27,806 for a birth from 18 books, 58 period systems, 44 ayanamsas, 17 house systems, 46 workbench panes, a report of 33 parts.**
+**29,807 rules: 27,738 for a birth from 18 books, 58 period systems, 44 ayanamsas, 17 house systems, 46 workbench panes, a report of 33 parts.**
 
 ## Rules from the books
 Each rule names its chapter and verse. "Left out" counts rules on death, illness, ruin and slurs: written down, and shown only to an astrologer who switches them on.
 
 | Book | Author | Rules | Verses used | Left out of an ordinary reading |
 |---|---|---:|---:|---:|
-| Phaladeepika | Mantreswara | 5,088 | 524 | 1,604 |
-| Sarvartha Chintamani | Venkatesha | 3,828 | 1,462 | 1,622 |
+| Phaladeepika | Mantreswara | 5,090 | 524 | 1,605 |
+| Sarvartha Chintamani | Venkatesha | 3,756 | 1,462 | 1,622 |
 | Brihat Parashara Hora Shastra | Parashara | 3,164 | 1,424 | 1,366 |
-| Jatakabharana | Dhundhiraja | 2,162 | 1,376 | 694 |
-| Manasagari | Manasagara | 2,136 | 1,188 | 722 |
+| Jatakabharana | Dhundhiraja | 2,165 | 1,376 | 696 |
+| Manasagari | Manasagara | 2,135 | 1,188 | 721 |
 | Saravali | Kalyana Varma | 1,946 | 1,370 | 611 |
-| Jataka Tattva | Mahadeva | 1,580 | 1,247 | 615 |
+| Jataka Tattva | Mahadeva | 1,580 | 1,247 | 614 |
 | Hora Sara | Prithuyashas | 1,532 | 658 | 697 |
 | Bhavartha Ratnakara | Ramanuja | 1,061 | 310 | 544 |
 | Laghu Parashari | after Parashara | 969 | 35 | 139 |
@@ -76,7 +76,7 @@ Named: Rasi (D1), Hora (D2), Drekkana (D3), Chaturthamsa (D4), Saptamsa (D7), Na
 | Section | What it holds |
 |---|---|
 | `chart` | Planets, ascendant, houses, signs, stars, quarters, dignity, motion and burning |
-| `panchang` | The five limbs of the day of birth, sunrise and sunset, and its good and bad hours |
+| `panchang` | The five limbs of the day of birth, which runs from sunrise, its sunrise and sunset, and its good and bad hours |
 | `sky` | Every ayanamsa, the cusps in every house system, and the Moon as seen from the birthplace itself |
 | `divisions` | Every divisional chart, D1 to D300, and how each planet stands across them |
 | `points` | Upagrahas, special ascendants, sphutas, and the other points marked besides the planets |
@@ -105,7 +105,7 @@ Named: Rasi (D1), Hora (D2), Drekkana (D3), Chaturthamsa (D4), Saptamsa (D7), Na
 | `flags` | Tripataki, the wheel of three flags, for the year of life running at the moment asked for |
 | `rounds` | The birthday by the lunar day, the returns of Jupiter, Saturn and Rahu, and the Moon's return, for the moment asked for |
 | `sankranti` | The Sun's twelve crossings in the year of the moment asked for, as Muhurta Chintamani reads them, and what each brings to this birth star |
-| `hours` | Good hours in the ninety days after the moment asked for, for each kind of work in Kalaprakashika, judged for this birth and place. Long, so given only when named. Given only when asked for by name |
+| `hours` | Good hours in the ninety days after the moment asked for, always by the Lahiri ayanamsa, for each kind of work in Kalaprakashika, judged for this birth and place. Long, so given only when named. Given only when asked for by name |
 | `numbers` | The numbers of the birth date by Cheiro's scheme, which is modern |
 | `siddhanta` | The same sky by the Surya Siddhanta, and how far it stands from the true one |
 | `lifespan` | The old arithmetic of length of life. Given only when named; it is no forecast. Given only when asked for by name |
@@ -192,7 +192,7 @@ Named: Rasi (D1), Hora (D2), Drekkana (D3), Chaturthamsa (D4), Saptamsa (D7), Na
 | Notes | Your own words on this birth | Reading |
 | Find the birth time | Dates of things that happened, tested against every minute | Finding |
 | Two people | North and South side by side, one chart on the other, both lives on one line | Finding |
-| A question | Asked now: what five schools say, each by its own book, side by side | Finding |
+| A question | Asked now: what the old schools say, each by its own book | Finding |
 | Ask the sky | When did this happen, and when will it again | Finding |
 | All your births | Every birth kept here in one table, and what they share that luck does not explain | Finding |
 | Make your own yoga | Write a rule, see whether it holds here, and in how many births | Finding |
