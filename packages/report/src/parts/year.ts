@@ -3,6 +3,7 @@ import { sahams } from "../../../engine/src/deep/sahams.ts";
 import { AS_TARAS, FLAGS, HOUSE, VERDICT, type TajikaYoga } from "./year-words.ts";
 import { ascendantPeriod, tajikaYear } from "../../../engine/src/deep/tajika.ts";
 import { tripataki } from "../../../engine/src/deep/tripataki.ts";
+import { consultYear, YEAR_RULES, yearOf, type YearSaid } from "../../../engine/src/books/tajika-year.ts";
 import { apart, drawFlags } from "../wheel-draw.ts";
 import { GRAHAS, type Graha } from "@astroganit/engine";
 import { drawing, type Part } from "../part.ts";
@@ -17,7 +18,12 @@ export const year: Part = {
     const say = (w: TajikaYoga) => [w.name, w.tone === "helps" ? "helps" : w.tone === "harms" ? "harms" : "", w.evidence];
     const lot = t.lord, next = await Promise.all([1, 2, 3].map((i) => run(y.age + i)));
     const f = tripataki(c, k.ascSign, y.age);
+    // What Tajika Nilakanthi says of this year: of its lord, the Muntha, each house, the points, and the month and day the report is made for.
+    const told = consultYear(await yearOf(x.eph, c, t, x.pick.now)), grim = (s: YearSaid) => !x.pick.grave && (!!s.rule.grave || s.rule.topics.every((q) => q === "longevity")), open = told.filter((s) => !grim(s)), tell = (s: YearSaid) => ({ tone: s.rule.tone, text: s.rule.says, where: s.rule.at.replace(/^(\w)(\w+)\./, (_m, a: string, b: string) => `${a.toUpperCase()}${b} `), because: [...new Set(s.reason.because)].slice(0, 3), hold: "" });
+    const KINDS: [string, (s: YearSaid) => boolean][] = [["The lord of the year", (s) => s.rule.kind === "lord" && !s.rule.span], ["The Muntha", (s) => s.rule.kind === "muntha" && !s.rule.span], ["The houses of the year", (s) => s.rule.kind === "house" && !s.rule.span], ["Planets tied together", (s) => s.rule.kind === "yoga" && !s.rule.span], ["The points of the year", (s) => s.rule.kind === "saham" && !s.rule.span], ["The period that runs now", (s) => s.rule.kind === "period" && !s.rule.span], ["This month and this day", (s) => !!s.rule.span]];
+    const says = KINDS.map(([n, fits]) => { const l = open.filter(fits); return { n, good: l.filter((s) => s.rule.tone === "good").length, hard: l.filter((s) => s.rule.tone === "hard").length, lines: l.map(tell) }; }).filter((q) => q.lines.length);
     return {
+      says, shut: told.length - open.length, rules: YEAR_RULES.length,
       flags: { pic: apart(drawFlags(f, { rashi: L.rashi, short: L.tag })), moon: L.rashi[f.at.Mo], say: FLAGS[f.tone], who: f.strikes.map((q) => [L.graha[q.graha], q.kind, q.straight ? "the line across" : "a slanted line"]), with: f.with.map((q) => L.graha[q]).join(", ") },
       none: false, n: x.n(y.age + 1), from: `${x.date(y.start)}, ${x.time(y.start)}`, to: x.date(y.end), chart: drawing(k.ascSign, k.signs, k), birth: drawing(c.ascSign, c.signs, c),
       lord: L.graha[lot.lord], rule: lot.rule, lordHouse: k.p[lot.lord].house, lordOf: HOUSE[k.p[lot.lord].house - 1], lordStrength: x.n(t.pancha[lot.lord].vishva.toFixed(1)), grade: t.pancha[lot.lord].grade,

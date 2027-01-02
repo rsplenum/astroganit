@@ -1,0 +1,18 @@
+/**
+ * The last look at every rule before anyone reads it. Each book's own file marks its grave verses; this finds the ones a hand missed.
+ *
+ * 1. A line that speaks of illness or of harm to the body, and carries no mark, is marked `illness`, so the ordinary report leaves it out.
+ * 2. A line that speaks of anyone taking their own life is never laid against a person's chart, whatever is switched on. The library keeps the rule
+ *    with its verse, because that is what the book says; nobody is told it about themselves.
+ */
+import type { Grave } from "./rule.ts";
+
+export interface Line { says: string; tone: string; grave?: Grave }
+const ILL = /\b(ill health|illness|illnesses|sick|sickness|sickly|unwell|disease|diseases|diseased|leprosy|fever|fevers|lame|crippled|paralysed|boils|ulcers|night-blind|deaf(?! to)|blind(?! in judgement)|indigestion|injuries|wounded|(?<!no )wounds(?! the father's heart)|a wound|hurt (?:to the (?:feet|body|eyes)|by (?:vehicles|fire|stones|blades|poison|weapons))|body is hurt|struck by a stone)\b/i;
+const THREAT = /\b(danger|dangers|fear|fears|harm|trouble|troubled|torment|torments|pain|hurt|blows|mishaps|afraid|hostility|bitten)\b[^.;]*\b(weapons?|arms|snakes?|serpents?|poison|a fall|wild beasts|boils)\b/i;
+const AWAY = /\b(no danger|no more fear|no fear|turned away|does not come|does not stay|goes away|cures?|thrown off|ends? in comfort|free (?:of|from)|freedom from|melt away|(?:is|are) destroyed|(?:illness|foes)[a-z ,]* (?:leave|go)\b|in battle|battlefield|sick with desire|the house is hurt|illness (?:suffer|give))/i;
+export const ills = (r: Line) => !AWAY.test(r.says) && (THREAT.test(r.says) || (r.tone !== "good" && ILL.test(r.says)) || /\bwounded\b/i.test(r.says));
+/** The same line, marked if it should have been. */
+export const marked = <T extends Line>(r: T): T => (r.grave || !ills(r) ? r : { ...r, grave: "illness" as const });
+/** Never told to anyone of themselves. */
+export const unsaid = (r: Line) => r.grave === "death" && /\b(own hand|own life|by hanging|noose|by a rope|suicide)\b/i.test(r.says);

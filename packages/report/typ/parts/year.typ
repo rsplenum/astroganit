@@ -14,6 +14,14 @@
   if d.pairs.len() > 0 { [== Yogas between planets this year]
     let ps = if d.whole != none { (d.whole,) + d.pairs } else { d.pairs }
     chart-table((30mm, 14mm, 1fr), ("Yoga", "", "How it is made"), ps.map(p => (text(weight: 600, p.at(0)), if p.at(1) == "helps" { green(p.at(1)) } else { red(p.at(1)) }, p.at(2))), size: 7.9pt) }
+  if d.says.len() > 0 {
+    [== What the book says of this year]
+    block(below: 3.5mm)[Tajika Nilakanthi holds #d.rules statements about a year of life. These are the ones this year's chart meets.]
+    let head(p) = { line(length: 100%, stroke: 0.5pt + neel); v(0.8mm); text(font: serif, size: 12.5pt, p.n); h(1fr); if p.good + p.hard > 0 { weigh((p.good, p.hard)) } }
+    spread(d.says.map(p => (head: head(p), units: p.lines.map(says.with(size: 9.2pt)))), lead: 5mm, under: 2.6mm)
+    if d.shut > 0 { v(2mm); lab([#d.shut lines on illness, death or disgrace are left out.]) }
+    v(3mm)
+  }
   [== Periods inside the year]
   grid(columns: (1fr,) * d.periods.len(), column-gutter: 5mm, ..d.periods.map(p => { fig(weight: 700, size: 8.6pt, p.name); v(-1.4mm); grid(columns: (1fr, auto), row-gutter: 1.3mm, ..p.list.map(((n, f, on)) => (box(fill: if on { haldi }, outset: (x: 0.6mm, y: 0.8mm), fig(size: 8pt, weight: if on { 700 } else { 400 }, n)), fig(size: 8pt, f))).flatten()) }))
   grid(columns: (1fr, 1.25fr), column-gutter: 8mm, { [== When each month of the year begins]; chart-table((auto, 1fr, auto), ("Month", "Date", "Time"), d.months, size: 8pt, pad: 0.85mm) }, { [== The three years after]; chart-table((auto, auto, auto, 1fr, auto), ("Year", "From", "Lord", "Muntha", "Rising"), d.next, size: 8pt) })
