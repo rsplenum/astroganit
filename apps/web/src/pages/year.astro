@@ -4,7 +4,7 @@ import Base from "../layouts/Base.astro";
 import { GRAHA_NAMES, SIGNS, type Graha } from "@astroganit/engine";
 import { CLOUDS, SAMHITA_YEAR, SIXTY, worldYear } from "@astroganit/engine/deep/world-year.ts";
 import { worldSigns, type Omen } from "@astroganit/engine/books/samhita.ts";
-import { fair, INK, omenChart } from "../lib/omens.ts";
+import { fair, INK, omenChart, omenTall } from "../lib/omens.ts";
 import { townOf } from "../i18n/towns.ts";
 import { eph } from "../lib/server.ts";
 const town = townOf("en"), now = Date.now(), this_ = await worldYear(eph, now, town), next = await worldYear(eph, this_.ends + 30 * 864e5, town);
@@ -37,7 +37,7 @@ const great: [string, Omen[]][] = [["Jupiter names the year", pick("year").slice
     <div class="wrap">
       <h2>What this year's sky says for rain, crops and prices</h2>
       <p class="mt-3">Varahamihira read the world from eclipses, the paths of the planets and the tilt of the new Moon. We followed his rules through the whole year, over Delhi: {told.length} readings, one block for each, in the fortnight it falls.</p>
-      <div class="roll"><Fragment set:html={omenChart(signs, this_.firstDay, this_.ends, now)} /></div>
+      <div class="roll"><Fragment set:html={omenChart(signs, this_.firstDay, this_.ends, now) + omenTall(signs, this_.firstDay, this_.ends, now)} /></div>
       <p class="marks"><span><i style={`background:${INK.good}`}></i>good</span><span><i style={`background:${INK.mixed}`}></i>mixed</span><span><i style={`background:${INK.hard}`}></i>hard</span></p>
       <div class="says">
         {lights.map((e) => <div><h3>{e.name}</h3><p class="src">{day(e.when, true)}{e.seen === false ? ", not seen from Delhi" : ", seen from Delhi"}</p><ul>{e.says.map(([t, at]) => <li>{t} <small>{at}</small></li>)}</ul></div>)}
@@ -58,10 +58,10 @@ const great: [string, Omen[]][] = [["Jupiter names the year", pick("year").slice
   .council li { background: var(--p, var(--k)); color: #1c1b5a; padding: 0.9rem 0.9rem 1rem; display: grid; align-content: start; gap: 0.15rem; }
   .council b { font-size: 1.35rem; line-height: 1.1; } .council span { font-weight: 600; } .council small { font-size: 0.84rem; line-height: 1.35; margin-top: 0.4rem; } .council em { display: block; margin-top: 0.4rem; font-style: normal; border-top: 1px solid #1c1b5a66; padding-top: 0.3rem; }
   .council .king { grid-column: span 3; grid-row: span 1; background: #1c1b5a; color: #fff; } .king b { font-size: clamp(2.4rem, 6vw, 4rem); color: var(--k); } .king span { font-size: 1.2rem; }
-  .heaven { padding-block: 2.5rem; border-top: 1.5px solid var(--line); margin-bottom: 2.5rem; border-bottom: 1.5px solid var(--line); } .heaven h3 { line-height: 1.25; } .heaven ul { list-style: none; padding: 0; margin-top: 0.4rem; display: grid; gap: 0.45rem; } .heaven small { opacity: 0.8; white-space: nowrap; } .roll { overflow-x: auto; margin: 1.5rem 0 0.6rem; }
-  .heaven :global(.omens) { display: block; width: 100%; min-width: 44rem; } .heaven :global(.omens text) { fill: currentColor; font: 600 17px var(--font-sans, inherit); } .heaven :global(.omens .mn) { text-anchor: middle; font-weight: 500; } .heaven :global(.omens path) { stroke: var(--line); stroke-width: 1.5; fill: none; } .heaven :global(.omens .now) { stroke: var(--care); stroke-width: 2.5; }
+  .heaven { padding-block: 2.5rem; border-top: 1.5px solid var(--line); margin-bottom: 2.5rem; border-bottom: 1.5px solid var(--line); } .heaven h3 { line-height: 1.25; } .heaven ul { list-style: none; padding: 0; margin-top: 0.4rem; display: grid; gap: 0.45rem; } .heaven small { opacity: 0.8; white-space: nowrap; } .roll { margin: 1.5rem 0 0.6rem; }
+  .heaven :global(.omens) { display: block; width: 100%; } .heaven :global(.omens.tall) { display: none; } .heaven :global(.omens.tall text) { font-size: 13px; } .heaven :global(.omens text) { fill: currentColor; font: 600 17px var(--font-sans, inherit); } .heaven :global(.omens .mn) { text-anchor: middle; font-weight: 500; } .heaven :global(.omens path) { stroke: var(--line); stroke-width: 1.5; fill: none; } .heaven :global(.omens .now) { stroke: var(--care); stroke-width: 2.5; }
   .marks { display: flex; gap: 1.2rem; margin-bottom: 2rem; } .marks i { display: inline-block; width: 1.1rem; height: 0.5rem; margin-inline-end: 0.4rem; vertical-align: 0.1rem; }
   .says { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 3rem; } .says p { margin-top: 0.4rem; } .src { font-size: 0.86rem; opacity: 0.85; }
   .rain { height: 1rem; border: 1.5px solid currentColor; margin-top: 0.8rem; } .rain i { display: block; height: 100%; background: #1c1b5a; } .after .rain i { background: var(--k); }
-  @media (max-width: 62rem) { .council { grid-template-columns: repeat(3, 1fr); } } @media (max-width: 40rem) { .council { grid-template-columns: 1fr 1fr; } .council .king { grid-column: 1 / -1; } .says { grid-template-columns: 1fr; } }
+  @media (max-width: 46rem) { .heaven :global(.omens) { display: none; } .heaven :global(.omens.tall) { display: block; } } @media (max-width: 62rem) { .council { grid-template-columns: repeat(3, 1fr); } } @media (max-width: 40rem) { .council { grid-template-columns: 1fr 1fr; } .council .king { grid-column: 1 / -1; } .says { grid-template-columns: 1fr; } }
 </style>

@@ -3,9 +3,9 @@
 Short and current. History is in git; decisions are in [DECISIONS.md](DECISIONS.md); the plan in force is [PLATFORM.md](PLATFORM.md); everything the code holds is counted in [COVERAGE.md](COVERAGE.md).
 
 ## State, 2 January 2027
-- **The free site** in English and the 22 scheduled languages: the living day, a calendar by the month, the year as a PDF for the wall and another in tables for those who cast by hand, festivals, birth chart, dosha check, matching, good days. 2,831 pages. Nothing is on a public address.
-- **For astrologers, in English:** `/report` (a printed book of about 80 pages, made in the browser), `/workbench` (42 panes round one chart, with a time needle), `/library` (sixteen books, with the rules drawn from them), `/good-hour`, `/year`, `/evidence` (62 old sayings tested on real lives).
-- **The engine** answers from a terminal or as one file: [ENGINE.md](ENGINE.md).
+- **The free site** in English and the 22 scheduled languages: the living day, a calendar by the month, the year as a PDF for the wall and another in tables for those who cast by hand, festivals, birth chart, dosha check, matching, good days, and when each named time next comes (Guru Pushya, Panchak and the like). About 3,000 pages. Nothing is on a public address.
+- **For astrologers, in English:** `/report` (a printed book of 33 parts and about 96 pages, made in the browser, opening with the Sanskrit page a pandit writes), `/workbench` (46 panes round one chart, with a time needle; it reads and saves Jagannatha Hora's .jhd files), `/library` (sixteen books, with the rules drawn from them), `/good-hour`, `/year` (the king of the year, and the year's sky read for rain, crops and prices), `/evidence` (62 old sayings tested on real lives).
+- **The engine** answers from a terminal or as one file: [ENGINE.md](ENGINE.md). Independent readers rebuilt its modules from the verses and compared; the faults they found are fixed and held in `packages/engine/test/checked.test.ts`.
 - It works without the internet once opened, and can be installed on a phone's home screen.
 - The paid question (₹49, Razorpay) works from end to end against a stand-in. It stays closed until its keys are set. Advertisements are wired and off until an AdSense id is set.
 - To try it on a phone: `node tools/preview.mjs FOLDER` packs a copy that opens inside a private artifact.
@@ -36,6 +36,7 @@ Short and current. History is in git; decisions are in [DECISIONS.md](DECISIONS.
 
 **Engine**
 - The everyday pages must not import `deep/` or `books/` in the browser, or every phone pays for the workshop. At build time it is fine. The calendar and the good hour load a part of it on their own.
+- After adding a rule or a pane, run `node tools/coverage.mjs`.
 - `packages/engine/src/rarity.json` goes stale when a yoga, a dosha or the weighing of a part of life changes: `node tools/rarity.mjs`. The books' counts: `node tools/book-rarity.mjs 20000 4`, then `node tools/book-examples.mjs 30000`.
 - `tools/lives/sayings.json` was fixed before the counting. Adding or dropping a saying afterwards would make the evidence page a lie.
 - Births before standard time (1906 in India) use the town's own time: pass the longitude to `resolveCivil`.
