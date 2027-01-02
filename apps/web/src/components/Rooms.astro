@@ -2,10 +2,12 @@
 /** The other rooms of the site, a line each, with every number counted from what is there. */
 import { books, count } from "../lib/shelf.ts";
 import { VIEWS } from "../bench/views/index.ts";
+import { BOXES } from "@astroganit/report/sheet.ts";
 import { ACTS } from "@astroganit/engine/deep/elect.ts";
 const n = (x: number) => x.toLocaleString("en-IN"), verses = n(books.reduce((s, b) => s + count(b), 0));
 const ROOMS = [
   ["/workbench", "Workbench", `A whole astrology program that opens in the browser, with ${Object.keys(VIEWS).length} panes to set out as you like. Your charts stay on your device.`],
+  ["/sheet", "Your own sheet", `An A4 page an astrologer lays out from ${BOXES.length} kinds of box, seen as it will print, for one client or a hundred.`],
   ["/library", "Old books", `${verses} verses of ${books.length} classics in the letters you read, and your own chart held against each one.`],
   ["/good-hour", "A good hour", `${ACTS.length} kinds of work, from buying land to a first lesson, judged to the minute with the reasons.`],
   ["/year", "King of the year", "Which planet rules the year, who its ministers are, and what the old almanacs say of rain and harvest."],

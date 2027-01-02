@@ -16,7 +16,8 @@ import { SINES } from "../src/deep/siddhanta.ts";
 import { SIGN_SYSTEMS, signSubSpans } from "../src/deep/sign-periods.ts";
 import { planetRays, sphutaDrishti } from "../src/deep/strength.ts";
 import { mudda, solarChart } from "../src/deep/tajika.ts";
-import { consult } from "../src/books/index.ts";
+import { Kit } from "../src/books/kit.ts";
+import { RULES as BPHS } from "../src/books/bphs-yogas.ts";
 const iso = (x: number) => new Date(x).toISOString().slice(5, 16), act = (id: string) => PURPOSES.find((p) => p.id === id)!, IST = "Asia/Kolkata";
 test("a Moon that sets eclipsed is fasted for from the night before, not from the next sunset", async () => {
   const jd = jdFromMs(Date.UTC(2021, 4, 20)); await eph.cover(jd - 20, jd + 20);
@@ -87,9 +88,9 @@ test("a planet that turns leaves a small part when the sky says, not when its sp
   expect(tried).toBeGreaterThan(2);
 });
 test("yogas by their verses: numbers give way to shapes, and no yoga stands on a missing leg", async () => {
-  const COUNT = ["gola", "yuga", "shula", "kedara", "pasha", "dama", "veena"], n = { shape: 0, kema: 0, aries: 0 };
+  const FORMS = BPHS.filter((f) => /^35\.(7|8|9|1[0-5])/.test(f.at)); expect(FORMS.length).toBeGreaterThan(20); const COUNT = ["gola", "yuga", "shula", "kedara", "pasha", "dama", "veena"], n = { shape: 0, kema: 0, aries: 0 };
   for (const c of births) {
-    const y = yogas(c), has = (id: string) => y.some((x) => x.id === id), h = (g: Graha) => c.p[g].house, shapes = (await consult(c)).filter((f) => f.rule.id.startsWith("bphs.35.") && /^35\.(7|8|9|1[0-5])/.test(f.rule.at));
+    const y = yogas(c), has = (id: string) => y.some((x) => x.id === id), h = (g: Graha) => c.p[g].house, k = new Kit(c), shapes = FORMS.filter((f) => f.when(k));
     if (shapes.length) { n.shape++; expect(y.filter((x) => COUNT.includes(x.id)).map((x) => x.id)).toEqual([]); }
     if (has("kemadruma")) { n.kema++; for (const g of SEVEN) if (g !== "Mo") { expect(ANGLES).not.toContain(h(g)); if (g !== "Su") expect([1, 2, 12]).not.toContain(house(c.signs[g], c.signs.Mo)); } }
     if (c.ascSign === 0) { const r = y.find((x) => x.id === "rajayoga"); n.aries++; expect(r?.because.some((b) => /^Lords of 10 and 9 /.test(b)) ?? false).toBe(false); }

@@ -3,18 +3,19 @@
 import { doshas, GRAHAS, running, subPeriods, vimshottari, yogas, type Graha } from "@astroganit/engine";
 import { PLANET_SYSTEMS } from "@astroganit/engine/deep/periods.ts";
 import { PARTS } from "./parts/index.ts";
+import { PAIR } from "./parts/pair.ts";
 import { drawing, type Ctx } from "./part.ts";
 
-export interface Box { id: string; /** From the top left corner of the paper, in millimetres. */ x: number; y: number; w: number; h: number; /** What is picked within the box: a division, a count of periods, one's own words. */ o?: string }
+export interface Box { id: string; /** From the top left corner of the paper, in millimetres. */ x: number; y: number; w: number; h: number; /** What is picked within the box: a division, a count of periods, one's own words. */ o?: string; /** On a sheet for two, the man's or the woman's; left out, the first person's. */ p?: "m" | "w" }
 export interface SheetPlan { name?: string; wide?: boolean; /** The red double line of a pandit's page. */ border?: boolean; pages: Box[][] }
 /** What the style sheet can draw. */
 export type Drawn = (
-  | { kind: "kundli"; chart: unknown; degrees?: boolean } | { kind: "table"; head: string[]; rows: (string | number)[][]; mark?: number[]; wrap?: boolean } | { kind: "facts"; list: [string, string][] }
+  | { kind: "kundli"; chart: unknown; degrees?: boolean } | { kind: "table"; head: string[]; rows: (string | number)[][]; mark?: number[]; wrap?: boolean | number } | { kind: "facts"; list: [string, string][] }
   | { kind: "bars"; list: { n: string; v: number; t: string }[]; max: number; at?: number } | { kind: "heat"; head: string[]; rows: { n: string; cells: (number | null)[]; sum: string }[]; lo: number; hi: number; foot?: { n: string; cells: number[]; sum: string; lo: number; hi: number } }
-  | { kind: "spans"; list: { n: string; g: string; from: string; to: string; on: boolean; subs: [string, string, string, boolean][] }[] } | { kind: "lives"; rows: { name: string; source: string; list: unknown[] }[]; now: number }
+  | { kind: "spans"; list: { n: string; g: string; from: string; to: string; on: boolean; subs: [string, string, string, boolean][] }[] } | { kind: "lives"; rows: { name: string; source: string; list: unknown[] }[]; now: number; /** Words along the top in place of the ages: each with its share of the way. */ marks?: [string, number][] }
   | { kind: "says"; list: { text: string; tone: string; where: string }[] } | { kind: "head"; name: string; sub: string } | { kind: "words"; text: string } | { kind: "ruled" } | { kind: "pic"; /** A drawing with its words apart from it, laid in a frame of x, y, width and height. */ pic: { svg: string; words: unknown[] }; frame: [number, number, number, number]; look: "wheel" | "roads" } | { kind: "none"; why: string }) & { title?: string };
 type Maker = (x: Ctx, o: string, part: (id: string) => Promise<any>) => Promise<Drawn> | Drawn;
-export interface BoxKind { id: string; name: string; group: string; /** Its usual size in millimetres. */ w: number; h: number; /** Keeps its sides equal, but for the title. */ square?: boolean; of?: [string, string][]; /** The words are the astrologer's own. */ own?: boolean; make: Maker }
+export interface BoxKind { id: string; name: string; group: string; /** Its usual size in millimetres. */ w: number; h: number; /** Keeps its sides equal, but for the title. */ square?: boolean; of?: [string, string][]; /** The words are the astrologer's own. */ own?: boolean; /** Of two people together. */ two?: boolean; make: Maker }
 
 const DIVS: [number, string][] = [[1, "Birth chart"], [2, "Hora"], [3, "Drekkana"], [4, "Chaturthamsha"], [5, "Panchamsha"], [6, "Shashthamsha"], [7, "Saptamsha"], [8, "Ashtamsha"], [9, "Navamsha"], [10, "Dashamsha"], [11, "Rudramsha"], [12, "Dwadashamsha"], [16, "Shodashamsha"], [20, "Vimshamsha"], [24, "Siddhamsha"], [27, "Bhamsha"], [30, "Trimshamsha"], [40, "Khavedamsha"], [45, "Akshavedamsha"], [60, "Shashtiamsha"], [81, "Navanavamsha"], [108, "Ashtottaramsha"], [144, "Dwadashadwadashamsha"]];
 const label = (n: number) => `${DIVS.find((d) => d[0] === n)?.[1] ?? "Division"}${n === 1 ? "" : `, D${n}`}`, none = (why: string): Drawn => ({ kind: "none", why });
@@ -80,13 +81,23 @@ export const BOXES: BoxKind[] = [
   { id: "doshas", name: "Doshas", group: "Reading", w: 74, h: 42, make: async (_x, _o, p) => ({ kind: "table", title: "Doshas", head: ["", "In this chart", "Of 100 births"], rows: (await p("fears")).rows.map((r: { name: string; word: string; pc: number }) => [r.name, r.word, r.pc]) }) },
   { id: "warned", name: "Combinations of trouble, and doshas that hold", group: "Reading", w: 74, h: 42, make: (x) => ({ kind: "says", title: "To take care of", list: [...doshas(x.c).filter((d) => d.present).map((d) => ({ text: `${d.name}${d.relief?.length ? `. Eased: ${d.relief.join("; ")}` : ""}`, tone: "hard", where: "" })), ...yogas(x.c).filter((y) => y.group === "trial").map((y) => ({ text: `${y.name}: ${y.meaning}`, tone: "hard", where: "" }))] }) },
 
+  { id: "pairhead", name: "Both names", group: "Two people", w: 130, h: 16, two: true, make: async (x, _o, p) => { const { two } = await p("pair-glance"); return { kind: "head", name: two.map((t: { name: string }) => t.name).join(" and ").replace(" and The bride", " and the bride"), sub: `Two charts side by side, ${x.date(x.pick.now)}` }; } },
+  { id: "pairfacts", name: "Both births", group: "Two people", w: 92, h: 36, two: true, make: async (_x, _o, p) => { const { two: [a, b] } = await p("pair-glance"); return { kind: "table", title: "The two births", head: ["", a.name, b.name], rows: a.born.map((r: string[], i: number) => [r[0], r[1], b.born[i][1]]), wrap: 2 }; } },
+  { id: "pairsum", name: "Every way of matching, in short", group: "Two people", w: 190, h: 52, two: true, make: async (_x, _o, p) => ({ kind: "table", title: "What each way of matching finds", head: ["", "Finds", "In words"], rows: (await p("pair-glance")).rows.map((r: unknown[]) => r.slice(0, 3)), wrap: true }) },
+  { id: "koota", name: "Thirty-six points, North", group: "Two people", w: 110, h: 58, two: true, make: async (x, _o, p) => { const d = await p("pair-north"); return { kind: "table", title: `Thirty-six points: ${x.n(d.total)}`, head: ["", "Got", "Of", "Because"], rows: [...d.rows.map((r: string[]) => [r[0], r[2], r[3], r[5] ? `${r[4]}. ${r[5]}` : r[4]]), ["All", x.n(d.total), 36, d.flags.join(" ")]], mark: [d.rows.length], wrap: true }; } },
+  { id: "porutham", name: "Ten agreements, South", group: "Two people", w: 110, h: 64, two: true, make: async (_x, _o, p) => { const d = await p("pair-south"); return { kind: "table", title: `Ten agreements: ${d.plain} outright, ${d.eased} with exceptions`, head: ["", "Agree", "Because"], rows: d.rows.map((r: string[]) => [r[0], r[1], r[4] ? `${r[2]}. ${r[4]}` : r[2]]), wrap: true }; } },
+  { id: "pairmars", name: "Mars in both", group: "Two people", w: 92, h: 30, two: true, make: async (_x, _o, p) => { const d = await p("pair-weigh"); return { kind: "table", title: `Mars: ${!d.settled ? "not settled" : d.balanced ? "balanced" : "not balanced"}`, head: ["", "Strength", "Because"], rows: d.mars, wrap: true }; } },
+  { id: "pairhard", name: "Hard planets, weighed", group: "Two people", w: 92, h: 42, two: true, make: async (_x, _o, p) => { const d = await p("pair-weigh"); return { kind: "table", title: `Hard planets: ${d.two.map((t: { name: string; count: number }) => `${t.name} ${t.count}`).join(", ")}`, head: ["", "From", ...d.heads, "Count"], rows: d.two.flatMap((t: { name: string; rows: unknown[][] }) => t.rows.map((r, i) => [i ? "" : t.name, ...r])) }; } },
+  { id: "pairlaid", name: "One's planets in the other's houses", group: "Two people", w: 92, h: 48, two: true, of: [["0", "The groom's, in the bride's houses"], ["1", "The bride's, in the groom's houses"]], make: async (_x, o, p) => { const t = (await p("pair-laid")).two[+o || 0]; return { kind: "table", title: `${t.name}'s planets in ${t.of}'s houses`, head: ["Planet", "Sign", "House", "From Moon", "Points"], rows: t.rows }; } },
+  { id: "pairlives", name: "Two lives on one line", group: "Two people", w: 190, h: 24, two: true, make: async (_x, _o, p) => { const d = await p("pair-time"); return { kind: "lives", title: "The great periods of both, the next thirty years", rows: [{ name: d.M, source: "Vimshottari", list: d.a }, { name: d.W, source: "Vimshottari", list: d.b }], now: 0, marks: d.years }; } },
+
   { id: "words", name: "Your own words", group: "Blank", w: 90, h: 30, own: true, make: (_x, o) => ({ kind: "words", title: "", text: o || "Write here" }) },
   { id: "ruled", name: "Lines to write on", group: "Blank", w: 90, h: 50, make: () => ({ kind: "ruled", title: "Notes" }) },
 ];
 export const boxOf = (id: string) => BOXES.find((b) => b.id === id);
 
 /** Rows of boxes from the top: the height of a row, then each box with its width (and its choice). */
-const lay = (rows: [number, ...[string, number, string?][]][], gap = 4, left = 10, top = 10): Box[] => { let y = top; return rows.flatMap(([h, ...list]) => { let x = left; const r = list.map(([id, w, o]) => { const b = { id, x, y, w, h, ...(o ? { o } : {}) }; x += w + gap; return b; }); y += h + gap; return r; }); };
+const lay = (rows: [number, ...[string, number, string?, ("m" | "w")?][]][], gap = 4, left = 10, top = 10): Box[] => { let y = top; return rows.flatMap(([h, ...list]) => { let x = left; const r = list.map(([id, w, o, p]) => { const b = { id, x, y, w, h, ...(o ? { o } : {}), ...(p ? { p } : {}) }; x += w + gap; return b; }); y += h + gap; return r; }); };
 const top: [number, ...[string, number, string?][]] = [15, ["head", 126], ["from", 60]];
 /** Sheets ready to use, and to begin one's own from. */
 export const PLANS: (SheetPlan & { id: string; name: string })[] = [
@@ -95,6 +106,7 @@ export const PLANS: (SheetPlan & { id: string; name: string })[] = [
   { id: "periods", name: "Every period of a life", pages: [lay([top, [104, ["spans", 190]], [62, ["lives", 190]], [84, ["third", 62], ["saturn", 62], ["system", 58, "yogini"]]])] },
   { id: "kp", name: "Krishnamurti", pages: [lay([top, [68, ["kpchart", 64], ["cusps", 122]], [56, ["kpplanets", 128], ["ruling", 58]], [64, ["signify", 128], ["running", 58]], [58, ["maha", 92], ["ruled", 94]]])] },
   { id: "jaimini", name: "Jaimini", pages: [lay([top, [68, ["chart", 64, "1"], ["padas", 62], ["chart", 56, "9"]], [46, ["seats", 190]], [66, ["arudhas", 93], ["points", 93]], [64, ["signs", 190]]])] },
+  { id: "match", name: "Two people, matched", border: true, pages: [lay([[15, ["pairhead", 190]], [66, ["chart", 61, "1", "m"], ["pairfacts", 60], ["chart", 61, "1", "w"]], [60, ["koota", 190]], [38, ["pairmars", 100], ["pairhard", 86]], [50, ["pairsum", 190]], [26, ["pairlives", 190]]])] },
   { id: "divisions", name: "Twelve divisions", pages: [lay([top, ...[[1, 2, 3, 4], [7, 9, 10, 12], [16, 24, 30, 60]].map((r) => [50, ...r.map((n) => ["chart", 44.5, String(n)] as [string, number, string])] as [number, ...[string, number, string][]]), [84, ["sixteen", 190]]])] },
   { id: "year", name: "The running year", pages: [lay([top, [68, ["varsha", 64], ["chart", 62, "1"], ["yearfacts", 56]], [56, ["transit", 128], ["mudda", 58]], [68, ["now", 64], ["sahams", 122]], [50, ["ruled", 190]]])] },
 ];
@@ -107,13 +119,13 @@ export const laid = (b: { x: number; y: number; w: number; h: number; d: Drawn }
 /** The sheet as plain data for the typesetter. */
 export async function sheetData(people: Ctx[], plan: SheetPlan, onScreen = false) {
   const out = [];
+  const parts = (x: Ctx) => { const held = HELD.get(x) ?? new Map<string, Promise<unknown>>(); HELD.set(x, held); return (id: string) => held.get(id) ?? (held.set(id, Promise.resolve().then(() => (PARTS.find((p) => p.id === id) ?? PAIR.find((p) => p.id === id))!.data(x))), held.get(id)!); };
   for (const x of people) {
-    const held = HELD.get(x) ?? new Map<string, Promise<unknown>>(), part = (id: string) => held.get(id) ?? (held.set(id, Promise.resolve().then(() => PARTS.find((p) => p.id === id)!.data(x))), held.get(id)!); HELD.set(x, held);
     for (const page of plan.pages) {
       const boxes: { x: number; y: number; w: number; h: number; d: Drawn }[] = [];
-      for (const b of page) { const k = boxOf(b.id); if (!k) continue; let made: Drawn; try { made = await k.make(x, b.o ?? k.of?.[0][0] ?? "", part); } catch (e) { made = none((e as Error).message); } boxes.push({ x: b.x, y: b.y, w: b.w, h: b.h, d: { title: k.name, ...made } as Drawn }); }
+      for (const b of page) { const k = boxOf(b.id); if (!k) continue; const of = b.p && !k.two && x.y && (b.p === "m") === (x.pick.with!.first === "bride") ? x.y : x; let made: Drawn; try { made = k.two && !x.y ? none("Choose the second person, and this box fills") : await k.make(of, b.o ?? k.of?.[0][0] ?? "", parts(of)); } catch (e) { made = none((e as Error).message); } boxes.push({ x: b.x, y: b.y, w: b.w, h: b.h, d: { title: k.name, ...made, ...(b.p && !k.two && x.y && "title" in made && made.title ? { title: `${of.who.name || (b.p === "m" ? "The groom" : "The bride")}: ${made.title.charAt(0).toLowerCase() + made.title.slice(1)}` } : {}) } as Drawn }); }
       out.push(boxes);
     }
   }
-  return { screen: onScreen, title: people.map((x) => x.who.name).filter(Boolean).join(", ") || "Birth chart", wide: !!plan.wide, border: !!plan.border, style: people[0].pick.style, L: { lang: people[0].L.lang, tag: people[0].L.tag, lagna: people[0].L.w.lagnaShort ?? "As" }, pages: out };
+  return { screen: onScreen, title: people.flatMap((x) => [x.who.name, x.y?.who.name]).filter(Boolean).join(", ") || "Birth chart", wide: !!plan.wide, border: !!plan.border, style: people[0].pick.style, L: { lang: people[0].L.lang, tag: people[0].L.tag, lagna: people[0].L.w.lagnaShort ?? "As" }, pages: out };
 }

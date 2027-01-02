@@ -17,11 +17,13 @@
 #let push = h(1fr)
 #let heading-of(t) = block(above: 0mm, below: 0mm, height: 4.4mm, align(top, text(font: sans, size: 8.6pt, weight: 600, fill: kumkum, t)))
 #let plain(head, rows, k, free, mark: (), wrap: false) = {
+  // `wrap`: the last column takes the room that is left, and its words run on. A number: so many of the last columns share it.
+  let last = if type(wrap) == int { wrap } else { 1 }; let wrap = wrap != false
   set text(font: sans, size: 8.6pt * k, number-width: "tabular"); set par(leading: 0.45em)
   let n = head.len()
   // What is left of the width is shared out by how wide each column is of itself.
   let own = if free or wrap { () } else { range(n).map(i => { let l = (text(size: 7.6pt * k, head.at(i)),) + rows.map(r => if r.at(i) == none { [] } else if type(r.at(i)) in (int, float) { str(r.at(i)) } else { r.at(i) }); measure({ set text(font: sans, size: 8.6pt * k, number-width: "tabular"); stack(..l) }).width.pt() + 5.6 * k }) }
-  table(columns: if free or wrap { (auto,) * (n - 1) + (if free { auto } else { 1fr },) } else { own.map(v => v * 1fr) }, inset: (x: 0.9mm * k, y: 0.95mm * k), stroke: none, align: left,
+  table(columns: if free or wrap { (auto,) * (n - last) + (if free { auto } else { 1fr },) * last } else { own.map(v => v * 1fr) }, inset: (x: 0.9mm * k, y: 0.95mm * k), stroke: none, align: left,
     fill: (x, y) => if (y - 1) in mark { gold-wash },
     table.hline(stroke: 0.7pt + neel), table.header(repeat: false, ..head.map(t => text(fill: soft, size: 7.6pt * k, t))), table.hline(stroke: 0.3pt + neel),
     ..rows.enumerate().map(((i, r)) => (..r.map(c => if c == none { [] } else if type(c) in (int, float) { str(c) } else { c }), ..if i < rows.len() - 1 { (table.hline(stroke: 0.25pt + line-c),) })).flatten(), table.hline(stroke: 0.7pt + neel))
@@ -42,7 +44,7 @@
     let wrap = d.at("wrap", default: false); let mark = d.at("mark", default: ()); let gap = 5mm
     let set-in(m) = (k, free) => if m == 1 { plain(d.head, d.rows, k, free, mark: mark, wrap: wrap) } else { let n = calc.ceil(d.rows.len() / m); grid(columns: if free { (auto,) * m } else { (1fr,) * m }, column-gutter: gap, ..range(m).map(i => plain(d.head, d.rows.slice(i * n, calc.min(d.rows.len(), (i + 1) * n)), k, free, mark: mark.filter(q => q >= i * n and q < (i + 1) * n).map(q => q - i * n)))) }
     let best = (1, 99)
-    for m in (1, 2, 3) { if m == 1 or (d.rows.len() >= 8 * m and not wrap) { let f = set-in(m); let i = first(k => measure(block(width: w, f(k, false))).height <= h and (wrap or measure(f(k, true)).width <= w)); if i < best.at(1) { best = (m, i) }; if i == 0 { break } } }
+    for m in (1, 2, 3) { if m == 1 or (d.rows.len() >= 8 * m and wrap == false) { let f = set-in(m); let i = first(k => measure(block(width: w, f(k, false))).height <= h and (wrap != false or measure(f(k, true)).width <= w)); if i < best.at(1) { best = (m, i) }; if i == 0 { break } } }
     fit(w, h, set-in(best.at(0)), found: best.at(1))
   }
   else if d.kind == "facts" {
@@ -66,7 +68,7 @@
       for s in m.subs { block(width: 100%, above: 0mm, below: 0mm, inset: (x: 1mm, y: 0.48mm * k), fill: if s.at(3) { gold-wash }, { text(size: 8pt * k, s.at(0)); push; text(size: 7.8pt * k, fill: soft, s.at(2)) }) } }))), wide: false)
   } else if d.kind == "lives" {
     let n = calc.max(1, calc.min(d.rows.len(), calc.floor((h - 4mm) / 7.6mm))); let each = calc.min(10mm, (h - 4mm) / n); let side = 31mm; let long = w - side; let x(a) = side + calc.clamp(a, 0, 100) / 100 * long
-    for q in range(0, 100, step: 10) { place(dx: x(q), dy: 0.4mm, lab(size: 6.6pt, str(q))) }
+    for (t, q) in d.at("marks", default: range(0, 100, step: 10).map(q => (str(q), q))) { place(dx: x(q), dy: 0.4mm, lab(size: 6.6pt, t)) }
     for (i, r) in d.rows.slice(0, n).enumerate() {
       let y = 4mm + i * each; let tall = each - 1.4mm
       place(dy: y, block(width: side - 2mm, height: tall, clip: true, align(horizon, { set par(leading: 0.28em); text(font: sans, size: 8pt, weight: 600, r.name); if r.source != "" and measure(text(font: sans, size: 6.4pt, r.source)).width < side - 2mm { linebreak(); lab(size: 6.4pt, r.source) } })))

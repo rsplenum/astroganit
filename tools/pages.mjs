@@ -262,6 +262,11 @@ await Promise.all([
     await page.click('#shelf [data-add="sarva"]'); await page.waitForFunction((n) => +document.querySelector("#stage").dataset.ready > n + 1, n, { timeout: 20_000 }); ok("sheet: nothing is said to be wrong", !/could not|did not|Error/i.test(await page.innerText("#said")));
     await page.click("#make"); await page.waitForSelector("#done:not([hidden])", { timeout: 30_000 }); ok("sheet: nothing leaves the device", asked.every((u) => u.startsWith(base) || /^(data|blob):/.test(u)));
   }),
+  // Two people from the match page stand side by side on one page, each box saying whose it is.
+  person("sheet for two", phone, async (page) => {
+    await page.addInitScript(() => { localStorage.setItem("ag.a", "d=1985-07-21&t=14:20&p=Mumbai&la=19.07&lo=72.88&z=Asia/Kolkata"); localStorage.setItem("ag.b", "d=1990-01-01&t=06:30&p=New+Delhi&la=28.61&lo=77.2&z=Asia/Kolkata"); });
+    await page.goto(base + "/sheet#two"); await page.waitForSelector("#stage[data-ready]", { timeout: 60_000 }); ok("sheet for two: begins as a match", (await page.inputValue("#begin")) === "match" && (await page.inputValue("#mate")) === "1"); await page.locator("#over .box").nth(1).click(); ok("sheet for two: a box says whose it is", (await page.locator("#of option").count()) === 2); await fits(page, "sheet for two");
+  }),
   person("engine", desk, async (page) => { await page.goto(base + "/engine"); await birth(page, "me", A); await page.click("button[type=submit]"); await page.waitForFunction(() => document.querySelector("main").innerText.length > 2000, null, { timeout: 40_000 }); await fits(page, "engine"); }),
   person("workbench", desk, async (page) => { await page.goto(base + "/workbench#d=1985-08-15&t=06:45&p=Varanasi&la=25.317&lo=83.01&z=Asia/Kolkata"); await page.locator(".pane svg, main svg").first().waitFor({ timeout: 30_000 }); await page.waitForTimeout(1500); await fits(page, "workbench"); }),
   // The old sayings against real lives: the question on the page is answered, a changed question is answered anew, and the count of sayings that stood out is given.
