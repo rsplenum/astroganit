@@ -29,10 +29,13 @@ const MADE: [string, string][] = ([
   ["4.14.11", "Ar; Su Ar, Mo Cn, Ju Sg, Ve Cp; Ge"], ["4.15.16", "Ar; Su Me Ta, Ve Cn, Ma Vi, Ju Sc, Sa Cp, Mo Pi; Ge"], ["4.15.35", "Ar; Su Mo Ma Me Ve Ar; Li"], ["4.15.37", "Ar; Ju Ar, Ve Cn 28, Me Li 2, Ma Cp; Vi"], ["4.15.63", "Ar; Ma Ar, Sa Aq, Su Ra Li; Ge"],
   ["4.16.30", "Ar; Ju Ta, Mo Ge, Ma Cp, Sa Le, Me Su Vi, Ve Li; Aq"], ["4.16.33", "Ar; Ve Ma Sg, Ju Pi, Me Li, Sa Ar, Mo Sc; Sg"], ["4.16.35", "Ar; Ve Me Pi, Ra Ta, Su Ar, Ma Ge; Sc"], ["4.16.47", "Ar; Ve Ju Mo Ma Su Sa Cn; Le"],
   ["4.16.55", "Cp; Ju Le, Ve Vi, Sa Ge, Ma Ar; Vi"], ["4.16.56", "Ar; Sa Mo Vi, Ju Le, Ra Aq, Ma Cp; Le"], ["4.16.57", "Ar; Ve Sg, Ju Cp, Su Aq, Ma Pi; Aq"], ["4.16.77", "Cn; Ju Mo Cn, Ve Li, Su Me Vi, Ma Sg, Sa Ta; Ge"],
+  ["4.16.46", "Ar; Me Ve Ju Sa Ra Su Cn; Cp"],
 ] as const).map(([id, text]) => [`mansagari.${id}`, text]);
 /** A period's result when no condition is set: it holds for every chart. */
 const ALWAYS = /^mansagari\.5\.(\d\.\d+|10\.2|1[1-9]\.\d+[a-i])$/;
 const HAND: [at: string, sky: string, yes: RegExp, no?: RegExp][] = [
+  // Put right by a second reader: results that had been turned round, and who or what the verse names.
+  ["2.7.2", "Ar; Sa Ta; Ge", /has money/, /no money/], ["2.10.3", "Ar; Su Me Ar; Ta", /money that stays/], ["4.16.12", "Ar; Sa Cp, Ma Ar; Ta", /./], ["4.16.12", "Ar; Ma Cp, Sa Ar; Ta", /^$/], ["3.1.5", "Ar; Ma Le; Ta", /eats little/],
   // From the Moon: Jupiter in the 1st; the Sun in the 4th.
   ["1.4.1", "Ar; Mo Ju Le; Ta", /never poor/], ["1.4.1", "Ar; Mo Le, Ju Vi; Ta", /^$/], ["1.1.4", "Ar; Mo Ar, Su Cn; Ge", /mother's life/],
   // The Moon at 1 and at 29 Aries: the first quarter and the ninth.

@@ -27,7 +27,7 @@ const named = (k: Kit) => RULES.filter((r) => r.name && !r.grave && r.when(k)).m
 const RARE = new Set("12.11c 12.11d 12.11e 12.14d 12.16a 23.1f 11.2a 11.5a 11.5b 11.5c 11.6a 11.8a 11.8c 11.9 11.13b 11.14 11.16 12.13a 12.13b 12.13c 12.13d 12.13e 12.13g 12.14c 12.16b 12.16c 12.16d 12.16e 12.17b 12.17c 12.19a 15.4a 21.1f 21.2h 23.1e 23.4b 23.7c 23.16".split(" ").map((x) => "bj." + x));
 /** Rarer still: a sky made for each. Those with a star cannot be seen in this age or any, for Mercury or Venus stands too far from the Sun (Varahamihira says so himself of Vajra and Yava, 12.6). */
 const MADE: [string, string][] = [
-  ["11.4a *", "Ar; Sa Aq, Su Ar, Mo Ta, Me Ge, Ju Le, Ma Sc; Ta"], ["11.4b", "Li; Sa Ve Li, Mo Ta, Su Me Vi, Ma Ar, Ju Cn; Ta"], ["11.6b", "Cp; Sa Cp, Mo Pi, Ma Ge, Me Vi, Ju Sg; Ta"], ["11.7a *", "Pi; Ju Mo Sg, Ma Cp, Ve Pi, Me Vi; Ta"], ["11.7b", "Vi; Me Vi, Ma Sa Cp, Ju Mo Ve Sg; Ta"],
+  ["11.4a *", "Ar; Sa Aq, Su Ar, Mo Ta, Me Ge, Ju Le, Ma Sc; Ta"], ["11.4b", "Li; Sa Ve Li, Mo Ta, Su Me Vi, Ma Ar, Ju Cn; Ta"], ["11.6b", "Cp; Sa Cp, Mo Pi, Ma Ge, Me Vi, Ju Sg; Ta"], ["11.7a *", "Pi; Ju Mo Sg, Ma Cp, Ve Pi, Me Su Ar; Ta"], ["11.7b", "Vi; Me Vi, Ma Sa Cp, Ju Mo Ve Sg; Ta"],
   ["11.10 *", "Cp; Sa Cp, Ma Ar, Mo Cn, Su Le, Me Ge, Ve Li; Ta"], ["11.11", "Vi; Me Vi, Ve Ge, Ju Mo Pi, Sa Ma Cp; Ta"], ["11.15", "Aq; Ve Ta, Mo Li, Su Me Ar, Ma Ju Aq, Sa Sg; Ta"], ["11.17a", "Ta; Mo Ta, Ju Ge, Sa Li, Su Ma Me Ve Pi; Ta"], ["11.17b", "Ar; Ju Cn, Mo Su Cp, Sa Ar, Ma Me Ve Aq; Ta"],
   ["11.18a *", "Ar; Mo Cp, Sa Aq, Ju Ar, Me Ma Ta, Ve Su Cn; Ta"], ["11.18b", "Ar; Ma Sa Ar, Mo Cn, Ju Li, Ve Sg, Su Cp, Me Aq; Ta"], ["12.14a *", "Ar; Ju Mo Ar, Ve Me Li, Su Cn, Ma Sa Cp; Ta"], ["12.14b *", "Ar; Su Ar, Ma Sa Li, Ju Mo Cn, Ve Me Cp; Ta"],
   ["21.1g *", "Ar; Su Le, Mo Cn, Ma Ar, Me Ge, Ju Sg, Ve Ta, Sa Cp; Pi"], ["21.2i *", "Ar; Su Li, Mo Sc, Ma Ge, Me Cn, Ju Ta, Ve Le, Sa Ar; Pi"],
@@ -55,7 +55,8 @@ test("over 2,500 births nothing fails, facts are always given, and every rule is
   for (const k of kits) for (const r of RULES) { const y = r.when(k); if (y) { if (!y.because.length || !y.by.length || y.because.some((b) => !b || /undefined|NaN|null/.test(b))) throw new Error(`${r.id}: ${y.because}`); seen.set(r.id, (seen.get(r.id) ?? 0) + 1); } }
   const made = new Set(MADE.map(([id]) => full(id)));
   expect(RULES.filter((r) => !seen.has(r.id) && !RARE.has(r.id) && !made.has(r.id)).map((r) => r.id)).toEqual([]);
-  expect([...seen].filter(([, n]) => n > BIRTHS * 0.62).map(([id, n]) => `${id} ${n}`)).toEqual([]);
+  // 23.1 promises children or marriage when the house is well kept from the ascendant or from the Moon, and most births have one of the two.
+  expect([...seen].filter(([id, n]) => n > BIRTHS * 0.62 && !/^bj\.23\.1[ac]$/.test(id)).map(([id, n]) => `${id} ${n}`)).toEqual([]);
   expect(MADE.filter(([id]) => id.endsWith("*") && seen.has(full(id))).map(([id]) => id)).toEqual([]);
 }, 60_000);
 test("the rarest yogas hold in the skies their verses describe", () => {
@@ -96,6 +97,10 @@ test("by hand: signs, sights, houses and parts", () => {
   expect(said(sky("Ta; Mo Ar, Ju Li; Ta"), "19.1")).toEqual(["Like a ruler."]); expect(said(sky("Ta; Mo Ta, Ju Sc; Ta"), "19.1")).toEqual(["Honoured by people."]);
   // 20.9: Saturn rising harms in Aries and raises in Libra.
   expect(said(sky("Ar; Sa Ar; Ta"), "20.9").length).toBe(3); expect(said(sky("Li; Sa Li; Ta"), "20.9")).toEqual(["Lives like a ruler, heads a village or town, learned and good-looking."]);
+  // Read a second time: 11.7 makes two kings, one with Venus exalted and rising and one with Mercury so; 13.8 turns round by night; 20.4 gives each sign its own word; 23.6 asks for the third that holds Mercury.
+  expect(said(sky("Vi; Ju Mo Sg, Ma Cp, Me Vi, Su Le; Ta"), "11.7")).toHaveLength(1); expect(said(sky("Ta; Ju Mo Sg, Ma Cp, Me Vi, Su Le; Ta"), "11.7")).toEqual([]);
+  expect(said(sky("Ar; Mo Ar; Ta"), "20.4")).toContain("Blessed with many children."); expect(said(sky("Cn; Mo Cn; Ta"), "20.4")).toEqual(["Rich."]);
+  expect(said(sky("Ar; Ma Cp, Sa Li, Su Ge; Ta"), "11.1")).toEqual([]); expect(said(sky("Ar; Ma Cp, Sa Li, Su Ar; Ta"), "11.1")).toHaveLength(1); expect(said(sky("Ta; Me Cn; Ta"), "20.6")).toContain("Drawn to wrong.");
   // 20.6: Mars in the 10th reads as the Sun does; Mercury in the 2nd has its own word.
   expect(said(sky("Ar; Ma Cp; Ta"), "20.6")).toContain("Happy and brave."); expect(said(sky("Ta; Me Ge; Ta"), "20.6")).toContain("Wealthy.");
   // 10.1: Jupiter in the 10th from the Moon, though in the 2nd house, brings money through a brother.
@@ -105,7 +110,7 @@ test("by hand: signs, sights, houses and parts", () => {
   // 21.7: Aries at 15 degrees rises in the ninth part of Leo; at 2 degrees in its own, and then leads.
   expect(said(sky("Ar 15; Su Ta"), "21.7")).toEqual(["Rises to rule."]); expect(said(sky("Ar 2; Su Ta"), "21.7")).toEqual(["Leads thieves."]); expect(LORDS[4]).toBe("Su");
   // 23.1: Aries, nothing gentle and no lord on the 7th from the ascendant or from the Moon.
-  expect(said(sky("Ar; Mo Ar, Ve Pi, Ju Pi, Me Pi, Su Pi, Ma Ta, Sa Ta; Ta"), "23.1")).toContain("Happiness in marriage is missing."); expect(said(sky("Ar; Mo Ar, Ve Li, Ju Pi, Me Pi, Su Pi; Ta"), "23.1")).toContain("Happiness in marriage is shown, from the ascendant and the Moon alike.");
+  expect(said(sky("Ar; Mo Ar, Ve Pi, Ju Pi, Me Pi, Su Pi, Ma Ta, Sa Ta; Ta"), "23.1")).toContain("Happiness in marriage is missing."); expect(said(sky("Ar; Mo Ar, Ve Li, Ju Pi, Me Pi, Su Pi; Ta"), "23.1")).toContain("Happiness in marriage is shown.");
   // 24.11: Scorpio sets, so the partner is as Mars makes one; 24.12: Cancer sets, as the Moon does.
   expect(said(sky("Ta 29; Su Ar"), "24.11")).toContain("The husband or wife is quick to anger and looks at others."); expect(said(sky("Cp 29; Su Ar"), "24.12")).toContain("The husband or wife is loving and soft of nature.");
   // Laghu Jataka 8.1: Jupiter rising in Cancer shields; in Gemini it does not.

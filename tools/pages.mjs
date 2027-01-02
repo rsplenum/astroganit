@@ -19,6 +19,7 @@ const server = createServer(async (q, r) => {
     if (!extname(f)) continue;
     try { const b = await readFile(join(root, f)); r.writeHead(200, { "content-type": type[extname(f)] ?? "text/plain", ...headersFor(p) }); return r.end(b); } catch {}
   }
+  if (q.url === "/api/open") { r.writeHead(200, { "content-type": "application/json" }); return r.end('{"open":false,"till":false}'); } // as the worker answers before payment is switched on
   r.writeHead(404, { "content-type": "text/html" }); r.end(await readFile(join(root, "404.html")));
 });
 await new Promise((ok) => server.listen(0, "127.0.0.1", ok));

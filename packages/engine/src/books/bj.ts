@@ -54,7 +54,7 @@ w("10.4", "wealth gains", "+ Money comes in many ways.", some(2, soft7, (k, g) =
 const KING = "+ Rises to rule.", HEIR = "+ Rises to rule if born of a ruling family; otherwise equals one in wealth.";
 const R = (v: string, text: string, ...c: Parameters<typeof w>[3][]) => w(`11.${v}`, "work fame", text, ...c);
 const high4 = (k: Kit) => (["Ma", "Sa", "Su", "Ju"] as Graha[]).filter((g) => k.exalted(g));
-R("1", "~ Rises to rule, but with a hard mind; Jivasharman does not accept this yoga.", some(2, () => HARD, (k, g) => k.exalted(g)));
+R("1", "~ Rises to rule, but with a hard mind; Jivasharman does not accept this yoga.", some(3, () => HARD, (k, g) => k.exalted(g)));
 R("2", KING, (k) => { const g = high4(k); return say(g.length >= 3 && g.some((x) => k.h(x) === 1), `exalted: ${places(k, g)}`, ...g); });
 R("2", KING, (k) => { const g = high4(k); return say((g.length === 1 || g.length === 2) && g.some((x) => k.h(x) === 1), `exalted: ${places(k, g)}`, ...g); }, "Mo sign Cn");
 const watch = (x: "As" | "Mo") => (k: Kit): Found => { const g = k.seenBy(x, SEVEN.filter((y) => y !== "Mo")); return say(g.length >= 4, `${k.names(g)} look at ${x === "As" ? "the ascendant" : "the Moon"}`, ...g); };
@@ -67,7 +67,7 @@ R("5", KING, "Ma exalted; Ma Mo in 1; Su sign Sg");
 R("5", KING, "Sa Mo in 7; Ju sign Sg; Su exalted; Su in 1");
 R("6", KING, "As sign Ta; Mo in 1; Su in 4; Ju in 7; Sa in 10");
 R("6", "+ Rises to rule, widely known for great qualities.", "As sign Cp; Sa in 1; Mo in 3; Ma in 6; Me in 9; Ju in 12");
-R("7", KING, "Ju Mo sign Sg; Ma sign Cp; Ve Me exalted; Ve/Me in 1");
+R("7", KING, "Ju Mo sign Sg; Ma sign Cp", (k) => { const g = (["Ve", "Me"] as Graha[]).find((x) => k.exalted(x) && k.h(x) === 1); return g ? say(true, `${k.put(g)}, exalted and rising`, g) : null; });
 R("7", "+ Rises to rule, with fine qualities.", "Ma Sa in 5; Ju Mo Ve in 4; Me in 1; As sign Vi");
 R("8", KING, "As sign Pi; Mo in 1; Sa sign Aq; Ma sign Cp; Su sign Le");
 R("8", KING, "As sign Ar; Ma in 1; Ju sign Cn");
@@ -153,6 +153,9 @@ named("Kemadruma", "13.6", "wealth mind", "- Money and comfort come hard, and wo
 const MAKER: [Graha, string, string, string][] = [["Ma", "7", "character wealth", "+ Full of drive, courage, daring and wealth."], ["Me", "7", "learning", "+ Skilled, well spoken and at home in the arts."], ["Ju", "7", "wealth fortune fame", "+ Has wealth, duty and happiness, and honour from those who rule."], ["Ve", "7", "wealth", "+ Very rich, loving, with much to enjoy."], ["Sa", "8", "work wealth", "+ Enjoys what others have made, does many things and leads a group."]];
 for (const [g, v, t, text] of MAKER) w(`13.${v}`, t, text, `${g} in 2 12 from Mo`);
 w("13.8", "mind", "- The Moon above the horizon by day gives little good.", (k) => say(k.day, "born by day", "Mo"), "Mo in 7 8 9 10 11 12");
+w("13.8", "mind", "- The Moon below the horizon by night gives little good.", (k) => say(!k.day, "born by night", "Mo"), "Mo in 1 2 3 4 5 6");
+w("13.8", "mind", "+ The Moon below the horizon by day gives good.", (k) => say(k.day, "born by day", "Mo"), "Mo in 1 2 3 4 5 6");
+w("13.8", "mind", "+ The Moon above the horizon by night gives good.", (k) => say(!k.day, "born by night", "Mo"), "Mo in 7 8 9 10 11 12");
 const rise = (k: Kit, from: "As" | "Mo") => GENTLE.filter((g) => k.upachaya(g, from)), best = (k: Kit): ["As" | "Mo", Graha[]] => (rise(k, "As").length >= rise(k, "Mo").length ? ["As", rise(k, "As")] : ["Mo", rise(k, "Mo")]);
 const climb = (k: Kit, from: "As" | "Mo", g: Graha[]): Found => say(true, `${g.length ? k.names(g) : "no gentle planet"} in the 3rd, 6th, 10th or 11th from ${from === "As" ? "the ascendant" : "the Moon"}`, ...(g.length ? g : GENTLE));
 w("13.9", "wealth", "+ Very rich, and this outweighs other signs.", (k) => rise(k, "As").length === 3 && climb(k, "As", GENTLE));
@@ -308,7 +311,7 @@ const SHARES = `5|Ma|work ~ Guards a place.|character conduct- Fond of killing.|
 6|Mo|self - Slight of body.|character - Greedy for money.|release ~ Lives as an ascetic.|fame + First among others.|work ~ Supported by a partner.|work + Devoted to the work in hand.
 7|Su|character - Quick to anger.|work + In favour with those who rule.|wealth + Master of stored wealth.|work + A master of others.|children loss- Children may not come.|character conduct- Cruel in deed.
 7|Ju|fame + Widely known for strength.|work + Teaches the art of war.|mind + Full of good humour.|work + An adviser to those who rule.|character ~ Free of desire.|character + Has the ways of an elder.
-8|Sa|children - Few children.|mind - Sorrowful even with money.|character - Held by pride.|work + Devoted to own work.|marriage conduct- Attached to a partner of poor character.|character - Quick to anger.`;
+8|Sa|children - Few children.|mind - Sorrowful even with money.|character - Held by pride.|work + Devoted to own work.|marriage conduct- Attached to a partner of poor character.|character - Tight with money.`;
 const LOOK: Graha[] = ["Su", "Ma", "Me", "Ju", "Ve", "Sa"];
 for (const line of SHARES.split("\n")) {
   const [v, lord, ...six] = line.split("|");
@@ -325,7 +328,7 @@ as(null);
 /** The Sun's lines serve for Saturn in houses 2 to 12, Mars in all but 1, 2 and 9, and Mercury from the 9th on (verses 6 and 9). */
 const SUN: [number, string, string, string][] = [
   [2, "1", "wealth", "~ Much wealth, and losses of it to those who rule. || illness- Trouble of the mouth."], [3, "2", "mind character", "+ Clever and brave."], [4, "2", "home mind", "- Little comfort at home and a troubled mind."], [5, "2", "wealth", "- Short of money. || loss-[children] Children may not come."],
-  [6, "2", "rivals", "+ Strong, and wins over rivals."], [7, "3", "marriage", "women-[marriage] Put down by women."], [8, "3", "children", "- Few children. || illness- Weak sight."], [9, "3", "children wealth fortune", "+ Has children, wealth and happiness."],
+  [6, "2", "rivals", "~ Strong, yet rivals get the better."], [7, "3", "marriage", "women-[marriage] Put down by women."], [8, "3", "children", "- Few children. || illness- Weak sight."], [9, "3", "children wealth fortune", "+ Has children, wealth and happiness."],
   [10, "3", "work", "+ Happy and brave."], [11, "3", "gains wealth", "+ Great wealth."], [12, "3", "release", "conduct- Falls away from the right path."],
 ];
 w("20.1", "character", "~ Brave, slow to act and hard of heart. || illness- Weak eyes.", "Su in 1; not Su sign Ar Le Li Cn");
@@ -335,12 +338,14 @@ w("20.1", "wealth", "- Short of money. || illness- The sight may fail.", "Su in 
 w("20.1", "health", "illness- A spot on the eye.", "Su in 1; Su sign Cn");
 for (const [h, v, t, text] of SUN) w(`20.${v}`, t, text, `Su in ${h}`);
 w("20.4", "self mind", "- The mind is unsettled and work is for others. || illness- Trouble of speech, sight, hearing or mind.", "Mo in 1; not Mo sign Cn Ar Ta");
-w("20.4", "wealth children", "+ Rich, with many children.", "Mo in 1; Mo sign Cn Ar Ta");
+w("20.4", "wealth", "+ Rich.", "Mo in 1; Mo sign Cn");
 w("20.4", "family wealth", "+ The head of a large family.", "Mo in 2");
 w("20.4", "character", "conduct- Hard toward others.", "Mo in 3");
 w("20.4", "home family", "+ Happy at home.", "Mo in 4");
 w("20.4", "children", "+ Blessed with children.", "Mo in 5");
 w("20.4", "rivals", "- Many rivals; soft of body, sharp of temper and idle. || illness- A weak digestion and little desire.", "Mo in 6");
+w("20.4", "children", "+ Blessed with many children.", "Mo in 1; Mo sign Ar");
+w("20.4", "wealth", "+ Wealthy.", "Mo in 1; Mo sign Ta");
 w("20.5", "marriage character", "- Envious, and strong in desire.", "Mo in 7");
 w("20.5", "mind", "~ Full of thoughts. || illness- Often unwell.", "Mo in 8");
 w("20.5", "fortune children family wealth", "+ Well liked, with children, friends, relatives and wealth.", "Mo in 9");
@@ -351,7 +356,7 @@ w("20.6", "health", "illness- Marked by wounds.", "Ma in 1");
 w("20.6", "wealth", "- Eats poor food.", "Ma in 2");
 w("20.6", "fortune", "conduct- Drawn to wrong.", "Ma in 9");
 for (const [h, , t, text] of SUN) { if (h !== 2 && h !== 9) w("20.6", t, text, `Ma in ${h}`); w("20.9", t, text, `Sa in ${h}`); if (h > 8) w("20.6", t, text, `Me in ${h}`); }
-([["learning", "Learned."], ["wealth", "Wealthy."], ["character", "Very strong."], ["learning", "A scholar."], ["work", "An adviser to those who rule."], ["rivals", "Free of rivals."], ["character", "Knows what is right."], ["fame", "Known for good qualities."]] as const).forEach(([t, x], i) => w("20.6", t, `+ ${x}`, `Me in ${i + 1}`));
+([["learning", "Learned."], ["wealth", "Wealthy."], ["character", "Drawn to wrong."], ["learning", "A scholar."], ["work", "An adviser to those who rule."], ["rivals", "Free of rivals."], ["character", "Knows what is right."], ["fame", "Known for good qualities."]] as const).forEach(([t, x], i) => w("20.6", t, `${i === 2 ? "conduct-" : "+"} ${x}`, `Me in ${i + 1}`));
 const JUP = ["learning + Learned.", "family + Sweet of speech.", "siblings - Tight with money.", "home + Happy.", "mind + Wise.", "rivals + Free of rivals.", "marriage + Goes further than the father.", "work - Takes low work.", "fortune + Given to prayer and self-control.", "work + Wealthy.", "gains + Always gaining.", "character conduct- Unkind."];
 const jup = (h: number, ve = false) => { const [t, ...x] = JUP[h - 1].split(" "); return [t, ve && h === 12 ? "+ Wealthy." : x[0].length > 1 ? `${x[0]} ${x.slice(1).join(" ")}` : x.join(" ")] as const; };
 for (let h = 1; h <= 12; h++) { w("20.7", ...jup(h), `Ju in ${h}`); if (![1, 5, 7].includes(h)) w("20.8", ...jup(h, true), `Ve in ${h}`); }
@@ -395,8 +400,8 @@ w("22.5", "fortune", "+ The middle years are the happiest.", "Ju in angle; L1 in
 
 // ---------------------------------------------------------------- 23: hard yogas
 const fed = (k: Kit, h: number, from: "As" | "Mo"): Fact | null => { const s = k.at(h, from), g = [...new Set([...soft7(k), LORDS[s]])].filter((x) => k.touch(x, s)); return g.length ? { text: `${k.names(g)} on house ${h} from ${from === "As" ? "the ascendant" : "the Moon"}`, by: g } : null; };
-for (const [h, t, good, bad] of [[5, "children", "+ Happiness through children is shown, from the ascendant and the Moon alike.", "loss-[children] Happiness through children is missing."], [7, "marriage", "+ Happiness in marriage is shown, from the ascendant and the Moon alike.", "loss-[marriage] Happiness in marriage is missing."]] as const) {
-  w("23.1", t, good, (k) => fed(k, h, "As"), (k) => fed(k, h, "Mo"));
+for (const [h, t, good, bad] of [[5, "children", "+ Happiness through children is shown.", "loss-[children] Happiness through children is missing."], [7, "marriage", "+ Happiness in marriage is shown.", "loss-[marriage] Happiness in marriage is missing."]] as const) {
+  w("23.1", t, good, (k) => fed(k, h, "As") ?? fed(k, h, "Mo"));
   w("23.1", t, bad, (k) => say(!fed(k, h, "As") && !fed(k, h, "Mo"), `neither its lord nor a gentle planet is on house ${h}, from the ascendant or from the Moon`, k.lord(h)));
 }
 w("23.1", "marriage", "loss-[marriage] The husband or wife may be lost.", "As sign Vi; Su in 1; Sa sign Pi");
@@ -409,7 +414,7 @@ w("23.4", "children", "loss-[children] The marriage may be without children.", "
 w("23.4", "marriage children", "loss-[marriage children] Without spouse or children.", (k) => { const g = HARD.filter((x) => [12, 7, 1].includes(k.h(x))); return say(g.length === 3 && new Set(g.map((x) => k.h(x))).size === 3, places(k, g), ...g); }, "Mo in 5", (k) => say(!k.waxing, "the Moon is waning", "Mo"));
 w("23.5", "marriage", "conduct-[marriage] Drawn to others' partners.", "Ve in 7; Ve navhost Ma/Sa; Ve seen Ma/Sa");
 w("23.6", "family", "loss-[family] The family line may end here.", "Mo in 10; Ve in 7", some(1, () => HARD, (k, g) => k.h(g) === 4));
-w("23.6", "work", "+ A craftsman.", (k) => { const s = k.varga(3, "As"); return say(k.sign("Me") === s && k.kendra("Sa") && k.sees("Sa", s), `Mercury is in ${k.signName(s)}, the rising third, and Saturn looks at it from an angle`, "Me", "Sa"); });
+w("23.6", "work", "+ A craftsman.", (k) => { const s = k.varga(3, "Me"); return say(k.kendra("Sa") && k.sees("Sa", s), `Mercury is in the third of ${k.signName(s)}, and Saturn looks at that sign from an angle`, "Me", "Sa"); });
 w("23.6", "work", "conduct- Takes to low ways.", "Su Mo in 7; Su seen Sa");
 w("23.7", "health", "illness- A disease of the lower body.", "Ve Ma in 7", (k) => { const g = k.seenBy(k.at(7), HARD); return say(g.length, `${k.names(g)} look at house 7`, ...g); });
 w("23.7", "health", "illness- A disease of the private parts.", "Mo nav Cn Sc", (k) => { const g = k.with("Mo", HARD); return say(g.length, `the Moon is with ${k.names(g)}`, "Mo", ...g); });
