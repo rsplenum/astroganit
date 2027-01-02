@@ -12,6 +12,7 @@ import { kp } from "./kp.ts";
 import { lalkitab } from "./lalkitab.ts";
 import { life } from "./life.ts";
 import { method } from "./method.ts";
+import { nadi } from "./nadi.ts";
 import { pakshi } from "./pakshi.ts";
 import { periods } from "./periods.ts";
 import { planets } from "./planets.ts";
@@ -21,6 +22,7 @@ import { signperiods } from "./signperiods.ts";
 import { sky } from "./sky.ts";
 import { states } from "./states.ts";
 import { strength } from "./strength.ts";
+import { ties } from "./ties.ts";
 import { timing } from "./timing.ts";
 import { told } from "./told.ts";
 import { transits } from "./transits.ts";
@@ -43,6 +45,7 @@ export const PARTS: Part[] = [
   houses,
   sky,
   positions,
+  ties,
   divisions,
   states,
   // How strong it is
@@ -57,6 +60,7 @@ export const PARTS: Part[] = [
   jaimini,
   kp,
   lalkitab,
+  nadi,
   pakshi,
   wheels,
   // wheels
