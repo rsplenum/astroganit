@@ -7,7 +7,7 @@
   let days(l) = box(width: strip, height: 4mm, { place(dy: 0.7mm, rect(width: strip, height: 2.6mm, fill: wash)); for (i, m, n) in d.months { if i > 0 { place(dx: i / d.span * strip, line(angle: 90deg, length: 4mm, stroke: 0.3pt + line-c)) } }; for i in l { place(dx: i / d.span * strip, rect(width: strip / d.span, height: 4mm, fill: patta, stroke: 0.15pt + white)) } })
   let one(b) = { text(font: sans, size: 9pt, weight: 700, b.day + " " + b.mon); h(0.8mm); lab(size: 7.2pt, b.wd); h(1.2mm); text(font: sans, size: 8pt, number-width: "tabular", b.hour); linebreak(); lab(size: 7pt, b.why) }
   for (k, r) in d.rows.enumerate() {
-    block(breakable: false, width: 100%, above: 0mm, below: 0mm, inset: (top: 2.1mm, bottom: 1.9mm), stroke: (top: 0.5pt + if k == 0 { neel } else { line-c }), {
+    block(breakable: false, width: 100%, above: 0mm, below: 0mm, inset: (top: 1.8mm, bottom: 1.6mm), stroke: (top: 0.5pt + if k == 0 { neel } else { line-c }), {
       set par(leading: 0.42em, spacing: 0mm)
       grid(columns: (44mm, strip), column-gutter: 4mm, { text(font: sans, weight: 700, size: 10pt, r.name); linebreak(); lab(size: 7.2pt)[#r.days.len() days, chapter #r.ref] }, {
         if k == 0 { axis; v(-0.5mm) }
@@ -16,6 +16,7 @@
       })
     })
   }
-  v(4mm)
-  block(width: 168mm)[The book asks for the right star, lunar day, weekday and rising sign for each work, then tests some ninety faults and their cures. What it bars is left out here. Emergencies, above all illness, wait for no hour. The reasons for each hour and a hundred more kinds of work are on the site under _A good hour_.]
+  v(2.5mm)
+  set text(size: 9pt); set par(leading: 0.5em)
+  block(width: 170mm)[The book asks for the right star, lunar day, weekday and rising sign for each work, then tests some ninety faults and their cures. What it bars is left out here. Emergencies, above all illness, wait for no hour. The reasons for each hour and a hundred more kinds of work are on the site under _A good hour_.]
 }

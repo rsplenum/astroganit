@@ -36,14 +36,19 @@
   body
 }
 /// Opens a part: the Sanskrit name in red, the English one beside it, and a line on how to read what follows.
+/// A part begins a new page. These two follow on where the one before ends, if what is left of the page holds their title and this much more.
+#let flows = (combinations: 62mm, houses: 176mm)
 #let part(sa, en, lead, id: none) = {
-  pagebreak(weak: true)
-  running.update(en)
-  [#heading(level: 1, outlined: true, bookmarked: true, {
-    set text(font: serif, weight: 400, size: 25pt)
-    block(below: 5.2mm, text(fill: kumkum, sa)); block(above: 0mm, below: 4.6mm, text(font: sans, weight: 800, size: 17pt, en))
-  }) #if id != none { label("part-" + id) }]
-  if lead != "" { block(width: 128mm, below: 7mm, text(size: 11pt, lead)) }
+  let need = flows.at(if id == none { "" } else { id }, default: none)
+  let head = {
+    running.update(en)
+    [#heading(level: 1, outlined: true, bookmarked: true, {
+      set text(font: serif, weight: 400, size: 25pt)
+      block(below: 5.2mm, text(fill: kumkum, sa)); block(above: 0mm, below: 4.6mm, text(font: sans, weight: 800, size: 17pt, en))
+    }) #if id != none { label("part-" + id) }]
+    if lead != "" { block(width: 128mm, below: 7mm, text(size: 11pt, lead)) }
+  }
+  if need == none { pagebreak(weak: true); head } else { block(above: 14mm, breakable: false, width: 100%, { head; v(need) }); v(-need) }
 }
 /// Small labels and figures.
 #let lab(x, fill: soft, size: 7.5pt) = text(font: sans, size: size, fill: fill, x)
