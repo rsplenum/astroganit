@@ -1,0 +1,7 @@
+---
+import Named from "../../../components/Named.astro";
+import { has, OTHERS } from "../../../i18n/languages.ts";
+import { SLUGS, type Slug } from "../../../lib/named.ts";
+export const getStaticPaths = () => OTHERS.filter((l) => has(l.code, "named-times")).flatMap((l) => SLUGS.map((slug) => ({ params: { lang: l.code, slug } })));
+---
+<Named lang={Astro.params.lang!} slug={Astro.params.slug as Slug} />

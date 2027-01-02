@@ -1,0 +1,47 @@
+---
+/** Named times. Without a name: the next of each. With one: the whole year, month by month. */
+import Ad from "./Ad.astro";
+import Town from "./Town.astro";
+import Base from "../layouts/Base.astro";
+import { num, today } from "../i18n/format.ts";
+import { href, nameOf } from "../i18n/languages.ts";
+import { townOf } from "../i18n/towns.ts";
+import { words } from "../i18n/words.ts";
+import { LISTED, listOf, SLUGS, soon, yearOfNames, type Slug } from "../lib/named.ts";
+import { eph } from "../lib/server.ts";
+interface Props { lang: string; slug?: Slug }
+const { lang, slug } = Astro.props, W = words(lang), w = W.w, en = lang === "en", spot = townOf(lang), town = nameOf(spot, lang), now = today(spot), year = now.year, name = slug && W.named![LISTED[slug]];
+/** What it is, in three plain lines; and what most lists leave out. From Muhurta Chintamani, the verse in brackets. */
+const SAYS: Record<Slug, [string, string, string]> = {
+  "guru-pushya": ["Thursday is Jupiter's day, and Jupiter is the deity of the star Pushya. When the Moon is in Pushya on a Thursday, families buy gold, open accounts and begin study.", "Two things most lists leave out. On the 9th tithi the book calls the pair spoilt, so that date is marked. And it names one act the day is not for: a wedding.", "1.20 to 1.22 and 1.28"],
+  "ravi-pushya": ["The Moon in Pushya on a Sunday. Kept for medicine, mantra, and putting on gold.", "It is one of seven stars that suit a Sunday, and the one people wait for.", "1.28"],
+  "amrita-siddhi": ["Each weekday has one best star: Hasta for Sunday, Mrigashira for Monday, Ashvini for Tuesday, Anuradha for Wednesday, Pushya for Thursday, Revati for Friday, Rohini for Saturday.", "Each pair is spoilt by one tithi, from the 5th on Sunday to the 11th on Saturday; those dates are marked. And Tuesday's is not for entering a house, Thursday's not for a wedding, Saturday's not for a journey.", "1.20 to 1.22"],
+  "sarvartha-siddhi": ["A star that suits the weekday. What is begun then is said to reach its end. Every weekday has between three and seven such stars, so a few come each week.", "It is the common good day, not the rare one. Use it when nothing better falls inside your dates.", "1.28 and 1.29"],
+  "ravi-yoga": ["Count the stars from the Sun's to the Moon's. When the Moon's is the 4th, 6th, 9th, 10th, 13th or 20th, the book says the time wipes out a crowd of faults, as the Sun does the dark.", "It is used to rescue a date that is otherwise a little short, not to choose one.", "1.27"],
+  dvipushkara: ["A Sunday, Tuesday or Saturday, a 2nd, 7th or 12th tithi, and a star that lies half in one sign and half in the next. What happens then is said to happen again.", "So it is a day to buy and to save, and not a day to lend. Gain and loss both come twice.", "2.49"],
+  tripushkara: ["A Sunday, Tuesday or Saturday, a 2nd, 7th or 12th tithi, and a star split three parts to one between two signs. What happens then is said to happen three times.", "So it is a day to buy and to save, and not a day to lend. Gain and loss both come three times.", "2.49"],
+  bhadra: ["Bhadra, also called Vishti, is one of the eleven karanas, the half tithis, and comes eight times in a Moon's month. New work is not begun in it, and a rakhi is not tied.", "The book gives her a home by the Moon's sign, and she acts only where she lives: on earth when the Moon is in Cancer, Leo, Aquarius or Pisces. At other times she is in heaven or below, and mild here.", "1.43 to 1.45"],
+  panchaka: ["Five stars in a row, from the middle of Dhanishta to the end of Revati, which is the Moon in Aquarius and Pisces. It lasts about four and a half days and comes every 27 days.", "The book bars only a short list: a journey south, roofing, making a bed, gathering wood and grass, and the last rites, which families then do with an extra one. It does not bar a wedding, a purchase or a new job.", "2.48"],
+  "ganda-mula": ["Six stars where a star and a sign end together, or begin: Ashvini, Ashlesha, Magha, Jyeshtha, Mula and Revati. A child born in them is given a rite of peace when the same star comes round, on about the 27th day.", "The book says the rite makes every quarter of these stars good, and it calls two of the quarters good to begin with. It is a custom to keep, not a thing to fear.", "2.52 to 2.56"],
+};
+const html = slug ? listOf(slug, await yearOfNames(eph, spot, year), spot, W, Date.now()) : await soon(eph, spot, W, now, Date.now());
+const title = slug ? `${name} ${num(year, W)}${en ? ": all dates and times for your town" : ""} | AstroGanit` : en ? "Guru Pushya, Panchaka, Bhadra and other named times | AstroGanit" : `${SLUGS.slice(0, 4).map((s) => W.named![LISTED[s]]).join(", ")} | AstroGanit`;
+---
+<Base lang={lang} path={slug ? `named-times/${slug}` : "named-times"} title={title} description={en ? (slug ? `${name} dates of ${year} with the hour each begins and ends, for your own town. ${SAYS[slug][0]}` : "The next Guru Pushya, Ravi Pushya, Amrita Siddhi, Pushkara, Bhadra and Panchaka, to the minute, for your own town.") : `${slug ? name : SLUGS.map((s) => W.named![LISTED[s]]).join(", ")}. ${num(year, W)}, ${town}.`}>
+  <section class="band"><div class="wrap above">
+    <div><h1>{slug ? name : en ? "Named times" : w.muhurta}{slug && <> <span id="n-year">{num(year, W)}</span></>}</h1>{en && <p class="sub plain">{slug ? SAYS[slug][0] : "Hours that have a name because of what meets in them. The next three of each, in your town."}</p>}</div>
+    <div class="chips"><Town lang={lang} name={town} />
+      {slug && <div class="days"><button id="year-back" type="button" aria-label={String(year - 1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg></button><button id="year-next" type="button" aria-label={String(year + 1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></button></div>}</div>
+  </div></section>
+  <p class="wrap error mt-6" id="n-error" role="alert"></p>
+  {en && slug && <div class="wrap mt-6"><p>{SAYS[slug][1]} <span class="text-soft">Muhurta Chintamani, {SAYS[slug][2]}.</span></p></div>}
+  <div class={slug ? "wrap year" : "wrap purposes"} id="n-list" set:html={html} />
+  <div class="wrap"><Ad lang={lang} slot="muhurta" /></div>
+  {slug && <nav class="wrap part others" aria-label={w.muhurta!}>{SLUGS.filter((s) => s !== slug).map((s) => <a class="btn-quiet" href={href(lang, `named-times/${s}`)}>{W.named![LISTED[s]]}</a>)}</nav>}
+  {en && <div class="wrap mt-8 text-soft"><p>A weekday here runs from sunrise to sunrise, so a time after midnight still belongs to the day before. That is why the hours change with your town.</p></div>}
+  <script type="application/json" id="words" set:html={JSON.stringify({ W, town: spot, slug, built: now }).replace(/</g, "\\u003c")} />
+</Base>
+<script>
+  import { start } from "../lib/named-live.ts";
+  start();
+</script>

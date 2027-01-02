@@ -1,0 +1,6 @@
+---
+import Named from "../../components/Named.astro";
+import { SLUGS, type Slug } from "../../lib/named.ts";
+export const getStaticPaths = () => SLUGS.map((slug) => ({ params: { slug } }));
+---
+<Named lang="en" slug={Astro.params.slug as Slug} />

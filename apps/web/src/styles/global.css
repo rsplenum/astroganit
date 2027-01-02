@@ -151,7 +151,7 @@ html:is([lang="pa"]) { --font-display: "Anek Latin Variable", "Anek Gurmukhi Var
   .soon li { display: grid; grid-template-columns: 1fr auto; gap: 0 0.75rem; padding: 0.5rem 0; border-bottom: 1.5px solid var(--line); } .soon b { font-size: 1.15rem; } .soon .wk { color: var(--soft); } .soon .hrs { grid-column: 1 / -1; font-weight: 400; }
   .month h2 .n { float: inline-end; font-size: 1.2rem; font-weight: 600; color: var(--soft); } section.month h2 { border-bottom: 3px solid var(--ink); padding-bottom: 0.25rem; } .none { padding: 0.6rem 0; color: var(--soft); font-weight: 600; }
   .feasts.good li, .feasts.good summary, html:not([lang="en"]) .feasts.good li { grid-template-columns: 3.6rem 1fr; align-items: start; gap: 0 0.6rem; padding: 0.55rem 0; } .feasts.good li:has(details) { display: block; padding-block: 0; } .feasts.good summary { display: grid; cursor: pointer; }
-  .feasts.good .next { padding-inline: 0.6rem; margin-inline: -0.6rem; } .good .dt b { display: block; } .good .dt .wk { font-size: 0.95rem; white-space: nowrap; } .feasts.good .rs { white-space: normal; }
+  .feasts.good .next, html:not([lang="en"]) .feasts.good li.next { padding-inline: 0.6rem; margin-inline: -0.6rem; } .good .dt b { display: block; } .good .dt .wk { font-size: 0.95rem; white-space: nowrap; } .feasts.good .rs { white-space: normal; }
   .rise { padding: 0 0 0.9rem; padding-inline-start: 4.2rem; } .rise dt { font-weight: 600; } .rise dd { display: flex; flex-wrap: wrap; gap: 0.1rem 1.1rem; font-variant-numeric: tabular-nums; } .rise dd b { font-size: 1rem; line-height: inherit; font-weight: 600; }
   .others { display: flex; flex-wrap: wrap; gap: 0.6rem; }
   .moons { display: flex; flex-wrap: wrap; gap: 0.1rem 1.1rem; margin-top: 0.6rem; font-variant-numeric: tabular-nums; } .moons a { display: inline-block; padding-block: 0.3rem; color: var(--soft); }
@@ -206,8 +206,9 @@ html:is([lang="pa"]) { --font-display: "Anek Latin Variable", "Anek Gurmukhi Var
   .limb dt { font-weight: 600; } .limb dt span { font-weight: 400; color: var(--soft); }
   .limb dd { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; } .limb dd:nth-of-type(1) b { font-size: 1.5rem; line-height: 1.25; }
   .when { font-variant-numeric: tabular-nums; text-align: end; }
-  .two > *, .hours li > * { min-width: 0; }
+  .two > *, .hours li > * { min-width: 0; } .hours li { flex-wrap: wrap; row-gap: 0.1rem; } .hours .named li, .hours.named li { align-items: flex-start; } .hours li > .grow { flex: 1 1 0; min-width: min-content; } .hours li > .when { margin-inline-start: auto; }
   .hours h2 { font-size: 1.35rem; margin-top: 1.4rem; } .hours h2:first-child { margin-top: 0; } .hours h3 { margin-top: 0.75rem; }
+  .named:empty { display: none; } .named small { display: block; font-size: 0.9rem; line-height: 1.35; font-weight: 400; } .named .mark { margin-top: 0.35rem; } .mark.two { background: linear-gradient(90deg, currentColor 50%, transparent 50%); } .mark.some { border-style: dotted; }
   .hours li { display: flex; align-items: center; gap: 0.7rem; padding: 0.45rem 0; } .hours ul + ul { border-top: 2px solid var(--line); }
   .grow { flex: 1; }
   .signs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(9.6rem, 42vw), 1fr)); gap: 0.9rem 1.25rem; margin-top: 1.25rem; align-items: start; }

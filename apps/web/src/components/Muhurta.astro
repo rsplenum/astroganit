@@ -39,6 +39,7 @@ const strict = id === "marriage" || id === "home";
   <div class={id ? "wrap year" : "wrap purposes"} id="g-list" set:html={html} />
   <div class="wrap"><Ad lang={lang} slot="muhurta" /></div>
   {id && <nav class="wrap part others" aria-label={w.muhurta!}>{PURPOSES.filter((p) => p.id !== id).map((p) => <a class="btn-quiet" href={href(lang, `muhurta/${p.id}`)}>{nameOfPurpose(p.id, W)}</a>)}</nav>}
+  {!id && W.named && <p class="wrap mt-8"><a class="btn-quiet" href={href(lang, "named-times")}>{["guru-pushya", "bhadra", "panchaka"].map((x) => W.named![x as "bhadra"]).join(", ")}</a></p>}
   {en && <p class="wrap mt-8"><a class="btn" href="/good-hour">A good hour for 111 kinds of work, to the minute</a></p>}
   {en && <div class="wrap mt-8 text-soft"><p>Printed calendars differ: some take more stars, or allow Bhadra. Ours keep to the stars that every school accepts. <a href="/method#muhurta">How we choose, and how we compared</a>. A good day is a custom, not a promise.</p></div>}
   <script type="application/json" id="words" set:html={JSON.stringify({ W, town: spot, id, custom, built: now }).replace(/</g, "\\u003c")} />

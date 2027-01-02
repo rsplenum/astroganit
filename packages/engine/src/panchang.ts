@@ -133,3 +133,9 @@ export async function panchang(eph: Ephemeris, date: { year: number; month: numb
     good, choghadiya, hora, durmuhurta: dur, varjyam: within(VARJYAM, "Varjyam"), amrita: within(AMRITA, "Amrita"), gowri,
   };
 }
+
+/** The day an instant belongs to: one before sunrise is still in the day before. */
+export async function panchangAt(eph: Ephemeris, ms: number, date: { year: number; month: number; day: number }, lat: number, lon: number, zone: string, settings: Partial<Settings> = {}): Promise<Panchang | null> {
+  const p = await panchang(eph, date, lat, lon, zone, settings); if (!p || ms >= p.sunrise) return p;
+  const d = new Date(Date.UTC(date.year, date.month - 1, date.day - 1)); return panchang(eph, { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() }, lat, lon, zone, settings);
+}

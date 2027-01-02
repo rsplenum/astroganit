@@ -78,14 +78,14 @@
 #head(if D.good.len() > 0 { D.goodTitle } else { D.eighths.title }, D.year, text(size: 14pt, weight: 600, D.town))
 #place(top + start, dy: 32mm, pad(x: M + 1.5mm, block(width: PW - 3mm, {
   if D.good.len() > 0 {
-    table(columns: (34mm, ..(1fr,) * 12), stroke: (x, y) => (top: if y > 0 { 0.5pt + line-c }), inset: (x: 0.8mm, y: 1.6mm), align: start + top,
+    table(columns: (34mm, ..(1fr,) * 12), stroke: (x, y) => (top: if y > 0 { 0.5pt + line-c }), inset: (x: 0.8mm, y: if D.good.len() > 7 { 1.05mm } else { 1.6mm }), align: start + top,
       [], ..D.monthsShort.map(m => text(size: 10pt, weight: 700, fill: kumkum, m)),
       ..D.good.map(g => (text(size: 9.6pt, weight: 700, g.name), ..g.months.map(x => if x == "" { text(fill: soft)[–] } else { text(size: 9pt, x) }))).flatten())
-    v(6mm); text(size: 18pt, weight: 800, D.eighths.title); v(3mm)
+    v(if D.good.len() > 7 { 3mm } else { 6mm }); text(size: if D.good.len() > 7 { 15pt } else { 18pt }, weight: 800, D.eighths.title); v(if D.good.len() > 7 { 1mm } else { 3mm })
   }
   if D.eighths.days != none {
-    let part(from, name, ground, ink) = block(fill: ground, inset: 4mm, width: 100%, { set text(fill: ink); text(size: 12pt, weight: 700, name); v(2.4mm)
-      grid(columns: (1fr,) * 7, row-gutter: 1.5mm, column-gutter: 1mm, ..D.short.enumerate().map(((i, x)) => text(size: 9.4pt, weight: 700, x)),
+    let part(from, name, ground, ink) = block(fill: ground, inset: if D.good.len() > 7 { 3.2mm } else { 4mm }, width: 100%, { set text(fill: ink); text(size: 12pt, weight: 700, name); v(if D.good.len() > 7 { 1mm } else { 2.4mm })
+      grid(columns: (1fr,) * 7, row-gutter: if D.good.len() > 7 { 1.2mm } else { 1.5mm }, column-gutter: 1mm, ..D.short.enumerate().map(((i, x)) => text(size: 9.4pt, weight: 700, x)),
         ..range(0, 8).map(r => D.eighths.days.map(d => { let s = d.at(from + r); text(size: 9.4pt, weight: if s.good { 700 } else { 400 }, fill: if s.good { if ink == neel { patta } else { rgb("#8fe0c0") } } else { ink }, s.name) })).flatten()) })
     grid(columns: (1fr, 1fr), column-gutter: 5mm, part(0, D.eighths.day, gold-wash, neel), part(8, D.eighths.night, neel, cream))
   }

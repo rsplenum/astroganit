@@ -22,7 +22,7 @@ export function start() {
     catch (e) { if (my === turn) $("d-error").textContent = e instanceof Error ? e.message : String(e); return; }
     $("d-error").textContent = d ? "" : "The Sun does not rise and set here today, so the day cannot be divided. Choose a town further from the pole.";
     if (!d) return;
-    for (const [id, html] of Object.entries(fill(d, W, now))) put($(id), html);
+    for (const [id, html] of Object.entries(fill(d, W, now))) { const el = document.getElementById(id); if (el) put(el, html); }
     picked = undefined; pick.value = iso(d.date);
     for (const [id, by] of [["day-back", -1], ["day-next", 1]] as const) $(id).setAttribute("aria-label", day(shift(d.date, by), W));
     setTimeout(() => void feasts(my, d!.date).catch(() => {}), 60);
