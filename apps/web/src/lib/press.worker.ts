@@ -10,7 +10,7 @@ const get = async (f: string) => { const r = await fetch(f); if (!r.ok) throw ne
 const unpack = async (f: string) => new Uint8Array(await new Response((await get("/press/" + f)).body!.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
 const eph = new Ephemeris(async (f) => (await get("/eph/" + f)).arrayBuffer());
 /** The type each script needs; the verses are always in Devanagari or carried into the reader's own letters. */
-const SCRIPT: Record<string, string> = { ta: "AnekTamil", te: "AnekTelugu", kn: "AnekKannada", ml: "AnekMalayalam", bn: "AnekBangla", as: "AnekBangla", gu: "AnekGujarati", pa: "AnekGurmukhi", or: "AnekOdia" };
+const SCRIPT: Record<string, string> = { ta: "AnekTamil", te: "AnekTelugu", kn: "AnekKannada", ml: "AnekMalayalam", bn: "AnekBangla", as: "AnekBangla", gu: "AnekGujarati", pa: "AnekGurmukhi", or: "AnekOdia", ur: "NotoNaskhArabic" };
 let ready: { lang: string; set: Promise<(d: unknown) => Uint8Array> } | null = null;
 const typesetter = (lang: string) => {
   if (ready?.lang !== lang) {

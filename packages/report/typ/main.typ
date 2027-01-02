@@ -1,7 +1,7 @@
 #import "kit.typ": *
 #import "parts/cover.typ" as cover
 #let D = json("/d.json")
-#show: book.with(title: D.title, footer: D.footer)
+#show: book.with(title: D.title, footer: D.footer, lang: D.L.lang)
 #cover.show-part(D)
 #counter(page).update(1)
 #for p in D.parts { import "parts/" + p.id + ".typ" as m; part(p.sa, p.title, p.lead, id: p.id); m.show-part(p.d, D) }

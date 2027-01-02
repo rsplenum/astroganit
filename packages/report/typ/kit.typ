@@ -21,13 +21,14 @@
   for x in (10mm, 11.1mm) { place(top + left, dx: x, line(angle: 90deg, length: 297mm, stroke: 0.5pt + kumkum)); place(top + right, dx: -x, line(angle: 90deg, length: 297mm, stroke: 0.5pt + kumkum)) }
 }
 #let running = state("running", "")
-#let book(title: "", footer: "", body) = {
+#let book(title: "", footer: "", lang: "en", body) = {
   set document(title: title, author: "AstroGanit")
   set page(paper: "a4", margin: (x: 18mm, top: 20mm, bottom: 20mm), background: rails, footer-descent: 7mm, footer: context {
     set text(font: sans, size: 7.5pt, fill: soft)
     grid(columns: (1fr, auto, 1fr), footer, running.get(), align(right, text(fill: neel, weight: 600, size: 9pt, counter(page).display())))
   })
   set text(font: serif, size: 10pt, fill: neel, lang: "en", fallback: true)
+  show: b => if lang == "ur" { set text(top-edge: 0.69em, bottom-edge: 0em); b } else { b } // Naskh letters stand in a taller line, which would sink them below the Latin beside them
   set par(leading: 0.68em, spacing: 0.95em)
   show heading: set text(font: sans, fill: neel, weight: 800)
   show heading.where(level: 2): it => block(above: 9mm, below: 3.2mm, sticky: true, text(size: 14pt, it.body))

@@ -7,7 +7,7 @@ import { words } from "../i18n/words.ts";
 import { PARTS } from "@astroganit/report";
 const AYAN = [["lahiri", "Lahiri, as most almanacs"], ["trueChitra", "True Chitra"], ["truePushya", "True Pushya"], ["raman", "Raman"], ["kp", "Krishnamurti"], ["yukteshwar", "Yukteshwar"], ["faganBradley", "Fagan-Bradley"]];
 /** The scripts the report has type for. */
-const SET = ["en", "hi", "bn", "mr", "te", "ta", "gu", "kn", "or", "ml", "pa", "as", "mai", "sa", "ne", "kok", "doi", "brx"];
+const SET = ["en", "hi", "bn", "mr", "te", "ta", "gu", "kn", "or", "ml", "pa", "as", "mai", "sa", "ne", "kok", "doi", "brx", "ur"];
 const lists = Object.fromEntries(SET.map((l) => { const w = words(l); return [l, { lang: l, digits: w.digits, grahas: w.grahas, short: w.short, rashis: w.rashis, nakshatras: w.nakshatras }]; }));
 ---
 <Base title="Full horoscope report as a PDF, free | AstroGanit" description="Every chart, every period, every yoga with its Sanskrit verse, set as a book and made on your own device. Free, with nothing sent anywhere.">
