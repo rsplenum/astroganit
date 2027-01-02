@@ -20,8 +20,9 @@ const thick = (v: number) => Math.min(6, 1 + Math.floor(Math.sqrt(v) / 11));
     </a>)}
   </section>
   <section class="wrap mt-14 grid gap-3">
+    <p>Do the sayings hold for real lives? <a href="/evidence">We counted</a>.</p>
     {unprinted.length > 0 && <p>Their rules are used here too, but their printed texts are not ours to give: {unprinted.map((u) => `${u.title} (${u.by})`).join(", ")}.</p>}
-    <p class="text-soft">Sanskrit text: Sanskrit Wikisource, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license">CC BY-SA 4.0</a>, arranged verse by verse here under the same licence. The English is our own, and {n(rules.length)} statements are tested on every chart.</p>
+    <p class="text-soft">Sanskrit text: Sanskrit Wikisource, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license">CC BY-SA 4.0</a>, arranged verse by verse here under the same licence. Shatpanchashika is from the printed edition of N. Chidambaram Iyer, Madura, 1887, now out of copyright. The English is our own, and {n(rules.length)} statements are tested on every chart.</p>
   </section>
 </Base>
 <script>

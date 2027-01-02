@@ -233,6 +233,12 @@ await Promise.all([
   }),
   person("engine", desk, async (page) => { await page.goto(base + "/engine"); await birth(page, "me", A); await page.click("button[type=submit]"); await page.waitForFunction(() => document.querySelector("main").innerText.length > 2000, null, { timeout: 40_000 }); await fits(page, "engine"); }),
   person("workbench", desk, async (page) => { await page.goto(base + "/workbench#d=1985-08-15&t=06:45&p=Varanasi&la=25.317&lo=83.01&z=Asia/Kolkata"); await page.locator(".pane svg, main svg").first().waitFor({ timeout: 30_000 }); await page.waitForTimeout(1500); await fits(page, "workbench"); }),
+  // The old sayings against real lives: the question on the page is answered, a changed question is answered anew, and the count of sayings that stood out is given.
+  person("evidence", phone, async (page) => {
+    await page.goto(base + "/evidence"); await page.waitForSelector("#answer .verdict"); const one = await page.innerText("#answer"); ok("evidence: the first question is answered", /Of [\d,]+ army officers/.test(one));
+    await page.selectOption("#group", "poet").catch(() => page.selectOption("#group", "writer")); await page.waitForFunction((t) => document.getElementById("answer").innerText !== t && document.querySelector("#answer .verdict"), one); ok("evidence: another calling gives another answer", !/army officers/.test(await page.innerText("#answer")));
+    ok("evidence: says what luck alone would give", /luck alone gives about \d/.test(await page.innerText("#sayings"))); await fits(page, "evidence");
+  }),
   // What was opened once opens again with the internet gone, and works out a new answer; what was not says so.
   person("away", phone, async (page) => {
     await page.goto(base + "/kundli"); await page.waitForFunction(async () => (await caches.keys()).length && (await (await caches.open("kept-1")).match("/offline")), null, { timeout: 12000 });
