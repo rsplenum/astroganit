@@ -90,7 +90,15 @@ def vaitaliya(s):
     return False
 
 def metre(text):
-    """Name of the metre, or "" when the verse does not scan. Takes one to three couplets, or a half verse."""
+    """Name of the metre, or "" when the verse does not scan. The poets may keep a vowel short before pr, br, hr, kr and tr: allowed once in a verse."""
+    m = scan(text)
+    if m: return m
+    for k in re.finditer(r"(?<=[क-हिुृ])\s*[पबहकत](?=्र)", text):
+        m = scan(text[:k.end()] + text[k.end() + 2:])
+        if m: return m
+    return ""
+def scan(text):
+    """Takes one to three couplets, or a half verse."""
     s = syllables(text); n = len(s)
     if not n: return ""
     for k in (4, 2, 6, 8, 3, 1):
@@ -116,6 +124,9 @@ def metre(text):
                 if not fit(EVEN["indravajra" if w == 11 else "indravamsha"], x): ok = False; break
             if ok: return "upajati"
     if 18 <= n <= 26 and vaitaliya(s) or 38 <= n <= 50 and any(vaitaliya(s[:i]) and vaitaliya(s[i:]) for i in range(18, n - 17)): return "vaitaliya"
+    # a rarer metre shows itself: four quarters alike, or the first like the third and the second like the fourth
+    if n % 4 == 0 and n >= 28 and len({s[i:i + n // 4 - 1] for i in range(0, n, n // 4)}) == 1: return "even"
+    if n % 2 == 0 and n >= 36 and s[:n // 2 - 1] == s[n // 2:-1]: return "half-even"
     if arya(s): return "arya"
     if 12 <= n <= 22 and (feet(s, "j") or feet(s, "l")): return "arya"
     return ""

@@ -66,6 +66,13 @@ def heading(lines):
 def tidy(l):
     l = re.sub(r"\s*([।॥])", r" \1", re.sub(r"[\"“”*^_=~`\\]", "", l)); l = re.sub(r"[।॥]\s*[।॥]", "।", l)
     return re.sub(r"\s+", " ", l).strip(" ॥,;:")
+INI = dict(zip("अआइईउऊऋएऐओऔ", ["", "ा", "ि", "ी", "ु", "ू", "ृ", "े", "ै", "ो", "ौ"]))
+def join(t):
+    """Words the typists kept apart where Sanskrit writes them together: a closed consonant, or the nasal dot, before a vowel."""
+    t = t.replace("+अ", "ऽ").replace("+", "").replace("*", "")
+    t = re.sub(r"([ोे]) ऽ", r"\1ऽ", t); t = re.sub(r"ोअ", "ोऽ", t)
+    t = re.sub(r"ं[ \t]+([अआइईउऊऋएऐओऔ])", lambda m: "म" + INI[m[1]], t)
+    return re.sub(r"्[ \t]*([अआइईउऊऋएऐओऔ])", lambda m: INI[m[1]], re.sub(r"([क-ह]्)[ \t]+(?=[क-ह])", r"\1", t))
 def once(vs):
     """A page that holds the same text twice gives each verse once."""
     seen, out = set(), []

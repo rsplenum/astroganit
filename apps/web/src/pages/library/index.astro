@@ -15,7 +15,7 @@ const thick = (v: number) => Math.min(6, 1 + Math.floor(Math.sqrt(v) / 11));
   <section class="wrap bundles" id="bundles">
     {books.map((b, i) => <a href={`/library/${b.id}`} class={`bundle c${i % 5} t${thick(count(b))}`}>
       <span class="sa" lang="sa">{b.sanskrit}</span>
-      <span class="en"><b>{b.title}</b> {b.author}</span>
+      <span class="en"><b>{b.title}</b> {b.author === "not named" ? "" : b.author}</span>
       <span class="num">{n(count(b))} verses, {b.chapters.length} chapters</span>
     </a>)}
   </section>

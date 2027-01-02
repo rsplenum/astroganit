@@ -40,7 +40,7 @@ def fix(b, chapters):
         for v in c["verses"]:
             untitle(v); t = slips.pop(f"{c['n']}.{v['n']}", None)
             v["sa"] = marks(t or v["sa"])
-            if b.get("verse", True) and not metre(v["sa"]): v["unsure"] = True
+            if b.get("verse", True) and not v.get("prose") and not metre(v["sa"]): v["unsure"] = True
     if slips: raise SystemExit(f"{b['id']}: slips for verses that are not there: {list(slips)[:9]}")
     for c in ch.values():
         for v in c["verses"]: v.pop("was", None)
@@ -49,6 +49,7 @@ def marks(s):
     """Modern marks the typists added: commas, hyphens inside words, dots under letters, stray full stops."""
     s = s.replace("\u093c", "").replace("\u00ad", "").replace("द्ऱ६इ", "दृ").replace("०स्", "ः स्")
     s = re.sub(r",(?=अ)अ", "ऽ", s); s = re.sub(r"\s*[-–—]+\s*(?=\n)", "-", s); s = re.sub(r"[,;.!'’]|(?<=\S)[-–—](?=\S)(?!\n)", "", s)
+    s = re.sub(r"\s+(?=[\u0901-\u0903\u093e-\u094d])", "", s).replace("ँय", "ंय").replace("ँव", "ंव").replace("[", "").replace("]", "")
     return re.sub(r"[^\S\n]+", " ", s).replace(" \n", "\n").strip()
 def gaps(b):
     """Every place where the count does not simply go up by one."""
@@ -64,7 +65,7 @@ def write(b, chapters):
     chapters = fix(b, chapters); T = TITLES.get(b["id"], {})
     for c in chapters:
         sa, en = T.get(str(c["n"]), [c.get("title"), c.get("en")]); vs = c.pop("verses")
-        c["title"] = sa or c.get("title"); c["en"] = en; c["verses"] = vs
+        c["title"] = (sa or c.get("title") or "").strip(" ।॥") or None; c["en"] = en; c["verses"] = vs
     b.pop("verse", None); b["chapters"] = chapters
     (OUT / f"{b['id']}.json").write_text(json.dumps(b, ensure_ascii=False, indent=0) + "\n")
     g = gaps(b); print(b["id"], len(chapters), "chapters", sum(len(c["verses"]) for c in chapters), "verses;", sum("unsure" in v for c in chapters for v in c["verses"]), "unsure; breaks:", len(g), g[:40])
