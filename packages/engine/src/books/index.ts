@@ -29,6 +29,7 @@ const LOAD: Record<string, () => Promise<{ RULES: BookRule[] }>> = {
   "jbharana": () => import("./jabharana.ts"),
   "sarvartha": () => import("./sarvartha.ts"),
   "mansagari": () => import("./mansagari.ts"),
+  "prasna": () => import("./prasna.ts"),
   "custom": () => import("./custom.ts"),
 };
 let all: Promise<BookRule[]> | undefined;

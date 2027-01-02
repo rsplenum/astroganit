@@ -2,7 +2,7 @@
 import { dayFacts, DAY_MS, GRAHA_NAMES, jdFromMs, makeChart, NAKSHATRAS, resolveCivil, SIGNS, townOffset, vimshottari, subPeriods, running, GRAHAS, type Graha, type Settings } from "@astroganit/engine";
 import { eph, esc, fromHash, recall, toHash, when, wire, type Birth } from "../lib/birth.ts";
 import type { Style } from "../lib/draw.ts";
-import { readBirths } from "@astroganit/engine/files.ts";
+import { readBirths, toJhd } from "@astroganit/engine/files.ts";
 import { HUE, type Ctx, type Kept, type Names, type Opts, type View } from "./view.ts";
 import { clean, msOf } from "./happened.ts";
 import { matter } from "@astroganit/engine/deep/agree.ts";
@@ -132,10 +132,10 @@ function list() {
 }
 export const add = (name: string, birth: Birth, note?: string): Kept => { const h = toHash(birth), had = T.births.find((k) => toHash(k.birth) === h && k.name === name); if (had) return had; const k = { id: crypto.randomUUID().slice(0, 8), name: name.trim().slice(0, 60) || "No name", birth, ...(note ? { note } : {}) }; T.births.push(k); keep(); return k; };
 
+function save(name: string, text: string, type: string) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
 /** Births and boards as one file, and back. A file is read as data only: every birth passes the same check as a link. */
 function saveAll() {
-  const a = document.createElement("a"), day = new Date().toISOString().slice(0, 10);
-  a.href = URL.createObjectURL(new Blob([JSON.stringify({ astroganit: 1, births: T.births.map(({ name, note, events, birth }) => ({ name, ...(note ? { note } : {}), ...(events?.length ? { events } : {}), ...birth })), boards: T.boards }, null, 1)], { type: "application/json" })); a.download = `astroganit-${day}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  save(`astroganit-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ astroganit: 1, births: T.births.map(({ name, note, events, birth }) => ({ name, ...(note ? { note } : {}), ...(events?.length ? { events } : {}), ...birth })), boards: T.boards }, null, 1), "application/json");
 }
 /** Our own file, a table, or a .jhd. What could not be read is said, line by line. */
 async function bring(files: File[]): Promise<string> {
@@ -170,6 +170,7 @@ export function start() {
   r.addEventListener("keydown", (e) => { const by = { ArrowLeft: -1, ArrowRight: 1, PageDown: -365.25, PageUp: 365.25 }[e.key]; if (!by || !X) return; e.preventDefault(); go(X.now + by * (e.shiftKey ? 30.44 : 1) * DAY_MS); });
   $("moment").addEventListener("change", () => { const v = $<HTMLInputElement>("moment").value, m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(v); if (m && X) go(resolveCivil({ year: +m[1], month: +m[2], day: +m[3], hour: +m[4], minute: +m[5] }, X.who.birth.zone, false, X.who.birth.lon).ms); });
   document.querySelector("[data-save]")!.addEventListener("click", saveAll);
+  document.querySelector("[data-jhd]")!.addEventListener("click", () => { if (X) save(`${X.who.name.replace(/[^\p{L}\p{N} ]/gu, "") || "birth"}.jhd`, toJhd({ ...X.who.birth, name: X.who.name }, X.offset), "text/plain"); });
   document.querySelectorAll<HTMLInputElement>("[data-bring]").forEach((i) => i.addEventListener("change", async () => { const f = [...(i.files ?? [])], said = i.closest(".keep-io")!.nextElementSibling!; if (f.length) said.textContent = await bring(f); i.value = ""; }));
   $("today").addEventListener("click", () => go(Date.now()));
   document.addEventListener("click", (e) => { for (const d of document.querySelectorAll<HTMLDetailsElement>(".more[open]")) if (!d.contains(e.target as Node)) d.open = false; });

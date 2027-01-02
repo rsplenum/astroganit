@@ -58,9 +58,10 @@ function packOf(p) {
 /** There are some three thousand pages. They travel in bundles, and pack.html writes the one asked for into itself. A link made while the page runs is turned into a file of ours as it is clicked, and a file made here is handed to the viewer to save. */
 function turn() {
   const made = new Map(), make = URL.createObjectURL.bind(URL); URL.createObjectURL = (b) => { const u = make(b); made.set(u, b); return u; };
+  const hand = (a) => { const b = made.get(a.getAttribute("href")), ok = !!b; if (b) try { parent.keep(a.download || b.name || "astroganit", b); } catch {} return ok; }, press = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (this.isConnected || !hand(this)) press.call(this); };
   addEventListener("click", (e) => {
     const a = e.target.closest?.("a[href]"); if (!a) return; const to = a.getAttribute("href");
-    if (made.has(to)) { e.preventDefault(); const b = made.get(to), name = a.download || b.name || "astroganit"; try { parent.keep(name, b); } catch {} return; }
+    if (hand(a)) { e.preventDefault(); return; }
     if (to[0] !== "/" || a.target) return; e.preventDefault(); const [p, h] = to.split("#");
     location.href = (packOf(p) ? "pack.html?p=" + p : (p === "/" ? "home" : p.slice(1).replaceAll("/", "-")) + ".html") + (h ? "#" + h : "");
   }, true);
