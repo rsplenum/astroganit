@@ -4,7 +4,7 @@ import { answer, ask, SUBJECTS, ways, type Clause, type Group } from "./lives.ts
 import { esc } from "./today.ts";
 export function start() {
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T, groups = JSON.parse($("words").textContent!) as Group[], who = $<HTMLSelectElement>("group"), list = $("clauses"), more = $<HTMLButtonElement>("more"), out = $("answer"), kept = new Map<string, Promise<Uint8Array>>();
-  const get = (f: string) => { let p = kept.get(f); if (!p) { p = fetch(`/lives/${f}.bin`).then(async (r) => { if (!r.ok) throw new Error("The births did not load. Check your connection and try again."); return new Uint8Array(await r.arrayBuffer()); }); p.catch(() => kept.delete(f)); kept.set(f, p); } return p; };
+  const get = (f: string) => { let p = kept.get(f); if (!p) { p = fetch(`/lives/${f}.gz`).then(async (r) => { if (!r.ok) throw new Error("The births did not load. Check your connection and try again."); return new Uint8Array(await new Response(r.body!.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()); }); p.catch(() => kept.delete(f)); kept.set(f, p); } return p; };
   let clauses: Clause[] = [{ who: "Ma", how: "sign", what: "own" }], turn = 0;
   const from = new URLSearchParams(location.hash.slice(1)), g0 = from.get("g"), c0 = from.getAll("c").map((x) => x.split(".")).map(([who, how, what]) => ({ who, how, what })).filter((c) => SUBJECTS.some(([s]) => s === c.who) && ways(c.who).some((w) => w.id === c.how && w.of.some(([v]) => v === c.what))).slice(0, 3);
   if (g0 && groups.some((g) => g.id === g0)) who.value = g0; if (c0.length) clauses = c0;

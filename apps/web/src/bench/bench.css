@@ -1,5 +1,5 @@
 /* The workbench: a desk, not a page. Panes lie edge to edge with a single line between them, and the life runs along the foot. */
-#bench { --gap: 1.5px; font-size: 0.95rem; }
+#bench { min-height: 100vh; --gap: 1.5px; font-size: 0.95rem; }
 #bench [hidden] { display: none !important; }
 #bench select, #bench input:not(.field) { font-size: 0.95rem; }
 #start { padding-block: 1.5rem; }

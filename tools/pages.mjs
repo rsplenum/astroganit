@@ -233,6 +233,12 @@ await Promise.all([
   }),
   person("engine", desk, async (page) => { await page.goto(base + "/engine"); await birth(page, "me", A); await page.click("button[type=submit]"); await page.waitForFunction(() => document.querySelector("main").innerText.length > 2000, null, { timeout: 40_000 }); await fits(page, "engine"); }),
   person("workbench", desk, async (page) => { await page.goto(base + "/workbench#d=1985-08-15&t=06:45&p=Varanasi&la=25.317&lo=83.01&z=Asia/Kolkata"); await page.locator(".pane svg, main svg").first().waitFor({ timeout: 30_000 }); await page.waitForTimeout(1500); await fits(page, "workbench"); }),
+  // On a slow line nothing jumps as the type arrives, and a page fetches no script's type but its own.
+  person("steady", phone, async (page) => {
+    const line = await page.context().newCDPSession(page), type = new Set(); await line.send("Network.enable"); await line.send("Network.emulateNetworkConditions", { offline: false, latency: 200, downloadThroughput: 4e5, uploadThroughput: 1e5 }); page.on("request", (r) => { if (/woff2/.test(r.url())) type.add(r.url().split("/").pop().split(".")[0]); });
+    await page.addInitScript(() => { window.jumped = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) window.jumped += e.value; }).observe({ type: "layout-shift", buffered: true }); });
+    for (const to of ["/", "/hi", "/ta", "/ml", "/bn", "/ur", "/workbench", "/report"]) { type.clear(); await page.goto(base + to, { waitUntil: "load" }); await page.waitForTimeout(1800); const j = await page.evaluate(() => window.jumped); ok(`${to}: the page jumps by ${j.toFixed(2)}`, j < 0.05); ok(`${to}: fetches the type ${[...type].join(", ")}`, type.size <= 2); }
+  }),
   // Every pane of the workbench, on a desk and on a phone: nothing may stick out of its box or lie over its neighbour.
   ...[["bench-desk", desk], ["bench-phone", phone]].map(([name, screen]) => person(name, screen, async (page) => {
     const ids = [...(await readFile(new URL("../apps/web/src/bench/views/index.ts", import.meta.url), "utf8")).matchAll(/^  ([a-z]+): v\(/gm)].map((m) => m[1]), found = [];

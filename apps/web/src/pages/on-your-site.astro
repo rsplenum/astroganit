@@ -19,7 +19,7 @@ const code = `<p id="chart"></p>
   <section class="band"><div class="wrap above"><div><h1>Today's panchang on your own website</h1><p class="sub">For a temple, a newspaper, a school or a blog. Choose the town and the language, copy the line, and it keeps itself right.</p></div></div></section>
   <section class="wrap two items-start">
     <form id="make" class="grid gap-5 content-start" autocomplete="off">
-      <div><label class="label" for="lang">Language</label><select id="lang" class="field">{LANGUAGES.map((l) => <option value={l.code}>{l.native}{l.code === "en" ? "" : `, ${l.en}`}</option>)}</select></div>
+      <div><label class="label" for="lang">Language</label><select id="lang" class="field own">{LANGUAGES.map((l) => <option value={l.code}>{l.native}{l.code === "en" ? "" : `, ${l.en}`}</option>)}</select></div>
       <div class="relative"><label class="label" for="box-place">Town</label><input class="field" id="box-place" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="box-list" spellcheck="false" placeholder="Madurai" /><ul id="box-list" class="list" role="listbox" hidden></ul></div>
       <div><label class="label" for="shown">The town's name, as it should appear</label><input class="field" id="shown" maxlength="60" placeholder="மதுரை" /></div>
       <div role="radiogroup" aria-label="Size"><p class="label">Size</p><div class="grid gap-2"><label><input type="radio" name="show" value="" checked /> The whole day, with the wheel</label><label><input type="radio" name="show" value="line" /> A small strip</label></div></div>
