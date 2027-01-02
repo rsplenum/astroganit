@@ -34,7 +34,7 @@ export const local = {
 };
 /** The month as the reader's region names it: to the full Moon in the north, to the new Moon in the south, west and east. */
 const NORTH = ["hi", "ur", "pa", "mai", "ne", "doi", "ks", "en", "sa", "or", "brx", "sat"];
-export const monthOf = (p: Panchang, w: Words) => local.month(NORTH.includes(w.lang) ? p.month.purnimanta : p.month.amanta, w);
+export const monthOf = (p: Panchang, w: Words) => [p.month, p.month.also].filter((m) => !!m).map((m) => local.month(NORTH.includes(w.lang) ? m.purnimanta : m.amanta, w)).join("-");
 export const ritu = (p: Panchang, w: Words) => w.ritus[RITUS.findIndex((r) => p.ritu.startsWith(r))];
 /** What holds at a moment, or at sunrise. */
 export const holding = (l: Span[], ms: number) => l.find((x) => ms >= x.start && ms < x.end) ?? l[0];
