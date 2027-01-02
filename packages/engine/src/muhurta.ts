@@ -1,7 +1,8 @@
 /**
  * Finds good days for a purpose: hours in which star, tithi, weekday and yoga all allow it,
  * with Rahu Kalam and Bhadra cut out, and the day checked against the person's own birth star if given.
- * Star lists follow Muhurta Chintamani as commonly printed. A wedding still needs its own ascendant, chosen by an astrologer.
+ * Stars, weekdays and tithis follow Muhurta Chintamani, each list read against its verse in our library: work and trade 2.17, marriage 6.55, a new home 13.1 and 13.4,
+ * a mount or vehicle 2.18 (Rohini added, as almanacs now print), a journey 11.9, first letters and study 5.37-38, a name 5.11. Where the book only bars the empty tithis and the new Moon, the 1st, 6th, 8th and full Moon are left out too. A wedding still needs its own ascendant, chosen by an astrologer.
  */
 import type { Ephemeris } from "./ephemeris.ts";
 import { grahaLon } from "./chart.ts";
@@ -18,8 +19,8 @@ export const PURPOSES: Purpose[] = [
   { id: "marriage", name: "Marriage", stars: [3, 4, 9, 11, 12, 14, 16, 18, 20, 25, 26], days: [1, 3, 4, 5], tithis: T, strict: true },
   { id: "home", name: "Move into a home", stars: [3, 4, 11, 13, 16, 20, 25, 26], days: [1, 3, 4, 5, 6], tithis: T, strict: true },
   { id: "buy", name: "Buy a vehicle or something lasting", stars: [0, 3, 4, 6, 7, 12, 13, 14, 16, 21, 22, 23, 26], days: [1, 3, 4, 5], tithis: T },
-  { id: "travel", name: "Set out on a journey", stars: [0, 4, 6, 7, 12, 16, 21, 22, 26], days: [0, 1, 3, 4, 5], tithis: T },
-  { id: "study", name: "Begin learning", stars: [0, 4, 5, 6, 7, 8, 10, 12, 13, 14, 16, 18, 19, 21, 22, 23, 24, 26], days: [0, 3, 4, 5], tithis: T },
+  { id: "travel", name: "Set out on a journey", stars: [0, 4, 6, 7, 12, 16, 21, 22, 26], days: [0, 1, 3, 4, 5], tithis: T.filter((t) => t !== 11) },
+  { id: "study", name: "Begin learning", stars: [0, 4, 5, 6, 7, 8, 10, 12, 13, 14, 16, 18, 19, 21, 22, 23, 24, 26], days: [0, 3, 4, 5], tithis: [1, 2, 4, 5, 9, 10, 11] },
   { id: "name", name: "Name a child", stars: [0, 3, 4, 6, 7, 11, 12, 13, 14, 16, 20, 21, 22, 23, 25, 26], days: [1, 3, 4, 5], tithis: T },
 ];
 /** A stretch of good hours, with the star and the tithi that make it good: places in the lists of 27 stars and of 30 tithis, counted from the bright first. */

@@ -34,10 +34,14 @@ const MADE: [string, Kit][] = [
   ["3.6.154", sky("Ar; Ma Ar; Ge", [], [], { gulika: 4 })], ["3.9.22", sky("Ar; Ve Ma Le; Ge", [], [], { gulika: 4 })], ["3.4.143", sky("Ar; Ma Sa Ra Le, Ke Aq; Ge", [], [], { gulika: 4 })],
   ["3.2.14", sky("Ar; Me Ar 29, Ve Cn 1, Su Ta 26, Mo Li, Ju Cp; Ge")], ["3.5.171", sky("Sg; Su Ma Ar 0.05, Ju Le 17.55, Ve Aq 20; Ge")], ["3.8.13", sky("Vi; Su Le 0.05, Ma Ar 0.05, Sa Li 0.05, Mo Sg, Ra Ta, Ke Sc; Vi")],
   ["3.10.142", sky("Cp; Sa Cp, Mo Pi, Ma Ge, Me Vi, Ju Sg; Le")], ["3.10.144", sky("Pi; Mo Pi, Sa Aq, Ma Cp, Su Le; Ge")], ["3.10.148", sky("Cp; Sa Cp, Su Le, Mo Cn, Ma Ar, Me Ge, Ve Li; Ge")],
-  ["3.10.199", sky("Ar; Ra Ar, Ke Mo Li, Su Me Ju Ve Vi; Ge", ["Me", "Ju", "Ve"])],
+  ["3.5.98", sky("Sc; Ma Ju Ar, Sa Ge, Su Me Sc; Ta")],
+  ["3.5.99", sky("Li; Su Li, Ma Ta, Sa Pi, Ra Aq, Ke Le; Ge")],
+  ["3.5.100", sky("Ar; Ra Vi, Ke Pi, Ma Ju Sc, Sa Mo Le; Ge")],
+  ["3.10.175", sky("Ar; Su Ar 5, Sa Ar 22; Ge")], ["3.1.257", sky("Le; Su Mo Le, Ma Aq, Sa Sc; Ge")],
+  ["3.10.204", sky("Ar; Ra Ar, Ke Mo Li, Su Me Ju Ve Ge; Ge", ["Me", "Ju", "Ve"])],
 ];
-/** 3.5.72 asks for Mercury exalted and rising, Venus in the 12th and the 2nd lord high in rank: that lord is Venus herself, in Leo, where she never reaches it. */
-const NEVER = [`${BOOK}.3.5.72`];
+/** 3.5.71 asks for Mercury exalted and rising, Venus in the 12th and the 2nd lord high in rank: that lord is Venus herself, in Leo, where she never reaches it. */
+const NEVER = [`${BOOK}.3.5.71`];
 const kits: Kit[] = [], BIRTHS = 2500; let seed = 4242; const rnd = () => ((seed = (seed * 48271) % 2147483647) / 2147483647);
 beforeAll(async () => {
   const from = Date.UTC(1900, 0, 1), to = Date.UTC(2040, 0, 1);
@@ -75,10 +79,10 @@ test("by hand: body, mind and children", () => {
   expect(said(sky("Ar; Ve Ju Cn; Ge"), "3.1.301")).toEqual(["A handsome face."]); expect(said(sky("Ar; Ve Ju Le; Ge"), "3.1.301")).toEqual([]);
   // 3.1.105: Ketu in the Karakamsa. The Sun at 29 degrees of Aries is the atmakaraka, in the ninth part of Sagittarius; Ketu at 29 of Leo is there too.
   expect(marks(sky("Ar; Su Ar 29, Ke Le 29, Ra Aq 29; Ge"), "3.1.105")).toBe("conduct-"); expect(marks(sky("Ar; Su Ar 29, Ke Le 2, Ra Aq 2; Ge"), "3.1.105")).toBe("");
-  // 3.1.242: the Sun with Rahu rising, Saturn and Mars in trines. 3.2.95: for Aries, Jupiter and Saturn rule the 12th and 10th. 3.4.117: for Capricorn, Mars beside Saturn in Aquarius, a foe; for Aries, the Moon beside Saturn in Taurus is exalted, so nothing.
+  // 3.1.242: the Sun with Rahu rising, Saturn and Mars in trines. 3.2.95: for Aries, Jupiter and Saturn rule the 12th and 10th. 3.4.116: for Capricorn, Mars beside Saturn in Aquarius, a foe; for Aries, the Moon beside Saturn in Taurus is exalted, so nothing.
   expect(marks(sky("Ar; Su Ra Ar, Ke Li, Sa Le, Ma Sg; Ge"), "3.1.242")).toBe("illness-"); expect(marks(sky("Ar; Su Ra Ar, Ke Li, Sa Le, Ma Cp; Ge"), "3.1.242")).toBe("");
   expect(said(sky("Ar; Ju Sa Le; Ge"), "3.2.95")).toEqual(["Money is lost through the father."]); expect(said(sky("Ar; Ju Le, Sa Vi; Ge"), "3.2.95")).toEqual([]);
-  expect(said(sky("Cp; Ma Sa Aq; Ge"), "3.4.117")).toEqual(["Sells land."]); expect(said(sky("Ar; Mo Sa Ta; Ge"), "3.4.117")).toEqual([]);
+  expect(said(sky("Cp; Ma Sa Aq; Ge"), "3.4.116")).toEqual(["Sells land."]); expect(said(sky("Ar; Mo Sa Ta; Ge"), "3.4.116")).toEqual([]);
   // 3.5.3: Jupiter in an angle or trine: intelligent. 3.5.8: the 5th lord high in rank, for Aries the Sun at the start of Aries. 3.5.210: the Moon and Saturn in the 11th: without children.
   expect(said(sky("Ar; Ju Le; Ge"), "3.5.3")).toEqual(["Intelligent."]); expect(said(sky("Ar; Ju Vi; Ge"), "3.5.3")).toEqual([]);
   expect(said(sky("Ar; Su Ar 0.05; Ge"), "3.5.8")).toEqual(["Quick to grasp and to remember."]); expect(said(sky("Ar; Su Li; Ge"), "3.5.8")).toEqual([]);
@@ -141,8 +145,8 @@ test("by hand: what the second scan gave, 2 to 3.6", () => {
   expect(said(sky("Ar; Ma Ar 29, Ju Su Ar 15; Ge"), "3.1.124")).toEqual(["Not to be trusted."]); expect(said(sky("Ar; Ma Ar 29, Ju Ve Ar 15; Ge"), "3.1.124")).toEqual([]); expect(said(sky("Ar; Ma Ar 29, Ju Ve Ar 15; Ge"), "3.1.217")).toEqual(["Works the land."]);
   // 3.2.5: the 2nd lord high in rank: for Aries, Venus in the middle of Taurus. 3.2.57: the 2nd and 11th lords in each other's houses.
   expect(said(sky("Ar; Ve Ta 14.55; Ge"), "3.2.5")).toEqual(["Wealthy."]); expect(said(sky("Ar; Ve Vi 1; Ge"), "3.2.5")).toEqual([]); expect(said(sky("Ar; Ve Aq, Sa Ta; Ge"), "3.2.57")).toEqual(["Money flows in."]); expect(said(sky("Ar; Ve Aq, Sa Ge; Ge"), "3.2.57")).toEqual([]);
-  // 3.3.26: hard planets in the 2nd, Rahu in the 3rd. 3.5.47: Jupiter exalted in the 2nd, for Gemini.
-  expect(marks(sky("Ar; Ma Ta, Ra Ge, Ke Sg; Le"), "3.3.26")).toBe("loss-"); expect(marks(sky("Ar; Ju Ta, Ra Ge, Ke Sg; Le"), "3.3.26")).toBe(""); expect(said(sky("Ge; Ju Cn; Ge"), "3.5.47")).toEqual(["A chief among astrologers."]); expect(said(sky("Ta; Ju Cn; Ge"), "3.5.47")).toEqual([]);
+  // 3.3.26: hard planets in the 2nd, Rahu in the 3rd. 3.5.48: Jupiter exalted in the 2nd, for Gemini.
+  expect(marks(sky("Ar; Ma Ta, Ra Ge, Ke Sg; Le"), "3.3.26")).toBe("loss-"); expect(marks(sky("Ar; Ju Ta, Ra Ge, Ke Sg; Le"), "3.3.26")).toBe(""); expect(said(sky("Ge; Ju Cn; Ge"), "3.5.48")).toEqual(["A chief among astrologers."]); expect(said(sky("Ta; Ju Cn; Ge"), "3.5.48")).toEqual([]);
   // 3.6.105: Saturn, the Sun and Venus in the 8th. 3.6.171: the 1st and 6th lords with Jupiter: elephants; with the Moon: horses.
   expect(marks(sky("Ar; Sa Su Ve Sc; Ge"), "3.6.105")).toBe("illness-"); expect(marks(sky("Ar; Sa Su Ve Le; Ge"), "3.6.105")).toBe("");
   expect(said(sky("Ar; Ma Me Ju Le; Vi"), "3.6.171")).toEqual(["Fear of elephants."]); expect(said(sky("Ar; Ma Me Mo Le; Vi"), "3.6.171")).toEqual(["Fear of horses."]); expect(said(sky("Ar; Ma Me Le; Vi"), "3.6.171")).toEqual([]);
@@ -153,8 +157,8 @@ test("by hand: what the second scan gave, 3.7 to 3.9", () => {
   // 3.7.83: for Cancer, the Sun and Mercury, lords of the 2nd and 12th, in Virgo under Jupiter's look from Pisces. 3.7.104: for Aquarius, the Sun rules the 7th; Jupiter looks at him from Libra.
   expect(said(sky("Cn; Su Me Vi, Ju Pi; Ge"), "3.7.83")).toEqual(["Marries many times."]); expect(said(sky("Cn; Su Me Vi, Ju Ar; Ge"), "3.7.83")).toEqual([]);
   expect(said(sky("Aq; Su Ar, Ju Li; Ge"), "3.7.104")).toEqual(["The partner is faithful."]); expect(said(sky("Aq; Su Ar, Ju Vi; Ge"), "3.7.104")).toEqual([]); expect(said(sky("Ar; Su Ar, Ju Li; Ge"), "3.7.104")).toEqual([]);
-  // 3.8.35, 3.8.84, 3.8.106: a snake; the planet in the 8th; Pisces rising puts the 8th house in Libra, here in its first and its last third.
-  expect(said(sky("Ar; Su Cp, Ma Cn, Sa Sc; Ge"), "3.8.35")).toEqual(["Death comes by the bite of a snake."]); expect(said(sky("Ar; Ju Sc; Ge"), "3.8.84")).toEqual(["Death comes by all three humours at once."]); expect(said(sky("Ar; Ju Sg; Ge"), "3.8.84")).toEqual([]);
+  // 3.8.35, 3.8.88, 3.8.106: a snake; the planet in the 8th; Pisces rising puts the 8th house in Libra, here in its first and its last third.
+  expect(said(sky("Ar; Su Cp, Ma Cn, Sa Sc; Ge"), "3.8.35")).toEqual(["Death comes by the bite of a snake."]); expect(said(sky("Ar; Ju Sc; Ge"), "3.8.88")).toEqual(["Death comes by all three humours at once."]); expect(said(sky("Ar; Ju Sg; Ge"), "3.8.88")).toEqual([]);
   expect(said(sky("Pi 5; Su Ar; Ge"), "3.8.106")).toEqual(["Death comes by a fall, a partner or a beast."]); expect(said(sky("Pi 25; Su Ar; Ge"), "3.8.106")).toEqual(["Death comes by snakes or water."]);
   // 3.9.25: Ketu and the Sun in the Karakamsa. 3.9.98: the 9th lord from the Moon in an angle: from Aries, Jupiter. 3.9.103: four planets in Leo, the Sun at home the strongest.
   expect(said(sky("Ar; Su Ar 29, Ke Le 29, Ra Aq 29; Ge"), "3.9.25")).toEqual(["Worships Shiva."]); expect(said(sky("Ar; Su Ar 29, Ke Le 2, Ra Aq 2; Ge"), "3.9.25")).toEqual([]);
@@ -171,9 +175,23 @@ test("by hand: what the second scan gave, 3.10 to 5", () => {
   expect(marks(sky("Ar; Mo Vi, Sa Li; Ge"), "3.12.1")).toBe("loss-"); expect(marks(sky("Ar; Mo Le, Sa Li; Ge"), "3.12.1")).toBe(""); expect(said(sky("Ar; Su Ve Ta; Ge", ["Ve"]), "3.12.27")).toEqual(["Deep in debt."]); expect(said(sky("Ar; Su Ve Ta; Ge"), "3.12.27")).toEqual([]);
   // 3.13.80: Mercury, Jupiter and Venus sixth, seventh and eighth from the Moon. 3.13.94: the Moon with Venus.
   expect(said(sky("Ar; Mo Ar, Me Vi, Ju Li, Ve Sc; Ge"), "3.13.80")).toHaveLength(1); expect(said(sky("Ar; Mo Ar, Me Vi, Ju Li, Ve Sg; Ge"), "3.13.80")).toEqual([]); expect(said(sky("Ar; Mo Ve Le; Ge"), "3.13.94")).toEqual(["Skilled in weaving, tailoring and dyeing."]);
-  // 4.41: one, two or three gentle planets in the 7th. 5.22 to 5.24: the lords of the 1st, 2nd and 3rd.
-  expect(["Ju", "Ju Ve", "Ju Ve Me"].map((g) => said(sky(`Ar; ${g} Li; Ge`), "4.41").join())).toEqual(["For a woman: loved by the husband.", "For a woman: of high standing.", "For a woman: a queen."]);
+  // 4.38: one, two or three gentle planets in the 7th. 5.22 to 5.24: the lords of the 1st, 2nd and 3rd.
+  expect(["Ju", "Ju Ve", "Ju Ve Me"].map((g) => said(sky(`Ar; ${g} Li; Ge`), "4.38").join())).toEqual(["For a woman: loved by the husband.", "For a woman: of high standing.", "For a woman: a queen."]);
   expect(["5.22", "5.23", "5.24"].map((v) => whose(sky("Ar; Su Le; Ge"), v).join())).toEqual(["Ma", "Ve", "Me"]);
   // 5.18: a planet with Rahu. 5.20, 5.21: the Sun holds Jupiter, second from him, a great friend, and Saturn beside him a great foe.
   expect(whose(sky("Ar; Ju Ra Le, Ke Aq; Ge"), "5.18")).toEqual(["Ju"]); const k = sky("Ar; Su Sa Le, Ju Vi; Ge"); expect(whose(k, "5.20")).toContain("Su-Ju"); expect(whose(k, "5.21")).toContain("Su-Sa"); expect(whose(k, "5.21")).not.toContain("Su-Ju");
+});
+
+test("by hand: verses found by the index and by the broken Sanskrit", () => {
+  // 3.10.85: the Moon rising, Jupiter in the 4th, Venus in the 10th, Saturn exalted. 3.1.257: Leo rising with the Sun and Moon, seen by Mars from Aquarius and by Saturn from Scorpio; from Cancer Saturn does not see Leo.
+  expect(held(sky("Ar; Mo Ar, Ju Cn, Ve Cp, Sa Li; Ge"), "3.10.85").length).toBe(1); expect(held(sky("Ar; Mo Ar, Ju Cn, Ve Cp; Ge"), "3.10.85").length).toBe(0);
+  expect(marks(sky("Le; Su Mo Le, Ma Aq, Sa Sc; Ge"), "3.1.257")).toBe("illness-"); expect(marks(sky("Le; Su Mo Le, Ma Aq, Sa Cn; Ge"), "3.1.257")).toBe("");
+  // 3.6.96 counts from the Sun: Saturn 2nd, Moon 10th, Mars 7th. 3.8.139: Saturn beside Mars in Aries.
+  expect(marks(sky("Le; Su Ar, Sa Ta, Mo Cp, Ma Li; Ge"), "3.6.96")).toBe("illness-"); expect(marks(sky("Ar; Su Ge, Sa Ta, Mo Cp, Ma Li; Ge"), "3.6.96")).toBe("");
+  expect(marks(sky("Ge; Sa Ma Ar; Ta"), "3.8.139")).toBe("illness-"); expect(marks(sky("Ge; Sa Ma Ta; Ta"), "3.8.139")).toBe("");
+  // 3.9.13: Cancer, the 4th, lies between Mars and the Sun, and Saturn looks at it from Capricorn. 3.4.123: Mars and Venus rule the 1st and 7th, friends for the time when in neighbouring signs, not when together.
+  expect(marks(sky("Ar; Ma Ge, Su Le, Sa Cp, Mo Pi; Ta"), "3.9.13")).toBe("conduct-"); expect(marks(sky("Ar; Ma Ta, Su Le, Sa Cp, Mo Pi; Ta"), "3.9.13")).toBe("");
+  expect(held(sky("Ar; Ma Ar, Ve Ta; Ge"), "3.4.123").length).toBe(1); expect(held(sky("Ar; Ma Ve Ar; Ge"), "3.4.123").length).toBe(0);
+  // 3.10.73: the Sun and Moon in Pisces, seen by Saturn from Capricorn, not from Aries.
+  expect(marks(sky("Ar; Su Mo Pi, Sa Cp; Ge"), "3.10.73")).toBe("death-"); expect(marks(sky("Ar; Su Mo Pi, Sa Ar; Ge"), "3.10.73")).toBe("");
 });

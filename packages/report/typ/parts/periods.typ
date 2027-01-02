@@ -14,7 +14,19 @@
       grid(columns: (1fr, auto), row-gutter: 1.3mm, ..a.subs.map(((n, f, on)) => (box(fill: if on { haldi }, outset: (x: 0.8mm, y: 0.8mm), fig(size: 8.3pt, weight: if on { 700 } else { 400 }, n)), align(right, box(fill: if on { haldi }, outset: (x: 0.8mm, y: 0.8mm), fig(size: 8.3pt, f))))).flatten())
     })))
   }
-  pagebreak(weak: true)
+  let told(l) = if l.len() == 0 { lab(size: 7.6pt)[left out here] } else { for (i, (t, tn, at)) in l.enumerate() { if i > 0 { linebreak() }; box(width: 1.5mm, height: 1.5mm, baseline: -0.5mm, fill: if tn == "good" { patta } else if tn == "hard" { kumkum } else { white }, stroke: 0.5pt + if tn == "good" { patta } else if tn == "hard" { kumkum } else { neel }); h(1.3mm); text(font: serif, size: 9.2pt, t); h(1mm); lab(at, size: 6.8pt) } }
+  let sign(p) = box(fill: hue.at(p.g), outset: (x: 0.8mm, y: 0.7mm), text(weight: 600, p.n))
+  [== The wheel of time]
+  block(below: 3mm)[Kalachakra, the count Parashara honours most. The quarter of the Moon's star belongs to one sign, here #d.kala.part, #if d.kala.right [a star of the right hand] else [a star of the left hand, where the wheel turns back]. Nine signs rule in a crooked order of their own, and the same sign gives different results in each of the twelve parts (Brihat Parashara Hora 49 and 65).]
+  let on = d.kala.rows.position(p => p.on)
+  chart-table((auto, auto, auto, 1fr), ("Sign", "From", "Age", "What it brings"), d.kala.rows.map(p => ([#sign(p)#if p.leap != "" { linebreak(); lab(size: 6.8pt, p.leap.split(",").at(0)) }], p.from, p.age, told(p.says))), mark: if on == none { () } else { (on,) })
+  if d.kala.left > 0 { v(0.5mm); lab(size: 7.6pt)[#d.kala.left lines on illness, death or loss are left out.] }
+  if d.kala.subs.len() > 0 {
+    block(breakable: false, { [== Inside #d.kala.name]
+    if d.kala.lord.says.len() > 0 { block(below: 2.5mm, [Its lord, #d.kala.lord.n, gives any period of its own: #told(d.kala.lord.says)]) }
+    let s = d.kala.subs.position(p => p.on)
+    chart-table((auto, auto, 1fr), ("Part", "From", "What it brings, Brihat Parashara Hora 64"), d.kala.subs.map(p => (sign(p), p.from, told(p.says))), mark: if s == none { () } else { (s,) }) })
+  }
   [== Other counts by star, day and planet]
   block(below: 2.5mm, [Each strip is a life from birth to a hundred, read by another rule. The red line is today. Counts that the books keep for other births are named at the end, with the reason.])
   for r in d.use { life-strip(r.name, r.source, r.list, d.now) }

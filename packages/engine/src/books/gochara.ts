@@ -14,18 +14,10 @@ import { houseFrom, nakOf, signOf } from "../zodiac.ts";
 import { binduSet, type BinduSet, type Giver } from "../deep/bindus.ts";
 import { EXALT, GRAHAS, LORDS, SEVEN, type Graha, type Kit } from "./kit.ts";
 import type { Grave, Topic } from "./rule.ts";
+import { tell, type Told, type Tone } from "./tell.ts";
 
-type Tone = "good" | "hard" | "mixed";
-/** What a verse says, without the place it speaks of. */
-export interface Told { at: string; tone: Tone; grave?: Grave; topics: Topic[]; says: string }
+export type { Told } from "./tell.ts";
 export interface TransitRule { at: string; planet: Graha; house: number; tone: Tone; grave?: Grave; topics: Topic[]; says: string }
-
-const TONES: Record<string, Tone> = { "+": "good", "-": "hard", "~": "mixed" };
-/** "- mind: Grief. || illness- health: Fever." One piece for each subject, each with its tone, its subjects and, where it needs one, its warning. */
-const tell = (at: string, text: string): Told[] => text.split(" || ").map((x) => {
-  const m = /^(death|illness|loss|conduct|birth|women)?([-+~]) ([a-z ]+): (.+)$/.exec(x.trim()); if (!m) throw new Error(`gochara ${at}: ${x}`);
-  return { at, tone: TONES[m[2]], ...(m[1] ? { grave: m[1] as Grave } : {}), topics: m[3].split(" ") as Topic[], says: m[4] };
-});
 
 // ---------------------------------------------------------------- the twelve houses from the birth Moon
 const over = (planet: Graha, lines: [at: string, text: string][]): TransitRule[] => lines.flatMap(([at, text], i) => tell(at, text).map(({ at: v, ...t }) => ({ at: v, planet, house: i + 1, ...t })));

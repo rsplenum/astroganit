@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { eph } from "./load.ts";
 import { ANANDA, anandaOf, anandas, DAY_RULES, dayNames } from "../src/daynames.ts";
+import { PURPOSES } from "../src/muhurta.ts";
 import { panchang } from "../src/panchang.ts";
 
 const DELHI = [28.6139, 77.209, "Asia/Kolkata"] as const, day = (ms: number) => new Date(ms + 330 * 60_000).toISOString().slice(0, 16).replace("T", " ");
@@ -38,3 +39,7 @@ test("a whole year over Delhi: every time touches its day, and Ananda's twenty-e
 test("the spoiling tithi: Thursday with Pushya on the ninth is not called good", async () => {
   let n = 0; for (let y = 2020; y < 2034 && !n; y++) await year(y, (_, p) => { for (const x of dayNames(eph, p)) if (x.id === "guru-pushya" && x.kind === "some") { n++; expect(x.note).toContain("tithi 9"); expect(p.weekday).toBe(4); } }); expect(n).toBeGreaterThan(0);
 }, 120_000);
+test("good days: the 12th tithi is kept from journeys, and learning begins on the seven tithis of Muhurta Chintamani 5.38", () => {
+  const of = (id: string) => PURPOSES.find((p) => p.id === id)!.tithis.map((t) => t + 1);
+  expect(of("travel")).toEqual([2, 3, 5, 7, 10, 11, 13]); expect(of("study")).toEqual([2, 3, 5, 6, 10, 11, 12]); expect(of("marriage").filter((t) => [4, 9, 14, 15].includes(t))).toEqual([]);
+});
