@@ -3,7 +3,7 @@
 import { readdir, readFile, writeFile } from "node:fs/promises";
 const root = new URL("..", import.meta.url), at = (p) => new URL(p, root), load = (p) => import(at("packages/engine/src/" + p)), n = (x) => x.toLocaleString("en-IN");
 const [B, P, S, K, D, V, E, parts] = await Promise.all([load("books/index.ts"), load("deep/periods.ts"), load("deep/sign-periods.ts"), load("deep/sky-deep.ts"), load("deep/divisions.ts"), load("vargas.ts"), load("deep/everything.ts"), import(at("packages/report/src/parts/index.ts"))]);
-const [Y, Q, DV] = await Promise.all([load("books/tajika-year.ts"), load("books/prasna.ts"), load("books/dvallabha.ts").catch(() => null)]), asks = [["Prashna Marga", "a Kerala astrologer, 1649", Q.ASK_RULES], ...(DV?.ASK_RULES ? [["Daivajna Vallabha", "Varahamihira", DV.ASK_RULES]] : [])], other = Y.YEAR_RULES.length + asks.reduce((a, [, , l]) => a + l.length, 0);
+const [W, Y, Q, DV] = await Promise.all([load("books/samhita.ts"), load("books/tajika-year.ts"), load("books/prasna.ts"), load("books/dvallabha.ts").catch(() => null)]), asks = [["Prashna Marga", "a Kerala astrologer, 1649", Q.ASK_RULES], ...(DV?.ASK_RULES ? [["Daivajna Vallabha", "names Varahamihira", DV.ASK_RULES]] : [])], other = W.EVERY.length + Y.YEAR_RULES.length + asks.reduce((a, [, , l]) => a + l.length, 0);
 const rules = await B.everyRule(), per = new Map(); for (const r of rules) { const k = B.bookOf(r), c = per.get(k) ?? { rules: 0, grave: 0, verses: new Set() }; c.rules++; if (r.grave) c.grave++; c.verses.add(r.at); per.set(k, c); }
 const library = []; for (const f of (await readdir(at("library"))).filter((x) => x.endsWith(".json")).sort()) { const b = JSON.parse(await readFile(at("library/" + f), "utf8")); library.push([b.title, b.author ?? "", (b.chapters ?? []).length, (b.chapters ?? []).reduce((s, c) => s + (c.verses?.length ?? 0), 0), b.translator ? "Sanskrit and English" : "Sanskrit"]); }
 const panes = [...(await readFile(at("apps/web/src/bench/views/index.ts"), "utf8")).matchAll(/v\("([^"]+)", "([^"]+)", "([^"]+)"/g)].map((m) => m.slice(1));
@@ -22,7 +22,7 @@ ${table(["Book", "Author", "Rules", "Verses used", "Left out of an ordinary read
 
 Besides these, read from other charts than the birth:
 
-${table(["Book", "Author", "Chart", "Rules", "Left out of an ordinary reading"], [["Tajika Neelakanthi", "Neelakantha", "the year", Y.YEAR_RULES.length, Y.YEAR_RULES.filter((r) => r.grave).length], ...asks.map(([t, a, l]) => [t, a, "the question", l.length, l.filter((r) => r.grave).length])])}
+${table(["Book", "Author", "Chart", "Rules", "Left out of an ordinary reading"], [["Tajika Neelakanthi", "Neelakantha", "the year", Y.YEAR_RULES.length, Y.YEAR_RULES.filter((r) => r.grave).length], ...asks.map(([t, a, l]) => [t, a, "the question", l.length, l.filter((r) => r.grave).length]), ["Brihat Samhita", "Varahamihira", "the world's sky", W.EVERY.length, "told apart, line by line"]])}
 
 ## The library
 ${table(["Book", "Author", "Chapters", "Verses", "Text"], library)}

@@ -128,7 +128,7 @@ test("by hand: marriage, and the houses of a question", () => {
   // 12.1 and 12.11 the Moon in the fifth seen by Jupiter alone: soon. Saturn looking too: late.
   expect(told(sky("Mo Le, Ju Ar; Pi"), "12.11")).toContain("takes place soon"); const late = told(sky("Mo Le, Ju Ar, Sa Ge; Pi"), "12.11"); expect(late).toContain("comes late"); expect(late).not.toContain("soon");
   // 12.3 Saturn in the sixth, an even house; in the seventh, an odd one.
-  expect(told(sky("Sa Vi; Pi"), "12.3")).toContain("is won"); expect(told(sky("Sa Li; Pi"), "12.3")).toContain("not won");
+  expect(told(sky("Sa Vi; Pi"), "12.3")).toContain("is made"); expect(told(sky("Sa Li; Pi"), "12.3")).toContain("not made");
   // 15.2 and 15.8: in the tenth the Sun and Mars give victory and Saturn defeat. 15.4 Venus alone in the seventh does not help the road, and 15.7 has her take his land.
   expect(told(sky("Ma Cp; Pi"), "15.8")).toContain("victory"); expect(told(sky("Sa Cp; Pi"), "15.8")).toContain("defeat"); expect(told(sky("Ve Li; Pi"), "15.4")).toBe(""); expect(told(sky("Ve Li; Pi"), "15.7")).toContain("his own land"); expect(told(sky("Ju Li; Pi"), "15.4")).toContain("good for the road");
   // 15.28 Gemini rising puts Taurus in the twelfth; 15.38 Jupiter in the fifth from Mars.

@@ -2,7 +2,7 @@
 
 Written by `node tools/coverage.mjs` from the code. Do not edit by hand.
 
-**29,628 rules: 27,803 for a birth from 18 books, 58 period systems, 44 ayanamsas, 17 house systems, 45 workbench panes, a report of 33 parts.**
+**29,863 rules: 27,806 for a birth from 18 books, 58 period systems, 44 ayanamsas, 17 house systems, 46 workbench panes, a report of 33 parts.**
 
 ## Rules from the books
 Each rule names its chapter and verse. "Left out" counts rules on death, illness, ruin and slurs: written down, and shown only to an astrologer who switches them on.
@@ -24,7 +24,7 @@ Each rule names its chapter and verse. "Left out" counts rules on death, illness
 | Bhrigu Sutras | after Bhrigu | 675 | 535 | 249 |
 | Jataka Parijata | Vaidyanatha | 573 | 338 | 340 |
 | Common practice | no single old book | 552 | 346 | 106 |
-| Prashna Marga | of Kerala | 344 | 61 | 195 |
+| Prashna Marga | of Kerala | 347 | 61 | 197 |
 | Jaimini Sutras | Jaimini | 316 | 277 | 139 |
 | Chamatkara Chintamani | Narayana Bhatta | 251 | 108 | 79 |
 | Laghu Jataka | Varahamihira | 44 | 19 | 15 |
@@ -32,10 +32,11 @@ Each rule names its chapter and verse. "Left out" counts rules on death, illness
 Besides these, read from other charts than the birth:
 
 | Book | Author | Chart | Rules | Left out of an ordinary reading |
-|---|---|---|---:|---:|
+|---|---|---|---:|---|
 | Tajika Neelakanthi | Neelakantha | the year | 904 | 196 |
-| Prashna Marga | a Kerala astrologer, 1649 | the question | 596 | 269 |
-| Daivajna Vallabha | Varahamihira | the question | 325 | 60 |
+| Prashna Marga | a Kerala astrologer, 1649 | the question | 606 | 271 |
+| Daivajna Vallabha | names Varahamihira | the question | 325 | 61 |
+| Brihat Samhita | Varahamihira | the world's sky | 222 | told apart, line by line |
 
 ## The library
 | Book | Author | Chapters | Verses | Text |
@@ -169,6 +170,7 @@ Named: Rasi (D1), Hora (D2), Drekkana (D3), Chaturthamsa (D4), Saptamsa (D7), Na
 | Sky at the needle | Where the planets stand against this birth, and what blocks them | Time |
 | The planets through time | Their roads through the signs, over a year or a life, against the birth planets | Time |
 | The world's charts | The Sun's entries, the new year and the moons, and the council of the year | Time |
+| What the sky says for the world | Rain, crops, prices and health in the year at the needle, as Varahamihira read them | Time |
 | The Sun's twelve crossings | What each sankranti of the year rides, says of grain and rain, and brings to this birth star | Time |
 | Strength | Shadbala with every part shown, for planets and houses | Strength |
 | The state of each planet | Young or old, awake or asleep, glad or ashamed: how ready each one is | Strength |
@@ -190,7 +192,7 @@ Named: Rasi (D1), Hora (D2), Drekkana (D3), Chaturthamsa (D4), Saptamsa (D7), Na
 | Notes | Your own words on this birth | Reading |
 | Find the birth time | Dates of things that happened, tested against every minute | Finding |
 | Two people | North and South side by side, one chart on the other, both lives on one line | Finding |
-| A question | Asked now: what four schools say, each by its own book, side by side | Finding |
+| A question | Asked now: what five schools say, each by its own book, side by side | Finding |
 | Ask the sky | When did this happen, and when will it again | Finding |
 | All your births | Every birth kept here in one table, and what they share that luck does not explain | Finding |
 | Make your own yoga | Write a rule, see whether it holds here, and in how many births | Finding |

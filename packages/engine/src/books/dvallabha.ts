@@ -246,13 +246,13 @@ ask("11.4", "any", "fortune", "+ Asked of rain: it rains hard.", (k) => { const 
 // ---------------------------------------------------------------- 12. marriage
 const WED = "marriage", MOON_GIVES = "Mo in 3 5 6 7 11", KIND_EYES = "Mo seen Su/Ju/Me";
 ask("12.1", WED, "marriage", "+ The marriage takes place.", either([MOON_GIVES, KIND_EYES], [S(OPEN), noH(...OPEN)])); ask("12.2", WED, "marriage", "+ A good partner is found.", MOON_GIVES, KIND_EYES, S(7));
-ask("12.3", WED, "marriage", "+ The bride asked for is won.", (k) => say(k.h("Sa") % 2 === 0, `${k.put("Sa")}, an even house`, "Sa")); ask("12.3", WED, "marriage", "- The bride asked for is not won.", (k) => say(k.h("Sa") % 2 === 1, `${k.put("Sa")}, an odd house`, "Sa"));
-const WINS = "Mo in 2 3 6 7 10 11"; ask("12.4", WED, "marriage", "+ The bride is won.", WINS, "Mo seen Ju", freeHard("Mo")); ask("12.4", WED, "marriage", "- The match is lost.", WINS, metHard("Mo"));
+ask("12.3", WED, "marriage", "+ The match asked about is made.", (k) => say(k.h("Sa") % 2 === 0, `${k.put("Sa")}, an even house`, "Sa")); ask("12.3", WED, "marriage", "- The match asked about is not made.", (k) => say(k.h("Sa") % 2 === 1, `${k.put("Sa")}, an odd house`, "Sa"));
+const WINS = "Mo in 2 3 6 7 10 11"; ask("12.4", WED, "marriage", "+ The match is made.", WINS, "Mo seen Ju", freeHard("Mo")); ask("12.4", WED, "marriage", "- The match is lost.", WINS, metHard("Mo"));
 ask("12.5", WED, "longevity", "death- The man dies in the eighth year after the wedding.", "Mo in 6 8"); ask("12.6", WED, "longevity", "death- The man dies within seven years.", (k) => { const a = hards(k, [1]), b = hards(k, [7]); return say(a.length && b.length, puts(k, [...a, ...b]), ...a, ...b); }); ask("12.7", WED, "longevity", "death- After the wedding the man lives eight months.", "Mo in 1; Ma in 7");
 ask("12.8", WED, "longevity", "death- The husband dies before his wife.", "Ve/Me in 8"); ask("12.8", WED, "longevity", "death- The wife dies.", "Ma in 7"); ask("12.9", WED, "children", "death-[children] The children of the marriage die.", "Su in 7");
 ask("12.11", WED, "marriage", "+ The marriage takes place soon.", MOON_GIVES, "Mo seen Ju/Su/Me; Mo unseen Ma Ve Sa"); ask("12.11", WED, "marriage", "- The marriage comes late, and with hindrances.", MOON_GIVES, "Mo seen Ma/Sa");
 // 12.12 also gives Mercury rising, but Venus can never look at him.
-ask("12.12", WED, "marriage", "+ The bride is won before long.", "Mo in 1; Mo seen Ve; Ve able", freeHard("Mo")); ask("12.12", WED, "marriage", "- The bride is not won.", "Mo in 1; Mo seen Ve; Ve able", metHard("Mo"));
+ask("12.12", WED, "marriage", "+ The match is made before long.", "Mo in 1; Mo seen Ve; Ve able", freeHard("Mo")); ask("12.12", WED, "marriage", "- The match is not made.", "Mo in 1; Mo seen Ve; Ve able", metHard("Mo"));
 
 // ---------------------------------------------------------------- 14. various matters
 ask("14.2", "any", "fortune", "+ It turns out well.", S([2, 7, 8]), H([3, 6], 1)); ask("14.2", "work", "work", "- Master and servant part, and quarrel.", H([2, 7, 8]), S([3, 6], 1));
