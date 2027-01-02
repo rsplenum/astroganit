@@ -3,21 +3,21 @@ import { planetStates } from "../../../engine/src/deep/states.ts";
 import { divisionalDignities, divisionOf, signDignity } from "../../../engine/src/deep/divisions.ts";
 import { strengthSummary, vimsopakaTable } from "../../../engine/src/deep/strength.ts";
 import type { Ctx, Part } from "../part.ts";
-import { cite, holds, howRare, spoken, type Line } from "../said.ts";
+import { alike, cite, holds, riseLine, spoken, type Line } from "../said.ts";
 import { DIGNITY } from "./glance.ts";
 
 const ROLE = { yoga: "the best planet for this ascendant", good: "rules good houses for this ascendant", bad: "rules hard houses for this ascendant", mixed: "rules both good and hard houses", neutral: "is neutral for this ascendant" } as Record<string, string>;
 const TIE = ["great enemy", "enemy", "neutral", "friend", "great friend"], HEAD: Record<string, string> = { house: "From the house it holds", sign: "From its sign", lord: "As a house lord", star: "From its star", pada: "From its star quarter", division: "From its divisions", look: "From who looks at it", pair: "With its companions" };
 const th = (n: number) => `${n}${n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th"}`;
 /** Each statement once, with every book that makes it; the plain facts of where the planet stands are already in the heading. */
-const gather = (x: Ctx, lines: Line[]) => lines.map((l) => ({ text: l.rule.says, tone: l.rule.tone, where: cite(l.rule), how: howRare(l.rare), rare: l.rare ?? 1, hold: holds(l.hold), because: l.because.filter((b) => !/^\S+ (is )?in \S+( \S+)?,? house \d+$/.test(b)) }));
+const gather = (x: Ctx, lines: Line[], rise: [number, number]) => alike([...lines].sort((a, b) => (a.rare ?? 1) - (b.rare ?? 1))).map(({ line: l, also }) => ({ text: l.rule.says, tone: l.rule.tone, where: [...new Set([l, ...also].map((q) => cite(q.rule)))].join("; "), rare: l.rare ?? 1, hold: holds(l.hold, rise), because: l.because.filter((b) => !/^\S+ (is )?in \S+( \S+)?,? house \d+$/.test(b)) }));
 export const planets: Part = {
   id: "planets", title: "The nine planets", sa: "ग्रहाः",
-  lead: "A page for each planet: where it stands, how strong it is, and everything the old books say of it there. Green is favourable, red is not.",
+  lead: "Each planet in turn: where it stands, how strong it is, and everything the old books say of it there. Green is favourable, red is not.",
   async data(x) {
-    const { c, L } = x, said = (await spoken(x)).lines, st = planetStates(c), dd = divisionalDignities(c), vim = vimsopakaTable(c), sum = x.day ? strengthSummary(c, x.day) : null, spans = vimshottari(c), signs = Object.fromEntries(GRAHAS.map((g) => [g, c.p[g].sign])) as Record<Graha, number>;
+    const { c, L } = x, heard = await spoken(x), said = heard.lines, st = planetStates(c), dd = divisionalDignities(c), vim = vimsopakaTable(c), sum = x.day ? strengthSummary(c, x.day) : null, spans = vimshottari(c), signs = Object.fromEntries(GRAHAS.map((g) => [g, c.p[g].sign])) as Record<Graha, number>;
     const sees = (a: Graha, b: Graha) => a !== b && aspects(a).includes(houseFrom(c.p[b].sign, c.p[a].sign));
-    return GRAHAS.map((g) => {
+    return { rise: riseLine(heard.rise), list: GRAHAS.map((g) => {
       const q = c.p[g], lord = LORDS[q.sign], s = st.find((t) => t.id === g)!, seven = sum?.planets.find((p) => p.g === g), mine = said.filter((l) => l.rule.kind in HEAD && ownerOf(l) === g), node = g === "Ra" || g === "Ke", span = spans.find((p) => p.lord === g && p.end > c.ms)!;
       const list = (f: (b: Graha) => boolean) => GRAHAS.filter(f).map((b) => L.graha[b]).join(", "), good = benefic(c, g), rules = housesRuled(c, g);
       return {
@@ -33,9 +33,9 @@ export const planets: Part = {
         ],
         strength: seven ? { ratio: +seven.ratio.toFixed(2), rank: seven.rank, best: seven.best, worst: seven.worst, strong: seven.strong } : null, twenty: +vim[g].shodashavarga.points.toFixed(1), honour: dd.find((d) => d.id === g)!.schemes.dasha.name,
         strip: VARGAS.map((v) => { const sg = divisionOf(v.n, c.p[g].lon).sign; return [v.n, L.rashi[sg], signDignity(g, sg, c.signs)]; }),
-        said: Object.entries(HEAD).map(([k, head]) => ({ head, lines: gather(x, mine.filter((l) => l.rule.kind === k)).sort((a, b) => a.rare - b.rare) })).filter((h) => h.lines.length),
+        said: Object.entries(HEAD).map(([k, head]) => ({ head, lines: gather(x, mine.filter((l) => l.rule.kind === k), heard.rise) })).filter((h) => h.lines.length),
       };
-    });
+    }) };
   },
 };
 /** Whose page a statement goes on: the planet it is about, which each rule names first. */

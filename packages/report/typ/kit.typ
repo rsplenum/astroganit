@@ -195,3 +195,37 @@
   let (x0, y0, bw, bh) = d.box; let u = width / bw
   box(width: width, height: u * bh, { place(image(bytes(d.svg), format: "svg", width: width)); for t in d.words { at((t.x - x0) * u, (t.y - y0) * u, look(t), w: w, h: h) } })
 }
+
+/// Groups of short statements under full-width heads, in two columns of even height, each group straight after the last. Everything is measured first, so that no column is left
+/// half empty and no head stands alone at the foot of a page. `groups` is a list of (head: content, units: list of content); `tail` is kept free at the foot.
+#let spread(groups, gap: 8mm, between: 2.3mm, lead: 11mm, under: 3.5mm, tail: 2mm) = context {
+  let w = (W - gap) / 2
+  let full = 257mm - tail
+  let room = 277mm - here().position().y - tail
+  let tall(hs) = if hs.len() == 0 { 0mm } else { hs.sum() + between * (hs.len() - 1) }
+  let halves(hs) = { let best = (calc.max(tall(hs), 0mm), hs.len()); for k in range(1, hs.len()) { let m = calc.max(tall(hs.slice(0, k)), tall(hs.slice(k))); if m < best.at(0) { best = (m, k) } }; best }
+  let fill(hs, room) = { let k = 0; while k < hs.len() and tall(hs.slice(0, k + 1)) <= room { k += 1 }; k }
+  let put(a, b) = block(spacing: 0mm, grid(columns: (w, w), column-gutter: gap, stack(spacing: between, ..a), stack(spacing: between, ..b)))
+  for (n, g) in groups.enumerate() {
+    let head = block(width: W, spacing: 0mm, breakable: false, g.head)
+    let us = g.units.map(u => block(width: w, spacing: 0mm, breakable: false, u))
+    let hs = us.map(u => measure(u).height)
+    let top = if n == 0 { 0mm } else { lead }
+    let size = measure(head).height + under
+    if n > 0 and room < top + size + calc.min(halves(hs).at(0), 40mm) { pagebreak(); room = full; top = 0mm }
+    if top > 0mm { v(top) }
+    head; v(under); room -= top + size
+    let i = 0
+    while i < us.len() {
+      let rest = hs.slice(i)
+      let (m, k) = halves(rest)
+      if m <= room { put(us.slice(i, i + k), us.slice(i + k)); room -= m; i = us.len() }
+      else {
+        let a = fill(rest, room); let b = if a > 0 { fill(rest.slice(a), room) } else { 0 }
+        // A statement taller than the page would never end: it is set as it comes.
+        if a == 0 and room >= full { us.at(i); i += 1 } else { if a > 0 { put(us.slice(i, i + a), us.slice(i + a, i + a + b)) }; i += a + b }
+        pagebreak(); room = full
+      }
+    }
+  }
+}

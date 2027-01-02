@@ -89,7 +89,7 @@ for (const [g, t, up, down] of SOUL) {
 add("4.2", "character", "good", "Sorrow is small, for Saturn works the other way round: strong, it lightens grief.", (k) => hit(k, k.able("Sa"), ["Sa"], "Saturn is strong"));
 add("4.2", "character", "hard", "Sorrow is great, for Saturn works the other way round: weak, it deepens grief.", (k) => hit(k, k.unable("Sa"), ["Sa"], "Saturn is weak"));
 // 4.3 to 4.6: limbs by the third of the sign that rises. Houses 1 to 7 and back again on the other side.
-const LIMBS = [["head", "eye", "ear", "nostril", "cheek", "jaw", "mouth"], ["throat", "shoulder", "arm", "side", "heart", "chest", "navel"], ["lower belly", "sex organ or anus", "testicle", "thigh", "knee", "calf", "foot"]];
+const LIMBS = [["head", "eye", "ear", "nostril", "cheek", "jaw", "mouth"], ["throat", "shoulder", "arm", "side", "heart", "chest", "navel"], ["lower belly", "private parts", "groin", "thigh", "knee", "calf", "foot"]];
 const limb = (k: Kit, g: Graha) => { const h = k.h(g), i = h <= 7 ? h - 1 : 13 - h; return `${i === 0 || i === 6 ? "" : h <= 7 ? "right " : "left "}${LIMBS[k.third("As") - 1][i]}`; };
 const inborn = (k: Kit, g: Graha) => k.own(g) || k.navOwn(g) || k.mode(g) === 1;
 for (const g of SEVEN) {
@@ -685,7 +685,7 @@ table(`
 17.34|Ma Ju Ve Sa|wealth character|mixed|Brilliant, rich, runs after women, fond of daring, restless, a gambler.
 17.35|Me Ju Ve Sa|mind marriage|mixed|Clever, full of faith, attached to women, with obedient servants.
 18.1|Su Mo Ma Me Ju|marriage mind|hard|Unhappy, full of contriving, burning from separation from the wife.
-18.2|Su Mo Ma Me Ve|work|hard|Always doing others' work, robbed of strength by kin and friends, a friend of eunuchs.
+18.2|Su Mo Ma Me Ve|work|hard|Always doing others' work, robbed of strength by kin and friends.
 18.3|Su Mo Ma Me Sa|wealth marriage children|hard|Wretched, without any comfort, wife, children or money.|death longevity|Short-lived and thrown into bonds.
 18.4|Su Mo Ma Ju Ve|father mother learning|hard|Full of sorrow, always forsaken by mother and father, fond of song.|illness health|Blind from birth.
 18.5|Su Mo Ma Ju Sa|character rivals|mixed|Skilled in war, able, unsteady, torments others and bears tales.|conduct|Takes others' money.
@@ -845,7 +845,7 @@ table(`
 30.24|Mo11|gains children longevity|good|Rich, with many children, long life and good servants; high-minded, sharp, brave and bright.
 30.25|Mo12|health rivals|hard|Disliked, petty, lazy, always humbled, with trouble in the eyes.|birth|Fallen, crippled, and not his father's son.
 30.26|Ma1|character health|mixed|Cruel, daring, stubborn, proud and brave, well built, wounded in body, restless.|death longevity|Short-lived.
-30.27|Ma2|wealth learning family|hard|Poor, content with bad food, ugly of face, leaning on bad people, without learning.
+30.27|Ma2|wealth learning family|hard|Poor, content with bad food, plain of face, leaning on bad people, without learning.
 30.28|Ma3|character fame siblings|mixed|Brave, unassailable, cheerful, a vessel of every virtue, famous, but without brothers.
 30.29|Ma4|home family|hard|Without kin, household or vehicles, burning with great sorrows, living in another's house.
 30.30|Ma5|children wealth character|hard|Without comfort, wealth or children, unsteady in mind, a tale-bearer, mostly in trouble.|conduct|Wicked, crippled and low.
@@ -875,7 +875,7 @@ table(`
 30.54|Ju5|children wealth mind|good|Rich in comfort, children and friends, wise, steady, wealthy and happy everywhere.
 30.55|Ju6|rivals health marriage|mixed|Weak in digestion and vigour, humbled, lazy, ruled by women, yet destroys enemies and is very famous.
 30.56|Ju7|marriage learning fame|good|Well liked, with a lovely wife, greater than his father, a speaker and poet, a leader, wise and very famous.
-30.57|Ju8|longevity work|mixed|Long-lived but humbled, a hireling or slave, serves his own people and is wretched.|conduct marriage|Takes pleasure with unclean women.
+30.57|Ju8|longevity work|mixed|Long-lived but humbled, works for hire, serves his own people and is wretched.|conduct marriage|Takes pleasure with unclean women.
 30.58|Ju9|fortune work learning|good|Serves gods and forefathers, learned, well liked, a king's minister or a leader, and foremost.
 30.59|Ju10|work wealth fame|good|Succeeds in what he begins, honoured, full of means and welfare, with comfort, money, people, vehicles and fame.
 30.60|Ju11|longevity gains|good|Life beyond measure, steady, with many vehicles and servants, good, not very learned and without many children.

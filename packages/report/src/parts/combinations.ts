@@ -1,5 +1,5 @@
 import type { Part } from "../part.ts";
-import { cite, holds, howRare, spoken, title, verseOf, type Line } from "../said.ts";
+import { alike, cite, holds, howRare, spoken, title, verseOf, type Line } from "../said.ts";
 
 const key = (n: string) => n.toLowerCase().replace(/[^a-z]/g, "").replace(/sh/g, "s").replace(/(.)\1/g, "$1").replace(/(yoga|dosha)$/, "");
 export const combinations: Part = {
@@ -12,10 +12,10 @@ export const combinations: Part = {
     for (const { g, rare } of list) {
       // One line for each book: the first of its rules to hold.
       const books = [...new Map(g.map((l) => [l.book, l])).values()], main = books.find((l) => l.book !== "custom") ?? books[0], verse = await verseOf(x, main.rule);
-      out.push({ id: main.rule.id.replaceAll(".", "-"), name: main.rule.name, tone: main.rule.tone, rare: rare <= 1 && g.some((l) => l.rare !== null) ? rare : null, how: howRare(g.some((l) => l.rare !== null) ? rare : null), because: [...new Set(main.because)], hold: holds(main.hold), verse, where: cite(main.rule),
+      out.push({ id: main.rule.id.replaceAll(".", "-"), name: main.rule.name, tone: main.rule.tone, rare: rare <= 1 && g.some((l) => l.rare !== null) ? rare : null, how: howRare(g.some((l) => l.rare !== null) ? rare : null), because: [...new Set(main.because)], hold: holds(main.hold, s.rise), verse, where: cite(main.rule),
         says: [...new Map(books.map((l) => [l.rule.says, l])).values()].map((l) => ({ text: l.rule.says, where: cite(l.rule), tone: l.rule.tone })), others: books.filter((l) => l !== main).map((l) => title(l.book)) });
     }
-    const quiet = s.lines.filter((l) => l.rule.kind === "yoga" && !l.rule.name).sort((a, b) => (a.rare ?? 1) - (b.rare ?? 1)).map((l) => ({ text: l.rule.says, tone: l.rule.tone, because: l.because.join("; "), where: cite(l.rule), how: howRare(l.rare) }));
+    const quiet = alike(s.lines.filter((l) => l.rule.kind === "yoga" && !l.rule.name).sort((a, b) => (a.rare ?? 1) - (b.rare ?? 1))).map(({ line: l, also }) => ({ text: l.rule.says, tone: l.rule.tone, because: l.because.join("; "), where: [...new Set([l, ...also].map((q) => cite(q.rule)))].join("; "), how: howRare(l.rare) }));
     return { list: out, quiet, left: s.left, rules: s.rules };
   },
 };

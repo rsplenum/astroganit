@@ -895,7 +895,7 @@ const SATURN: Block[] = [
   { ch: 29, g: "Sa", signs: [TAURUS], rows: [
     [3, "", "-", "wealth character", "Without money, a servant, unfit in speech, untrue in act, with bad friends."],
     [3, "", "-", "marriage", "Wins the heart of old women, and is addicted to women.", "women"],
-    [4, "", "-", "work character", "Serves other men's wives, dishonest, plain to see through, caught up in many works, and confused."],
+    [4, "", "-", "work character", "Serves other men's wives, dishonest, plain to see through, caught up in many works, and confused.", "conduct"],
   ] },
   { ch: 29, g: "Sa", signs: [GEMINI], rows: [
     [5, "", "-", "wealth character", "Troubled by many debts and by bonds, toils hard, is a hypocrite and adviser, without good speech, always secretive, and given to desire.", "loss"],

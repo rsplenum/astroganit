@@ -274,7 +274,7 @@ const SUB: [Graha, number, [Graha, string][]][] = [
 29 -it d6 d8 d12 & we | Poor food and life abroad; good at the start, distress at the end.
 31 -Dz m | An untimely death.`],
     ["Sa", `
-32 +cwkh k t ow no nx 11 | Children, friends and wealth by way of a low-born master, larger fruit from work, more house and land, a son, favour of rulers.
+32 +cwkh k t ow no nx 11 | Children, friends and wealth by way of a humble master, larger fruit from work, more house and land, a son, favour of rulers.
 35 -Ipr 6 8 12 fa 2 | Bathing at holy places at the start, then fear from many people and harm from weapons.
 36 ~wmc dk dt & st | Happiness and wealth at times, with quarrels with spouse and children.
 37 -Ii 2 7 8 | Trouble in the body.`],
@@ -413,7 +413,7 @@ const SUB: [Graha, number, [Graha, string][]][] = [
     ["Sa", `
 8 +kwmhct ex ow fr k t 11 | Gains of rule, clothes, wealth and grain, pleasant company, vehicles, land and place, sons and friends, blue clothes, a journey to the west to meet a ruler.
 12 -Iiwmch 6 8 12 fa co fo | Loss of wealth and grain, fever, a sick mind, suffering of spouse and sons, wounds, ill events at home, loss of cattle, hatred of kin.
-15 +hwc dk dt d11 d2 | Land, wealth, a son, happiness, cattle, wealth by way of the low-born.
+15 +hwc dk dt d11 d2 | Land, wealth, a son, happiness, cattle, wealth by way of humble people.
 16 -wyi d6 d8 d12 & wh | Loss of wealth and grain, quarrels with kin and friends, effort broken, pain of body, fear from one's own people.
 18 -Dz m | An untimely death.`],
     ["Me", `
