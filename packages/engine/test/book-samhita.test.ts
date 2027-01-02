@@ -30,22 +30,32 @@ test("what anyone may read holds no war, plague, famine or death", () => {
 test("2027 over Delhi: the eclipses of 6 February and 2 August", () => {
   const e = year.filter((o) => o.kind === "eclipse"), feb = e.filter((o) => day(o) === "2027-02-06"), aug = e.filter((o) => day(o) === "2027-08-02");
   expect(feb.every((o) => o.here === false)).toBe(true); expect(aug.every((o) => o.here)).toBe(true);
-  expect(feb.map((o) => o.at)).toEqual(expect.arrayContaining(["5.51", "5.62", "5.72"])); expect(aug.map((o) => o.at)).toEqual(expect.arrayContaining(["5.38", "5.48", "5.78"]));
+  expect(feb.map((o) => o.at)).toEqual(expect.arrayContaining(["5.51", "5.62", "5.71"])); expect(aug.map((o) => o.at)).toEqual(expect.arrayContaining(["5.38", "5.77"]));
+  // Delhi sees a sixth of the Sun covered in August, so what is said of a total eclipse is not said here.
+  expect(aug.some((o) => o.at === "5.48")).toBe(false);
   // The Moon's three faint eclipses of 2027 only touch the outer shadow, which the book does not count.
-  expect(new Set(e.map(day)).size).toBe(2); expect(aug.find((o) => o.at === "5.78")!.also).toBe("Bhadrapada");
+  expect(new Set(e.map(day)).size).toBe(2); expect(aug.find((o) => o.at === "5.77")!.also).toBe("Shravana"); expect(feb.find((o) => o.at === "5.71")!.also).toBe("Magha");
 });
 test("Jupiter's year: first seen in Pushya in August 2026 and in Purva Phalguni in September 2027", () => {
-  expect(year.filter((o) => o.kind === "year").map((o) => [o.at, day(o).slice(0, 7)])).toEqual([["8.5", "2026-08"], ["8.7", "2027-09"]]);
+  expect(year.filter((o) => o.kind === "year" && o.at !== "8.16").map((o) => [o.at, day(o).slice(0, 7)])).toEqual([["8.5", "2026-08"], ["8.7", "2027-09"]]);
 });
 test("Venus passes every star in turn, and Saturn goes back from Ashwini to Revati", () => {
   expect(year.filter((o) => o.sky.startsWith("Venus enters")).length).toBeGreaterThan(28);
   expect(year.filter((o) => o.kind === "star" && o.sky.startsWith("Saturn")).map((o) => o.sky)).toEqual(["Saturn is in Uttara Bhadrapada", "Saturn enters Revati", "Saturn enters Ashwini", "Saturn goes back into Revati"]);
 });
-test("the horns: nearly level in spring, upright in autumn, as they stand over India", () => {
-  const h = year.filter((o) => o.kind === "horns"); expect(h.length).toBeGreaterThanOrEqual(12);
-  expect(h.find((o) => day(o).startsWith("2027-05"))!.sky).toMatch(/level/); expect(h.find((o) => day(o).startsWith("2027-10"))!.sky).toMatch(/northern horn higher, by 9\d/);
-  // Lit side down and straight below her: level. The Sun to her right (north) as one faces west: northern tip up.
-  expect(Math.abs(hornTilt(eph, h[0].when / 864e5 + 2440587.5, DELHI))).toBeLessThan(1);
+test("the horns: nearly level in spring, leaning far over in autumn, as they stand over India; upright over London", async () => {
+  const h = year.filter((o) => o.kind === "horns"), lean = (l: Omen[], m: string) => +(/(\d+)°/.exec(l.find((o) => day(o).startsWith(m))!.sky)?.[1] ?? 0); expect(h.length).toBeGreaterThanOrEqual(12);
+  expect(lean(h, "2027-05")).toBeLessThan(5); expect(lean(h, "2027-10")).toBeGreaterThan(60); expect(Math.abs(hornTilt(eph, h[0].when / 864e5 + 2440587.5, DELHI))).toBeLessThan(1);
+  const london = (await worldSigns(eph, at(2027, 9, 25), at(2027, 10, 15), { lat: 51.5, lon: -0.12 })).filter((o) => o.kind === "horns"); expect(london.map((o) => o.at)).toEqual(["4.11"]); expect(london[0].sky).toMatch(/upright/);
+  // A window of one day round a sighting finds it.
+  const one = h[3].when; expect((await worldSigns(eph, one - 432e5, one + 432e5, DELHI)).some((o) => o.kind === "horns" && Math.abs(o.when - one) < 6e4)).toBe(true);
+});
+test("Jupiter in Vishakha while Saturn is in Krittika, spring of 2030 (10.19)", async () => {
+  const l = (await worldSigns(eph, at(2030, 1, 1), at(2030, 12, 31), DELHI)).filter((o) => o.at === "10.19"); expect(l[0].sky).toMatch(/Vishakha while Saturn is in Krittika/); expect(day(l[0]).slice(0, 7)).toBe("2030-03");
+  const two = (await worldSigns(eph, at(2020, 1, 1), at(2020, 12, 31), DELHI)).filter((o) => o.at === "10.19"); expect(two.map((o) => day(o).slice(0, 7))).toEqual(["2020-03", "2020-10"]); // he goes back out of the star in between
+});
+test("the Moon over Venus, 26 March 2031 and 26 April 2033, seen from Delhi", async () => {
+  for (const [y, m] of [[2031, 3], [2033, 4]]) { const l = (await worldSigns(eph, at(y, m, 20), at(y, m, 30), DELHI)).filter((o) => o.kind === "cover" && o.planets.includes("Ve")); expect(l.map((o) => [o.at, day(o).slice(8), o.here])).toEqual([["4.22", "26", true]]); }
 });
 test("crops and goods by hand", () => {
   // 16 November 2027: Sun in Scorpio, Jupiter in Leo (10th), Venus in Scorpio or Sagittarius, Mercury behind him.

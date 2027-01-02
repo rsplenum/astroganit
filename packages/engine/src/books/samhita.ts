@@ -6,9 +6,12 @@
  * - A planet is first and last seen by the degrees of time the siddhantas give (Surya Siddhanta 9), for the place asked.
  * - Months end at the new Moon. That is the book's own way: rain conceived in the dark half of Pausha falls 195 days on, in the bright half of Shravana (21.7, 21.9), which fits no other count. Where months end at the full Moon, the Sun's eclipse falls in the month that follows; `also` names it.
  * - A star is "gone through" when the planet enters its 13 degrees 20 minutes, not when it touches the star itself.
- * - The loser of a war is the planet to the south (17.9).
+ * - The loser of a war is the planet to the south (17.9). The next verse lets a large, bright one win even from there; where the southern one is Venus, or Jupiter against anyone but her, the line says so and leaves it to the eye.
+ * - An eclipse's extent is what the place asked sees of it, and the world's best where nothing is seen. The shape of the young Moon is the lean of the line through her tips: level within 4 degrees, a boat to 17, a plough from 24 to 37, upright from 72.
+ * - "In one rksha" (20.6) is read as one sign. Where 39.2 and 40.13 ask for strong planets, strength is not weighed: to be there, or to look, is enough.
  * - Iyer puts Jyeshtha in Mercury's Papa course and Vishakha in his Tikshna; the Sanskrit (7.10, 7.12) has them the other way, and adds Pausha to the months of 7.17. We follow the Sanskrit.
  * - Colours, haloes, dust, meteors and the rest that an eye must see are not here. Nor are 5.19-25 (seven gods take the eclipse seasons by turns), for the count's beginning is not given.
+ * Not yet worked: 5.64-68, 6.8-10, 7.2-7, 8.15, 9.38-43, 20.7 in part and 20.8, which need a planet's path against single stars or the order of its rising.
  *
  * `says` can be read by anyone. `dark` holds what the verse says of war, plague, famine and the fall of rulers; `lands` the peoples it says will suffer. Both are history, shown only when an astrologer asks.
  * Left out: what is said of castes, of women and of the unborn (parts of 5.28-32, 5.37, 5.71-80, 5.83-86, 9.12-17, 10.7-10, 17.17).
@@ -63,9 +66,9 @@ export const ECLIPSE_SIGN: Row[] = [
   ["5.42", "Hard on the goods of sea and shore, the learned, and those who live by water.", "hard", "trade people"],
 ];
 /** 5.28-31: which sixth of its path overhead the eclipsed one stands in when it begins. */
-const SIXTH: Row[] = [
+const SIXTH: Row[] = [ // the last sixth names only women and the lowest caste, and is left out
   ["5.28", "Hard on those who live by fire.", "hard", "people"], ["5.29", "Hard on farmers, merchants and captains.", "hard", "people trade"], ["5.29", "Hard on craftsmen and ministers.", "hard", "people"],
-  ["5.30", "Grain sells at a fair price.", "good", "prices", "Hard on rulers.", "the middle country"], ["5.30", "Hard on grazing animals, ministers and the inner court.", "hard", "people"], ["5.31", "Hard on robbers and people of the borders.", "hard", "people"],
+  ["5.30", "Grain sells at a fair price.", "good", "prices", "Hard on rulers.", "the middle country"], ["5.30", "Hard on grazing animals, ministers and the inner court.", "hard", "people"],
 ];
 /** 5.60-62: the planets that look on. */
 const LOOKS: Partial<Record<Graha, Row>> = {
@@ -75,11 +78,11 @@ const LOOKS: Partial<Record<Graha, Row>> = {
 };
 /** 17.13-26: what suffers when one planet is beaten by another. WAR[loser][winner]. */
 export const WAR: Partial<Record<Graha, Partial<Record<Graha, Row>>>> = {
-  Ma: { Ju: ["17.13", "Hard on travellers and those who live by fire.", "hard", "people", "", "Bahlika"], Me: ["17.13", "", "hard", "people", "", "Shurasena, Kalinga, Shalva"], Sa: ["17.14", "Townsmen come out ahead and country people are worn down.", "mixed", "people"], Ve: ["17.14", "Storehouses suffer.", "hard", "crops trade"] },
+  Ma: { Ju: ["17.13", "Hard on travellers and those who live by fire.", "hard", "people", "", "Bahlika"], Me: ["17.13", "", "hard", "people", "", "Shurasena, Kalinga, Shalva"], Sa: ["17.14", "Townsmen come out ahead and the common people are worn down.", "mixed", "people"], Ve: ["17.14", "Storehouses suffer.", "hard", "crops trade"] },
   Me: { Ma: ["17.15", "Hard on trees, rivers and ascetics.", "hard", "crops people", "", "Ashmaka, the north"], Ju: ["17.16", "Hard on rich townsmen and on thieves.", "hard", "people", "The earth shakes.", "Trigarta, the hill countries"], Sa: ["17.17", "Hard on boatmen, soldiers, the rich and all that grows in water.", "hard", "people"], Ve: ["17.17", "Fire breaks out; crops, clouds and travellers suffer.", "hard", "crops rain"] },
   Ju: { Ve: ["17.18", "Cattle and crops suffer.", "hard", "crops", "", "Kuluta, Gandhara, Kekaya, Madra, Shalva, Vatsa, Vanga"], Ma: ["17.19", "Cattle suffer.", "hard", "crops", "Rulers suffer.", "the middle country"], Sa: ["17.19", "", "hard", "people", "", "Arjunayana, Vasati, Yaudheya, Shibi"], Me: ["17.20", "Hard on truthful people and those who bear arms.", "hard", "people", "", "the middle country"] },
-  Ve: { Ju: ["17.21", "Rain is held back.", "hard", "rain", "The best of those who march out are lost.", "Koshala, Kalinga, Vanga, Vatsa, Matsya, the middle country, Shurasena"], Ma: ["17.23", "", "hard", "peace", "Captains fall and rulers fight."], Me: ["17.23", "Milk is short and rain is light.", "hard", "rain crops", "", "the hill countries"], Sa: ["17.24", "Hard on leaders of companies, those who live by arms, and water creatures.", "hard", "people"] },
-  Sa: { Ve: ["17.25", "Prices rise; snakes and birds suffer.", "hard", "prices"], Ma: ["17.25", "", "hard", "people", "", "Tangana, Andhra, Odra, Kashi, Bahlika"], Me: ["17.26", "Hard on traders, birds, cattle and snakes.", "hard", "trade", "", "Anga"], Ju: ["17.26", "Buffaloes suffer.", "hard", "crops", "", "Shaka"] },
+  Ve: { Ju: ["17.21", "Rain is held back.", "hard", "rain", "The best of those who march out are lost.", "Koshala, Kalinga, Vanga, Vatsa, Matsya, the middle country, Shurasena"], Ma: ["17.23", "", "hard", "peace", "Captains fall and rulers fight."], Me: ["17.23", "Milk is short and rain is light.", "hard", "rain crops", "", "the hill countries"], Sa: ["17.24", "Hard on people of the first merit, those who live by arms, and water creatures.", "hard", "people"] },
+  Sa: { Ve: ["17.25", "Prices rise; snakes and birds suffer.", "hard", "prices"], Ma: ["17.25", "", "hard", "people", "", "Tangana, Andhra, Odra, Kashi, Bahlika"], Me: ["17.26", "Hard on traders, birds, cattle and snakes.", "hard", "trade", "", "Anga"], Ju: ["17.26", "", "hard", "people", "", "Mahishaka, Shaka"] },
 };
 /** 4.22-26: the Moon covers a planet, with the months its effect lasts. */
 const COVER: Partial<Record<Graha, [Row, number | null]>> = {
@@ -98,7 +101,7 @@ const MARS_DRY = [3, 21, 18, 11, 20, 25, 17], MARS_GOOD = [21, 9, 6, 12, 18, 24,
 export const COURSES: [name: string, stars: number[], days: number, tone: Tone][] = [["Prakrita", [14, 1, 3, 2], 40, "good"], ["Mishra", [4, 5, 9, 8], 30, "mixed"], ["Sankshipta", [7, 6, 10, 11], 22, "mixed"], ["Tikshna", [24, 25, 17, 0, 26], 18, "hard"], ["Yogantika", [18, 19, 20], 9, "hard"], ["Ghora", [21, 13, 22, 23], 15, "hard"], ["Papa", [12, 16, 15], 11, "hard"]];
 /** 8.1-14: the year takes the name of the star Jupiter is first seen in. */
 export const JUPITER_YEAR: Row[] = [
-  ["8.8", "Light rain and good food; rulers are mild, and pulses do well. Handsome people suffer.", "mixed", "rain crops people"], ["8.9", "People and rulers are dutiful, fearless and glad; every crop succeeds.", "good", "people crops"],
+  ["8.8", "Light rain and dear food, yet well-being; rulers are mild, and stores of grain grow. Handsome people suffer.", "mixed", "rain prices people"], ["8.9", "People and rulers are dutiful, fearless and glad; every crop succeeds.", "good", "people crops"],
   ["8.10", "The leading people of every group are troubled; grain suffers, except millet and pulses.", "hard", "people crops"], ["8.11", "Crops in some places, no rain in others; gains are middling and rulers are harried.", "mixed", "crops rain"],
   ["8.12", "Well-being; crops ripen as they should. Cheats and their followers suffer.", "good", "crops people"], ["8.13", "What grows on vines does well, and so does the first crop; the second fails. Plenty here, fear there.", "mixed", "crops"],
   ["8.14", "Rain without a break; people are glad and well, living things grow strong, and there is food for all.", "good", "rain crops people"], ["8.3", "Hard on carters, those who live by fire, and cattle; illness. Red and yellow flowers do well.", "hard", "people health", "Arms are taken up."],
@@ -146,7 +149,7 @@ const looks = (g: Graha, from: number, to: number) => { const n = far(from, to);
 const put = (r: Row, o: Pick<Omen, "when" | "kind" | "planets" | "sky"> & Partial<Omen>): Omen => ({ at: r[0], says: r[1], tone: r[2], about: r[3].split(" ") as About[], ...(r[4] ? { dark: r[4] } : {}), ...(r[5] ? { lands: r[5] } : {}), ...o });
 
 export interface Crops { /** The entry that decides it. */ at: number; crop: "summer" | "autumn"; sign: number; for: { at: string; why: string }[]; against: { at: string; why: string }[] }
-export interface Goods { sign: number; goods: string; /** Planets that make them plentiful here, and planets that make them dear. */ more: Graha[]; less: Graha[]; /** Kindly planets of strength look on, and ease the harm (40.13). */ eased: boolean; verdict: "plentiful" | "dear" | "mixed" }
+export interface Goods { sign: number; goods: string; /** Planets that make them plentiful here, and planets that make them dear. */ more: Graha[]; less: Graha[]; /** A kindly planet looks on, and eases the harm (40.13). */ eased: boolean; verdict: "plentiful" | "dear" | "mixed" }
 
 const signsAt = (eph: Ephemeris, jd: number, s: Settings) => Object.fromEntries(GRAHAS.map((g) => [g, signOf(grahaLon(eph, g, jd, s))])) as Record<Graha, number>;
 /** Chapter 39, Badarayana's rules: the summer crop from the Sun's entry into Scorpio, the autumn crop from his entry into Taurus. */
@@ -195,28 +198,31 @@ export async function worldSigns(eph: Ephemeris, from: number, to: number, spot:
   let before: Eclipse | null = eclipses(eph, a - 20, a).at(-1) ?? null;
   for (const e of eclipses(eph, a, b)) {
     if (e.kind === "lunar" && e.type === "penumbral") continue;
-    const ms = msFromJd(e.jdUT), who: Graha = e.kind === "solar" ? "Su" : "Mo", z = sign(who, e.jdUT), m = await lunarMonth(eph, ms, s), here = localEclipse(eph, e, spot), name = `${e.type === "total" ? "Total" : e.type === "annular" ? "Ring" : e.type === "hybrid" ? "Ring and total" : "Partial"} eclipse of ${G[who]}`, base = { when: ms, kind: "eclipse" as const, planets: [who, e.node] as Graha[], here: here.visible };
+    const ms = msFromJd(e.jdUT), who: Graha = e.kind === "solar" ? "Su" : "Mo", z = sign(who, e.jdUT), m = await lunarMonth(eph, e.kind === "solar" ? ms - 432e5 : ms, s), here = localEclipse(eph, e, spot), name = `${e.type === "total" ? "Total" : e.type === "annular" ? "Ring" : e.type === "hybrid" ? "Ring and total" : "Partial"} eclipse of ${G[who]}`, base = { when: ms, kind: "eclipse" as const, planets: [who, e.node] as Graha[], here: here.visible };
     const also = e.kind === "solar" ? { also: MONTH_NAMES[(m.index + 1) % 12] } : {}, where = `in ${SIGN(z)}, under ${STAR(star(who, e.jdUT))}`;
     out.push(put(ECLIPSE_MONTH[m.index], { ...base, ...also, sky: `${name} ${where}, in ${m.leap ? "the extra month of " : ""}${MONTH_NAMES[m.index]}` }), put(ECLIPSE_SIGN[z], { ...base, sky: `${name} in ${SIGN(z)}` }));
-    if (e.type === "partial" && e.magnitude >= 0.2 && e.magnitude <= 0.6) out.push(put(["5.46", "The wealth of thriving rulers falls, and thriving lands are troubled.", "hard", "trade"], { ...base, sky: `${name}: ${Math.round(e.magnitude * 100)} parts in a hundred of its width are covered` }));
-    if (e.type === "total") out.push(put(["5.48", "", "hard", "peace", "If it stays dark for long, chief rulers and chief lands come to harm."], { ...base, sky: `${name}: nothing of it is left` }));
-    if (e.type === "annular") out.push(put(["5.51", "", "hard", "health", "Fear of illness of the belly.", "the middle country"], { ...base, sky: `${name}: dark within, bright all round` }));
+    const size = here.visible ? here.magnitude : e.magnitude, ring = e.type !== "total" && e.kind === "solar" && e.type !== "partial" && (!here.visible || here.totalBegins !== null), whole = !ring && size >= 1, seenHere = here.visible ? " here" : "";
+    if (size >= 0.2 && size <= 0.6) out.push(put(["5.46", "The wealth of thriving rulers falls, and thriving lands are troubled.", "hard", "trade"], { ...base, sky: `${name}: ${Math.round(size * 100)} parts in a hundred of ${who === "Su" ? "his" : "her"} width are covered${seenHere}` }));
+    if (whole) out.push(put(["5.48", "", "hard", "peace", "If it stays dark for long, chief rulers and chief lands come to harm."], { ...base, sky: `${name}: nothing of ${who === "Su" ? "him" : "her"} is left${seenHere}` }));
+    if (ring) out.push(put(["5.51", "", "hard", "health", "Fear of illness of the belly.", "the middle country"], { ...base, sky: `${name}: dark within, bright all round` }));
     const S = signsAt(eph, e.jdUT, s), onlookers = (["Me", "Ma", "Ve", "Sa", "Ju"] as Graha[]).filter((g) => looks(g, S[g], z));
     for (const g of onlookers) out.push(put(LOOKS[g]!, { ...base, planets: [who, g], sky: `${cap(G[g])} in ${SIGN(S[g])} looks at the eclipse in ${SIGN(z)}` }));
     if (here.visible && here.seenFrom !== null && here.seenTo !== null) {
       const body = e.kind === "solar" ? "sun" : "moon", up = riseSet(eph, body, here.seenFrom - 0.75, spot.lat, spot.lon, "rise"), rises = [up, up === null ? null : riseSet(eph, body, up + 0.5, spot.lat, spot.lon, "rise")].filter((x): x is number => x !== null && x <= here.seenFrom! + 0.003).at(-1), sets = rises === undefined ? null : riseSet(eph, body, rises + 0.05, spot.lat, spot.lon, "set");
-      if (here.begins < here.seenFrom - 0.002 || here.ends > here.seenTo + 0.002) out.push(put(["5.27", "The autumn grain suffers.", "hard", "crops", "Rulers suffer."], { ...base, sky: `${cap(G[who])} ${here.begins < here.seenFrom - 0.002 ? "rises" : "sets"} here while eclipsed` }));
-      else if (rises !== undefined && sets) { const k = Math.min(5, Math.max(0, Math.floor(((here.begins - rises) / (sets - rises)) * 6))); out.push(put(SIXTH[k], { ...base, sky: `It begins here in the ${["first", "second", "third", "fourth", "fifth", "last"][k]} sixth of ${who === "Su" ? "the Sun's" : "the Moon's"} path overhead` })); }
+      const up_ = here.begins < here.seenFrom - 0.002, down_ = here.ends > here.seenTo + 0.002;
+      if (up_ || down_) out.push(put(["5.27", "The autumn grain suffers.", "hard", "crops", `Rulers suffer.${size >= 1 && onlookers.some((g) => g === "Ma" || g === "Sa") ? " Famine and plague, for it is total and a hard planet looks on." : ""}`], { ...base, sky: `${cap(G[who])} ${up_ ? "rises" : "sets"} here while eclipsed` }), put(up_ ? ["5.28", "Hard on cheats, and on every sacrifice.", "hard", "people"] : ["5.31", "Hard on robbers and people of the borders.", "hard", "people"], { ...base, sky: `${cap(G[who])} ${up_ ? "rises" : "sets"} here while eclipsed` }));
+      else if (rises !== undefined && sets) { const k = Math.min(5, Math.max(0, Math.floor(((here.begins - rises) / (sets - rises)) * 6))); if (SIXTH[k]) out.push(put(SIXTH[k], { ...base, sky: `It begins here in the ${["first", "second", "third", "fourth", "fifth", "last"][k]} sixth of ${who === "Su" ? "the Sun's" : "the Moon's"} path overhead` })); }
     }
     if (before && e.jdUT - before.jdUT < 17 && !(before.kind === "lunar" && before.type === "penumbral")) out.push(put(e.kind === "solar" ? ["5.97", "People deal badly with one another, and husbands and wives quarrel.", "hard", "people"] : ["5.98", "People are glad, and many rites are kept.", "good", "people"], { ...base, sky: e.kind === "solar" ? "The Sun is eclipsed a fortnight after the Moon" : "The Moon is eclipsed a fortnight after the Sun" }));
-    const store = STORE[sign("Su", e.jdUT)]; out.push(put([store[0], `Lay in ${store[1]}; sold ${store[2] === 24 ? "after two years" : store[2] === 1 ? "within the month" : `in the ${ord(store[2])} month`} they bring ${store[3]}.`, "good", "trade prices"], { ...base, kind: "price", sky: `An eclipse while the Sun is in ${SIGN(sign("Su", e.jdUT))}` }));
+    if (before && e.jdUT - before.jdUT < 17 && !(before.kind === "lunar" && before.type === "penumbral")) out.push(put(["5.26", "", "hard", "peace", "Rulers fall through unrest in their own forces, and arms rage."], { ...base, sky: "The Sun and the Moon are both eclipsed within a month" }));
+    const store = STORE[sign("Su", e.jdUT)]; out.push(put([store[0], `Lay in ${store[1]}; sold ${store[2] === 24 ? "after two years" : store[2] === 1 ? "after a month" : `in the ${ord(store[2])} month`} they bring ${store[3]}.`, "good", "trade prices"], { ...base, kind: "price", sky: `An eclipse while the Sun is in ${SIGN(sign("Su", e.jdUT))}` }));
     before = e;
   }
   // ---- Wars, chapter 17
   for (const w of warsBetween(eph, a, b)) {
     const A = KIND[w.a], B = KIND[w.b], win = KIND[w.byNorth], lose = win === A ? B : A, when = msFromJd(w.closest), till = msFromJd(w.ends); if (w.gap > 1) continue;
     const r = WAR[lose]?.[win]; if (!r) continue;
-    const dark = w.kind === "bheda" ? "Rain is lost; friends and great houses fall out (17.4)." : "Rulers are at war (17.5)."; out.push(put([r[0], r[1], r[2], r[3], [r[4], dark].filter(Boolean).join(" "), r[5]], { when, till, kind: "war", planets: [win, lose], sky: `${cap(G[win])} beats ${G[lose]}, passing ${w.gap < 0.1 ? "almost over" : `${w.gap.toFixed(1)}° north of`} ${lose === "Ve" ? "her" : "him"}` }));
+    const dark = w.kind === "bheda" ? "Rain is lost; friends and great houses fall out (17.4)." : "Rulers are at war (17.5)."; out.push(put([r[0], r[1], r[2], r[3], [r[4], dark].filter(Boolean).join(" "), r[5]], { when, till, kind: "war", planets: [win, lose], sky: `${cap(G[win])} beats ${G[lose]}, passing ${w.gap < 0.1 ? "almost over" : `${w.gap.toFixed(1)}° north of`} ${lose === "Ve" ? "her" : "him"}${lose === "Ve" || (lose === "Ju" && win !== "Ve") ? `; but ${G[lose]} is the brighter, and 17.10 lets the brighter win even from the south` : ""}` }));
   }
   // ---- The Moon covers a planet, 4.22-26; and passes north or south of it, chapter 18
   for (const g of ["Ma", "Me", "Ju", "Ve", "Sa"] as const) {
@@ -224,8 +230,11 @@ export async function worldSigns(eph: Ephemeris, from: number, to: number, spot:
     const end = () => { if (run && run.n > 2) out.push(put(run.north ? NORTH[g] : SOUTH[g], { when: run.from, till: run.to, kind: "star", planets: ["Mo", g], sky: `Month after month the Moon passes ${run.north ? "north" : "south"} of ${G[g]}` })); };
     for (const x of await meetings(eph, "Mo", g, from, to, s)) {
       const jd = jdFromMs(x.at), tt = ttFromUt(jd), q = eph.at(BODY[g], tt), north = eph.at("moon", tt).lat > q.lat;
-      const near = [-3, -2, -1, 0, 1, 2, 3].map((h) => { const t = jd + h / 24, k = topocentric(eph, "moon", t, spot), p = eph.at(BODY[g], ttFromUt(t)); return { d: Math.hypot((norm360(k.lon - p.lon + 180) - 180) * Math.cos((p.lat * Math.PI) / 180), k.lat - p.lat), alt: k.alt, t }; }).sort((u, v) => u.d - v.d)[0];
-      if (near.d < 0.27) { const [row, months] = COVER[g]!; out.push(put([row[0], row[1], row[2], row[3], [row[4], months ? `It lasts ${months} months.` : ""].filter(Boolean).join(" "), row[5]], { when: msFromJd(near.t), kind: "cover", planets: ["Mo", g], sky: `The Moon covers ${G[g]}`, here: near.alt > 0 })); }
+      const gap = (t: number) => { const k = topocentric(eph, "moon", t, spot), p = eph.at(BODY[g], ttFromUt(t)); return Math.hypot((norm360(k.lon - p.lon + 180) - 180) * Math.cos((p.lat * Math.PI) / 180), k.lat - p.lat); };
+      // Her parallax shifts the meeting by up to two hours; the least gap is closed in on from there.
+      let lo = jd - 1 / 6, hi = jd + 1 / 6; { let best = lo; for (let t = lo; t <= hi; t += 1 / 96) if (gap(t) < gap(best)) best = t; lo = best - 1 / 96; hi = best + 1 / 96; } while (hi - lo > 1e-5) { const u = lo + (hi - lo) / 3, v = hi - (hi - lo) / 3; if (gap(u) < gap(v)) hi = v; else lo = u; }
+      const near = { t: lo, d: gap(lo), alt: topocentric(eph, "moon", lo, spot).alt }, waxing = norm360(lon("Mo", lo) - lon("Su", lo)) < 180;
+      if (near.d < 0.27) { const [row, months] = COVER[g]!; out.push(put([row[0], row[1], row[2], row[3], [row[4], months ? `It lasts ${months} months.` : "", g !== "Me" && waxing ? "In the bright half it is milder (4.21)." : ""].filter(Boolean).join(" "), row[5]], { when: msFromJd(near.t), kind: "cover", planets: ["Mo", g], sky: `The Moon covers ${G[g]}`, here: near.alt > 0 })); }
       if (run && run.north === north) { run.to = x.at; run.n++; } else { end(); run = { north, from: x.at, to: x.at, n: 1 }; }
     }
     end();
@@ -249,6 +258,7 @@ export async function worldSigns(eph: Ephemeris, from: number, to: number, spot:
   for (const { jdUT: jd } of [...(ju0 ? [ju0] : []), ...seen.filter((v) => v.body === "jupiter" && v.what === "first in the east")]) {
     const nk = star("Ju", jd), y = YEAR_OF(nk), next = visibility(eph, "jupiter", jd + 300, jd + 440, spot).find((v) => v.what === "first in the east");
     out.push(put(JUPITER_YEAR[y], { when: msFromJd(jd), ...(next ? { till: msFromJd(next.jdUT) } : {}), kind: "year", planets: ["Ju"], sky: `Jupiter was first seen in ${STAR(nk)}: his year of ${MONTH_NAMES[y]}` }));
+    if (next) { const stars = norm360(lon("Ju", next.jdUT) - lon("Ju", jd)) / NAK, half = Math.round(stars * 2) / 2; out.push(put(half <= 2 ? ["8.16", "A year as one would wish it.", "good", "crops people"] : half < 3 ? ["8.16", "A middling year.", "mixed", "crops people"] : ["8.16", "Crops are ruined.", "hard", "crops"], { when: msFromJd(jd), till: msFromJd(next.jdUT), kind: "year", planets: ["Ju"], sky: `From one first sight to the next Jupiter crosses ${stars.toFixed(1)} stars` })); }
   }
   // ---- Mars turns back, 6.1-7
   const sky = openSky(eph, s);
@@ -269,31 +279,42 @@ export async function worldSigns(eph: Ephemeris, from: number, to: number, spot:
   }
   // ---- Saturn and Jupiter, 10.19; Jupiter and Venus face to face, 9.37; crowds, chapter 20
   for (const x of await meetings(eph, "Ju", "Ve", from, to, s, 180)) out.push(put(["9.37", "No rain is seen, and people are troubled by illness, fear and grief.", "hard", "rain health"], { when: x.at, kind: "meeting", planets: ["Ju", "Ve"], sky: "Jupiter and Venus stand opposite, one in the east and one in the west" }));
-  const PAURA: Graha[] = ["Me", "Ju", "Sa"], YAYI: Graha[] = ["Ma", "Ve"]; let was = "";
+  const PAURA: Graha[] = ["Me", "Ju", "Sa"], YAYI: Graha[] = ["Ma", "Ve"]; let was = "", paired = "";
   for (let jd = a; jd < b; jd += 0.5) {
     const S = signsAt(eph, jd, s), when = msFromJd(jd); let now = "", row: Row | null = null, sk = "", who: Graha[] = [];
     for (let z = 0; z < 12; z++) { const p = PAURA.filter((g) => S[g] === z), y = YAYI.filter((g) => S[g] === z), node = (["Ra", "Ke"] as Graha[]).find((g) => S[g] === z), all = [...p, ...y];
       if (all.length >= 4 && p.length && y.length) { who = node ? [...all, node] : all; now = (node ? "sammoha" : "samvarta") + z; row = node ? ["20.9", "A cause for fear.", "hard", "people"] : ["20.9", "Neither good nor bad.", "mixed", "people"]; sk = `${cap(who.map((g) => G[g]).join(", ").replace(/, ([^,]+)$/, " and $1"))} together in ${SIGN(z)}: ${node ? "Sammoha, the bewilderment" : "Samvarta, the gathering"}`; }
       else if (S.Ju === z && S.Sa === z && all.length > 2) { who = all; now = "kosha" + z; row = ["20.9", "A cause for fear.", "hard", "people"]; sk = `${cap(G[all.find((g) => g !== "Ju" && g !== "Sa")!])} joins Jupiter and Saturn in ${SIGN(z)}: Kosha`; } }
-    if (star("Ju", jd) === star("Sa", jd)) { if (was !== "one" && !now) out.push(put(["10.19", "", "hard", "peace", "Great misrule, and towns are broken."], { when, kind: "meeting", planets: ["Ju", "Sa"], sky: `Jupiter and Saturn are both in ${STAR(star("Ju", jd))}` })); if (!now) now = "one"; }
+    const pair = star("Ju", jd) === star("Sa", jd) ? "one" : star("Ju", jd) === 15 && star("Sa", jd) === 2 ? "far" : "";
+    if (pair && pair !== paired) out.push(put(["10.19", "", "hard", "peace", pair === "one" ? "Towns are broken." : "Great misrule among the people."], { when, kind: "meeting", planets: ["Ju", "Sa"], sky: pair === "one" ? `Jupiter and Saturn are both in ${STAR(star("Ju", jd))}` : "Jupiter is in Vishakha while Saturn is in Krittika" })); paired = pair;
     if (now && now !== was && row) out.push(put(row, { when, kind: "meeting", planets: who, sky: sk })); was = now;
   }
   // ---- Crops, chapter 39
-  for (const e of await entries(eph, "Su", 30, from, to, s)) if (e.into === 7 || e.into === 1) { const c = cropsAt(eph, e.at, s), up = c.for.length, down = c.against.length; out.push({ at: "39.1", when: e.at, kind: "crops", planets: ["Su"], sky: `The Sun enters ${SIGN(e.into)}, which decides the ${c.crop} crop`, says: `${up + down ? `${up || "None"} of the rules speak${up === 1 ? "s" : ""} for the crop and ${down || "none"} against` : "No rule of the chapter holds"}.${up ? ` For: ${c.for.map((q) => q.why).join("; ")}.` : ""}${down ? ` Against: ${c.against.map((q) => q.why).join("; ")}.` : ""}`, tone: up && down ? "mixed" : up ? "good" : down ? "hard" : "mixed", about: ["crops"] }); }
+  for (const e of await entries(eph, "Su", 30, from, to, s)) {
+    const S = signsAt(eph, jdFromMs(e.at) + 1e-4, s), kind = SOFT.filter((g) => S[g] === e.into || looks(g, S[g], e.into)), hard = (["Ma", "Sa"] as Graha[]).filter((g) => looks(g, S[g], e.into)), crop = [0, 1, 2].includes(e.into) ? ["39.13", "The grain of the hot season"] : [8, 9, 10].includes(e.into) ? ["39.14", "The autumn grain"] : null;
+    if (crop && (kind.length || hard.length)) out.push(put([crop[0], kind.length && hard.length ? `${crop[1]} is pulled both ways: fair in price by the one, dear by the other.` : kind.length ? `${crop[1]} is fair in price, safe and good to use.` : `${crop[1]} is dear.`, kind.length && hard.length ? "mixed" : kind.length ? "good" : "hard", "prices crops"], { when: e.at, kind: "crops", planets: ["Su", ...kind, ...hard], sky: `The Sun enters ${SIGN(e.into)}${kind.length ? `, with or seen by ${kind.map((g) => G[g]).join(" and ")}` : ""}${hard.length ? `, ${kind.length ? "and " : ""}looked at by ${hard.map((g) => G[g]).join(" and ")}` : ""}` }));
+    if (e.into !== 7 && e.into !== 1) continue;
+ const c = cropsAt(eph, e.at, s), up = c.for.length, down = c.against.length; out.push({ at: "39.1", when: e.at, kind: "crops", planets: ["Su"], sky: `The Sun enters ${SIGN(e.into)}, which decides the ${c.crop} crop`, says: `${up + down ? `${up || "None"} of the rules speak${up === 1 ? "s" : ""} for the crop and ${down || "none"} against` : "No rule of the chapter holds"}.${up ? ` For: ${c.for.map((q) => q.why).join("; ")}.` : ""}${down ? ` Against: ${c.against.map((q) => q.why).join("; ")}.` : ""}`, tone: up && down ? "mixed" : up ? "good" : down ? "hard" : "mixed", about: ["crops"] }); }
   // ---- Prices at each new and full Moon, 41.14; the horns, 4.8-16
   for (const angle of [0, 180]) for (let t = newMoonAfter(eph, a, angle); t < b; t = newMoonAfter(eph, t + 1, angle)) {
     const S = signsAt(eph, t, s), up = SOFT.filter((g) => S[g] === S.Mo || looks(g, S[g], S.Mo)), down = HARD.filter((g) => S[g] === S.Mo || ((g === "Ma" || g === "Sa") && looks(g, S[g], S.Mo))), when = msFromJd(t), what = angle ? "full" : "new";
     const them = (l: Graha[]) => l.map((g) => G[g]).join(" and "), are = (l: Graha[]) => (l.length > 1 ? "are" : "is");
     if (up.length || down.length) out.push(put(["41.14", up.length && down.length ? "The signs pull both ways." : up.length ? "Prices rise at once." : "Prices fall.", "mixed", "prices"], { when, kind: "price", planets: [...up, ...down], sky: cap(`${up.length ? `${them(up)} ${are(up)} with the ${what} Moon or ${up.length > 1 ? "look" : "looks"} at her` : ""}${up.length && down.length ? ", and so " + are(down) + " " + them(down) : down.length ? `${them(down)} ${are(down)} with the ${what} Moon or ${down.length > 1 ? "look" : "looks"} at her` : ""}`) }));
-    if (!angle) { const c = crescent(eph, t - 0.01, spot), f = c.firstSeen; if (f) { const k = hornTilt(eph, f, spot), m = MONTH_NAMES[(await lunarMonth(eph, msFromJd(t + 1), s)).index], pc = Math.round(Math.abs(k) * 100);
-      out.push(put(Math.abs(k) < 0.07 ? ["4.11", "Food, well-being and rain go on through the month as on its first day.", "mixed", "rain crops"] : k > 0 && k < 0.3 ? ["4.8", "The world does well. Sailors have trouble.", "good", "people"] : k >= 0.4 && k <= 0.6 ? ["4.9", "Food is plentiful, and rulers are friends for no reason. Hard on those who live by the plough.", "mixed", "crops peace"] : k <= -0.4 && k >= -0.6 ? ["4.10", "", "hard", "peace", "Armies are made ready.", "the king of the Pandyas"] : k > 0 ? ["4.16", "Well-being, growth and rain.", "good", "rain crops"] : ["4.16", "", "hard", "crops", "Fear of famine."],
-        { when: msFromJd(f), kind: "horns", planets: ["Mo"], sky: Math.abs(k) < 0.07 ? `The new Moon of ${m} is seen with both horns level` : `The new Moon of ${m} is seen with her ${k > 0 ? "northern" : "southern"} horn higher, by ${pc} parts in a hundred of her width${k >= 0.07 && k < 0.3 ? ", like a boat" : Math.abs(k) >= 0.4 && Math.abs(k) <= 0.6 ? ", like a plough" : ""}` })); } }
+  }
+  for (let t = newMoonAfter(eph, a - 5); t < b; t = newMoonAfter(eph, t + 1)) {
+    const f = crescent(eph, t - 0.01, spot).firstSeen; if (!f || f < a || f >= b) continue;
+    const k = hornTilt(eph, f, spot), lean = (Math.asin(Math.max(-1, Math.min(1, Math.abs(k)))) * 180) / Math.PI, north = k > 0, m = MONTH_NAMES[(await lunarMonth(eph, msFromJd(t + 1), s)).index], tip = `with her ${north ? "northern" : "southern"} horn higher, the line of the tips leaning ${Math.round(lean)}°`;
+    const [row, shape]: [Row, string] = lean < 4 ? [["4.11", "Food, well-being and rain go on through the month as on its first day.", "mixed", "rain crops"], "with both horns level"] : lean >= 72 ? [["4.11", "Cattle suffer, and rulers punish harshly.", "hard", "crops people"], `upright like a staff, leaning ${Math.round(lean)}°`]
+      : lean < 17 ? (north ? [["4.8", "The world does well. Sailors have trouble.", "good", "people"], `${tip}: a boat`] : [["4.13", "Hard on leaders of caravans, and rain is held back.", "hard", "rain trade"], `${tip}: a yoke lying on its side`])
+      : lean >= 24 && lean <= 37 ? (north ? [["4.9", "Food is plentiful, and rulers are friends for no reason. Hard on those who live by the plough.", "mixed", "crops peace"], `${tip}: a plough`] : [["4.10", "", "hard", "peace", "Armies are made ready.", "the king of the Pandyas"], `${tip}: the bad plough`])
+      : north ? [["4.16", "Well-being, growth and rain.", "good", "rain crops"], tip] : [["4.16", "", "hard", "crops", "Fear of famine."], tip];
+    out.push(put(row, { when: msFromJd(f), kind: "horns", planets: ["Mo"], sky: `The new Moon of ${m} is seen ${shape}` }));
   }
   return out.sort((x, y) => x.when - y.when || x.at.localeCompare(y.at));
 }
 const NORTH: Partial<Record<Graha, Row>> & Record<"Ma" | "Me" | "Ju" | "Ve" | "Sa", Row> = { Ma: ["18.2", "Grain is plentiful and the earth is glad; the strong people of the hills win.", "good", "crops"], Me: ["18.3", "Food is plentiful, crops are heaped up, people are kind and treasuries fill.", "good", "crops people"], Ju: ["18.4", "Townsmen, scholars and duty flourish; food is plentiful and people are glad.", "good", "crops people"], Ve: ["18.5", "Treasuries, elephants and horses increase, and the crops are of the best.", "good", "crops trade"], Sa: ["18.6", "Rulers of towns win.", "good", "peace"] };
 const SOUTH = { Ma: ["18.8", "The good of a northern passing is reversed: grain is short.", "hard", "crops"], Me: ["18.8", "The good of a northern passing is reversed: food and crops are poor.", "hard", "crops"], Ju: ["18.8", "The good of a northern passing is reversed: scholars and townsmen have a thin time.", "hard", "people crops"], Ve: ["18.8", "The good of a northern passing is reversed: crops and treasuries shrink.", "hard", "crops trade"], Sa: ["18.8", "The good of a northern passing is reversed: rulers of towns lose.", "hard", "peace"] } as Record<"Ma" | "Me" | "Ju" | "Ve" | "Sa", Row>;
 /** The rules above that stand in the code and not in a table: chapter and verse of each. */
-const LINES = ["4.8", "4.9", "4.10", "4.11", "4.16", "4.16", "5.27", "5.46", "5.48", "5.51", "5.97", "5.98", "6.7", "6.11", "6.12", "7.14", "7.17", "7.17", "7.18", "9.22", "9.36", "9.37", "10.19", "20.9", "20.9", "20.9", "39.2", "39.2", "39.3", "39.4", "39.4", "39.5", "39.5", "39.6", "39.7", "39.8", "39.8", "39.9", "39.10", "39.11", "40.9", "40.9", "40.10", "40.10", "40.13", "41.14", "41.14"];
+const LINES = ["4.8", "4.9", "4.10", "4.11", "4.11", "4.13", "4.16", "4.16", "5.26", "5.27", "5.28", "5.31", "5.46", "5.48", "5.51", "5.97", "5.98", "6.7", "6.11", "6.12", "7.14", "7.17", "7.17", "7.18", "8.16", "8.16", "8.16", "9.22", "9.36", "9.37", "10.19", "10.19", "20.9", "20.9", "20.9", "39.2", "39.2", "39.3", "39.4", "39.4", "39.5", "39.5", "39.6", "39.7", "39.8", "39.8", "39.9", "39.10", "39.11", "39.13", "39.13", "39.14", "39.14", "40.9", "40.9", "40.10", "40.10", "40.13", "41.14", "41.14"];
 /** Every reading this file knows, by its verse, for the count of what is inside. */
 export const EVERY: string[] = [...[ECLIPSE_MONTH, ECLIPSE_SIGN, SIXTH, JUPITER_YEAR, VENUS_STAR, SATURN_STAR, Object.values(LOOKS) as Row[], Object.values(WAR).flatMap((w) => Object.values(w!)) as Row[], Object.values(COVER).map((c) => c![0]), MARS_TURN.map((m) => m[2]), ROUNDS.map((r) => r[2]), Object.values(NORTH) as Row[], Object.values(SOUTH) as Row[]].flat().map((r) => r[0]), ...STORE.map((s) => s[0]), ...COURSES.map(() => "7.14"), ...LANES.map(() => "9.9"), ...LINES];
