@@ -1,0 +1,63 @@
+/** The same birth by the Western craft: signs counted from the spring equinox, aspects by degree, and the three far planets. Not Jyotish, and said so. */
+import { angles, jdFromMs, norm360, nutation, ttFromUt } from "@astroganit/engine";
+import * as S from "@astroganit/engine/deep/sky-deep.ts";
+import { dms, esc, HUE, table, th, type Ctx, type Opts, type View } from "../view.ts";
+
+const SIGN = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"], ELEMENT = ["#f9c9cd", "#d3ebcf", "#ffeba3", "#ccd2f2"];
+const BODIES = ["sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto"] as const, NAME: Record<string, string> = { sun: "Sun", moon: "Moon", mercury: "Mercury", venus: "Venus", mars: "Mars", jupiter: "Jupiter", saturn: "Saturn", uranus: "Uranus", neptune: "Neptune", pluto: "Pluto", node: "Node", asc: "Ascendant", mc: "Midheaven" };
+const TAG: Record<string, string> = { sun: "Su", moon: "Mo", mercury: "Me", venus: "Ve", mars: "Ma", jupiter: "Ju", saturn: "Sa", uranus: "Ur", neptune: "Ne", pluto: "Pl", node: "No", asc: "As", mc: "Mc" }, FILL: Record<string, string> = { Ur: "#bfe5ea", Ne: "#c9d8ff", Pl: "#d9c6b4", No: HUE.Ra, As: "#f5b90a", Mc: "#f5b90a" };
+const where = (lon: number) => { const s = Math.floor(norm360(lon) / 30); return `${dms(norm360(lon) % 30)} ${SIGN[s]}`; }, KIND: Record<string, string> = { trine: "good", sextile: "good", opposition: "care", square: "care" };
+
+interface Sky { lon: S.Points; speed: S.Points }
+function skyAt(x: Ctx, ms: number): Sky {
+  const jd = jdFromMs(ms), tt = ttFromUt(jd), { dpsi } = nutation(tt), lon: S.Points = {}, speed: S.Points = {};
+  for (const b of BODIES) { const p = x.eph.at(b, tt); lon[b] = norm360(p.lon + dpsi); speed[b] = p.speed; }
+  const c = x.cast(ms); lon.node = norm360(c.p.Ra.lon + c.ayan + dpsi); speed.node = c.p.Ra.speed; return { lon, speed };
+}
+/** Places kept apart enough to read, in the order they stand. */
+function apart(pts: [string, number][], gap: number): Map<string, number> {
+  const l = pts.map(([k, v]) => ({ k, v, at: v })).sort((a, b) => a.v - b.v);
+  for (let n = 0; n < 60; n++) l.forEach((a, i) => { const b = l[(i + 1) % l.length]; if (a === b) return; const d = norm360(b.at - a.at); if (d < gap || d > 350) { const push = ((gap - (d > 180 ? d - 360 : d)) / 2) * 0.6; a.at -= push; b.at += push; } });
+  return new Map(l.map((a) => [a.k, a.at]));
+}
+function wheel(inner: Sky, outer: Sky | null, start: number, cusps: number[] | null, aspects: S.Aspect[], label: string): string {
+  const at = (lon: number, r: number) => { const t = ((180 + lon - start) * Math.PI) / 180; return [r * Math.cos(t), -r * Math.sin(t)] as const; }, f = (v: number) => v.toFixed(2), line = (lon: number, a: number, b: number, more: string) => { const [x1, y1] = at(lon, a), [x2, y2] = at(lon, b); return `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" ${more}/>`; };
+  const core = outer ? 50 : 62, ring = (from: number, s: number) => { const [a, b] = at(from, 114), [c, d] = at(from + 30, 114), [e, g] = at(from + 30, 101), [h, i] = at(from, 101), [tx, ty] = at(from + 15, 107.5), turn = norm360(180 + from + 15 - start), tilt = -(turn > 180 ? turn - 270 : turn - 90); return `<path d="M${f(a)} ${f(b)}A114 114 0 0 0 ${f(c)} ${f(d)}L${f(e)} ${f(g)}A101 101 0 0 1 ${f(h)} ${f(i)}Z" fill="${ELEMENT[s % 4]}" stroke="#1c1b5a" stroke-width="0.6"/><text x="${f(tx)}" y="${f(ty)}" text-anchor="middle" dominant-baseline="central" transform="rotate(${f(tilt)} ${f(tx)} ${f(ty)})" font-size="6" font-weight="600" fill="#1c1b5a">${SIGN[s]}</text>`; };
+  const people = (q: Sky, r: number, edge: number) => { const spread = apart(Object.entries(q.lon), outer ? 9 : 7.6); return Object.keys(q.lon).map((k) => { const s = spread.get(k)!, [cx, cy] = at(s, r), [dx, dy] = at(s, r - 9.2), tag = TAG[k]; return line(q.lon[k], edge, edge + (edge > r ? -2.5 : 2.5), `stroke="currentColor" stroke-width="0.9"`) + `<circle cx="${f(cx)}" cy="${f(cy)}" r="4.9" fill="${FILL[tag] ?? HUE[tag]}" stroke="#1c1b5a" stroke-width="0.5"/><text x="${f(cx)}" y="${f(cy)}" text-anchor="middle" dominant-baseline="central" font-size="5" font-weight="700" fill="#1c1b5a">${tag}</text><text x="${f(dx)}" y="${f(dy)}" text-anchor="middle" dominant-baseline="central" font-size="4" fill="currentColor" stroke="var(--ground)" stroke-width="1.6" paint-order="stroke">${Math.floor(q.lon[k] % 30)}°${q.speed[k] < 0 && k !== "node" ? "r" : ""}</text>`; }).join(""); };
+  const ends = (k: string, far: boolean) => (far ? outer!.lon[k] : k === "asc" ? start : inner.lon[k] ?? (k === "mc" && cusps ? cusps[9] : start));
+  return `<svg viewBox="-116 -116 232 232" role="img" aria-label="${esc(label)}">${Array.from({ length: 12 }, (_, s) => ring(s * 30, s)).join("")}<circle r="101" fill="none" stroke="currentColor" stroke-width="0.8"/><circle r="${core}" fill="none" stroke="currentColor" stroke-width="0.6"/>${outer ? `<circle r="76" fill="none" stroke="currentColor" stroke-width="0.4" opacity="0.6"/>` : ""}`
+    + (cusps ?? []).map((c, i) => { const [tx, ty] = at(c + norm360(cusps![(i + 1) % 12] - c) / 2, core + 4.5); return line(c, core, 101, `stroke="currentColor" stroke-width="${i % 3 ? 0.4 : 1.4}" opacity="${i % 3 ? 0.6 : 1}"`) + `<text x="${f(tx)}" y="${f(ty)}" text-anchor="middle" dominant-baseline="central" font-size="4.6" fill="var(--soft)">${i + 1}</text>`; }).join("")
+    + aspects.filter((a) => a.aspect !== "conjunction").map((a) => { const [x1, y1] = at(ends(a.a, !!outer), core), [x2, y2] = at(ends(a.b, false), core), k = KIND[a.aspect]; return `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${k ? `var(--${k})` : "var(--soft)"}" stroke-width="${k ? Math.max(0.5, 1.5 - a.orb / 6).toFixed(2) : 0.5}"${k ? "" : ' stroke-dasharray="2 2"'}/>`; }).join("")
+    + (outer ? people(outer, 90, 101) + people(inner, 67, 76) : people(inner, 88, 101)) + `</svg>`;
+}
+const listed = (l: S.Aspect[], far = "") => table(["", "", "", "Off by"], l.map((a) => ({ cells: [`${far}${NAME[a.a]}`, `<span class="${KIND[a.aspect] ?? ""}">${a.aspect}</span>`, NAME[a.b], `${dms(a.orb)}${a.applying === null ? "" : a.applying ? ", closing" : ", parting"}`] })));
+export const VIEW: View = {
+  id: "western", name: "The Western wheel", about: "", group: "Other schools", size: "l", moves: true,
+  options: [{ id: "as", name: "Show", of: [["birth", "The birth"], ["sky", "With the sky at the needle"], ["grown", "Progressed, a day for a year"], ["arc", "Directed by the Sun's arc"], ["points", "Midpoints, lots, mirrors"], ["harmonic", "A harmonic"]] },
+    { id: "houses", name: "Houses", of: S.HOUSE_SYSTEMS.map((h) => [h.id, h.name] as [string, string]) },
+    { id: "orbs", name: "Aspects", of: [["major", "The five of Ptolemy"], ["all", "All fourteen"]] }, { id: "by", name: "Harmonic", of: (_x, o) => (o.as === "harmonic" ? [4, 5, 7, 8, 9, 11, 12, 13, 16] : []).map((n) => [String(n), `The ${th(n)}`] as [string, string]) }],
+  async draw(x, o: Opts) {
+    const open = !!x.who.birth.unknown, jd = jdFromMs(x.c.ms), b = x.who.birth, a = angles(jd, b.lat, b.lon), as = o.as ?? "birth", h = open ? null : S.houses(a, b.lat, (o.houses ?? "placidus") as S.HouseSystem), cusps = h?.cusps ?? null, major = o.orbs !== "all", birth = skyAt(x, x.c.ms), start = open ? 0 : a.asc, points: S.Points = open ? birth.lon : { ...birth.lon, asc: a.asc, mc: a.mc };
+    const said = `<p class="soft cap">Western astrology counts the signs from the spring equinox, ${dms(x.c.ayan)} away from the stars that Jyotish counts from, so most planets change their sign here. It is another craft, and nothing else on this table is drawn from it.</p>`, note = h?.why ? `<p class="soft">${esc(h.why)}. The houses are left out.</p>` : "";
+    const pair = (svg: string, right: string) => `<div class="two even"><figure class="domes">${svg}</figure><div>${right}</div></div>${note}${said}`, house = (lon: number) => (cusps ? S.houseOf(lon, cusps) : "");
+    if (as === "birth") {
+      const l = S.westernAspects(points, { speeds: open ? birth.speed : undefined, majorOnly: major }), swift = S.westernAspects(birth.lon, { speeds: birth.speed, majorOnly: major }), merged = open ? swift : l.map((q) => swift.find((s) => s.a === q.a && s.b === q.b) ?? q);
+      return pair(wheel(birth, null, start, cusps, l, "Western birth wheel"), table(["", "Place", "House", "A day"], Object.keys(points).map((k) => ({ cells: [NAME[k], where(points[k]), house(points[k]), birth.speed[k] === undefined ? "" : `${birth.speed[k] < 0 ? "back " : ""}${dms(Math.abs(birth.speed[k]))}`] }))) + `<h3>Aspects</h3><div class="scroll found">${listed(merged)}</div>`);
+    }
+    if (as === "sky" || as === "grown" || as === "arc") {
+      let outer: Sky, tell: string;
+      if (as === "sky") { await x.sky(x.now); outer = skyAt(x, x.now); tell = `The outer ring is the sky of ${x.date(x.now)}.`; }
+      else { if (x.now < x.c.ms) return `<p class="soft">Set the needle after the birth.</p>`; const g = S.progress(x.eph, jd, jdFromMs(x.now), a, b.lat); outer = as === "grown" ? { lon: open ? g.lon : { ...g.lon, asc: g.asc, mc: g.mc }, speed: {} } : { lon: Object.fromEntries(Object.entries(g.directed).filter(([k]) => !open || (k !== "asc" && k !== "mc"))), speed: {} };
+        tell = as === "grown" ? `Each day after birth stands for a year of life. The outer ring is the sky ${g.years.toFixed(1)} days after the birth.` : `The outer ring is every birth place moved on by ${dms(g.arc)}, which the Sun covers in ${g.years.toFixed(1)} days.`; }
+      const l = S.westernAspects(outer.lon, { others: points, speeds: as === "sky" ? outer.speed : undefined, widen: as === "sky" ? 0.35 : 0.15, majorOnly: major });
+      return pair(wheel(birth, outer, start, cusps, l, "Two rings: the birth within, the later sky without"), `<p>${tell}</p>` + (l.length ? `<div class="scroll found">${listed(l, as === "sky" ? "" : as === "grown" ? "Progressed " : "Directed ")}</div>` : `<p>Nothing touches a birth place closely.</p>`) + table(["", "Place", "House"], Object.keys(outer.lon).map((k) => ({ cells: [NAME[k], where(outer.lon[k]), house(outer.lon[k])] }))));
+    }
+    if (as === "harmonic") {
+      const n = Number(o.by ?? 4), q: Sky = { lon: S.harmonic(points, n), speed: {} }, l = S.westernAspects(q.lon, { majorOnly: true });
+      return pair(wheel(q, null, q.lon.asc ?? 0, null, l, `Harmonic ${n}`), `<p>Every place taken ${n} times round the circle. Planets that stand together here are some multiple of ${dms(360 / n)} apart at birth.</p>` + table(["", "Place here"], Object.keys(q.lon).map((k) => ({ cells: [NAME[k], where(q.lon[k])] }))) + `<h3>Together</h3>` + (l.some((z) => z.aspect === "conjunction") ? listed(l.filter((z) => z.aspect === "conjunction")) : `<p>None.</p>`));
+    }
+    const day = !open && norm360(points.sun - a.asc) >= 180, mid = S.midpoints(points, 1, 45).flatMap((m) => m.on.map((q) => ({ m, q }))).sort((p, q) => p.q.orb - q.q.orb).slice(0, 24), anti = S.antiscia(points), near = Object.keys(points).flatMap((k) => Object.keys(points).flatMap((j) => (["antiscion", "contra"] as const).map((w) => ({ k, j, w, off: Math.abs(((points[j] - anti[k][w] + 540) % 360) - 180) })))).filter((q) => q.off <= 1.5 && q.k <= q.j).sort((p, q) => p.off - q.off), dec = S.declinations(x.eph, jd);
+    return `<div class="two even"><div><h3>Midpoints that are touched</h3>${table(["Half-way between", "Touched by", "At", "Off by"], mid.map(({ m, q }) => ({ cells: [`${NAME[m.a]} and ${NAME[m.b]}`, NAME[q.point], `${q.angle}°`, dms(q.orb)] })))}</div><div>${open ? "" : `<h3>Lots, for a birth by ${day ? "day" : "night"}</h3>` + table(["", "Place", "House"], S.lots(points, day, cusps).filter((l) => l.id !== "death" && l.id !== "illness").map((l) => ({ cells: [l.name, where(l.lon), house(l.lon)] })))}</div></div>
+      <div class="two even"><div><h3>Distance from the equator</h3>${table(["", "", ""], dec.bodies.map((q) => ({ cells: [NAME[q.body], `${dms(Math.abs(q.dec))} ${q.dec < 0 ? "south" : "north"}`, q.outOfBounds ? "past the Sun's limit" : ""] })))}<p class="cap">${dec.pairs.map((q) => `${NAME[q.a]} and ${NAME[q.b]} ${q.kind === "parallel" ? "the same side" : "opposite sides"}, ${dms(q.orb)} off`).join("; ") || "No two stand equally far."}</p></div><div><h3>Mirror points</h3>${near.length ? table(["", "Meets the mirror of", "Across", "Off by"], near.map((q) => ({ cells: [NAME[q.j], NAME[q.k], q.w === "antiscion" ? "the solstices" : "the equinoxes", dms(q.off)] }))) : "<p>None within a degree and a half.</p>"}</div></div>${said}`;
+  },
+};

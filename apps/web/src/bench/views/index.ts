@@ -35,6 +35,7 @@ export const VIEWS = {
   wheels: v("The old wheels", "Sarvatobhadra, the fort, the fires, and six more, with today's planets on them", "Other schools", "l", () => import("./wheels.ts")),
   numbers: v("Numbers", "The birth date and the name by Cheiro's numbers, a modern scheme", "Other schools", "m", () => import("./numbers.ts")),
   waves: v("Biorhythm", "Three waves counted from birth. Not Jyotish, and shown to be empty", "Other schools", "m", () => import("./waves.ts")),
+  western: v("The Western wheel", "Signs from the equinox, aspects by degree, progressions and midpoints. Not Jyotish", "Other schools", "l", () => import("./western.ts")),
   siddhanta: v("Surya Siddhanta", "The sky as the old sums give it, beside the sky as it is", "Other schools", "l", () => import("./siddhanta.ts")),
   books: v("What the old books say", "Each verse that holds for this birth, with the facts that make it hold", "Reading", "l", () => import("./books.ts")),
   remedies: v("What the books prescribe", "Each planet's worship as Parashara gives it, and the births that have a rite", "Reading", "l", () => import("./remedies.ts")),
