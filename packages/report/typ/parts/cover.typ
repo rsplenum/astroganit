@@ -10,20 +10,22 @@
     }
   })
 }
+/// The largest size at which the words fit the height given.
+#let fit(sizes, width, height, make) = context { let n = sizes.len() - 1; for (i, z) in sizes.enumerate() { if measure(block(width: width, make(z))).height <= height { n = i; break } }; block(width: width, make(sizes.at(n))) }
 #let grounds = (haldi: haldi, white: white, neel: neel, patta: patta, kumkum: kumkum)
 /// The astrologer's own letterhead at the head of the cover.
 #let letterhead(from, ink, soft-ink) = grid(columns: (auto, 1fr, auto), column-gutter: 5mm, align: horizon,
   if from.logo { image("/logo.png", height: 20mm, width: 34mm, fit: "contain") },
-  { set par(leading: 0.5em); text(font: serif, size: 21pt, fill: ink, from.name); if from.title != "" { linebreak(); text(font: sans, size: 10.5pt, fill: soft-ink, from.title) } },
+  fit((21pt, 18pt, 15.5pt, 13.5pt, 12pt), 84mm, 21mm, z => { set par(leading: 0.42em); stack(spacing: 2.8mm, text(font: serif, size: z, fill: ink, from.name), ..if from.title != "" { (text(font: sans, size: 10.5pt, fill: soft-ink, from.title),) }) }),
   align(right, { set par(leading: 0.55em); text(font: sans, size: 9.5pt, fill: ink, from.lines.join(linebreak())) }))
 #let born(c, ink, mark, size: 34pt) = {
-  if c.name != "" { block(width: 170mm, text(font: serif, size: size, fill: ink, c.name)) } else { text(font: serif, size: size, fill: ink, c.heading) }
+  if c.name != "" { fit((size, 30pt, 26pt, 22pt), 170mm, 15mm, z => text(font: serif, size: z, fill: ink, c.name)) } else { text(font: serif, size: size, fill: ink, c.heading) }
   v(2.5mm)
   text(font: sans, size: 13pt, weight: 600, fill: ink)[#c.date, #c.time]
   linebreak(); v(0.5mm)
   text(font: sans, size: 12pt, fill: ink, c.place)
 }
-#let two(c, ink, mark) = grid(columns: (1fr, 1fr), column-gutter: 8mm, ..c.two.enumerate().map(((i, p)) => align(if i == 0 { left } else { right }, { text(font: serif, size: 32pt, fill: ink, p.name); linebreak(); v(0.5mm); text(font: sans, size: 11.5pt, weight: 600, fill: ink)[#p.date, #p.time]; linebreak(); text(font: sans, size: 11pt, fill: ink, p.place); linebreak(); text(font: sans, size: 9.5pt, fill: mark, p.ring) })))
+#let two(c, ink, mark) = grid(columns: (1fr, 1fr), column-gutter: 8mm, ..c.two.enumerate().map(((i, p)) => align(if i == 0 { left } else { right }, { fit((32pt, 27pt, 23pt, 19pt, 16pt), 83mm, 24mm, z => { set par(leading: 0.4em); text(font: serif, size: z, fill: ink, p.name) }); v(1.5mm); text(font: sans, size: 11.5pt, weight: 600, fill: ink)[#p.date, #p.time]; linebreak(); text(font: sans, size: 11pt, fill: ink, p.place); linebreak(); text(font: sans, size: 9.5pt, fill: mark, p.ring) })))
 #let show-part(D) = {
   let c = D.cover
   let F = D.from

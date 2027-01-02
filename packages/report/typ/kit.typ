@@ -26,8 +26,8 @@
 /// An astrologer's letterhead, small, over every page of his report.
 #let head-line(from) = {
   set text(font: sans, size: 8pt, fill: neel)
-  let words = { text(weight: 700, from.name); if from.title != "" { h(2mm); text(fill: soft, from.title) } }
-  grid(columns: (auto, 1fr, auto), column-gutter: 2.5mm, align: horizon, if from.logo { image("/logo.png", height: 8mm) }, words, align(right, text(size: 7.5pt, fill: soft, from.lines.join("  "))))
+  let words = { set par(leading: 0.35em); text(weight: 700, from.name); if from.title != "" and from.name.len() + from.title.len() < 64 { h(2mm); text(fill: soft, from.title) } }
+  grid(columns: (auto, 1fr, auto), column-gutter: 2.5mm, align: horizon, if from.logo { image("/logo.png", height: 8mm) }, words, align(right, { set par(leading: 0.35em); box(width: 78mm, text(size: 7pt, fill: soft, from.lines.map(l => box(l)).join("  "))) }))
 }
 /// Where he signs: the end of the last page.
 #let signed(from, made) = block(above: 16mm, breakable: false, width: 100%, grid(columns: (1fr, 62mm), column-gutter: 8mm, align: bottom,

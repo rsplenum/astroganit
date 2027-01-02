@@ -9,7 +9,7 @@
  */
 import {
   all, any, at, atFrom, bare, beats, bound, byDay, byNight, cradled, cruel60, eachFrom, exchanged, fullMoon, gulikaIn, HARD, held, hemmed, host, inMode, inNav, inNavOf, inSigns, inSignsOf, is, joined, L, meets, navHost,
-  noneInFrom, not, rank, rising, risingMode, risingOf, same, seen, sees, SOFT, someFrom, sub, thinMoon, touched, unseen, untouched, vHost, who as find, withGulika, type Base, type Cond, type Group, type Place, type Spot, type State, type Who,
+  noneInFrom, not, rank, rising, risingMode, risingOf, same, seen, sees, SOFT, someFrom, sub, thinMoon, touched, twilight, unseen, untouched, vHost, who as find, withGulika, type Base, type Cond, type Group, type Place, type Spot, type State, type Who,
 } from "./jparijata-words.ts";
 import { EXALT, GRAHAS, LORDS, mod, SEVEN, yes, type Graha, type Kit, type Reason } from "./kit.ts";
 import { scribe, type Extra } from "./phala.ts";
@@ -126,6 +126,11 @@ const lordMain = (n: number, v: string, topics: string, text: string, ...p: Part
 const spoiler = (h: number): Cond => (k) => { const own = k.lord(h), g = [6, 8, 12].map((n) => k.lord(n)).filter((x) => x !== own && k.h(x) === h); return g.length ? yes(g, ...g.map((x) => `${k.put(x)}, lord of a bad house`)) : null; };
 /** A test on the whole chart in plain words. */
 const so = (f: (k: Kit) => unknown, say: (k: Kit) => string, ...by: Graha[]): Cond => (k) => (f(k) ? yes(by.length ? by : [k.lord(1)], say(k)) : null);
+/** So many of the seven planets pass a test, or are exalted. */
+const many = (n: number, f: (k: Kit, g: Graha) => boolean, how: string, among: Graha[] = SEVEN): Cond => (k) => { const g = among.filter((x) => f(k, x)); return g.length >= n ? yes(g, `${k.names(g)} ${g.length > 1 ? "are" : "is"} ${how}`) : null; };
+const up = (n: number) => many(n, (k, g) => k.exalted(g), "exalted");
+/** Born on one of these days, counted the old way: 0 Sunday to 6 Saturday. */
+const bornOn = (...days: number[]): Cond => so((k) => k.more.weekday !== undefined && days.includes(k.more.weekday), (k) => `born on a ${["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][k.more.weekday!]}`);
 
 // ================================================================ 2. every house; the livelihood; periods in brief; the birth; the body
 const round = (h: number, ...n: number[]) => n.map((x) => mod(h + x - 2, 12) + 1);
@@ -168,7 +173,7 @@ lordPer(5, HARDS, "2.28", "mind", "- A confused mind and bad food.", "L5 hard");
 lordPer(6, HARDS, "2.29", "rivals", "- Trouble from rulers, fire and thieves. || illness-[health] Urinary disease, swellings, wasting and disorders of bile.", "L6 hard");
 lordMain(7, "2.30", "marriage", "loss-[marriage] Quarrels with the partner, and the partner's death. || illness-[health] Trouble of the bowels and the urine. || -[travel] Life abroad and the ruler's anger.", "L7 hard");
 lordPer(8, ["Ra", "Ma", "Sa"], "2.31", "longevity", "death- Loss of life, good name and money, and the same for partner, kin and friends.");
-lordPer(9, ["Sa", "Ra", "Su"], "2.32", "fortune", "- Loss of position, quarrels with kin and brothers, and life abroad.");
+lordPer(9, ["Sa", "Ma", "Ra", "Su"], "2.32", "fortune", "- Loss of position, quarrels with kin and brothers, and life abroad.");
 lordPer(10, HARDS, "2.33", "work", "loss-[work fame] Prison, many griefs, bad dreams and a bad name.", "L10 hard");
 lordPer(11, HARDS, "2.34", "gains", "- Money is lost, and work fails through the ruler's anger.", "L11 hard");
 lordPer(12, ["Sa", "Su", "Ma"], "2.35", "wealth", "- Quarrels, and loss of money and honour.");
@@ -177,7 +182,7 @@ for (const g of SEVEN) for (const a of SEVEN) if (a !== g) { if (["Su", "Me", "V
 // The birth itself. The verses on conception, twins, the child's sex, births of animals, impotence and the women in the room are left out.
 w("2.43", "self", "birth-[self] Born feet first.", "L1 in 10; H1 with Ra");
 w("2.43", "self", "birth-[self] Born with the cord wound round like a snake.", "L8 with Ra; L8 in 1");
-w("2.44", "self", "birth-[self] Born with the cord wound round like a snake.", or("Ra in angle; Ra mandi", "L1 in angle; L1 with L8"));
+w("2.44", "self", "birth-[self] Born with the cord wound round like a snake.", or("Ra in angle; Ra mandi", "L1 in angle; L1 with L8", "d3:As same Su/Ma/Sa"));
 w("2.47", "self", "birth-[self] Born with the cord wound about the body.", or("H1 with hard; H1 seen 2 hard", "H1 with hard; H1 with nodes"));
 w("2.48", "self", "birth-[self] Born with the cord wound about the body.", or("H1 hemmed; H1 with Ra", "Ma in 1; Ma seen Su", "Sa in 1; Sa seen Ma"));
 w("2.46", "self", "birth-[self] Born with the cord wound about the limb the sign stands for.", "As sign Ar Ta Le; H1 with Ma/Sa");
@@ -194,9 +199,9 @@ w("2.73", "self health", "- Comfort of body is lost.", "L1 with hard | L1 in 8",
 w("2.74", "health", "illness- Sickly.", or("L1 in 1; L1 with L6/L8/L12", "L1 unable; L1 in bad"));
 w("2.74", "health", "+ Free of illness.", "L1 able; L1 in kt");
 w("2.75", "health", "illness- A weak body.", "h:L1 in bad");
-w("2.76", "rivals wealth", "- In danger from cheats and thieves.", or("H1 with hard; Gk in trine", "Ra in 1", "L1 with hard; H1 mandi"));
+w("2.76", "rivals wealth", "- In danger from cheats and thieves.", or("H1 with hard; Gk in trine", "Ra in 1; H1 mandi", "L1 with hard; Ra in 1"));
 w("2.77", "rivals wealth", "- In danger from cheats, thieves and rulers.", "L1 touch Sa");
-w("2.78", "health", "illness- Swelling of the testicles.", or("L1 in 8; L1 with Ra", "Ra in 1; H1 mandi", "Ra in 1; Gk in trine; Ma in 8; Ma mandi"));
+w("2.78", "health", "illness- Swelling of the testicles.", or("L1 in 8; L1 with Ra", "L1 in 8; L1 mandi", "Ra in 1; Gk in trine; Ma in 8; Ma mandi"));
 w("2.79", "health", "illness- Swelling of the testicles.", "n:L1 with Ra/Ma/Ke");
 w("2.80", "health", "- A wound on the head from a stone or a blade.", "L1 same Ma; L1 in 1; L1 touch hard");
 w("2.81", "health", "- A wound on the head from wind, fire, a weapon or a fall.", "L1 same Sa; L1 in 1; L1 touch hard");
@@ -211,7 +216,7 @@ w("2.87", "self", "~ A stout body.", or("H1 unseen hard; H1 of soft", "H1 touch 
 w("2.88", "self", "~ A very stout body.", "H1 with soft; H1 seen soft");
 w("2.88", "mind health", "illness- Troubled by spirits.", "Sa Ra in 1");
 w("2.89", "health", "illness- Breathing trouble, wasting, abscesses and swellings in the belly.", "Su in 1; Su seen Ma");
-w("2.89", "health", "- The body is hurt by blades and the like.", "Ma in 1; Ma seen Sa/Su");
+w("2.89", "health", "- The body is hurt by blades and the like.", "Ma in 1; Ma seen Sa Su");
 w("2.90", "mind rivals", "- In fear of spirits and thieves.", "Ke in 1; Ke seen 2 hard");
 w("2.90", "travel", "~ Always on the move.", "As movable | L1 movable");
 w("2.91", "travel", "~ Given to wandering.", "As nav Ar Cn Li Cp");
@@ -245,11 +250,11 @@ w("2.116", "self", "+ Happy after the 16th year.", or("L1 softSign; L1 seen soft
 // ================================================================ 3. the second house: eyes, family, face, speech, learning, wealth, food
 w("3.2", "health", "illness- Loss of sight.", "L2 with L1; L2 in bad");
 w("3.2", "health", "illness- Blind at night.", "L2 with Ve Mo; L2 in 1; L2 unseen soft", "not L2 exalted");
-w("3.3", "health", "illness- Blind from birth.", "L2 with Su Ve/L1");
+w("3.3", "health", "illness- Blind from birth.", "L2 with Su Ve L1");
 w("3.3", "health", "illness- Harm to the left eye.", "Ma in 12");
 w("3.3", "health", "illness- Harm to the right eye.", "Sa in 12");
-w("3.4", "health", "illness- Loss of sight.", "As sign Le; Su Mo in 1; H1 seen Sa/Ma; H1 unseen soft");
-w("3.4", "health", "illness- Bleary eyes.", "As sign Le; Su Mo in 1; H1 seen Sa/Ma; H1 seen soft");
+w("3.4", "health", "illness- Loss of sight.", "As sign Le; Su Mo in 1; H1 seen Sa Ma; H1 unseen soft");
+w("3.4", "health", "illness- Bleary eyes.", "As sign Le; Su Mo in 1; H1 seen Sa Ma; H1 seen soft");
 w("3.5", "health", "~ Eyes that are half shut.", "H2 with hard; L2 touch soft");
 w("3.5", "health", "illness- Diseased eyes.", "L1 with 2 hard; L1 seen Sa");
 w("3.6", "self", "+ Large, fine eyes.", "H2 with soft; L2 with soft; Ve touch soft | Su touch soft");
@@ -259,7 +264,7 @@ w("3.9", "health", "illness- Disease of the eyes from heat, bile and phlegm.", o
 w("3.9", "health", "illness- Disease of the eyes that comes without cause.", "L2 in bad; L2 with soft");
 w("3.10", "self", "~ Red at the corners of the eyes.", "L2 touch Su Ma");
 w("3.12", "family character", "+ A person of good works who protects the family and speaks with charm.", "L2 with soft", "L2 in angle | L2 exalted/friendly");
-w("3.13", "family fame", "+ Protects many people by good works.", or("soft in 2; H2 seen soft; L2 exalted", "L2 able; L2 exalted"));
+w("3.13", "family fame", "+ Protects many people by good works.", or("soft in 2; H2 seen soft; L2 exalted", "L1 able; L1 exalted"));
 w("3.14", "character family", "+ Helps others and protects people.", "L2 same Ju/Ve/Me", "L2 in 2 or L2 in 4; L2 exalted/friendly");
 w("3.15", "wealth", "- No one helps in making a living.", "L2 hard; L2 touch hard; L1 unable; L1 with hard");
 w("3.16", "wealth", "- A living is never won with ease.", "H2 with hard; L2 unable; L2 seen hard; L1 in bad; L1 with hard");
@@ -280,15 +285,15 @@ w("3.29", "learning", "+ Eloquent, and reasons well.", "L2 with soft; L2 in kt |
 w("3.30", "health", "illness- Without speech.", "L2 with Ju; L2 in 8");
 w("3.31", "character", "~ A great talker.", "L2 in angle; L2 Paravata | L2 deep", "Ju/Ve Simhasana/vargottama", "Ju/Ve with Me");
 w("3.32", "learning", "+ Very skilled in speech.", "n:L2 soft", "n:L2 exalted; n:L2 with soft or n:L2 Gopura");
-w("3.33", "learning", "+ Eloquent, with an unfailing flow of words.", or("L2 able; L2 with soft", "L2 vargottama", "L2 with Ju", "L2 Paravata", "L2 with Ju Me"));
+w("3.33", "learning", "+ Eloquent, with an unfailing flow of words.", or("L2 able; L2 with soft", "L2 vargottama", "L2 with Ju", "L2 Paravata", "L2 with Ve Me"));
 w("3.34", "learning mind", "- Cannot speak before an assembly.", "L2 with hard; L2 in 10", "L2 fallen/combust");
 w("3.34", "mind", "- Dull.", "H2 mandi; Su in 2; H2 seen hard");
 w("3.35", "learning work", "+ First among astrologers.", or("Me in angle; L2 able; Ve in 2 3; Ve with soft", "Ve in 2; Ve exalted"));
 w("3.36", "learning", "+ A mathematician.", "Ma Mo in 2", "Ma seen Me | Me in angle");
 w("3.37", "learning", "+ A mathematician.", "L2 same Me; Me exalted; Ju in 1; Sa in 8");
 w("3.38", "learning", "+ A mathematician.", "Ju in kt; Ve exalted", "L2 same Me | Me in 2");
-w("3.39", "learning", "+ Given to reasoning.", "L2 same Su/Ma; L2 seen Ju/Ve; Me Paravata");
-w("3.40", "learning", "+ Among the best in logic.", "L2 same Ju/Ve; L2 seen Su/Ma; L2 exalted/root");
+w("3.39", "learning", "+ Given to reasoning.", "L2 same Su/Ma; L2 seen Ju Ve; Me Paravata");
+w("3.40", "learning", "+ Among the best in logic.", "L2 same Ju/Ve; L2 seen Su Ma; L2 exalted/root");
 w("3.41", "learning", "+ A master of grammar.", "L2 same Ju; Ju able; Ju touch Su Ve");
 w("3.42", "learning release", "+ Knows the philosophy of the Vedanta.", "L2 same Me; Me exalted", "Sa Gopura | Ju Simhasana");
 w("3.43", "learning release", "+ Devoted to the study of the Vedanta.", "Ju in kt; Sa touch Me Ju; Sa Paravata");
@@ -304,9 +309,9 @@ w("3.53", "wealth", "+ Wealth in childhood.", "H1 with soft; H2 with soft; H11 w
 w("3.54", "wealth", "+ Great wealth and treasure.", "L1 in 2; L2 in 11 | L11 in 1");
 w("3.55", "wealth", "+ Wealth won by personal power.", so((k) => SEVEN.every((g) => g === k.lord(1) || k.strongest([g, k.lord(1)]) === k.lord(1)), (k) => `${k.name(k.lord(1))}, lord of the first, is the strongest of all`), "L1 in angle; L1 touch Ju; L2 ranked");
 w("3.56", "wealth", "+ Wealth won in many ways by personal power.", "h:n:L1 able; h:n:L1 in kt | h:n:L1 own", so((k) => { const a = find(k, host(navHost(L(1)))).g; return a !== k.lord(2) && k.friend(a, k.lord(2)) === 1; }, (k) => `it is a friend of ${k.name(k.lord(2))}, lord of the second`));
-w("3.57", "wealth", "+ Wealth won by personal power in middle life.", "L2 with L11/L1; L2 in kt; L2 seen soft");
+w("3.57", "wealth", "+ Wealth won by personal power in middle life.", "L2 with L11 L1; L2 in kt; L2 seen soft");
 w("3.58", "wealth", "+ Wealth in the last part of life.", "L2 with L1; L2 with soft", "h:L2 in 1; h:L2 able");
-w("3.59", "wealth siblings", "+ Wealth from a brother.", "L1 L2 in 3; L1 able | L2 able", "L2 touch male/L3");
+w("3.59", "wealth siblings", "+ Wealth from a brother.", "L1 L2 in 3; L1 L2 able", "L2 touch male/L3");
 w("3.60", "wealth siblings", "+ Wealth from a brother.", "L3 in 2; Ma in 2; L3 touch L1; L3/Ma ranked");
 w("3.61", "wealth", "+ Wealth of many kinds.", "L1 L2 in angle; L1 seen L2; L2 seen L1 | L2 seen L9");
 w("3.62", "wealth", "+ Wealth won honestly by personal power.", "L2 touch L1; L2 able");
@@ -314,9 +319,9 @@ w("3.62", "wealth siblings", "+ Wealth comes through brothers.", "L2 touch L3 Ma
 w("3.63", "wealth mother", "+ Wealth from the mother.", "L2 able; L2 touch L4");
 w("3.63", "wealth home", "+ Wealth from kin or from farming.", "L2 able; L2 touch L4; L2 ranked");
 w("3.64", "wealth siblings", "+ Wealth from a brother.", "L2 in 2; L2 touch L3; Ma in 2 | L2 touch L1; L2 ranked");
-w("3.65", "wealth children", "+ Wealth from a child.", "L2 able; L2 touch L5/Ju; L1 able; L1 ranked");
-w("3.66", "wealth rivals", "+ Wealth taken from enemies.", "L2 able; L2 touch L6/Ma; L1 able; L1 ranked");
-w("3.67", "wealth marriage", "+ Wealth from the partner.", "L2 able; L2 touch L7/Ve; L1 able; L1 ranked");
+w("3.65", "wealth children", "+ Wealth from a child.", "L2 able; L2 touch L5 Ju; L1 able; L1 ranked");
+w("3.66", "wealth rivals", "+ Wealth taken from enemies.", "L2 able; L2 touch L6 Ma; L1 able; L1 ranked");
+w("3.67", "wealth marriage", "+ Wealth from the partner.", "L2 able; L2 touch L7 Ve; L1 able; L1 ranked");
 w("3.68", "wealth father", "+ Wealth from the father, a teacher or works of religion.", "L2 able; L2 touch L9 Su; L1 able");
 w("3.68", "wealth work", "+ Wealth by trade and by a good name.", "L2 able; L2 touch L10; L1 able");
 w("3.69", "wealth gains", "+ Wealth of many kinds.", "L2 able; L2 touch L11; L1 able");
@@ -324,13 +329,13 @@ w("3.70", "wealth", "+ Strong hard planets in the house of money bring wealth.",
 for (const [h, whose, t] of [[3, "brothers", "siblings"], [4, "kin", "home"], [5, "children", "children"], [6, "enemies", "rivals"], [7, "the partner", "marriage"]] as [number, string, string][]) w("3.71", `wealth ${t}`, `- Money is lost through ${whose}.`, `L${h} unable; L${h} touch L2 | L${h} in 2`);
 w("3.72", "wealth", "loss-[wealth] The ruler takes the wealth.", or("L1 unable; L1 with hard; L2 in 12; L2 with Su", "L2 fallen; L2 seen hard; L1 unable"));
 w("3.73", "wealth", "loss-[wealth] Wealth wasted by fines.", "L12 in 2; L11 in 12", "L2 in bad | L2 fallen");
-w("3.74", "wealth", "loss-[wealth] Wealth wasted by fines.", "L2 in 8; L2 with hard", "L2 fallen | L2 with Su");
-w("3.75", "wealth", "loss-[wealth] Wealth lost through the ruler's anger.", "L2 L12 in 2 12; L2 seen L1 | L12 seen L1");
+w("3.74", "wealth", "loss-[wealth] Wealth wasted by fines.", "L2 in 8; L2 fallen; L2 with Su");
+w("3.75", "wealth", "loss-[wealth] Wealth lost through the ruler's anger.", "L2 L12 in 2 12; L2 L12 seen L1");
 w("3.75", "wealth", "loss-[wealth] Wealth lost through the ruler's anger.", "L2 L12 in 2 12; L1 in 8; L1 with hard");
 w("3.76", "wealth", "loss-[wealth] Wealth lost through the ruler's anger.", "L10 in 11; L10 with L1; L10 cruel60");
 w("3.77", "wealth", "loss-[wealth] Wealth lost by thieves, fire and the ruler.", "L2 L11 touch Ma/L6/L8; L2 L11 unable; L2 cruel60 | L11 cruel60");
-w("3.78", "wealth fame", "loss-[wealth fame] Wealth lost through scandal.", "L10 in 8; L10 with hard; L10 cruel60 | L10 with L2/L11");
-w("3.79", "wealth", "loss-[wealth] Wealth lost by thieves, fire and the ruler.", "n:L2 with L6/L8/L12; n:L2 in bad; n:L2 with hard; n:L2 seen L1");
+w("3.78", "wealth fame", "loss-[wealth fame] Wealth lost through scandal.", "L10 in 8; L10 with hard; L10 cruel60 | L10 with L2 L11");
+w("3.79", "wealth", "loss-[wealth] Wealth lost by thieves, fire and the ruler.", "n:n:L2 in bad; n:n:L2 with hard; n:n:L2 seen L1");
 w("3.80", "wealth", "- Without money.", "n:L2 in bad; n:L2 with hard | n:L2 cruel60");
 w("3.81", "wealth", "- Without money.", "H2 with hard; L2 with hard; L11 with hard");
 w("3.82", "wealth", "- Without money, even if the planet stands in an angle.", "n:L12 touch L2; n:L12 unable; n:L12 with hard");
@@ -350,15 +355,15 @@ w("3.98", "wealth", "+ Comes to ten thousand.", "d7:d3:L1 ranked");
 w("3.99", "wealth", "+ Comes to more than ten thousand.", "Ve in 12; Ju in 2; Ju navOwn/ranked; L1 ranked");
 w("3.100", "wealth", "+ Comes to more than ten thousand.", "Ju with L1; Ju ranked; Ju in 2 1 4 5 7 9 10");
 w("3.101", "wealth", "+ Comes to a hundred thousand.", "d7:d3:L10 Airavata");
-w("3.102", "wealth", "+ Comes to two hundred thousand.", "all soft in angle; L2 Simhasana");
-w("3.103", "wealth", "+ Comes to three hundred thousand.", "L2 L11 L12 ranked");
+w("3.102", "wealth", "+ Comes to two hundred thousand.", "H1 with soft; H4 with soft; H7 with soft; H10 with soft; L2 Simhasana");
+w("3.103", "wealth", "+ Comes to three hundred thousand.", "L2 L11 L1 ranked");
 w("3.105", "wealth fortune", "+ Comes to a hundred thousand.", "L9 in kt; L9 able or L9 with L11; L9 ranked");
 w("3.106", "wealth", "+ Worth ten million.", "n:L1 L9 deep; L11 ranked");
 w("3.107", "wealth", "+ Has money to lend.", "n:L1 seen Ju; n:L1 kind60; n:L1 able");
 w("3.108", "wealth", "+ Has money to lend.", "n:d3:L2 n:d3:L11 ranked; n:d3:L2 n:d3:L11 in kt");
 w("3.109", "wealth", "- Sunk in debt.", "H2 with hard; L1 in 12; L10 touch L11");
 w("3.110", "wealth", "- Sunk in debt.", "L2 fallen/combust; H2 with hard; H8 with hard");
-w("3.111", "wealth", "- Sunk in debt.", "L2 L11 fallen; L2 cruel60 | L11 cruel60");
+w("3.111", "wealth", "- Sunk in debt.", "L2 L11 fallen; L2 L11 cruel60");
 w("3.113", "health", "illness- Disease of the teeth, or their loss, in the periods of the planets concerned.", "L2 in 6; L2 with Ra/h:Ra");
 w("3.114", "health", "illness- Disease of the teeth, or their loss, in the periods of the planets concerned.", "L6 with L2; h:L6 with L6");
 w("3.115", "health", "- Harm from disorders of wind.", "L2 with Sa; L2 with hard");
@@ -366,7 +371,7 @@ w("3.115", "health", "- Harm from the ruler's anger.", "L2 with Su");
 w("3.115", "health", "- Harm from heat.", "L2 with Ma");
 w("3.116", "health", "illness- Disease of the palate in its periods.", "L2 with Me; L2 in 6; L2 with Ra/Ke/h:Ra");
 w("3.117", "health", "illness- The eyes are torn out through the ruler's anger.", "L10 L6 in 1; Ve L2 in 1");
-w("3.118", "health", "illness- Harm to the eyes.", "n:L10 n:L6 in bad; Ve L2 in 8 12; L2 unseen soft");
+w("3.118", "health", "illness- Harm to the eyes.", "n:L10 n:L6 in bad; n:L10 n:L6 with L1; Ve L2 in 8 12; L2 unseen soft");
 w("3.120", "health", "illness- The ears are cut or torn.", or("Sa with Ma; L2 in 1", "L6 L2 in 1; Sa Ma in 12"));
 w("3.121", "wealth", "+ Eats from silver.", "L2 with Ve Mo; L2 in angle");
 w("3.122", "wealth", "+ Eats from gold.", or("Ju with Me; Ju in angle", "L2 in kt; L2 ranked"));
@@ -377,27 +382,27 @@ w("3.128", "wealth", "~ Eats from bell metal.", "L2 able; L2 ranked; L2 seen sof
 w("3.131", "health", "~ Eats a great deal.", "L2 with hard; L2 cruel60 | L2 navFallen; L2 untouch soft");
 w("3.132", "self", "+ Eats in comfort.", "H2 with soft; L2 with soft; H2 touch 2 soft | L2 seen soft");
 w("3.133", "wealth", "+ A hundred pleasures of the table, and riches.", "L2 able; L2 ranked | L2 touch Ju Ve");
-w("3.134", "self", "+ Eats in comfort.", "L2 exalted/root; L2 able; Ju ranked; Ju seen soft");
+w("3.134", "self", "+ Eats in comfort.", so((k) => k.in(2).some((g) => k.exalted(g) || k.root(g)), (k) => `${k.names(k.in(2).filter((g) => k.exalted(g) || k.root(g)))}, exalted or in its root sign, in house 2`), "L2 able; Ju ranked; Ju seen soft");
 w("3.135", "self", "~ Eats at the proper hours.", "L2 seen L1; L2 unseen hard; L2 lit");
 w("3.136", "character", "+ Feeds others.", "L2 with Ju Me; L2 ranked | L2 kind60");
-w("3.137", "character", "+ Feeds others.", "L2 with Ju Ve; L2 seen soft | L2 ranked");
-w("3.138", "character", "+ Feeds others.", "n:L2 able; n:L2 in 1 3 4 6 7 10 11; n:L2 seen soft");
+w("3.137", "character", "+ Feeds others.", "Ju Ve in 2; L2 seen soft; L2 ranked");
+w("3.138", "character", "+ Feeds others.", "L2 able; L2 in 1 3 4 6 7 10 11; L2 seen soft");
 w("3.139", "character", "+ Gives others good food.", so((k) => k.in(2).some((g) => k.soft(g) && k.exalted(g)), (k) => `${k.names(k.in(2).filter((g) => k.exalted(g)))}, exalted, in house 2`), "H2 seen soft | L2 ranked");
-w("3.140", "health", "~ Eats little and with relish.", "L2 softSign; L2 exalted/kind60; L2 seen soft");
+w("3.140", "health", "~ Eats little and with relish.", "L2 soft; L2 exalted/kind60; L2 seen soft");
 w("3.141", "character", "conduct- Eats the food of others and finds fault with it.", "L2 cruel60", so((k) => k.seenBy(k.lord(2)).some((g) => k.fallen(g)), (k) => `${k.names(k.seenBy(k.lord(2)).filter((g) => k.fallen(g)))}, fallen, looks at the second lord`));
-w("3.142", "self", "- Lives on the meals given for the dead.", "L2 same Sa | L2 with Sa", "L2 fallen/combust | L2 seen hard");
+w("3.142", "self", "- Lives on the meals given for the dead.", "L2 same Sa or L2 with Sa or L2 fallen; L2 seen Sa");
 w("3.143", "self", "- Eats bad food.", "L2 with Sa Ma or L2 with Sa/Ma; L2 mandi", "L2 fallen/cruel60; L2 unseen soft");
 w("3.144", "self", "~ Eats fast.", "L2 with soft; L2 able or H2 of soft; H2 with soft");
 w("3.145", "self", "~ Eats slowly and finds fault with the food.", "L2 movable; L2 with hard");
 w("3.146", "health", "- Danger from boils and fire.", "Su in 1 2 7 8; Su seen Ma or Ma in 1 2 7 8; Ma seen Su");
 w("3.147", "health", "illness- Disease of skin and blood.", or("Ma in 1 6 7 12; Ma mandi", "Ma in 1 6 7 12; Ma seen Su", "Ma in 1 6 7 12; Ma unable"));
-w("3.148", "health", "illness- Disease of the skin.", "Ma with Sa; Ma in 2 8; L2 touch Ma");
+w("3.148", "health", "illness- Disease of the skin.", "Ma mandi; Ma in 2 8; L2 touch Ma");
 w("3.149", "health", "- In danger from dogs.", or("Sa in 2; Sa seen hard", "H2 with hard; Sa in 2; Sa with hard", "L2 touch Sa; L2 with hard"));
 w("3.150", "health", "- In danger from snakes.", "Ra in 2; H2 mandi");
-w("3.150", "self", "- Eats bad food.", "L2 with Ma; L2 unable");
+w("3.150", "self", "- Eats bad food.", "Ra Ma in 2");
 w("3.151", "wealth", "+ Finds treasure and the like.", "L1 soft; L1 in 2");
 w("3.151", "health", "illness- Stammers.", "Me in 2; Me unable; Me seen hard");
-w("3.152", "health", "illness- Speech is hurt by disorder of wind.", "L2 unable; L2 cruel60");
+w("3.152", "health", "illness- Speech is hurt by disorder of wind.", "L2 Mo unable; L2 Mo cruel60");
 w("3.152", "health", "illness- Stammers.", "L2 unable; L2 seen hard; L2 navHard");
 w("3.153", "health", "- In danger from poison or from being cheated.", "H2 with hard; H2 seen hard; L2 with hard; L2 navHard");
 
@@ -413,7 +418,7 @@ w("4.6", "siblings", DIES, "n:L3 in 8; n:L3 fallen/foe/combust");
 w("4.7", "siblings", DIES, "H3 with Sa | H3 mandi", "H3 seen hard; L3 fallen");
 w("4.8", "siblings", DIES, "L3 hemmed; Ma hemmed");
 w("4.9", "siblings", DIES, "H3 seen hard", "L3 in 3; L3 hard or L3 cruel60; L3 with hard");
-w("4.10", "siblings", DIES, "n:L3 fallen/foe; n:L3 combust or n:L3 unable; n:L3 with hard");
+w("4.10", "siblings", DIES, "n:n:L3 unable");
 w("4.11", "siblings", "loss-[siblings] Brothers and sisters are lost, even if the planet is exalted.", or("L3 in bad; L3 seen hard", "Ma in bad; Ma seen hard; Ma unable"));
 w("4.13", "siblings", "loss-[siblings] Brothers and sisters are lost in childhood.", "H3 with 2 hard | Ma with 2 hard | L3 with 2 hard");
 w("4.14", "siblings", "loss-[siblings] Brothers and sisters are lost, but only after a long time.", "H3 with hard; L3 unable; H3 touch soft");
@@ -421,7 +426,7 @@ w("4.15", "siblings", "+ Gains brothers and sisters.", "H3 with soft; H3 seen so
 w("4.16", "siblings", "+ Brothers and sisters thrive.", "L3 Ma touch soft; L3 able");
 w("4.17", "siblings", "+ Gains brothers and sisters.", "L3 in kt; L3 strong/friendly or Ma in kt; Ma strong/friendly");
 w("4.18", "siblings", "+ Brothers and sisters thrive.", "L3 with soft; L3 navSoft; Ma navSoft");
-w("4.19", "siblings", "+ Gains brothers and sisters.", "L3 Gopura; H3 of soft; Ma Simhasana or L3 softSign; L3 Gopura");
+w("4.19", "siblings", "+ Gains brothers and sisters.", "L3 Gopura; H3 of soft; Ma Simhasana");
 w("4.20", "siblings", "+ Many brothers and sisters.", "L3 Paravata; L3 in angle; L3 with soft or L3 soft; L3 navSoft; L3 in angle");
 w("4.21", "siblings", "+ Brothers and sisters are born.", "L3 in 3; L3 able or Ma in 3; Ma exalted/own; L3 able");
 w("4.22", "siblings", "+ Brothers and sisters are born.", "L3 kind60; L3 touch 2 soft");
@@ -430,16 +435,16 @@ for (const [h, whom2, t] of [[3, "brothers", "siblings"], [4, "the mother and ki
   const tie = (good: boolean): Cond => (k) => { const a = k.lord(1), b = k.lord(h), x = a === b ? 0 : Math.min(k.bond(a, b), k.bond(b, a)), y = a === b ? 0 : Math.max(k.bond(a, b), k.bond(b, a)); return (good ? x > 0 : y < 0) ? yes([a, b], `${k.name(a)} and ${k.name(b)}, lords of the first and house ${h}, are ${good ? "friends" : "foes"} in this chart`) : null; };
   w("4.24", t, `+ Friendship with ${whom2}.`, tie(true)); if (h !== 5 && h !== 9) w("4.24", t, `- Ill will with ${whom2}.`, tie(false));
 }
-w("4.25", "siblings", "~ Brothers are born after.", "Ma nav Ar Ge Le Li Sg Aq; Ma seen Ju/Su; H3 sign Ar Ge Le Li Sg Aq");
+w("4.25", "siblings", "~ Brothers are born after.", "L3 Ma nav Ar Ge Le Li Sg Aq; L3 Ma seen Ju/Su/Ma; H3 sign Ar Ge Le Li Sg Aq");
 w("4.26", "siblings", "~ Sisters are born.", "L3 nav Ta Cn Vi Sc Cp Pi; L3 even; Ma nav Ta Cn Vi Sc Cp Pi; Ma even");
-w("4.31", "character", "+ A steadfast person.", or("L3 exalted; L3 able; L3 in kt; L3 seen soft", "Ma in trine; Ma own/friendly; Ma ranked"));
+w("4.31", "character", "+ A steadfast person.", or("L3 exalted; L3 able; L3 in kt; L3 seen soft", "L3 root/own/friendly; L3 ranked"));
 w("4.32", "character", "+ A steadfast person.", "L3 soft; L3 navSoft; L3 with soft");
 w("4.32", "character", "+ Brave.", "Ma softSign; Ma with soft");
 w("4.33", "character", "+ Firm, and skilled in fights and disputes.", "n:n:L3 own/exalted");
 w("4.34", "character", "~ Firm only until the fight begins.", "L3 exalted; L3 in 8 12; L3 with hard or L3 movable; L3 nav Ar Cn Li Cp; L3 with hard; L3 in 8 12");
 w("4.35", "character", "~ Firm only until the fight begins.", "H3 of Su Ma Sa; H3 with hard; L3 hardSign; L3 with hard");
 w("4.36", "character", "- Helpless in a fight.", "L3 cruel60 | L3 fallen", "L3 touch hard");
-w("4.37", "rivals", "- Beaten in a fight.", "L3 in 8 12; Ma unable or L3 in 8 12; Ma cruel60");
+w("4.37", "rivals", "- Beaten in a fight.", "L3 exalted; L3 in 8 12; Ma unable | Ma cruel60");
 w("4.38", "character rivals", "+ Skilled in war and glad of it.", "L3 Gopura; L3 touch soft or L3 Gopura; L3 kind60");
 w("4.39", "character rivals", "+ Longs for battle and is skilled in it.", "L3 with Me; L3 exalted/ranked; L3 kind60 or L3 with Me; L3 able; L3 ranked");
 w("4.40", "character", "+ Steadfast and brave.", "L3 with Su");
@@ -451,16 +456,16 @@ w("4.42", "character", "- Dull.", "L3 with Sa");
 w("4.42", "character", "~ Firm without and dull within.", "L3 with Ra/Ke | L3 mandi");
 w("4.43", "health", "- In danger from four footed beasts.", "Ju in 1; Ju with L3");
 w("4.43", "health", "- In danger from cattle and from water.", "As sign Cn Cp Aq Pi; L3 in 1");
-w("4.44", "health", "- In danger from snakes.", "L3 with h:Ra; L3 in 1 or L3 with h:Ra; L3 with Ra");
+w("4.44", "health", "- In danger from snakes.", "L3 with h:Ra; Ra in 1");
 w("4.44", "health", "illness- Disease of the throat.", "L3 with Me; L3 unable or L3 with Me; L3 touch hard");
-w("4.45", "health", "- In danger from poison.", "L3 with Me; L3 unable; L3 seen hard or L3 same Me; Me unable; Me seen hard");
-w("4.46", "wealth", "+ Eats and drinks the best of food.", "Mo able; Mo seen soft; L3 exalted/friendly/own; L3 with soft or Mo able; H3 seen soft; L3 in 3; L3 exalted/friendly/own");
+w("4.45", "health", "- In danger from poison.", "H3 seen hard", so((k) => k.in(3).some((g) => k.unable(g)), (k) => `${k.names(k.in(3).filter((g) => k.unable(g)))}, weak, in house 3`));
+w("4.46", "wealth", "+ Eats and drinks the best of food.", "Ve in 3; Ve exalted/friendly/own; Ve touch soft or Mo in 3; Mo exalted/friendly/own; Mo touch soft");
 w("4.47", "health", "illness- Disease of the throat.", "H3 with 2 hard or H3 with hard; H3 mandi");
 w("4.47", "health", "illness- Disease of the ear.", "Ma in 3; Ma cruel60");
-w("4.48", "health", "illness- Disease of the ear from disorder of wind.", "Sa in 3; H3 unseen soft");
+w("4.48", "health", "illness- Disease of the ear from disorder of wind.", "Sa in 3; H3 mandi; H3 unseen soft");
 w("4.49", "health", "illness- Disease of the ear.", "n:h:L3 in angle; n:h:L3 touch hard; H3 touch hard or L3 cruel60; L3 touch hard");
 w("4.50", "wealth", "+ Wears ornaments in the ears.", "H3 touch soft; L3 with soft");
-for (const [v, g, text] of [["4.51", "Ve", "pearls"], ["4.51", "Ju", "ornaments beyond compare"], ["4.51", "Su", "fine rubies"], ["4.51", "Sa", "sapphires"], ["4.52", "Mo", "ornaments of many kinds"], ["4.52", "Me", "dark stones"], ["4.52", "Ma", "ornaments of many colours"]] as [string, Graha, string][]) w(v, "wealth", `+ Wears ${text} in the ears.`, `H3 with ${g}; H3 unseen hard`);
+for (const [v, g, text] of [["4.51", "Ve", "pearls"], ["4.51", "Ju", "ornaments beyond compare"], ["4.51", "Su", "fine rubies"], ["4.51", "Sa", "sapphires"], ["4.52", "Mo", "ornaments of many kinds"], ["4.52", "Me", "dark stones"], ["4.52", "Ma", "ornaments of many colours"]] as [string, Graha, string][]) w(v, "wealth", `+ Wears ${text} in the ears.`, `H3 ${g === "Ma" ? "of" : "with"} ${g}; H3 unseen hard`);
 w("4.53", "learning release", "+ Hears sacred stories.", "H3 of soft; H3 with soft");
 w("4.53", "character", "- Hears harsh things.", "H3 of hard; H3 with hard");
 // The fourth house: the home
@@ -478,7 +483,7 @@ w("4.65", "family fame", "+ First among kin.", "Ju in 4; L4 with soft or L4 with
 w("4.66", "family character", "+ Does good to kin.", "L4 in kt; L4 ranked; L4 untouch hard");
 w("4.67", "family character", "+ Helps kin.", "H4 with soft; H4 of Ju Ve Mo Me; L4 kind60");
 w("4.68", "family", "- Forsaken by kin.", "L4 with hard; L4 cruel60 or L4 with hard; L4 fallen/foe");
-w("4.69", "family", "- Speaks ill of kin.", "H4 with 2 hard or L4 with 2 hard; Mo touch hard");
+w("4.69", "family", "- Spoken ill of by kin.", "H4 with 2 hard; L4 with hard; Mo with hard");
 w("4.70", "family", "- Does harm to kin.", "n:n:L4 fallen/combust");
 w("4.71", "family", "+ Finds comfort with kin.", "L4 in angle; L4 seen soft; L4 Gopura/kind60");
 w("4.72", "family character", "+ Helps kin.", "L4 in 2 11 5 9 1; L4 seen soft; L4 navSoft");
@@ -490,7 +495,7 @@ w("4.77", "home", "loss-[home] Houses are lost, as many as the hard planets that
 w("4.78", "home", "+ Houses are kept, as many as the lords that stand well.", "L2 L4 L12 in kt");
 w("4.79", "home wealth", "+ Owns many fields.", "L4 in 10; L10 in 4; Ma able");
 w("4.80", "home wealth", "+ Owns many fields.", "L10 L4 able", so((k) => k.lord(4) !== k.lord(10) && k.bond(k.lord(4), k.lord(10)) > 0, (k) => `${k.name(k.lord(4))} and ${k.name(k.lord(10))} are friends in this chart`));
-w("4.81", "home wealth", "+ Owns many fields and much wealth.", "H4 with soft; L4 with soft or H4 with soft; L4 soft; Ma with soft");
+w("4.81", "home wealth", "+ Owns many fields and much wealth.", "H4 with soft; L4 with soft; Ma with soft");
 w("4.82", "home wealth", "+ Owns many fields.", "L4 in 5; L4 Gopura/kind60");
 w("4.83", "home siblings", "+ Gets a brother's land.", "L4 with Ma/L3; H4 with Ma/L3");
 w("4.84", "home siblings", "+ Gets a brother's land and money.", "n:L4 in angle; n:L4 touch Ma; L4 touch Ma or n:L4 in angle; n:L4 same Ma; L4 touch Ma");
@@ -506,25 +511,25 @@ w("4.93", "home", "loss-[home] Land is lost.", "L4 in 2; L4 with hard; L4 fallen
 w("4.93", "home", "- Sells land.", "L4 exalted; L4 with hard");
 w("4.94", "home", "loss-[home] Land is lost by the ruler's order.", "L10 in 4; L10 with hard; L10 cruel60");
 w("4.95", "home", "loss-[home] Land is lost by the ruler's order.", "L10 L4 cruel60; L10 in 8 or L10 L4 cruel60; L10 L4 sinking; Ma cruel60");
-w("4.96", "home", "loss-[home] Land is lost by the ruler's order.", "Su with L4; Su fallen/unable or n:n:L2 with L4; L4 with hard");
+w("4.96", "home", "loss-[home] Land is lost by the ruler's order.", "Su with L4; Su fallen or n:n:L2 with L4; L4 with hard");
 // Happiness
 w("4.97", "home self", "+ Happy, and first among people.", "L4 touch Ju; H4 with soft or H4 cradled; H4 with soft");
 w("4.98", "home self", "+ Enjoys happiness.", "Ju with L4; Ju able; Ju in angle or L4 seen Ju; L4 kind60; L4 able");
 w("4.99", "home self", "+ Happy, and first among all.", "Ju in 4; Ju able or H4 cradled; H4 with soft; Ju beats L1");
 w("4.100", "home self", "+ Happy.", "L4 Gopura; L4 touch Ju or L4 same Ju; L4 Gopura");
-w("4.101", "self wealth", "~ Unhappy, though well supplied with money.", "H4 with hard; Ju unable; L4 with hard");
-w("4.102", "self", "~ Unhappy, though there are children, money and kin.", "L5 L2 in 4; H4 with hard", so((k) => k.in(4).some((g) => k.fallen(g)), (k) => `${k.names(k.in(4).filter((g) => k.fallen(g)))}, fallen, in house 4`));
+w("4.101", "self wealth", "~ Unhappy, though well supplied with money.", "H4 with hard; Ju unable; L4 with hard; L4 unable");
+w("4.102", "self", "~ Unhappy, though there are children, money and kin.", "L4 with hard; L4 cruel60", so((k) => k.in(4).some((g) => k.fallen(g)), (k) => `${k.names(k.in(4).filter((g) => k.fallen(g)))}, fallen, in house 4`));
 w("4.103", "self", "- Always unhappy.", "L4 with Su Ma; L4 cruel60; L4 unseen soft; L4 sinking");
 w("4.104", "home wealth", "loss-[home wealth] Loses house and money by carelessness.", "Su in 4; Su navFallen/navFoe; L4 cruel60; H4 touch 2 hard or Ma in 4; Ma navFallen/navFoe; L4 cruel60; H4 touch 2 hard");
 w("4.105", "character", "conduct- Sinful, even if a gentle planet looks on.", "H4 touch hard; L4 cruel60; L4 touch hard or H4 hemmed; L4 cruel60");
 w("4.106", "character", "conduct- Sins often.", "H4 with 2 hard; L4 foe/combust or H4 with 2 hard; L4 with 2 hard");
 w("4.107", "self wealth", "+ Enjoys the good things of the earth.", "H4 of Ve Mo Me Ju; L4 able; H4 with soft; H4 seen soft");
-w("4.109", "health", "- Falls into a well, a pond or other water.", "L4 unable; H4 sign Cn Cp Aq Pi or L4 unable; H7 sign Cn Cp Aq Pi", so((k) => [...k.in(4), ...k.in(7)].some((g) => (k.fallen(g) || k.combust(g)) && WET.includes(k.sign(g))), (k) => `${k.names([...k.in(4), ...k.in(7)].filter((g) => (k.fallen(g) || k.combust(g)) && WET.includes(k.sign(g))))}, fallen or combust, in a watery sign`));
-w("4.110", "health", "death-[longevity] Drowns.", "L1 in 4; L1 unable; L1 with hard or L1 in 4; L1 unable; L4 unable; L4 with Mo/Ve");
+w("4.109", "health", "- Falls into a well, a pond or other water.", "L4 unable; H4 sign Cn Cp Aq Pi", so((k) => k.in(4).some((g) => k.unable(g)), (k) => `${k.names(k.in(4).filter((g) => k.unable(g)))}, weak, in house 4, a watery sign`));
+w("4.110", "health", "death-[longevity] Drowns.", "L1 in 4; L1 unable; L1 with hard; L4 unable; L4 with Mo/Ve");
 w("4.111", "health", "death-[longevity] Falls to death at a river, a well or its bank.", "L4 with L1; L4 in 4; L4 seen L10");
 w("4.112", "health", "- Falls into a well or the like.", "h:L4 touch L4; h:L4 unable");
-w("4.113", "health", "- Hit by a stone.", "Su Ma in 4; H4 touch L10 or Su Ma touch L4; H4 with Su/Ma");
-w("4.114", "health", "- Hurt by stones.", "L4 with Ra Sa; L4 unseen soft or L4 with Ra/Sa; L4 seen Ma; L4 unseen soft");
+w("4.113", "health", "- Hit by a stone.", "Su Ma in 4; H4 touch L10 or Su Ma in 4; H4 touch L4");
+w("4.114", "health", "- Hurt by stones.", "L4 with Ra Sa; L4 seen Ma; L4 unseen soft");
 // The mother, the heart
 w("4.130", "mother", "death+[mother] The mother lives long.", "H4 with soft; Mo with soft; L9 able or H4 with soft; Mo with soft; L4 able");
 w("4.131", "mother", "death+[mother] The mother lives long.", "Mo able; Mo seen soft; Mo navSoft; Mo in angle or Mo able; H4 with soft; Mo seen soft");
@@ -535,9 +540,9 @@ w("4.134", "mother", "death-[mother] The mother dies soon.", "Sa in 4; Sa seen h
 w("4.135", "mother", "death-[mother] The mother dies, but after a long time.", "Sa in 4; Sa seen soft");
 w("4.135", "mother", "death-[mother] The mother dies early.", "Sa in 4; Sa hardSign; Sa with hard");
 w("4.139", "character", "conduct- Deceit in the heart.", "H4 with hard; L4 seen hard or H4 hemmed");
-w("4.140", "character", "conduct- Deceit in the heart.", "H4 with 2 hard; H4 untouch soft or L4 with 2 hard; L4 untouch soft");
+w("4.140", "character", "conduct- Deceit in the heart.", "H4 with Sa Ma Ra; H4 untouch soft or L4 with Sa Ma Ra; L4 untouch soft");
 w("4.141", "character", "conduct- Deceitful.", "L10 in 4; L10 hard; L10 seen hard or L8 in 4; L8 with hard");
-w("4.142", "character", "conduct~ Deceitful for a moment, and honest after.", "L4 in 4; Mo in 4; thin or Mo in 4; thin; Mo with L4");
+w("4.142", "character", "conduct~ Deceitful for a moment, and honest after.", "Su in 4 or Mo in 4; thin");
 w("4.143", "character", "+ Free of deceit.", "H4 with soft; H4 of soft", so((k) => k.in(4).some((g) => k.soft(g) && (k.strong(g) || k.befriended(g))), (k) => `${k.names(k.in(4).filter((g) => k.soft(g)))}, well placed in house 4`));
 w("4.144", "character", "+ A clean heart and a calm nature.", "L4 able; L4 untouch hard or L4 Gopura; L4 kind60");
 w("4.145", "character", "+ Free of deceit.", "L1 in 4; L1 soft or L1 touch soft; L1 Paravata");
@@ -546,15 +551,15 @@ w("4.146", "character", "conduct- A crooked heart.", "H4 with hard; L4 with hard
 w("4.147", "character", "conduct- Clean without, deceitful within.", "Ra in 4; Ra seen hard or H4 with 3 hard");
 w("4.148", "mother", "+ Loved by the mother.", "L1 L4 seen soft", so((k) => k.lord(1) !== k.lord(4) && k.bond(k.lord(1), k.lord(4)) > 0 && k.bond(k.lord(4), k.lord(1)) > 0, (k) => `${k.name(k.lord(1))} and ${k.name(k.lord(4))} are friends in this chart`));
 w("4.149", "mother", "+ Loved by the mother.", "L4 in angle; L4 seen L1; L4 touch soft");
-w("4.150", "mother", "- At odds with the mother.", "L4 with hard; L4 seen hard", so((k) => k.lord(1) !== k.lord(4) && k.bond(k.lord(4), k.lord(1)) < 0, (k) => `${k.name(k.lord(4))} is a foe of ${k.name(k.lord(1))} in this chart`));
+w("4.150", "mother", "- At odds with the mother.", "L4 with hard; L4 seen hard", so((k) => [4, 11].every((h) => k.lord(h) !== k.lord(1) && k.bond(k.lord(h), k.lord(1)) < 0), (k) => `${k.names([...new Set([k.lord(4), k.lord(11)])])}, ruling houses 4 and 11, count as foes of ${k.name(k.lord(1))}, lord of the first, in this chart`));
 w("4.151", "mother", "- At odds with the mother.", "L4 in 8 from L1 | L4 in 8");
 // Vehicles and rank
 w("4.152", "wealth home", "+ Vehicles and the like.", "L4 able; H4 with soft; H4 touch 2 soft or L4 able; H4 with soft; L4 seen soft");
 w("4.153", "wealth home", "+ Gold, cloth, ornaments and vehicles.", "Ve in 4 | L4 with Ve");
-w("4.153", "wealth home", "+ Gains horses.", "L4 with Mo; L4 in 1; L1 in 1 or L4 with Mo L1");
+w("4.153", "wealth home", "+ Gains horses.", "L4 with Mo; L4 in 1; L1 in 1");
 w("4.154", "wealth home", "+ Is carried in a litter.", "L4 with Ve; L4 in 1");
 w("4.154", "wealth home", "+ Rides in a carriage with horses.", "L4 with Ve Ju; L4 in 1 or L4 with Ve; L4 in 1; L4 seen Ju");
-w("4.155", "wealth home", "+ Has vehicles of three kinds.", "L4 in 1; L4 with Mo Ju Ve or L4 in 1; L4 with Ju Ve; L4 lit");
+w("4.155", "wealth home", "+ Has vehicles of three kinds.", "Mo Ju Ve in 1; Mo Ju Ve lit or L4 with Mo Ju Ve; Mo Ju Ve lit");
 w("4.156", "work fame", "+ Reaches a throne.", "L9 L1 L4 in 10; L9 L1 L4 lit or L10 in 1; L9 L4 in 10 1; L9 L4 lit; L1 in 10 1");
 w("4.157", "wealth home", "+ Much land, ornaments, money and vehicles.", "L4 in 9; Ve Ju in 4 or L4 with Ve Ju; L9 in kt or Ve Ju in 4; L9 in kt");
 w("4.158", "wealth home", "+ Land, money and vehicles by the ruler's favour.", "L4 with L9; L4 seen Ju; L4 strong or L4 with L9; L4 touch Ju; L4 in 4 5 9 1; L4 able");
@@ -564,27 +569,26 @@ w("4.162", "wealth fame", "+ Famous, with vehicles beyond number.", "L1 in 11 fr
 w("4.163", "wealth", "+ Many vehicles and much money.", "L4 in angle; h:L4 in 1");
 w("4.163", "wealth", "+ Many vehicles.", "L10 in 1; h:L10 in 10");
 w("4.164", "work wealth", "+ Master of arms, horses and treasure.", "L4 in 4; L4 with soft");
-w("4.164", "work fame", "+ The equal of a ruler.", "L10 in 11; L10 able; Me in 11 or L10 in 11; L10 able; L10 ranked");
-w("4.165", "work wealth", "+ Rank, money, comfort, ornaments and vehicles.", "L4 with Ma Ju or L4 same Ma/Ju; Ma with Ju");
-w("4.166", "work fame", "+ Reaches a throne.", or("H1 with soft; H9 with soft; L2 exalted", "H9 seen soft; L2 in angle; L2 with soft; L2 exalted/own"));
+w("4.165", "work wealth", "+ Rank, money, comfort, ornaments and vehicles.", "L4 in 11; L4 able or L4 in 4 11; L4 with Ma or L4 of Ma");
+w("4.166", "work fame", "+ Reaches a throne.", or("H1 with soft; H9 with soft; L2 exalted; L2 in angle", "H9 seen soft; L2 in angle; L2 with soft; L2 exalted/own"));
 w("4.167", "work fame", "+ Reaches a throne.", "2 soft in angle; all fierce in 3 6 11");
 w("4.168", "home travel", "~ Leaves the father's house and builds abroad.", "L4 in 12");
 w("4.168", "home", "+ Makes a house by personal effort.", "L4 in 8");
 w("4.169", "wealth home", "+ Owner of vehicles.", "L2 in 1; L10 in 2", so((k) => k.in(4).some((g) => k.exalted(g)), (k) => `${k.names(k.in(4).filter((g) => k.exalted(g)))}, exalted, in house 4`));
 w("4.170", "wealth home", "+ Owner of vehicles.", "L1 in angle from L4; L9 in angle from L1; L4 in angle from L9; L1 able");
-w("4.171", "wealth home", "+ Has vehicles.", "L4 able; L4 seen L9/L10/L11; L4 Gopura");
+w("4.171", "wealth home", "+ Has vehicles.", "L4 able; L4 seen L9 L10 L11; L4 Gopura");
 w("4.172", "wealth home", "+ Has a great many vehicles.", "L9 deep; L9 in angle", so((k) => SEVEN.filter((g) => k.exalted(g)).length > 1, (k) => `${k.names(SEVEN.filter((g) => k.exalted(g)))} are exalted`));
 w("4.173", "wealth home", "+ Owner of vehicles.", "L12 exalted; L12 with L2; L12 seen L9");
 w("4.174", "wealth home", "+ Many vehicles and much land.", "L10 in 4; L10 with L11/L9");
 w("4.175", "wealth home", "+ Owner of vehicles.", "H10 seen L1/L9", so((k) => k.in(10).some((g) => k.exalted(g)), (k) => `${k.names(k.in(10).filter((g) => k.exalted(g)))}, exalted, in house 10`));
-w("4.176", "wealth home", "+ Many vehicles and much land.", "L10 L4 Gopura; L4 seen L1 or L10 L4 Gopura; L10 seen L1");
+w("4.176", "wealth home", "+ Many vehicles and much land.", "L10 L4 Simhasana; L4 seen L1 or L10 L4 Simhasana; L10 seen L1");
 w("4.177", "wealth home", "+ Vehicles in plenty.", "L9 L10 L11 in 4 11 3");
-w("4.178", "wealth home", "+ Has three vehicles.", "L4 exalted; h:L4 in kt; H12 lone any");
+w("4.178", "wealth home", "+ Has three vehicles.", "L4 exalted; h:L4 in kt; H12 lone any", so((k) => k.in(4).some((g) => k.exalted(g)), (k) => `${k.names(k.in(4).filter((g) => k.exalted(g)))}, exalted, in house 4`));
 w("4.179", "wealth home", "+ Vehicles, with music going before.", "Ve deep; L10 in 4 or Ve deep; L10 own");
 w("4.180", "wealth home", "+ Vehicles, with conches and drums going before.", "L9 with soft; L10 in angle; L10 exalted or L9 in 4; L10 exalted; L10 in kt");
-w("4.181", "wealth home", "+ Travels with drums going before.", "L10 with Sa; L10 in angle; L10 with soft or L10 same Sa; L10 in angle; L10 with soft");
+w("4.181", "wealth home", "+ Travels with drums going before.", "L10 with Sa; L10 in angle; L10 with soft; L1 in rise or L10 same Sa; L10 in angle; L10 with soft; L1 in rise");
 w("4.184", "home self", "+ Happiness, vehicles and other gains.", "H4 with soft; L4 in kt; L9 deep or H4 with soft; L4 exalted; L9 exalted");
-w("4.185", "wealth home", "+ Gains many vehicles and the like.", "L10 in 4; L11 with L4; H1 seen soft");
+w("4.185", "wealth home", "+ Gains many vehicles and the like.", "L10 in 4; L4 in 11; H1 seen soft");
 w("4.186", "work fame", "+ Goes with drums, horns and conches.", "L10 in 4; L10 with soft; L4 able");
 
 // ================================================================ 5. the fifth house: children, understanding, the heart
@@ -594,7 +598,7 @@ w("5.3", "wealth father", "+ Gets the father's wealth.", "Su in 4");
 w("5.3", "mother", "death-[mother] The mother dies.", "Mo in 5");
 w("5.3", "children", CHILD, "H5 with soft; H5 seen soft");
 w("5.4", "children", CHILD, "L5 in 5; L5 touch soft or Ju in 5; Ju touch soft");
-w("5.5", "children", CHILD, "H5 with Su/Ma/Sa; L5 able; Ju able");
+w("5.5", "children", CHILD, "L1 in 5; L5 able; Ju able");
 w("5.6", "children", CHILD, "L5 same Ju; Ju able | Ju touch L1; Ju lit");
 w("5.7", "children", CHILD, "Ju ranked; L5 ranked | L5 seen soft; L5 lit");
 w("5.8", "children", CHILD, "L2 in 5; L2 able; L2 touch Ju");
@@ -602,14 +606,14 @@ w("5.9", "children", CHILD, "L1 bound L5");
 w("5.10", "children", CHILD, "L1 L5 in angle; L1 with soft | L5 with soft; L2 able");
 w("5.11", "children", CHILD, "n:L5 touch soft; n:L5 lit");
 w("5.12", "children", CHILD, "L1 in 7; L9 in 7; L2 in 1");
-w("5.13", "children", CHILD, "n:L7 seen L1/L2/L9; n:L7 touch 2 seven; n:L7 lit");
-w("5.14", "children", LOST, "H5 hemmed; L5 hemmed or H5 hemmed; L5 with hard; Ju with hard");
+w("5.13", "children", CHILD, "n:L7 seen L1 L2 L9");
+w("5.14", "children", LOST, "H5 hemmed; L5 hemmed; Ju with hard or H5 hemmed; L5 with hard; Ju with hard");
 w("5.15", "children", LOST, "n:L9 n:L5 n:L7 with hard");
 w("5.16", "children", LOST, "L5 cruel60; L5 fallen/combust; L5 seen hard | L5 in bad");
 w("5.18", "children", LOST, "L5 in bad; L5 cruel60 | L5 seen hard");
 w("5.19", "children", CHILD, "L5 in 5; L5 kind60 or L5 Gopura");
-w("5.20", "children", CHILD, "n:L5 in 1; n:Ju in angle or n:L1 in 5; n:Ju in angle");
-w("5.21", "children", CHILD, "L5 L9 Gopura; L1 seen soft");
+w("5.20", "children", CHILD, "n:L5 in 1; n:L1 in 5; n:Ju in angle");
+w("5.21", "children", CHILD, "L5 L9 Paravata; L1 seen soft");
 w("5.23", "children", LINE, "Mo in 10; Ve in 7; H4 with hard");
 w("5.24", "children", LINE, "hard in 12; hard in 5; hard in 8");
 w("5.24", "children", LINE, "Mo Ju in 1; H7 with Ma/Sa");
@@ -643,16 +647,16 @@ w("5.45", "mind", "- Understanding is ruined.", "L5 unable; L5 seen hard; L5 cru
 w("5.46", "mind", "- A dull mind.", "Sa in 5; L1 seen Sa; L5 with hard");
 w("5.47", "mind", "- Often forgets.", "H5 with Sa Ra or H5 with Sa/Ra; H5 mandi", "H5 untouch soft; L5 touch hard");
 w("5.48", "mind", "~ Understands, but forgets.", "Me with soft; L5 with hard | L5 cruel60; L5 touch hard");
-w("5.49", "mind learning", "+ Gives understanding to all.", "Me in 5; Me touch Ju/Ve or L5 same Me; Me touch Ju Ve");
+w("5.49", "mind learning", "+ Gives understanding to all.", "Me in 5; Me touch Ju Ve or L5 same Me; Me touch Ju Ve");
 w("5.50", "mind learning", "+ Able to argue both sides of a question.", "L5 Gopura");
 w("5.51", "work mind", "+ Minister of a ruler, and generous.", "h:Me seen L1; Ju able or h:Ju seen L1; Ju able");
 w("5.52", "work mind", "+ A minister who sees what is to come.", "L5 with Me/Ju; L5 in kt; L5 ranked");
 w("5.53", "mind learning", "+ Knows past, present and future.", "Ve touch Me; Ve navSoft; Ju navOwn; Ju kind60");
 w("5.58", "children", "+ Friendship between parent and child.", (k) => { const a = k.lord(1), b = k.lord(5); return a !== b && k.bond(a, b) > 0 && k.bond(b, a) > 0 ? yes([a, b], `${k.name(a)} and ${k.name(b)}, lords of the first and fifth, are friends in this chart`) : null; });
 w("5.59", "children", "+ A child who serves the parents.", "L1 seen L5; L5 seen L1 or L1 swap L5");
-w("5.59", "children", "+ A child who serves the parents.", "L1 navof Mo", (k) => { const a = k.lord(1), b = k.lord(5); return a !== b && LORDS[k.nav(a)] === b && LORDS[k.nav(b)] === a ? yes([a, b], `${k.name(a)} and ${k.name(b)} are in each other's navamsas`) : null; });
+w("5.59", "children", "+ A child who serves the parents.", (k) => { const a = k.lord(1), b = k.lord(5); return a !== b && LORDS[k.nav(a)] === b && LORDS[k.nav(b)] === a ? yes([a, b], `${k.name(a)} and ${k.name(b)} are in each other's navamsas`) : null; });
 w("5.60", "children", "+ A child who obeys.", "H1 seen L5 | L5 in 1 | L1 in 5");
-w("5.61", "father", "conduct-[father character] Always speaks ill of the father.", "L5 in bad; L5 seen L1; L5 touch Ma/Ra");
+w("5.61", "father", "conduct-[father character] Always speaks ill of the father.", "L5 in bad; L5 seen L1; L5 touch Ma Ra");
 w("5.62", "character", "+ Feeds others.", "Ju Ve in 5; H5 with Su or Ju Ve in 5; H5 of Ju Ve Su");
 w("5.63", "character", "+ Feeds others.", "L3 in 3; L5 in 4; L5 with soft | L5 exalted");
 w("5.64", "character", "+ Always giving food to others.", "L5 softSign; L5 with soft; L3 with soft");
@@ -662,27 +666,26 @@ w("5.67", "health", "illness- Disease of the heart.", "L5 in 8; L5 with L8 | L5 
 
 // ---------------------------------------------------------------- 5, second part: the sixth house. The print begins its numbers again at 1; they are given here as 5.2.1 and on.
 w("5.2.2", "health", "illness- Sores on the body.", "L6 with hard; L6 in 1 8");
-for (const [g, limb] of [["Su", "the head"], ["Mo", "the face"], ["Ma", "the neck"], ["Me", "the navel"], ["Ju", "the nose"], ["Ve", "the eyes"], ["Sa", "the feet"]] as [Graha, string][]) w("5.2.4", "health", `illness- A sore on ${limb}.`, `L6 in 1 8; L6 with hard; L6 same ${g} | L6 with ${g}`);
-w("5.2.5", "health", "illness- Disease of the bowel's end.", "L1 with Mo/Me/Ma; Ma Mo in 4 12; L1 in 4 12 or L1 Ma Mo Me in 4 12 or H6 seen L1 Ma Mo Me");
+for (const [g, limb] of [["Su", "the head"], ["Mo", "the face"], ["Ma", "the neck"], ["Me", "the ear"], ["Ju", "the nose"], ["Ve", "the private parts"], ["Sa", "the hands"]] as [Graha, string][]) w("5.2.4", "health", `illness- A sore on ${limb}.`, `L6 in 1 8; L6 with hard; L6 same ${g} | L6 with ${g}`);
+w("5.2.5", "health", "illness- Disease of the bowel's end.", "L1 Ma Me in 4 or L1 Ma Me in 12 or H6 seen L1 Ma Me");
 w("5.2.6", "health", "illness- White leprosy.", "L1 with Mo Me; L1 with Ra/Ke; L1 unseen soft or L1 same Mo/Me; Mo with Me; Mo with Ra/Ke; Mo unseen soft");
-w("5.2.8", "health", "illness- Red leprosy.", "L1 with Mo Me; L1 with Ma/Su or L1 same Mo/Me; Mo with Me; Mo with Ma");
-w("5.2.8", "health", "illness- Black leprosy.", "L1 with Mo Me; L1 with Sa or L1 same Mo/Me; Mo with Me; Mo with Sa");
+for (const [g, text] of [["Su", "Red leprosy."], ["Ma", "Leprosy from bile."], ["Sa", "Leprosy from cold."]] as [Graha, string][]) w("5.2.8", "health", `illness- ${text}`, `L1 with Mo Me; L1 with ${g} or L1 same Mo/Me; Mo with Me; Mo with ${g}`);
 for (const [g, v, text] of [["Su", "9", "illness- Fever."], ["Mo", "9", "illness- Swellings from water."], ["Ma", "9", "illness- Wounds in war, boils and the like."], ["Me", "10", "illness- Diseases of bile."], ["Ju", "10", "+ Free of disease."], ["Ve", "10", "- Trouble through the partner."], ["Sa", "10", "illness- Diseases of wind, and trouble from low people."], ["Ra", "11", "- Trouble from snakes, thieves and fire, and mishaps from fear."], ["Ke", "11", "- Trouble from snakes, thieves and fire, and mishaps from fear."]] as [Graha, string, string][])
   w(`5.2.${v}`, "health", text, `L1 L6 with ${g}`);
 w("5.2.13", "rivals", "loss- Prison.", "L6 with L1; L1 with Sa; L1 in kt or L1 same Sa; Sa with L6; Sa in kt");
 w("5.2.13", "rivals", "loss- Prison in chains.", "L6 with L1; L1 with Ra/Ke; L1 in kt");
 w("5.2.16", "health", "illness- A limb is cut.", "Ra Sa Me in 10");
 w("5.2.17", "longevity", "death- The head is cut off.", "Su touch Ve/Ju; Sa with Ra; Sa cruel60 | Su cruel60; Su with Sa | Su seen Sa");
-w("5.2.18", "health", "illness- A hand and a foot are cut.", "Sa in 1; Ra in 7; Ve in 10; Mo waning or Sa in 1; Ve in 10; Mo in 7; Mo waning");
+w("5.2.18", "health", "illness- A hand and a foot are cut.", "Sa in 1; Ra Mo in 7; Ve in 10; Mo waning");
 w("5.2.19", "health", "illness- The belly is cut open.", "Ma in 1 | H1 of Ma | As navof Ma", "Su with Mo; Su with Ra; Me combust | Me with Ra");
-w("5.2.20", "health", "illness- The belly is cut with a weapon.", "Sa in 1; H1 unseen soft; Su with Ra; Mo waning | thin");
+w("5.2.20", "health", "illness- The belly is cut with a weapon.", "Sa in 1; H1 unseen soft; Mo with Su Ra");
 w("5.2.21", "longevity", "death- The head is cut off.", "Mo with Ra; thin; Mo touch Sa");
 w("5.2.21", "self", "~ Very short of stature.", "Sa in 1; Me own or Sa in 3 4; Sa with Me");
 w("5.2.22", "longevity", "death- A bad death.", "Mo in bad; Mo seen L1; Mo with Sa/Ra or Mo in bad; Mo seen L1; Mo mandi");
-w("5.2.23", "longevity", "death- A bad death.", "Mo fallen/foe/combust; Mo touch hard; Mo cruel60");
+w("5.2.23", "longevity", "death- A bad death.", "Sa fallen/foe/combust; Sa touch hard; Sa cruel60");
 w("5.2.24", "longevity", "death- Dies by a noose or by disease.", (k) => { const g = k.lord(8), s = `${k.sign(g)}.${k.third(g)}`; return ["3.2", "7.1", "11.3", "7.2"].includes(s) ? yes([g], `${k.name(g)}, lord of the eighth, is in the ${s === "7.2" ? "noose" : "serpent"} third of ${k.signName(k.sign(g))}`) : null; });
 w("5.2.25", "longevity", "death- Dies by a noose.", "d3:L8 with Sa Ra or d3:L8 with Sa/Ra; d3:L8 mandi or d3:L8 with Ke; d3:L8 with Sa");
-w("5.2.26", "longevity", "death- Dies in a fight.", "L6 L8 with L3 | Mo with L3; L3 with Sa/Ra; L3 cruel60 | Mo cruel60");
+w("5.2.26", "longevity", "death- Dies in a fight.", "L6 L8 with L3 | Ma with L3; L3 with Sa/Ra; L3 cruel60 | Ma cruel60");
 w("5.2.27", "longevity", "death- Dies in a fight.", "d3:L8 with Sa; d3:L8 touch Ma or d3:L8 same Sa; Sa touch Ma; Sa of Ma or d3:L8 same Sa; Sa touch Ma; Sa navof Ma");
 w("5.2.28", "longevity", "death- Dies in a fight.", "Su seen Ma; Ma seen Su or Su swap Ma");
 w("5.2.28", "longevity", "death- Dies in a fight.", "Su navof Ma; Ma navof Su");
@@ -691,25 +694,25 @@ w("5.2.31", "longevity", "death- Sudden death.", "Sa Su touch L8; Ra with L8 | R
 for (const [g, v, text] of [["Su", "32", "Sores at the navel from bile."], ["Mo", "33", "Diseases of wind."], ["Ma", "33", "Diseases of blood and bile."], ["Me", "34", "Diseases of phlegm and wind."], ["Ju", "34", "Abscesses."], ["Ve", "34", "Urinary disease and loose bowels."], ["Sa", "35", "Swellings in the belly."]] as [Graha, string, string][])
   w(`5.2.${v}`, "health", `illness- ${text}`, `${g} in 6; H6 touch hard; L6 touch hard`);
 w("5.2.35", "mind health", "illness- Troubled by spirits.", "H6 with nodes; L6 touch hard");
-w("5.2.37", "health", "illness- Wasting disease.", "Ma Me in 6; H6 seen Ve/Mo or Ma Me in 6; Ma cruel60");
-w("5.2.38", "health", "illness- Ill for a long time.", "Sa Ma in 6; L1 unable or Sa Ma in 6; H6 seen Su or Sa Ma in 6; Ra in 6");
-w("5.2.39", "health", "illness- Breathing trouble, cough and wasting.", "Sa in 6; H6 mandi; H6 untouch soft or Sa in 6; H6 seen Su/Ma; H6 untouch soft");
-w("5.2.40", "health", "illness- Urinary disease.", "Mo in 6; Mo wetsign; L6 seen Me | Mo seen Me | L6 wetsign");
+w("5.2.37", "health", "illness- Wasting disease.", "Ma Me in 6; H6 seen Ve/Mo; Ma cruel60");
+w("5.2.38", "health", "illness- Ill for a long time.", "Sa Ma in 6; H6 seen Su Ra; L1 unable");
+w("5.2.39", "health", "illness- Breathing trouble, cough and wasting.", "Sa in 6; H6 mandi; H6 seen Su Ma Ra; H6 untouch soft");
+w("5.2.40", "health", "illness- Urinary disease.", "Mo in 6; Mo wetsign; L6 wetsign; L6 seen Me");
 w("5.2.41", "health", "illness- Catarrh of the nose.", "Mo in 6; Sa in 8; H12 with hard; L1 navHard");
-w("5.2.42", "health", "illness- Disease of the head and face, or abscesses.", "L6 unable; Ma in 10");
+w("5.2.42", "health", "illness- Disease of the head and face, or abscesses.", "L6 unable; L6 in 1 | Ma in 1");
 w("5.2.44", "rivals", "- Trouble from enemies.", "L6 in angle; L6 seen hard or H6 with 2 hard; L6 lit");
-w("5.2.45", "rivals", "- Trouble from enemies.", "L1 in 6; L6 in 10; L6 with Sa/Ra or L1 in 6; L6 in 10; L6 mandi");
+w("5.2.45", "rivals", "- Trouble from enemies.", "L1 in 6; L6 in 1; L6 with Sa/Ra or L1 in 6; L6 in 1; L6 mandi");
 w("5.2.46", "rivals", "- Trouble from enemies.", "L6 seen hard; L6 unable; L6 hemmed | L6 with hard");
 w("5.2.47", "rivals", "+ Enemies are destroyed.", "L6 in bad; L6 unable; L1 able");
 w("5.2.48", "rivals", "+ Makes friends of enemies.", "L6 touch soft; L6 with soft; L6 softSign | L6 seen soft");
 w("5.2.49", "rivals", "+ Makes friends of enemies.", "L1 beats L6; L6 with soft; L6 seen soft");
 w("5.2.50", "rivals family", "- Trouble from kinsmen.", "L1 in 8; L1 seen L6 or L1 L6 in 1");
-w("5.2.51", "rivals family", "- Trouble from kinsmen.", "Ju/Ve in 1; L6 in 1; H1 touch Sa/Ma/Ra");
+w("5.2.51", "rivals family", "- Trouble from kinsmen.", "Ju Ve in 1; L6 in 1; H1 touch Sa Ma Ra");
 w("5.2.52", "family", "+ Lives among kinsmen.", "L1 with soft; H6 with soft; Me in kt | Ju in kt | Ve in kt");
 w("5.2.53", "family", "+ Has many kinsmen.", "L6 same Ju; Ju kind60 | Ju with soft; Ju lit or L6 with Ju; L6 kind60");
 w("5.2.54", "family", "loss-[family] Kinsmen are lost.", "L6 with hard; L6 untouch soft; L6 cruel60 | L6 unable");
 w("5.2.55", "family fame", "+ Rises above the kinsmen.", "L1 ranked; L1 seen soft; L6 unable");
-w("5.2.56", "rivals", "- Trouble from thieves and fire.", "L9 in 6; L9 seen L6 | L9 with L6; L6 with Sa/Ma | L6 same Sa/Ma");
+w("5.2.56", "rivals", "- Trouble from thieves and fire.", "L9 in 6; L9 seen L6 | L9 with L6; L6 with Sa Ma");
 w("5.2.57", "family character", "+ Helps the kinsmen.", "L6 ranked; L6 touch Su; L1 able");
 w("5.2.58", "health", "~ Fond of relishes.", "Me in 6; L6 with soft | H6 hemmed");
 w("5.2.60", "health", "~ Fond of sweet food.", "L6 same Ju/Ve; L6 ranked");
@@ -727,13 +730,13 @@ w("6.4", "marriage character", DRAWN, "L1 L2 L7 L6 with hard; L1 same Ve | L2 sa
 w("6.5", "marriage character", DRAWN, "L1 L2 L6 with hard; L7 with hard | Sa in 7 or L7 in 2; L7 with hard");
 w("6.6", "marriage character", DRAWN, "L7 with Ra/Ke; L7 seen hard or L10 L2 L7 in 10");
 w("6.10", "marriage character", DRAWN, "Mo in 7; thin; Mo with hard");
-w("6.10", "marriage character", DRAWN, "H1 with hard; L7 with hard; L7 unseen soft");
-w("6.9", "marriage children", "loss~[marriage children] More than one marriage, and no child.", "L9 L7 in bad; L9 L7 lit");
-w("6.11", "marriage", WIFE, "L5 in 7; L5 with hard; Ve unable");
+w("6.10", "marriage character", DRAWN, "L7 in 1; L7 with hard");
+w("6.9", "marriage children", "loss~[marriage children] More than one marriage, and no child.", "L5 L9 L7 in bad; L5 L9 L7 unable; H5 unseen soft");
+w("6.11", "marriage", WIFE, "L5 in 7; L7 with hard; Ve unable");
 w("6.12", "marriage", WIFE, "Ve fallen; Ve in 4 | Mo fallen; Mo in 4 | Mo fallen; Ve in 4");
 w("6.13", "marriage", "~ One marriage.", "L7 in 7; L2 in 2");
-w("6.15", "marriage", MANYP, "L7 exalted/retro; L7 ranked | L7 in 7 | L7 own");
-w("6.16", "marriage", AGAIN, "L1 in 8 12; H7 with hard; H2 with hard");
+w("6.15", "marriage", MANYP, "L7 exalted/retro; L7 ranked | L7 own or L7 in 1");
+w("6.16", "marriage", AGAIN, "L1 in 8 12; H7 with hard; L2 with hard");
 w("6.17", "marriage", WIFE, "L7 with Sa Ma or L7 with Ra; L7 touch Sa/Ma or L7 cruel60; L7 with hard");
 w("6.18", "marriage", AGAIN, "L7 with soft; L7 foe/fallen; H7 with hard");
 w("6.19", "marriage", AGAIN, "Ve with hard; Ve seen hard or Ve fallen/navFallen; Ve touch hard");
@@ -749,7 +752,7 @@ w("6.29", "marriage", MANYP, "L2 L12 in 3; L2 seen Ju/L9; L12 seen Ju/L9");
 w("6.30", "marriage", MANYP, "L7 in kt; L7 exalted/own | L7 in kt; L7 with L10");
 w("6.31", "marriage", MANYP, "L11 bound L7; L11 L7 able or L11 L7 in trine; L11 L7 able");
 w("6.32", "marriage", MANYP, "L9 in 7; L7 in 4; L4 in angle | L11 in angle");
-for (const [v, n, ...x] of [["6.33", "a hundred", "n:n:L7 ranked; n:n:L7 able; n:n:L7 with soft"], ["6.34", "three hundred", "n:h:L2 Gopura; n:h:L2 able; n:h:L2 kind60"], ["6.35", "two hundred", "n:h:n:Ve Gopura; n:h:n:Ve in angle; n:h:n:Ve kind60"], ["6.36", "ten", "L7 Gopura; L10 in 7 | L10 L2 Gopura"]]) w(v, "marriage", `conduct~[marriage] Has many partners; the verse says ${n}.`, ...x);
+for (const [v, n, ...x] of [["6.33", "a hundred", "n:n:L7 ranked; n:n:L7 able; n:n:L7 with soft"], ["6.34", "two hundred", "n:h:L2 Gopura; n:h:L2 able; n:h:L2 kind60"], ["6.35", "three hundred", "n:h:n:Ve Gopura; n:h:n:Ve in angle; n:h:n:Ve kind60"], ["6.36", "ten", "L7 Gopura; L10 in 7; L2 in 7 | L2 Gopura"]]) w(v, "marriage", `conduct~[marriage] Has many partners; the verse says ${n}.`, ...x);
 w("6.37", "marriage", POORP, "L7 with hard; L7 cruel60 or H7 with hard; L7 with hard");
 w("6.38", "marriage", POORP, "n:L7 hard; L7 cruel60; L7 touch hard");
 w("6.39", "marriage", POORP, "L7 navFallen | L7 fallen; Ve navFallen | Ve fallen | Ve with hard; H7 unseen soft; L7 unseen soft");
@@ -767,21 +770,21 @@ w("6.53", "marriage", "+ A partner with children and joy, firm in duty and in vo
 w("6.55", "marriage", "+ A talkative partner, with children and good qualities.", "L7 same Ve; Ve able; Ve with soft | Ve navSoft | Ve kind60");
 w("6.57", "marriage", "+ A partner who helps others, loves duty and is of good conduct.", "L7 same Sa; Sa seen Ju; Sa able | Sa with soft");
 w("6.59", "marriage", "+ Marries young.", "L7 in 1 2 12; L1 in 1 2 12 or Ve in 6 7 8; L7 in 6 7 8; H7 with soft");
-w("6.60", "marriage", "+ Marries young.", "H2 touch soft; H7 touch soft; L7 touch soft; L2 touch soft");
+w("6.60", "marriage", "+ Marries young.", "H1 touch soft; H2 touch soft; H7 touch soft; L1 touch soft; L2 touch soft; L7 touch soft");
 w("6.61", "marriage", "+ Marries young.", "L7 ranked; L2 able; L1 kind60");
 w("6.62", "marriage fortune", "+ Fortune rises after marriage.", "Ve in 7 3 6 11 10; Ve able; Ve seen soft | Ve with soft");
 w("6.62", "marriage fortune", "+ Fortune rises after marriage.", "L1 in 2 10; L1 touch soft; L1 able");
 w("6.63", "marriage fortune", "loss-[fortune] Fortune falls after marriage.", "Ve L7 in bad; L2 in bad | L1 in bad or L7 in bad; Ve fallen/combust; L7 with hard");
 w("6.64", "marriage fortune", "~ Fortune falls and then rises again.", "Ve cruel60; Ve with soft; Ve seen soft");
 w("6.65", "marriage fortune", "~ Fortune comes long after marriage.", "L7 in trine; L7 with hard or Ve with hard; Ve in 2 10");
-w("6.66", "marriage", "~ Marries late.", "hard in 10; hard in 2; L7 touch hard | hard in 7; L7 touch hard; hard in 9");
+w("6.66", "marriage fortune", "~ Fortune comes long after marriage.", "hard in 10; hard in 2; L7 touch hard | hard in 7; L7 touch hard; hard in 9");
 w("6.73", "marriage", "- The partner's family are unfriendly.", (k) => { const a = k.lord(1), b = k.lord(7); return k.bond(a, b) < 0 ? yes([a, b], `${k.name(a)}, lord of the first, holds ${k.name(b)}, lord of the seventh, as a foe`) : null; });
 w("6.73", "marriage", "+ The partner's family are friends.", (k) => { const a = k.lord(1), b = k.lord(7); return k.bond(a, b) > 0 ? yes([a, b], `${k.name(a)}, lord of the first, holds ${k.name(b)}, lord of the seventh, as a friend`) : null; });
 w("6.76", "marriage", "+ A handsome partner of good qualities.", "L7 seen Ju Ve or Ve seen Ju; L7 touch Ju/Ve; L7 clear");
 // What is eaten
-w("6.105", "self", "+ Eats lentils, curds and ghee.", "L7 same Me; Me seen Ju; Me lit");
+w("6.105", "self", "+ Eats lentils, curds and ghee.", "L7 same Me; Me seen Ju L2; Me lit");
 w("6.106", "self", "+ Eats lentils, curds and ghee.", "L7 same Ju; Ju navSoft; Ju lit; Ju touch soft");
-w("6.107", "self", "+ Eats lentils, curds and ghee.", "Ma in 7; H7 seen Mo; full | Mo able; H7 unseen Su/Sa");
+w("6.107", "self", "+ Eats lentils, curds and ghee.", "Ma in 7; H7 seen Mo; full; H7 unseen Su Sa");
 w("6.108", "self", "~ Eats curds and lentils only now and then.", "L7 same Su/Ma; L7 seen soft | L7 in 2");
 w("6.109", "self", "- Goes without ghee and lentils.", "H7 with hard; L7 with hard | L7 cruel60");
 w("6.110", "self", "+ Drinks milk.", "L7 same Mo/Ju; L7 wetsign | L7 nav Cn Cp Aq Pi; L7 touch Mo/Ve | L7 able");
@@ -794,16 +797,16 @@ w("7.3", "longevity", LONG, "L8 own");
 w("7.3", "longevity", LONG, "L8 exalted/friendly; L8 touch soft");
 w("7.4", "longevity", LONG, "L6 L12 in 1; L6 L12 seen soft or L1 with L8; L1 in 6 12; L1 seen soft");
 w("7.5", "longevity", LONG, "L10 L1 L8 in angle | L10 exalted");
-w("7.6", "longevity", LONG, "L10 L1 L8 in kt 11; L10 L1 L8 unseen Sa");
-w("7.7", "longevity", LONG, "L1 in angle; L1 with Ju/Ve | L1 seen Ju/Ve");
+w("7.6", "longevity", LONG, "L10 L1 L8 Sa in angle");
+w("7.7", "longevity", LONG, "L1 in angle; L1 with Ju Ve | L1 seen Ju Ve");
 w("7.8", "longevity", FULL, "H4 with soft; H8 with soft; L1 with soft; L1 seen Ju or H1 with soft; H4 with soft; L1 with soft; L1 seen Ju");
 w("7.9", "longevity", FULL, "all fierce in 3 6 11; all kind in kt; L1 able");
 w("7.10", "longevity", FULL, "all kind in 6 7 8; all fierce in 3 6 11 or 2 soft in 6 7 8; no hard in 6 7 8; all fierce in 3 6 11");
 w("7.11", "longevity", LONG, "L8 in 1; L8 seen Ju/Ve or L8 in 1; L1 in angle");
-w("7.12", "longevity", LONG, "no hard in 8", (k) => { const g = SEVEN.filter((x) => k.exalted(x)), n = k.in(8).length + g.length; return g.length > 2 || (g.length > 0 && n > 2 && g.includes(k.lord(8))) ? yes(g, `${k.names(g)} exalted, with the lord of the eighth among them or three in all`) : null; });
-w("7.13", "longevity", LONG, "L1 able", (k) => { const g = k.in(8).filter((x) => k.exalted(x) || k.own(x) || k.befriended(x)); return g.length > 1 ? yes(g, `${k.names(g)}, well placed, in house 8`) : null; });
-w("7.14", "longevity", FULL, "all kind in kt", (k) => { const g = (["Su", "Ma", "Sa"] as Graha[]).filter((x) => k.h(x) in { 1: 1, 4: 1, 5: 1, 7: 1, 9: 1, 10: 1 }); return g.length > 1 && g.some((x) => k.strong(x)) ? yes(g, `${k.names(g)} in angles or trines, strong`) : null; });
-w("7.15", "longevity children", "death-[longevity children] A short life, or no child.", "hard in 6; hard in 8; hard in 12; L1 unable or 3 hard in 6 8 12; L1 unable; L1 untouch soft");
+w("7.12", "longevity", LONG, "no hard in 8; L8 in 1", up(3));
+w("7.13", "longevity", LONG, "L1 able", (k) => { const g = k.in(8).filter((x) => k.exalted(x) || k.own(x) || k.befriended(x)); return g.length > 2 ? yes(g, `${k.names(g)}, well placed, in house 8`) : null; });
+w("7.14", "longevity", FULL, "all kind in kt; all fierce in kt; Su Ma Sa Me Ju Ve ranked");
+w("7.15", "longevity children", "death-[longevity children] A short life, or no child.", "hard in 6; hard in 8; hard in 12; L1 unable; L1 untouch soft");
 w("7.17", "longevity", SHORT, "2 hard in angle; no soft in angle; L1 unable");
 w("7.18", "longevity", SHORT, "hard in 12; hard in 2; H12 H2 unseen soft; H12 H2 lone soft");
 for (const [n, text] of [[1, LONG], [0, MID], [-1, SHORT]] as [number, string][])
@@ -811,7 +814,7 @@ for (const [n, text] of [[1, LONG], [0, MID], [-1, SHORT]] as [number, string][]
 w("7.21", "longevity", MID, "L1 unable; Ju in kt; 2 hard in 6 8 12");
 w("7.22", "longevity", MID, "soft in kt; Sa able; hard in 6 8; L1 lit");
 w("7.23", "longevity", MID, "hard in kt; soft in kt; hard in 6 8; soft in 6 8");
-w("7.26", "longevity", "death- Dies in battle, above all by a weapon.", "L8 L1 unable; L8 L1 with Ma/L6");
+w("7.26", "longevity", "death- Dies in battle, above all by a weapon.", "L8 L1 unable; L8 L1 with Ma L6");
 w("7.27", "longevity", "death- Killed by a weapon or by thieves.", "L8 L1 in 6; L8 L1 with Ra/Ke/Sa or L8 L1 with Sa; L8 L1 with Ra/Ke");
 w("7.28", "longevity", "death- Death comes by a vehicle.", "L8 with L1 L4");
 w("7.28", "longevity", "death- Death comes by indigestion.", "L1 with L8 Ju | L1 in 6; Ju in 6");
@@ -834,22 +837,22 @@ w("7.39", "children", "death-[children] A child dies.", "Ma in 9 10; Ma with Sa"
 w("7.39", "mother", "death-[mother] The mother dies.", "Ma in 9 10; Mo with Ma");
 w("7.40", "father", "death-[father] The father dies.", "Su in 9 10; Su touch hard; Su unseen soft");
 w("7.40", "longevity", "death-[longevity] Dies in childhood.", "L1 with 2 hard; Mo with 2 hard");
-w("7.42", "father", "death-[father] The father dies.", "Sa Ma in 9 11; Sa Ma with Ra or Sa Ma in 9 11; Sa Ma seen Ra or Sa with Ma; Sa in 9 11");
+w("7.42", "father", "death-[father] The father dies.", "Sa Ma in 9 11; Sa Ma with Ra or Sa Ma in 9 11; Sa Ma seen Ra");
 w("7.43", "longevity", "death-[longevity] Dies in childhood.", "Ma in 7 8; Ma seen hard");
 w("7.43", "siblings", "death-[siblings] Brothers and sisters are lost.", "Ma in 3; Ma with hard | Ma seen hard");
 w("7.44", "mother", "death-[mother] The mother dies.", "Mo in 7; Mo with hard; Mo seen hard");
 w("7.44", "father", "death-[father] The father dies.", "Su in 7; Su touch hard; Su unseen soft");
-w("7.44", "children", "death-[children] A child dies.", "Su in 7; Su with Ma/Sa");
+w("7.44", "children", "death-[children] A child dies.", "Su in 7; Su with Sa Ma Ve");
 w("7.45", "longevity siblings", "death-[longevity siblings] Dies in childhood, or a brother does.", "hard in 3; hard in 6; soft in 12 or hard in 4; hard in 8; H4 H8 untouch soft");
-w("7.46", "longevity", "death-[longevity] Dies in childhood.", "Mo in 1; 2 hard in 12; H1 unseen soft or Mo in 1; hard in 12; H1 untouch soft; thin");
+w("7.46", "longevity", "death-[longevity] Dies in childhood.", "Su Mo in 1; hard in 12; H1 unseen soft or Mo in 1; hard in 12; H1 untouch soft; thin");
 w("7.46", "children", "death-[children] A child dies.", "Su in 7; Mo in 1; H1 with hard");
 w("7.47", "health", "illness- Blind.", "Su Mo in 12; Su Mo unseen soft or Su Mo in 12; Su Mo with hard");
 w("7.47", "health", "illness- One eye is lost.", "Su in 12; Su untouch soft; Su touch hard or Mo in 12; Mo untouch soft; Mo touch hard");
 w("7.48", "longevity", "death-[longevity] The body does not last.", "Su Mo in 12; L12 in 1");
-w("7.50", "siblings", "- No joy from brothers and sisters.", "L3 in bad; Ma in bad");
-w("7.51", "siblings", "+ Joy from brothers and sisters, as is wished.", "L3 Ma in kt");
-w("7.51", "father", "death-[father] The father dies at night.", "L9 in 8; Su in 8 | Sa in 8");
-w("7.52", "father", "death-[father] The father dies by day.", "L9 Su with L6 | L9 in 8; Su in 8; L6 in 8");
+w("7.50", "father", "- The father has no joy of this child.", "L9 Su in bad");
+w("7.51", "father", "+ The father has the joy he wishes of this child.", "L9 Su in kt");
+w("7.51", "father", "death-[father] The father dies at night.", "L9 Su Sa in 8");
+w("7.52", "father", "death-[father] The father dies by day.", "L9 Su Sa L6 in 8; not Mo in 8");
 w("7.54", "father", "death~[father] The father is far away when he dies.", "L9 movable; L9 in 8");
 w("7.54", "father", "death~[father] The father is near when he dies.", "L9 fixed/dual; L9 in 8");
 w("7.56", "mother", "death-[mother] Grave danger to the mother.", "L9 able; Mo L1 L4 unable or L9 able; Mo L4 unable; L1 foe");
@@ -866,12 +869,12 @@ w("7.62", "longevity travel", "death~ Dies on the road.", "H8 sign Ge Vi Sg Pi; 
 // ---------------------------------------------------------------- 7, second part: the ninth house; the print begins again at 1, given here as 7.2.1 and on
 // Left out: 7.2.3 to 7.2.5 (the teacher's wife); 7.2.21 to 7.2.26 need the father's own chart.
 w("7.2.6", "character", "+ Firm and pure of mind in duty.", "L9 with soft; L9 ranked | L9 navSoft; not L9 cruel60");
-w("7.2.7", "character work", "+ Put in charge of works of duty.", "L9 able; Ju/Ve exalted/own/navExalted/navOwn; Ju/Ve navSoft; Ju/Ve touch L9 or L9 able; Ju/Ve exalted; Ju/Ve navSoft or L9 able; Ju/Ve own; Ju/Ve navOwn");
+w("7.2.7", "character work", "+ Put in charge of works of duty.", "L9 able; Ju in 9; Ju exalted/navExalted/navFriend or L9 able; Ve in 9; Ve exalted/navExalted/navFriend");
 w("7.2.8", "character", "+ Given to duty.", "L9 navof Ju Ve Me; L9 seen soft; L9 cradled | L9 with soft | L9 touch 2 soft");
 w("7.2.9", "character", "conduct- Takes up duty for show.", "H9 with soft", (k) => { const g = k.in(9).filter((x) => k.soft(x) && (HARDS.includes(LORDS[k.nav(x)]) || cruel60(k, x))); return g.length ? yes(g, `${k.names(g)}, in house 9, in a hard part`) : null; });
 w("7.2.10", "character", "+ A life of duty.", "L9 with soft; L9 navSoft; L9 seen soft or Ju with soft; L9 navSoft; Ju navSoft; Ju seen soft");
 w("7.2.11", "character", "conduct- Sinful.", "H9 with hard; L9 with hard | L9 cruel60 | L9 hemmed");
-w("7.2.12", "character", "conduct- Does very cruel things.", "H9 with Ra Sa or H9 with Ra/Sa; H9 mandi or H9 with Ra/Sa; L9 cruel60; L9 hardSign");
+w("7.2.12", "character", "conduct- Does very cruel things.", "H9 with Ra Sa; L9 hardSign | L9 navHard");
 w("7.2.13", "father", "+ The father is happy.", "L9 soft; Su with soft | H9 with soft");
 w("7.2.14", "father", "+ The father is happy.", "L9 ranked | Su ranked | L9 navExalted | Su navExalted | L9 navFriend", "L9 lit; L9 touch soft");
 w("7.2.15", "father", "+ The father is happy.", "L9 cradled; L9 touch Ju/Ve or L9 with Ju Ve");
@@ -882,11 +885,11 @@ w("7.2.19", "father", "- The father suffers.", "H9 with soft; L9 fallen/foe; L9 
 w("7.2.20", "father", "- The father suffers.", "n:n:L9 fallen/foe/navFallen; n:n:L9 hard");
 w("7.2.27", "fortune", "+ Among the best of people.", "L9 L1 in 3 9; L9 L1 able or L9 L1 exalted");
 w("7.2.28", "fortune wealth", "+ Rich, with great good fortune.", "L9 in kt; L9 touch soft; L9 able; L9 ranked");
-w("7.2.29", "fortune", "+ Very fortunate.", "L2 in 11; L11 in 9; L9 in 2; L9 touch L10 or L2 in 11; L11 in 9; L9 touch L10 or L11 in 9; L9 in 2; L9 touch L10");
-w("7.2.30", "fortune siblings", "+ Fortune comes through a brother's money.", "L9 with L3; L9 touch soft | L9 navSoft");
+w("7.2.29", "fortune", "+ Very fortunate.", "L2 in 11; L11 in 9; L9 in 2; L9 touch L10");
+w("7.2.30", "fortune siblings", "+ Fortune comes through a brother's money.", "L9 with L3; L9 touch soft; L9 navSoft");
 w("7.2.31", "fortune children", "+ Fortune and money come through a child.", "L5 in 9; L5 touch L9 or Ju in 5; L9 in 5 or L5 swap L9");
-w("7.2.32", "fortune family", "+ Shares the good fortune of kin.", "L4 in 9; L9 in 4 or L4 in 9; L4 with Me or L9 in 4; L9 with Me");
-w("7.2.33", "fortune marriage", "+ Fortune comes through the partner.", "L7 in 9; L9 in 7 or L7 in 9; L7 with Ve or L9 in 7; L9 with Ve");
+w("7.2.32", "fortune family", "+ Shares the good fortune of kin.", "L4 in 9; L9 in 4; L4 with Me | L9 with Me");
+w("7.2.33", "fortune marriage", "+ Fortune comes through the partner.", "L7 in 9; L9 in 7; L7 with Ve | L9 with Ve");
 w("7.2.34", "fortune rivals", "+ Gains the fortune of enemies.", "L6 in 9; L9 in 6 or L6 in 9; L6 touch L9 or L9 in 6; L9 touch L6");
 w("7.2.35", "fortune", "- No good fortune.", "L9 in 12; L9 foe/fallen/combust | L9 in 12; L9 cruel60; L9 touch hard");
 w("7.2.36", "fortune", "- No good fortune.", "H9 with 2 hard; L9 unable or H9 with 2 hard; L1 unable");
@@ -896,16 +899,16 @@ w("7.2.40", "release", "+ Given to prayer and meditation, and becomes absorbed i
 w("7.2.41", "release", "+ Given to prayer and meditation, and becomes absorbed in them.", "n:L10 able; n:L10 touch L9 or n:L10 able; n:L10 in 9");
 w("7.2.42", "release", "+ Firmly fixed in the highest truth.", "L10 Devaloka; L10 touch Ju/Ve/Me or L9 Paravata; L9 touch Ju/Ve/Me");
 const GIVER = "+ Gives great gifts.";
-w("7.2.43", "character", "+ A giver of gifts.", "L9 exalted; L9 seen soft or L9 exalted; H9 with soft");
-w("7.2.44", "character", GIVER, "L9 ranked; L9 seen Ju; L1 seen Ve | L1 seen Ju");
+w("7.2.43", "character", "+ A giver of gifts.", "L9 exalted; L9 seen soft; H9 with soft");
+w("7.2.44", "character", GIVER, "L9 ranked; L9 seen Ju; L1 seen Ve");
 w("7.2.45", "character", GIVER, "H1 seen L9; L9 in kt or L1 seen L9; L9 in kt");
-w("7.2.46", "character", GIVER, "L9 Simhasana; L9 seen L1/L10");
+w("7.2.46", "character", GIVER, "L9 Simhasana; L9 seen L1 L10");
 w("7.2.50", "character", GIVER, "L9 in 4; L10 in angle; L12 touch Ju");
 w("7.2.51", "character", GIVER, "Me exalted; Me seen L9; L11 in angle or Me own; Me seen L9; L11 in angle");
 w("7.2.52", "fortune wealth", "+ Is given gifts.", "L1 in 11; L10 able; L1 seen L10 | L10 touch L1");
-w("7.2.53", "fortune wealth", "+ Is given gifts.", "L1 in 9; L1 with L10/L9 | L1 seen L9");
+w("7.2.53", "fortune wealth", "+ Is given gifts.", "L5 in 9; L5 with L10 L9; L5 seen L1");
 w("7.2.54", "fortune wealth", "+ Is given gifts.", "L9 seen L10; L9 in kt; L9 ranked | L9 exalted | L9 able");
-w("7.2.55", "character learning", "+ Devoted to the teacher.", "H9 with Ju; H9 unseen hard or L9 touch Ju; L9 navSoft");
+w("7.2.55", "character learning", "+ Devoted to the teacher.", "n:L9 seen Ju Ve");
 w("7.2.56", "character learning", "+ Devoted to the teacher.", "H9 with soft; H9 touch Ju; L9 kind60 | L9 touch soft");
 
 // ================================================================ 8. the tenth house: work, sacrifice, command, fame; renunciation; the eleventh: gains; the twelfth: spending, the beds and the world after
@@ -926,17 +929,18 @@ w("8.9", "work fame", "+ Restores old temples and wells.", "Me in 10; Me with L1
 w("8.10", "work fame", "+ Makes wells, ponds and open ground for all.", "L10 Gopura or L10 kind60; L10 seen soft; L10 seen L9");
 w("8.11", "work character", "+ Performs sacrifices.", "Me in 10; L10 in 9; L10 touch soft; L10 untouch hard");
 w("8.12", "work character", "+ Performs sacrifices.", "L10 same Me; Me exalted/own | Me in 9; Me lone Ra Ke Sa Ma Su");
-w("8.13", "work", "- The sacrifice is hindered.", "L10 exalted; L10 with hard or L10 fallen/foe; L10 with hard; L10 cruel60");
-w("8.14", "work character", "+ Performs sacrifices.", "Me in 9 10; L10 exalted; L10 seen Me/soft or L10 own; L10 with Me; L10 seen soft");
+w("8.13", "work", "- The sacrifice is hindered.", "L10 exalted; L10 with hard; L10 navFallen; L10 in 8 12 or L10 exalted; L10 with hard; L10 cruel60");
+// 8.14 also has the exalted tenth lord seen by an exalted Mercury: that could only be Venus in Pisces, and she is never opposite Mercury.
+w("8.14", "work character", "+ Performs sacrifices.", "L10 exalted/own; L10 with Me; L10 seen soft");
 w("8.15", "work", "+ Gives orders to others.", "L10 soft; L10 touch soft | L10 navSoft");
 w("8.16", "work character", "~ Gives harsh orders.", "Su in 10 | H10 with Ma; L10 in angle");
 w("8.17", "work character", "~ Gives harsh orders.", "L10 with Sa L8; L10 cruel60 | L10 in angle or L10 same Sa; L10 with L8; L10 cruel60 | L10 in angle");
 w("8.18", "work character", "+ Gives mild orders.", "L10 in angle; L10 touch soft; L10 kind60 | L10 navSoft");
 w("8.19", "work character", "~ Gives harsh orders.", "H10 with Ra/Ke | H10 mandi | H8 with Ra/Ke; L9 fallen");
-w("8.20", "fame", "+ A good name.", "Mo own; Mo seen Ju/Ve | Mo ranked or Mo seen Ju Ve; Mo ranked");
+w("8.20", "fame", "+ A good name.", "Mo own; Mo seen Ju Ve; Mo ranked");
 w("8.21", "fame", "+ A good name.", "h:Mo with soft; h:Mo navSoft | h:Mo cradled");
 w("8.22", "fame", "+ A good name.", "L10 soft; L10 exalted/friendly/own; L10 kind60");
-w("8.23", "fame", "+ A good name.", "L10 Devaloka; L1 able or L9 Simhasana; L1 able; L10 ranked");
+w("8.23", "fame", "+ A good name.", "L10 Devaloka; L9 Simhasana; L1 able");
 w("8.24", "fame", "- A bad name.", "L10 touch hard; L10 unable; L10 cruel60");
 w("8.25", "fame", "- A bad name.", "H10 with Su/Sa; H10 hemmed | H10 seen hard", (k) => { const g = (["Su", "Sa"] as Graha[]).filter((x) => k.h(x) === 10 && HARDS.includes(LORDS[k.nav(x)])); return g.length ? yes(g, `${k.names(g)}, in house 10, in a hard part`) : null; });
 w("8.26", "fame character", "+ Self-respecting, and keeps every vow.", "L10 touch soft; L10 exalted/own or H10 touch soft; L10 exalted/own");
@@ -945,7 +949,7 @@ w("8.28", "fame", "- Without honour.", "H10 with hard; H10 seen hard; L10 fallen
 w("8.29", "travel", "~ Always on the move.", "L10 nav Ar Cn Li Cp; L10 movable");
 w("8.29", "character", "+ Steady.", "L10 nav Ta Le Sc Aq; L10 fixed");
 w("8.29", "travel", "~ Fond of hunting and outings.", "L10 nav Ge Vi Sg Pi; L10 dual");
-w("8.30", "work wealth", "+ Has men and women to serve.", "L6 in 10; L10 with Sa or L10 with Sa; L10 in kt");
+w("8.30", "work wealth", "+ Has men and women to serve.", "L6 in 10; L10 with Sa | L10 in kt");
 w("8.31", "work wealth", "+ Has many servants.", "n:L10 touch Sa; n:L10 touch L6 or n:L10 same Sa; Sa touch L6");
 w("8.32", "work wealth", "+ Has many servants.", "H10 seen soft; L10 with Sa or H10 seen soft; L10 same Sa");
 w("8.33", "health", "illness- Weak knees.", "H10 with hard; L10 touch hard");
@@ -953,7 +957,7 @@ const MONK = "~ Gives up the world.";
 w("8.2.1", "release", MONK, (k) => { const h = [1, 4, 5, 7, 9, 10].find((n) => k.in(n).filter((g) => SEVEN.includes(g)).length >= 4), g = h ? k.in(h) : []; return h && ![1, 5, 9].includes(h) ? yes(g, `${k.names(g)} stand together in house ${h}`) : null; });
 w("8.2.1", "release", MONK, "4 seven in angle; 1 seven in 1; 1 seven in 4; 1 seven in 7; 1 seven in 10");
 w("8.2.2", "release", MONK, (k) => { const l = k.lord(1), a = k.seenBy(l); return l !== "Sa" && a.length === 1 && a[0] === "Sa" ? yes([l, "Sa"], `${k.name(l)}, lord of the first, is seen by Saturn alone`) : null; });
-w("8.2.2", "release", MONK, "L1 unable; L1 seen Sa; L1 unseen Su/Ma/Ju or Sa unable; Sa seen L1");
+w("8.2.2", "release", MONK, "L1 unable; L1 seen Sa; L1 unseen Su Mo Ma Me Ju Ve or Sa unable; Sa seen L1; L1 unseen Su Mo Ma Me Ju Ve");
 w("8.2.3", "release", MONK, "d3:Mo same Sa; Mo seen Sa or Mo navof Ma Sa; Mo seen Sa");
 w("8.2.4", "release", "conduct- The renunciation is broken or falls short.", "Mo navof Ma Sa; Mo seen Sa; Sa with Ra or d3:Mo same Sa; Mo seen Sa; Sa mandi | Sa cruel60; Sa untouch soft");
 // The eleventh
@@ -961,7 +965,7 @@ const GET = "+ Gains money.", LOSE = "- Loses money.";
 w("8.3.2", "gains wealth", GET, "L11 in kt or H11 with hard");
 w("8.3.3", "gains wealth", GET, "L2 in 11; L11 in 2 or L2 L11 in angle");
 w("8.3.4", "gains wealth", GET, "H11 cradled | L11 cradled; L11 ranked");
-w("8.3.5", "gains wealth", GET, "h:L11 seen soft; h:L11 lit | h:L11 cradled");
+w("8.3.5", "gains wealth", GET, "h:L11 seen soft; h:L11 cradled");
 w("8.3.6", "gains wealth", GET, "n:L11 soft; n:L11 seen L2");
 w("8.3.7", "gains wealth", GET, "d3:L11 soft; d3:L11 seen L10");
 w("8.3.8", "gains wealth", LOSE, "L11 touch 2 hard; L11 untouch soft");
@@ -976,7 +980,7 @@ w("8.3.15", "gains wealth", LOSE, "H11 with hard; L11 with hard; L11 foe/fallen/
 const SIN = "conduct- Money goes on wrong things.", GOOD = "+ Money goes on good works.";
 w("8.4.2", "wealth", SIN, "H12 with hard; L12 hard; L12 seen hard");
 w("8.4.3", "wealth", SIN, "H12 with Sa/Ra/Ke; L12 cruel60 or H12 mandi; L12 cruel60 or L12 with Sa/Ra/Ke; L12 cruel60");
-w("8.4.4", "wealth character", GOOD, "n:L12 soft; n:L12 navSoft; n:L12 cradled | n:L12 seen soft");
+w("8.4.4", "wealth character", GOOD, "n:L12 soft; n:L12 navSoft; n:L12 cradled");
 w("8.4.5", "wealth character", GOOD, "Ju Ve in 12 or Ju/Ve in 12; Ju/Ve seen soft; Ju/Ve ranked or Me/Mo in 12; Me/Mo seen soft; Me/Mo ranked");
 w("8.4.6", "wealth", SIN, "L12 in kt; L12 seen hard | L12 cruel60; L12 unseen soft");
 w("8.4.7", "wealth", SIN, "L10 hard; L12 seen L10; L12 navFallen/navFoe/fallen/foe or L10 hard; L12 with L10; L12 navFallen/navFoe/fallen/foe");
@@ -984,7 +988,7 @@ w("8.4.8", "wealth character", GOOD, "L10 soft; L12 touch L10; L12 exalted/frien
 w("8.4.9", "wealth rivals", "- Money is lost through enemies.", "L12 unable; L12 touch L6 or L12 mandi; L12 touch L6");
 w("8.4.10", "wealth marriage", "- Money is lost through the partner.", "L7 unable; L12 touch L7; L12 cruel60");
 w("8.4.11", "wealth siblings", "- Money is lost through brothers.", "L3 unable; L12 touch L3; L12 cruel60 or Ma unable; L12 touch Ma; L12 cruel60");
-w("8.4.12", "wealth children", "- Money is spent through children.", "L5 unable; L12 touch L5; L12 cruel60 or L5 unable; L5 in 12; H12 of hard");
+w("8.4.12", "wealth children", "- Money is spent through children.", "L5 unable; L12 touch L5; L12 cruel60");
 w("8.4.13", "wealth father", "- Money is spent through the father.", "L12 touch L9; L12 touch Su or L12 with L9; L12 touch Su or L12 same Su; L12 with L9");
 w("8.4.14", "wealth mother", "- Money is spent through the mother.", "L12 touch L4; L12 touch Mo; L12 cruel60 or L12 touch L4 Mo; H12 with hard");
 w("8.4.15", "health", "illness- The body is maimed.", "L12 unable; L12 cruel60; L12 hardSign or L12 fallen; L12 touch hard | L12 navFallen; L12 touch hard");
@@ -994,7 +998,7 @@ w("8.4.18", "release", "conduct- Falls into a dark world after death.", "Ra in 1
 w("8.4.19", "release", "conduct- Falls into a dark world after death.", "L12 cruel60; L12 seen 2 hard or L12 cruel60; L12 touch hard; L12 untouch soft");
 for (const [gs, text] of [[["Ju"], "death+[release] Goes after death to the world of the gods."], [["Mo", "Ve"], "death+[release] Goes after death to the world of the fathers."], [["Su", "Ma"], "conduct- Is born next among animals."], [["Me", "Sa"], "conduct- Goes after death to a dark world."]] as [Graha[], string][])
   w("8.4.21", "release", text, (k) => { const l = k.strongest(["Su", "Mo"]), d = vHost(3, l)(k); return gs.includes(d.g) ? yes([l, d.g], `${k.name(l)}, the stronger of the Sun and Moon, is in the third of ${k.signName(k.sign(l))} that ${k.name(d.g)} rules`) : null; });
-w("8.4.23", "release", "+ Reaches heaven.", (k) => { const g = k.in(12).filter((x) => k.soft(x) && k.exalted(x)); return g.length ? yes(g, `${k.names(g)}, exalted, in house 12`) : null; });
+w("8.4.23", "release", "+ Reaches heaven.", or(...SOFTS.map((g) => `${g} in 12; ${g} soft; ${g} exalted; ${g} seen soft; ${g} Devaloka`)));
 w("8.4.23", "release", "+ Reaches heaven.", "L12 soft; L12 exalted; L12 touch soft | L12 Devaloka");
 w("8.4.24", "release", "+ Reaches heaven.", "L10 same Ju; Ju in 12 | Ju in 10; Ju touch soft");
 w("8.4.25", "health", "+ A sound left eye and sound feet.", "L12 with soft; L12 kind60; L12 touch soft; L12 untouch hard");
@@ -1005,9 +1009,9 @@ w("8.4.29", "self", "+ Sleeps on a fine bed.", "L12 exalted; L12 seen soft | L12
 w("8.4.30", "self wealth", "+ A splendid bed set with gems.", "L12 deep or L12 exalted; L12 touch L9");
 w("8.4.31", "self", "- No comfort in bed or sleep.", "H12 touch hard; L12 touch hard; L12 cruel60; L12 untouch soft");
 w("8.4.32", "self", "+ Good beds and sound sleep.", "L12 hard; L12 exalted/friendly/own; H12 with h:L12 or L12 in 12; L12 hard");
-w("8.4.33", "self", "- No comfort in bed or sleep.", "L1 fallen | L1 in 12; L1 seen L6; L1 with Sa/Ra/Ke or L1 in 12; L1 with L6; L1 mandi or L1 in 12; L1 with L6; L1 with Sa/Ra/Ke or L1 fallen; L1 with L6");
+w("8.4.33", "self", "- No comfort in bed or sleep.", "L1 fallen | L1 in 12; L1 seen L6; L1 with Sa/Ra/Ke or L1 in 12; L1 with L6; L1 mandi or L1 in 12; L1 with L6; L1 with Sa/Ra/Ke");
 // The god a person turns to, from the fifth house
-w("8.4.34", "release", "~ Worships goddesses.", "Ma Mo in 5 or H5 seen Ve Mo or Ve Mo in 5");
+w("8.4.34", "release", "~ Worships goddesses.", "H5 seen Ve Mo or Ve Mo in 5");
 w("8.4.35", "release", "~ Worships gods in male form.", "H5 with male; H5 lone Mo Ve");
 for (const [g, v, text] of [["Su", "35", "the Sun and Shiva"], ["Mo", "36", "Yakshini"], ["Me", "37", "Sharada, goddess of learning"], ["Ju", "37", "Vishnu in a gentle form"], ["Ve", "37", "Chamunda"], ["Sa", "38", "a spirit that feeds on the dead, in burning grounds"], ["Ra", "38", "a power that harms others"], ["Ke", "38", "a power that harms others"]] as [Graha, string, string][])
   w(`8.4.${v}`, "release", `~ Worships ${text}.`, `${g} in 5`);
@@ -1017,16 +1021,14 @@ w("8.4.40", "release", "+ The god worshipped is gentle.", "H5 with any; H5 seen 
 // ================================================================ 9. raja yogas, and the yogas that break a life
 // Left out: 9.16 to 9.19 (how the thirds of life compare), 9.54 to 9.60 (acts of love), 9.1b and 9.2b (chandala: caste).
 const EQUAL = "+ The equal of a ruler.", KING = "+ Rules land.", OVER = "+ A ruler over rulers.";
-/** So many of the seven planets pass a test. */
-const many = (n: number, f: (k: Kit, g: Graha) => boolean, how: string, among: Graha[] = SEVEN): Cond => (k) => { const g = among.filter((x) => f(k, x)); return g.length >= n ? yes(g, `${k.names(g)} ${g.length > 1 ? "are" : "is"} ${how}`) : null; };
-const up = (n: number) => many(n, (k, g) => k.exalted(g), "exalted"), calm = (k: Kit, g: Graha) => !k.navFallen(g) && !cruel60(k, g);
+const calm = (k: Kit, g: Graha) => !k.navFallen(g) && !cruel60(k, g);
 w("9.1", "work fame", "+ A ruler over rulers, lord of many lands.", up(6));
 w("9.1", "work fame", KING, up(5), "Ju in 1");
 w("9.2", "work fame", KING, up(4), "As sign Aq or Ve in 1");
 w("9.2", "work fame", KING, many(4, (k, g) => k.exalted(g) && calm(k, g), "exalted, outside a fallen part and a cruel sixtieth"));
-w("9.3", "work fame", KING, "As sign Ta; Mo in 1", up(3));
-w("9.3", "work fame", EQUAL, up(1), many(5, (k, g) => k.exalted(g) || k.own(g), "exalted or at home"));
-w("9.4", "work fame", EQUAL, up(1), many(5, (k, g) => k.root(g) || k.befriended(g) || k.retro(g) || k.exalted(g), "exalted, in a root or a friend's sign, or retrograde"), many(7, (k, g) => !k.navFallen(g), "outside a fallen part"));
+w("9.3", "work fame", KING, "As sign Ta; Mo in 1", up(6));
+w("9.3", "work fame", EQUAL, up(1), many(7, (k, g) => k.exalted(g) || k.own(g), "exalted or at home"));
+w("9.4", "work fame", EQUAL, up(1), many(7, (k, g) => k.root(g) || k.befriended(g) || k.retro(g) || k.exalted(g), "exalted, in a root or a friend's sign, or retrograde"), many(7, (k, g) => !k.navFallen(g), "outside a fallen part"));
 w("9.5", "work fame wealth", "+ A ruler, with great wealth and the help of friends.", (k) => { const g = SEVEN.find((x) => k.exalted(x) && SEVEN.some((y) => k.sees(y, x) && k.friend(x, y) > 0)); return g ? yes([g], `${k.name(g)} is exalted and seen by a friend`) : null; });
 w("9.5", "wealth health", "loss- Without money or comfort, dull, ill, in prison and in deep distress.", many(5, (k, g) => k.inFoeSign(g) || k.fallen(g), "in a foe's sign or fallen"));
 w("9.6", "fortune", "+ A fortunate birth.", "As vargottama or soft in 2 from Su; Su clear or 1 seven in 1; 1 seven in 4; 1 seven in 7; 1 seven in 10");
@@ -1039,29 +1041,29 @@ w("9.13", "work fame character", "+ A just ruler over the whole earth.", (k) => 
 w("9.14", "fortune work", "+ Fortune equal to a ruler's.", "Mo in 4 7 10 5 9; Mo seen Ju; Ju able | Ju lit; Mo waxing or Mo in 4 7 10 5 9; Mo seen Ve; Mo able");
 w("9.15", "fortune work", "+ Fortune equal to a ruler's.", many(1, (k, g) => k.fallen(g) && k.navExalted(g), "fallen by sign but exalted by navamsa"));
 w("9.15", "fortune", "- The exalted planet does not give its fortune.", many(1, (k, g) => k.exalted(g) && k.navFallen(g), "exalted by sign but fallen by navamsa"));
-w("9.20", "work fame", EQUAL, "Ju in 1; Me in angle; Me seen L9/L1 or Ju in 1; Me in angle; Ju seen L9/L1");
+w("9.20", "work fame", EQUAL, "Ju in 1; Me in angle; Me seen L9 L1 or Ju in 1; Me in angle; Ju seen L9 L1");
 w("9.21", "work fame", EQUAL, "Ju in 7 5 9; Ju seen L1");
 w("9.22", "work fame", "+ Honoured as a ruler is.", "Sa in kt; Sa exalted/root; Sa seen L10 or Sa in kt; Sa exalted/root; Sa same L10");
 w("9.23", "work fame", OVER, "L10 in 8; L10 exalted/navExalted/navFriend/Paravata");
 w("9.24", "work fame", OVER, "Ju fallen; Ju in 1 8; L9 exalted/navExalted/Paravata or Ju fallen; L9 in 8; L9 ranked");
-w("9.25", "work fame", OVER, "Ju in 12; Sa in 11 | Su in 11; L1 in 12 3 11");
+w("9.25", "work fame", OVER, "Ju in 12; L1 in 12; Sa in 11 | Su in 11");
 w("9.26", "work fame", KING, "Mo in kt; Mo with Ju; As fixed; L1 in 10");
 w("9.27", "work fame", KING, "all seven in 1 2 3 4 5 6 or L9 in 2; L9 with Mo");
 w("9.28", "work fame", OVER, "h:Mo n:Mo in kt 11; Me in angle or h:Mo in angle; n:Mo in angle; h:Mo in angle from Me");
 w("9.29", "work fame", OVER, "Mo with Ma; Mo in 2 3; Ra in 5");
 w("9.30", "work fame", "+ First among rulers.", "n:L9 in 4 5; n:L9 lit");
-w("9.31", "work fame", OVER, "1 seven in 1; 1 seven in 2; 1 seven in 3; 1 seven in 4; 1 seven in 5 or L10 in 1; 1 seven in 2; 1 seven in 3; 1 seven in 4");
+w("9.31", "work fame", OVER, "L10 with hard; 1 seven in 1; 1 seven in 2; 1 seven in 3; 1 seven in 4; 1 seven in 5; 1 seven in 6");
 w("9.32", "work travel", "+ Rules land in another country.", "As movable; L1 movable; L1 nav Ar Cn Li Cp; L9 movable");
 w("9.34", "work fame", EQUAL, "Mo ranked; Ju lit; Su kind60; not Ju navFallen");
 w("9.35", "work fame", KING, many(2, (k, g) => k.fallen(g) && (!cruel60(k, g) || k.navExalted(g)), "fallen, in a kind sixtieth or an exalted part"));
 w("9.36", "work fame", KING, "As movable; L1 nav Ar Cn Li Cp", (k) => { const g = SEVEN.filter((x) => k.fallen(x)).map((x) => LORDS[k.nav(x)]).find((x) => k.kendra(x) || k.trikona(x)); return g ? yes([g], `${k.put(g)}, rules the navamsa of a fallen planet`) : null; });
-w("9.37", "work fame", EQUAL, "Ra in 10; Sa in 11; L1 touch L9/Ju or Ra in 10; Sa in 11; Sa seen L9");
+w("9.37", "work fame", EQUAL, "Ra in 10; Sa in 11; Sa seen L9", so((k) => k.with(k.lord(1)).some((g) => k.fallen(g)), (k) => `${k.names(k.with(k.lord(1)).filter((g) => k.fallen(g)))}, fallen, with ${k.name(k.lord(1))}, lord of the first`));
 // The yogas that break
 w("9.2.2", "learning fame", "+ Masters every branch of learning and is honoured for it.", "Ju with Ke/Ra/Sa; Ju touch Ve/Me; Ju with Ra/Ke");
 w("9.2.3", "wealth self", "loss-[wealth] Lives by begging.", "Mo sign Ar; Mo seen Sa; Mo unseen soft");
 w("9.2.3", "wealth self", "- Without money.", "Mo sign Ar; Mo seen Ma; Mo unseen soft");
 w("9.2.3", "character", "- Always craving more.", "Mo in 1; Mo touch Sa; Mo unseen soft");
-w("9.2.5", "work", "loss-[wealth work] Serves others and lives on alms.", "H1 unseen soft; h:Mo with Ma; h:Mo in angle; Mo unseen soft or Sa in 1; Mo with Ma; Mo unseen soft");
+w("9.2.5", "work", "loss-[wealth work] Serves others and lives on alms.", "L1 same Ma; Ma in angle; Ma unseen soft or Sa in 1; Sa unseen soft");
 w("9.2.6", "health", "illness- Breathing trouble, wasting, a swollen spleen, growths and abscesses.", "Mo hemmed; Sa in 7");
 w("9.2.7", "health", "illness- A maimed body.", "Sa in 2 from Su; Mo in 10; Ma in 7");
 w("9.2.7", "health", "illness- The body wastes away.", "Mo swap Su or Mo navof Su; Su navof Mo");
@@ -1070,27 +1072,28 @@ w("9.2.9", "health", "illness- Blind, through disorder of the humour of the stro
 w("9.2.9", "mind", "illness-[mind] The mind is unhinged.", "Ju in 1; Ma in 7");
 w("9.2.10", "mind", "illness-[mind] The mind is unhinged.", "Sa in 1; Ma in 7 5 9");
 w("9.2.11", "mind", "illness-[mind] The mind is unsteady.", "Sa in 1; Su in 12; Mo in trine | Ma in trine");
-w("9.2.12", "mind", "illness-[mind] The mind is unhinged.", "Su Mo in trine; Ju in angle; Sa with Ju | Sa in angle");
+w("9.2.12", "mind", "illness-[mind] The mind is unhinged.", "Su Mo in trine; Ju in angle; Sa with Ju | Sa in angle", bornOn(2, 6));
 w("9.2.12", "mind", "illness-[mind] Given to confusion.", "Me Mo in angle; Me navHard; Mo navHard; Me untouch Ju Ve");
 w("9.2.13", "mind wealth", "- Dull, and lives on what belongs to others.", "Sa Mo Su in angle");
 w("9.2.14", "character self", "conduct- Eats bad food, acts badly and is drawn to others' partners.", "L9 in 12; L12 in 2; hard in 3");
-w("9.2.15", "family", "conduct- Ruins the family line.", "L1 fallen | L1 navFallen; hard in 6 8; Gk in 1; L1 untouch soft or L1 fallen; 2 hard in 6 8; L1 untouch soft");
-w("9.2.16", "wealth", "loss-[wealth] Lives by begging.", many(4, (k, g) => (k.fallen(g) || k.inFoeSign(g)) && k.h(g) !== 10, "fallen or in a foe's sign, outside the tenth"), "no seven in 10; H10 unseen soft");
+w("9.2.15", "family", "conduct- Ruins the family line.", "L1 fallen | L1 navFallen; hard in 6 8; Gk in 1; L1 untouch soft");
+w("9.2.16", "wealth", "loss-[wealth] Lives by begging.", many(7, (k, g) => (k.fallen(g) || k.inFoeSign(g)) && k.h(g) !== 10, "fallen or in a foe's sign, outside the tenth"), "no seven in 10; H10 unseen soft");
 w("9.2.17", "fame travel", "loss-[fame wealth] Falsely accused, lives abroad, begs and is worn in body.", "L11 in 12; H10 with hard; Mo with Ma");
 w("9.2.18", "health", "illness- Falling sickness.", "Sa Ma in 6 or Sa Ma in 8");
-w("9.2.19", "health", "illness- Falling sickness, and much grief.", "2 hard in 8; Mo Ve in angle; no hard in angle");
-w("9.2.20", "character", "conduct- Falls away from right conduct and good works.", "Me with Mo Ve; Me in angle; Ra in 1 | Ra in 4 7 10");
+w("9.2.19", "health", "illness- Falling sickness, and much grief.", "all fierce in 8; Mo Ve in angle; no hard in angle");
+w("9.2.20", "character", "conduct- Falls away from right conduct and good works.", "Me with Mo Ve; Me in angle; Ra in 1");
 w("9.2.21", "fame", "- Loses standing.", "hard in 10 2; H10 H2 untouch soft; Ju unable");
 w("9.2.22", "family marriage", "loss-[wealth marriage children] Ruins the family, and loses partner, child and money.", "L9 in 12; L9 with hard; L1 combust | L1 with Su; L1 untouch soft");
 w("9.2.23", "marriage family", "loss-[marriage] Without a partner, and ends the family line.", "hard in angle; soft in angle; Mo seen L1; Mo with Sa | Mo navof Sa");
 w("9.2.24", "wealth family", "loss-[wealth] Leaves home, partner and children, and lives by begging.", "Sa in angle; Mo in 1; Ju in 12");
 w("9.2.25", "work", "- Lives by work that is looked down upon.", "L1 in 2 5 from Mo; hard in 8; Mo in 10 or hard in 8; Mo in 10");
-w("9.2.26", "travel", "- Leaves the land of birth.", "hard in 6 8 12 from L10; 3 hard in 6 8 12 from L10");
+w("9.2.26", "travel", "- Leaves the land of birth.", "3 hard in 6 8 12 from L1");
 w("9.2.27", "wealth self", "loss-[wealth marriage children] Very unhappy, without partner or child, and lives with hardship.", "Ju fallen | Ju foe; Ju navFallen/navFoe; Sa navof Ju or Ju fallen; Sa navof Ju");
 w("9.2.28", "work", "- Falls low, though born to rank.", "Su exalted; Su navFallen or Su in 1; Su seen hard; Su navFallen | Su fallen");
 w("9.2.29", "work fame", "- Brought low, whatever raja yogas there may be.", so((k) => k.sign("Su") === 6 && Math.abs(k.deg("Su") - 10) <= 1, (k) => `the Sun is at ${Math.floor(k.deg("Su"))} degrees of Libra, the depth of its fall`, "Su"));
 w("9.2.30", "work fame", "- A raja yoga is broken.", "Ve fallen");
-w("9.2.31", "work", "- Always carries out the orders of others.", "Ve fallen | Ve navof Sa; Ve in 12; Mo Su in 7 or Mo Su in 7; Mo seen Sa");
+// 9.2.31 also names Venus in the twelfth: with the Sun in the seventh she is never there.
+w("9.2.31", "work", "- Always carries out the orders of others.", "Ve fallen | Ve navof Sa; Mo Su in 7; Mo Su seen Sa");
 w("9.2.32", "wealth", "loss-[wealth] Wears torn clothes.", "Mo waning; thin; Ve in 7; Sa in 1 or Mo waning; Ve in 7; Sa in 1");
 w("9.2.32", "work", "loss- Goes to prison.", "Sa in 1; Mo in 10; Mo seen Ve");
 w("9.2.33", "health", "illness- Weak or diseased eyes.", "Mo in 12; Sa in trine; Su in 7 8 or Su in 12; Sa in trine; hard in 7 8");
@@ -1140,7 +1143,7 @@ w("10.19", "longevity", span("within ten days"), "Su in 7 from Mo; Ma in 7 from 
 w("10.20", "longevity", SOON, "Mo in 1; thin", (k) => { const g = k.in(7).filter((x) => k.hard(x) && ["0.1", "2.2", "4.1", "6.2", "10.1", "2.3", "5.2", "8.1", "8.3"].includes(`${k.sign(x)}.${k.third(x)}`)); return g.length ? yes(g, `${k.names(g)}, in house 7, in an armed third`) : null; });
 w("10.21", "longevity", "death-[longevity] Lives with hardship, near to death.", "L1 fallen; L1 in 8 or L1 in 8; L1 with Su");
 w("10.22", "longevity", span("within two to six months"), "all seven in 3 6 9 12");
-w("10.25", "longevity", span("within days"), "L1 combust; h:Mo combust");
+w("10.25", "longevity", span("within days"), "L1 combust; h:Mo combust; n:As combust");
 w("10.26", "longevity", SOON, or(...[0, 6, 12, 18].map((h) => so((k) => Math.abs(mod(k.lon("Su") - k.lon("As") + [0, 90, 180, 270][h / 6] + 180, 360) - 180) < 3, () => "birth is at a joint of the day", "Su"))), "H1 with hard; H1 untouch soft or Mo with hard; Mo untouch soft");
 w("10.27", "longevity", SOON, "Ra in angle; Ra touch hard; Ra unseen soft or hard in angle; Sa in trine; hard in 6; hard in 8; hard in 12");
 w("10.28", "longevity", SOON, "Mo in 1 7; thin; Mo seen hard; Mo unseen soft or Mo in 1 7; Mo with Ra; not Mo sign Ar Ta Cn");
@@ -1157,11 +1160,11 @@ w("10.35", "longevity mother", "death-[longevity mother] Mother and child die.",
 w("10.35", "longevity", "death-[longevity] Dies by a weapon or a fall.", "Su in 1; Su with Ra/Ke; Su with Ma/Sa | Su with 2 hard; Ma in 8");
 w("10.36", "longevity", span("in the third year"), "Su in 7; Sa in 1; H1 unseen soft or Su in 7; Ma in 8; H1 unseen soft");
 w("10.36", "longevity", SOON, "Su in 7; Sa in 1; Mo seen hard or Su in 7; Ma in 8; Mo seen 2 hard");
-w("10.37", "longevity", span("in the third year"), "Ju in 8; Ju of Ma; Ju seen Su/Mo/Ma/Sa; Ju unseen Ve");
+w("10.37", "longevity", span("in the third year"), "Ju in 8; Ju of Ma; Ju seen Su Mo Ma Sa; Ju unseen Ve");
 w("10.38", "longevity", span("in the second year"), "Sa retro; Sa of Ma; Sa in 6 8 1 4 7 10; Sa seen Ma; Ma able");
 w("10.39", "longevity", SOON, "Sa in 7 1; Mo in 1 or Sa in 7 1; Mo sign Sc", "soft in angle");
 w("10.40", "longevity", span("within a month"), "Ju fallen | Ju of Ma", joint("As", 2, true), "Ju untouch soft | H1 touch hard");
-w("10.43", "longevity", SOON, "H1 of Ma; Ma in 1 | Sa in 1; thin; L1 combust");
+w("10.43", "longevity", SOON, or(c("Ma in 1; thin; L1 in 2 3 5 6 8 9 11 12", bornOn(2)), c("Sa in 1; thin; L1 in 2 3 5 6 8 9 11 12", bornOn(6))));
 w("10.44", "longevity", SOON, "Mo in 5 7 9 12 1 8; Mo with hard; Mo untouch Ve Me Ju; Mo waning");
 w("10.45", "longevity", SOON, "Mo in 1 7 8; thin; Mo with hard; no kind in angle; Mo unseen Ju");
 w("10.45", "longevity", SOON, "Mo Su Ma Sa in 9 12 8 1; Mo unseen Ju");
@@ -1177,7 +1180,7 @@ w("10.60", "longevity", span("in the fourth year"), "Ma in angle; Ma combust; Ma
 w("10.61", "longevity", span("in the third year"), "Mo in 8 from L1; Mo waning; Mo seen 2 hard; Mo unseen soft");
 w("10.62", "longevity", span("in the ninth year"), "L1 hard; L1 in 12 from Mo; L1 seen hard or L1 hard; L1 in 12 from Mo; h:Mo navHard; L1 unseen soft");
 w("10.63", "longevity", span("in the fifth year"), "Ra in 1; Ra touch hard; all kind in 7 8 9 10 11 12 1; all fierce in 1 2 3 4 5 6 7");
-w("10.64", "longevity", span("in the twelfth year"), "Ra in 7; Ra seen Mo/Su; Ra unseen Ju/Ve/Me");
+w("10.64", "longevity", span("in the twelfth year"), "Ra in 7; Ra seen Mo Su; Ra unseen Ju Ve Me");
 w("10.65", "longevity", span("in the seventeenth year"), "Ra in 1; As sign Aq Sc Le; Ra seen hard; Ra untouch Ju");
 w("10.66", "longevity", span("within days"), "thin; Mo seen hard; Mo touch Ra; Mo unseen soft");
 w("10.67", "longevity", span("in the twelfth year"), "L1 h:Mo in bad; L1 h:Mo with Su; L1 untouch soft or L1 same h:Mo; L1 in bad; L1 with Su; L1 untouch soft");
@@ -1204,9 +1207,9 @@ w("10.89", "longevity", "death-[longevity] Does not live beyond thirty.", "Mo in
 w("10.90", "longevity", span("at twenty four"), "L8 in 9 2 1; L1 in 8; L1 touch hard; L1 seen soft");
 w("10.91", "longevity", "death-[longevity] Does not live beyond thirty.", "L8 in 1; L1 unable");
 w("10.92", "longevity", "death-[longevity] Does not live beyond thirty.", "Mo in 3 6 9 12; L1 in 3 6 9 12; L1 touch hard; L1 unable");
-w("10.93", "longevity", "death-[longevity] Lives to thirty six at the most.", "Ju Ve in angle; L1 with hard; L1 in 3 6 9 12");
-w("10.94", "longevity", "death-[longevity] Lives to sixty at the most.", "Su in 1; H1 hemmed; Su foe; H1 unseen soft or Su in 1; Su foe; Su hemmed");
-w("10.95", "longevity", span("in the thirty sixth year"), "Ma Mo in 1; no kind in angle; no kind in 8 or Ma Mo in 1; H8 lone kind; H4 H7 H10 lone kind");
+w("10.93", "longevity", "death-[longevity] Lives to thirty six at the most.", twilight(false), "Ju Ve in angle; L1 with hard; L1 in 3 6 9 12");
+w("10.94", "longevity", "death-[longevity] Lives to thirty six at the most.", "Su in 1; H1 hemmed; Su foe; H1 unseen soft or Su in 1; Su foe; Su hemmed");
+w("10.95", "longevity", span("in the thirty sixth year"), "Ma Mo in 1; H1 mandi; no kind in angle; no kind in 8 or Ma Mo in 1; H1 mandi; H8 lone kind; H4 H7 H10 lone kind");
 
 // ================================================================ 11. what sets the dangers aside
 // 11.15 (stars rising at the birth) is left out.
@@ -1225,9 +1228,9 @@ w("11.9", "longevity", SAFE, "Ju in angle; Ju clear or Ju Mo Ve Me navSoft");
 w("11.10", "longevity", SAFE, "h:Mo soft; h:Mo in angle; h:Mo seen soft", "h:Mo lit");
 w("11.10", "longevity", SAFE, (k) => { const l = k.lord(1), g = k.seenBy(l).filter((x) => k.soft(x) && k.navOwn(x)); return g.length ? yes([l, ...g], `${k.name(l)}, lord of the first, is seen by ${k.names(g)}, in its own navamsa`) : null; });
 w("11.11", "longevity", SAFE, "Ra in 3 6 11; Ra untouch Su Ma Sa; Ra seen soft");
-w("11.12", "longevity", SAFE, many(7, (k, g) => [2, 4, 5, 6, 7, 10].includes(k.sign(g)), "in signs that rise head first"));
+w("11.12", "longevity", SAFE, many(7, (k, g) => [2, 4, 5, 6, 7, 10].includes(k.sign(g)), "in signs that rise head first"), many(7, (k, g) => k.soft(LORDS[k.nav(g)]), "in the navamsa of a gentle planet"));
 w("11.12", "longevity", SAFE, "full; Mo lone hard; Mo seen soft");
-w("11.13", "longevity", SAFE, "full", (k) => { const g = k.seenBy("Mo"); return g.length >= 3 ? yes(["Mo", ...g], `the full Moon is seen by ${k.names(g)}`) : null; });
+w("11.13", "longevity", SAFE, "full", (k) => { const g = k.seenBy("Mo"); return g.length >= 6 ? yes(["Mo", ...g], `the full Moon is seen by ${k.names(g)}`) : null; });
 w("11.14", "longevity", SAFE, "H1 of soft; H1 seen soft", many(3, (k, g) => k.able(g) && k.soft(g), "gentle and strong"), many(1, (k, g) => k.unable(g) && k.hard(g), "hard and weak"));
 w("11.16", "longevity", SAFE, "Ra in 1; As sign Ar Ta Cn");
 w("11.17", "longevity", SAFE, "Mo softSign; Mo navSoft; Mo seen soft; Mo waning");
@@ -1250,26 +1253,27 @@ w("12.9", "longevity", years("47"), "L1 in 8; L1 with hard; no kind in angle");
 w("12.10", "longevity", years("45"), "h:Mo in 8; h:Mo with hard; L8 in 6; L8 with hard; L8 unseen soft | L8 able");
 w("12.11", "longevity work", years("48", " || +[work] Comes to rule land."), "Mo in 1; Mo sign Ar; Mo seen soft; Mo unseen hard; Mo waxing");
 w("12.12", "longevity character learning", years("52", " || +[learning character] Learned in the highest knowledge, and of good conduct."), "Sa in 1; H1 with 2 seven; Mo in 8 12");
-w("12.13", "longevity", years("57"), "Ju in 1; As sign Sg; Ma in 8; Ma with Ra or Ju in 1; Ju own; Ma in 8");
+w("12.13", "longevity", years("57"), "Ju in 1; As sign Sg; Ma in 8; Ma with Ra");
 w("12.13", "longevity", years("58"), "L8 in 7; Mo in 6 8; Mo with hard or L8 in 7; Mo with hard; Mo in 10");
 w("12.14", "longevity learning character", years("60", " || +[learning character] Knows the meaning of books, and does good."), "L8 with Ju; Ju in 1 or Ju sign Aq; Ju with hard; Ju in angle");
 w("12.15", "longevity family", "death-[longevity] Dies by fire. || conduct-[family] Ruins the family line.", "L1 in 8; L1 with hard; hard in angle; L1 of Su/Ma | L1 with Su/Ma; L1 untouch soft or L1 in 12; hard in angle; Ma in 8");
 w("12.16", "longevity work", years("60", " || +[work] Comes to rule."), "Sa in 1; Mo in 4; Ma in 7; Su in 10");
-w("12.17", "longevity work wealth", years("60", " || +[work wealth] A rich ruler of land."), "Ve in 1; Ju in 5; H1 seen Mo | H1 seen Ju or Ju in 5; H1 seen Me Mo | H1 seen Me Ju | H1 with Ve Me");
+// 12.17 has Mercury look at Venus in the rising sign, which the sky never allows, as the two are never so far apart: Mercury beside Venus is taken for it.
+w("12.17", "longevity work wealth", years("60", " || +[work wealth] A rich ruler of land."), "Ve in 1; Ju in 5; H1 seen Ju Mo; H1 touch Me");
 w("12.18", "longevity work", years("60", " || +[work] Comes to rule land."), "Ve in 1; Me Sa in angle; 1 seven in 3 11", up(1));
 w("12.19", "longevity work wealth fame", years("66", " || +[work wealth fame] A ruler with fame and money."), "L1 h:Mo in 8; L8 in angle or L1 same h:Mo; L1 in 8; L8 in angle");
 w("12.20", "longevity work", years("68", " || +[work] Comes to rule land."), "Su in 10; Su with Mo; Sa in 1; Ju in 4");
-w("12.21", "longevity wealth", years("66", " || +[wealth] Rich and happy."), "Ju in 1; Ju with Me Su; Mo in 12 or Ju in 1; Ju with Me Su; Sa sign Pi");
-w("12.22", "longevity learning", years("65", " || +[learning] First among those who know."), "Mo in 1; Mo sign Cn; Su in 7 | Sa in 7");
+w("12.21", "longevity wealth", years("66", " || +[wealth] Rich and happy."), "Ju in 1; Ju with Me Su; Sa sign Pi; Mo in 12");
+w("12.22", "longevity learning", years("65", " || +[learning] First among those who know."), "Mo in 1; Mo sign Cn; Sa fallen; Su in 7");
 w("12.23", "longevity learning character", years("70", " || +[learning character] Learned, wise and devoted to duty."), "Sa fallen; Sa in kt; Me/Ju/Ve in angle; Su in angle | Me in angle");
 w("12.24", "longevity", years("70"), "no soft in 8; kind in angle; L1 in angle; H1 seen L1/hard or L1 in 7; kind in angle; no soft in 8; H1 seen hard");
-w("12.25", "longevity", years("70"), "Ma in 5; Su in 7; Sa fallen or Ma in 5; Su in 7; Sa foe");
+w("12.25", "longevity", years("70"), "Ma in 5; Su in 7; Sa fallen");
 w("12.27", "longevity", LONG, "all seven in 1 2 3 4 5 6 or all seven in 7 8 9 10 11 12");
 w("12.28", "longevity wealth character", "death+[longevity] Lives to about 80. || +[wealth character] Bright, good and prosperous.", "all kind in 1 2 3 4 5 6; all fierce in 7 8 9 10 11 12");
 w("12.29", "longevity self", years("80", " || +[self] Happy, but only after hard years."), "Me in angle; Mo in 9 5; Sa in 9 10");
-w("12.30", "longevity fortune", "death+[longevity] Lives long. || +[fortune] The highest fortune.", "As sign Ar Ge Le Li Sg Aq", many(6, (k, g) => k.odd(g), "in odd signs"), "Mo odd; Mo waxing");
-w("12.31", "longevity fortune", "death+[longevity] For a woman: lives long. || +[fortune] For a woman: fortunate.", "As sign Ta Cn Vi Sc Cp Pi", many(6, (k, g) => !k.odd(g), "in even signs"), "Mo even; Mo waxing");
-w("12.34", "longevity", years("80"), "Ju in angle; Ju with Mo; Ju seen soft; all fierce in 10 11 12 or Ju in angle; Ju with Mo; all fierce in 10 11 12");
+w("12.30", "longevity fortune", "death+[longevity] Lives long. || +[fortune] The highest fortune.", "As sign Ar Ge Le Li Sg Aq", many(7, (k, g) => k.odd(g), "in odd signs"), "full");
+w("12.31", "longevity fortune", "death+[longevity] For a woman: lives long. || +[fortune] For a woman: fortunate.", "As sign Ta Cn Vi Sc Cp Pi", many(7, (k, g) => !k.odd(g), "in even signs"), "full");
+w("12.34", "longevity", years("80"), "Ju in angle; Ju with Mo; Ju seen soft; Su Ma Me Ve Sa in 10 11 12");
 w("12.35", "longevity", years("86"), "2 kind in angle; no hard in 8; Mo in 6");
 w("12.36", "longevity work", "death+[longevity] Lives long. || +[work] Master of thousands of villages.", "all fierce in 3 11 6; Mo in 6 8; Ju in angle");
 w("12.37", "longevity work", "death+[longevity] Lives long. || +[work] Self-controlled, with fortune; some say a ruler.", many(5, (k, g) => [1, 4, 5, 7, 8, 9, 10].includes(k.h(g)), "in the angles, trines and the eighth"), "H1 touch soft; L1 able");
@@ -1279,7 +1283,7 @@ w("12.40", "longevity work wealth", "death+[longevity] Lives to a hundred. || +[
 w("12.41", "longevity", "death+[longevity] Lives to a hundred.", "As sign Pi; 4 seven in angle", so((k) => k.deg("As") >= 80 / 3, () => "the last navamsa of Pisces rises"));
 w("12.42", "longevity", "death+[longevity] Lives to a hundred.", "Mo in 1; Mo navOwn | Mo sign Pi Cn; Mo lone any; 4 seven in angle or As sign Le; 4 seven in trine");
 w("12.43", "longevity", "death+[longevity] Lives the longest life there is.", "As sign Ta Cn; Ju in 1", up(3));
-w("12.43", "longevity", "death+[longevity] Lives the longest life there is.", "Ma exalted; Ju exalted; 3 seven in angle");
+w("12.43", "longevity", "death+[longevity] Lives the longest life there is.", "Ma Ju exalted; Su Mo Me Ve Sa in angle");
 w("12.44", "longevity learning fame", "death+[longevity] Lives long. || +[learning fame] Learned and well known.", "Ve in 4; Ju in 1; Sa with Mo; Sa in 10");
 /** The rising half of a sign is later than the planet's, in the same sign. */
 const before = (g: Graha, s: number): Cond => (k) => (k.sign("As") === s && k.sign(g) === s && k.deg("As") >= 15 && k.deg(g) < 15 ? yes([g], `${k.name(g)} is in the first half of ${k.signName(s)} and the second half rises`) : null);
@@ -1289,7 +1293,7 @@ w("12.46", "longevity", LAST, or(before("Ma", 2), before("Ju", 8)));
 w("12.47", "longevity", LAST, "Sa in angle; Ve with Mo; Ve in 9 | Ve in 10");
 w("12.47", "longevity", LAST, before("Me", 5));
 w("12.48", "longevity", "death+[longevity] Lives beyond a hundred.", up(3));
-w("12.48", "longevity", LAST, "all fierce in 3 6 11; Me in 8 | Me in 12");
+w("12.48", "longevity", LAST, "all fierce in 3 6 11", so((k) => k.in(1).some((g) => k.soft(g) && k.deg(g) >= 80 / 3), (k) => `${k.names(k.in(1).filter((g) => k.soft(g) && k.deg(g) >= 80 / 3))} in the last navamsa of the rising sign`));
 w("12.49", "longevity", LAST, "Sa in 1; Ju in angle; Ve in angle or Sa in 1; Sa able; Ju in angle");
 w("12.50", "longevity character", "death+[longevity] Lives beyond a hundred. || +[character] Does good.", before("Ma", 2), "Ju in 1; Ve Me in angle");
 w("12.50", "longevity character", "death+[longevity] Lives beyond a hundred. || +[character] Does good.", before("Ma", 2), "Ju in angle");
@@ -1769,7 +1773,7 @@ bhukti("Ra", "16.7", [
   [1, "1", "-", "mind rivals", "- Many griefs, and trouble from ruler, thieves and fire."], [2, "1", "+", "home wealth", "+ Good comes: house and fields grow; food, clothes and ornaments."],
   [3, "6 8 12", "-", "health rivals", "illness- Quarrels, illness, fire, ruler, thieves, poison and snakes; short breath and wasting; loss of position."],
   [5, "6 8 12", "+", "health fame", "~ Health, great comfort, the ruler's honour and money; at its end fear of the ruler, loss of place, and losses in the family."],
-  [7, "angle", "-", "home health", "illness- House, body and eyes suffer; fear for partner and children; loss of position, sudden quarrels, and lapses from one's own ways."],
+  [7, "4 7 10", "-", "home health", "illness- The house burns and the eyes ail; fear for partner and children; loss of position, sudden quarrels, and lapses from one's own ways."],
   [9, "angle", "+", "fame work", "~ Now comfort, now fame; at its end the ruler's anger, money lost, defeat, and disputes over learning."],
   [11, "5 9", "-", "character fame", "conduct- Great hardship and wrong ways; a bad name, poor food, loss of crops, cattle and land, and a fall from the lead."],
   [13, "5 9", "+", "work children", "+ Good works, partner, children and money; a little comfort, travel abroad, prayer, and high spirits."],
@@ -1793,7 +1797,7 @@ bhukti("Sa", "16.9", [
   [2, "angle", "+", "work health", "illness~[work health] Great comfort, a crowning, the lordship of a village or country; at its end illness, slander, and loss of kin and money."],
   [4, "5 9", "-", "father health", "death- Loss of father or child, great hardship; wind, eye trouble and piles; quarrels with one's own; land and grain are lost."],
   [6, "5 9", "+", "fame family", "+ Great comfort, the ruler's honour, gains from crops, money and grain; a healthy family, servants, friends and good works."],
-  [8, "6 8 12", "-", "health family", "death- Hardship, loss of place and money; hidden illness, poison, fever, sore feet; death of near kin, and loss of cattle."],
+  [8, "6 8 12", "-", "health family", "death- Hardship, loss of place and money; hidden illness, poison, fever, fear of fire and the ruler; death of near kin, and efforts ruined."],
   [10, "6 8 12", "+", "health work", "+ Great comfort, health, a bright look, and the lordship of a country or village."],
   [11, "3 11", "+", "fame gains", "+ Good comes: the ruler's affection, and ornaments."],
   [12, "3 11", "-", "siblings travel", "loss~[siblings travel] Money comes, but with grief: losses among brothers, life abroad, quarrels, poor food, and another's service."],
@@ -1805,8 +1809,8 @@ bhukti("Me", "16.10", [
   [3, "angle", "+", "marriage learning", "+ A wedding, rites, gifts and prayer; more knowledge, the ruler's favour, crops and land, pearls, gems and vehicles."],
   [5, "5 9", "-", "wealth family", "loss- Partner, children, money and work suffer; farming and trade fail, kin are lost, and a foot is hurt."],
   [7, "5 9", "+", "health fame", "+ The ruler's favour, health and great comfort; verses in one's own name, a second name, good food, and lordship."],
-  [9, "6 8 12", "-", "health rivals", "death- Thieves and foes, fever and loose bowels; deaths among kin, losses in the family, disputes, and partings."],
-  [11, "6 8 12", "+", "fame health", "~ Great fame, health, a bright look, and worship; at its end comfort goes, cattle sicken, speech is harsh, and the ruler is feared."],
+  [9, "6 8", "-", "health rivals", "death- Thieves and foes, fever and loose bowels; deaths among kin, losses in the family, disputes, and partings."],
+  [11, "6 8", "+", "fame health", "~ Great fame, health, a bright look, and worship; at its end comfort goes, cattle sicken, speech is harsh, and the ruler is feared."],
   [13, "3 11", "+", "learning gains", "+ Courage and high spirits, goods from abroad, victory by learning, rich food, rites, weddings, and old lore."],
   [15, "3 11", "-", "siblings work", "loss- Great fear; losses among brothers; trouble from ruler, thieves, foes and fire; no work, and crops fail."],
   [17, "2", "-", "wealth rivals", "loss- The ruler's punishment, fetters, poison; money, crops and cattle are lost; enmity with all, and daily duty dropped."],
@@ -1819,7 +1823,7 @@ bhukti("Ke", "16.11", [
   [7, "5 9", "+", "wealth learning", "~ Crops, cattle, land, learning and kin, food, clothes and comfort; at its end a move from one's place, and sudden quarrels."],
   [9, "6 8 12", "-", "longevity health", "death- Danger to life, life abroad or a fall from position; urinary illness and swellings; ruler and thieves; a little comfort as it ends."],
   [11, "6 8 12", "+", "family health", "illness~[family health] Partner and children thrive; grain, clothes, gems and gold; but partings, a fall from the lead, hostile kin, and pain of head and eyes."],
-  [13, "3 11", "+", "gains fame", "+ Great comfort, the ruler's favour, bright clothes, vehicles, land and scents; a letter from far away, and respect from kin."],
+  [13, "3 11", "+", "gains fame", "+ Great comfort, the ruler's favour, bright clothes, vehicles, land and scents; revenue from far away, and respect from kin."],
   [15, "3 11", "-", "character family", "conduct- Does wrong, hinders everyone, is forsaken by kin and serves others; as it ends, comfort, family and money."],
   [17, "2", "-", "wealth family", "loss- Griefs of many kinds, begged food, a sick mind; children, friends and partner are lost, and ruler or thief takes the money."],
   [19, "2", "+", "wealth learning", "~ Money, victory in learned debate, help to all, good food and clothes; at its end a small loss, harsh speech, and worry."],
@@ -1828,8 +1832,8 @@ bhukti("Ve", "16.12", [
   [1, "angle", "+", "work fame", "+ Rank, the ruler's honour, vehicles, high spirits and fame; family and money; fortune, courage, and office at the ruler's gate."],
   [3, "angle", "-", "wealth home", "~ Money is lost, food and clothes are poor, good works fail; but it ends well, with crops, land, and money from far away."],
   [5, "5 9", "+", "children health", "+ Good works, devotion, partner and children grow; rites, cattle, victory, health, a bright look, and wishes met."],
-  [7, "5 9", "-", "health mind", "illness- A sick mind and body; ruler, thieves and fire; pain of belly and wind, hostile kin, confusion, bad dreams, and a bad name."],
-  [9, "6 8 12", "-", "fame family", "loss~[fame family] Great fame, the ruler's honour, money, children, clothes and vehicles; at its end a sick mind, hostile kin, and losses in the family."],
+  [7, "5 9", "-", "health mind", "illness- A sick mind and body; ruler, thieves and fire; loss of dignity, bad news, hostile kin, confusion, bad dreams, and a bad name."],
+  [9, "6 8 12", "+", "fame family", "loss~[fame family] Great fame, the ruler's honour, money, children, clothes and vehicles; at its end a sick mind, hostile kin, and losses in the family."],
   [11, "6 8 12", "+", "health wealth", "~ Health, great comfort, fine food, silk, scents and garlands; at its end hardship, thieves, foes, and loss of kin."],
   [13, "3 11", "-", "wealth rivals", "loss- Grief; money and grain are lost; efforts break; thieves, fire and ruler; a land dispute, and loss of kin and position."],
   [15, "3 11", "+", "fame work", "+ Great comfort, the ruler's honour, courage, lordship of a village, vehicles, family and servants; builds wells, gardens and ponds."],
@@ -1839,19 +1843,19 @@ bhukti("Ve", "16.12", [
 
 // ================================================================ 17. odds and ends
 // 17.1 and 17.2 (the strength of the birth star and lunar day) need a count the chart does not give; 17.9 to 17.11 are general; 17.12 to 17.14 name thirds and signs.
-w("17.3", "wealth health", "illness- Poor and grieved, with short breath, wasting, and illness of the spleen and belly.", "3 hard in angle; no soft in angle");
+w("17.3", "wealth health", "illness- Poor and grieved, with short breath, wasting, and illness of the spleen and belly.", "all fierce in angle; no soft in angle");
 w("17.4", "marriage", WIFE, (k) => { const g = (["Su", "Ma", "Sa"] as Graha[]).filter((x) => k.h(x) === 10 && k.fallen(x) && k.seenBy(x).some((y) => ["Su", "Ma", "Sa"].includes(y) && k.retro(y))); return g.length ? yes(g, ...g.map((x) => `${k.name(x)}, fallen in the 10th, is seen by a retrograde cruel planet`)) : null; });
-w("17.5", "character longevity", "death- Short life. || conduct- Grieved and dull, at odds with people, poor, and of bad name.", "4 hard in angle; no soft in angle");
+w("17.5", "character longevity", "death- Short life. || conduct- Grieved and dull, at odds with people, poor, and of bad name.", "all fierce in angle; no soft in angle");
 w("17.10", "work", "+ Lord of land.", (k) => { const l = k.at(1), n = k.nav("As"), t = LORDS[mod(l + 9, 12)]; return LORDS[n] === t && k.rules("Ju").includes(2) && k.sees("Ju", "As") ? yes([t, "Ju"], `the rising navamsa belongs to ${k.name(t)}, lord of the 10th`, `Jupiter, lord of the 2nd, looks at the rising sign`) : null; });
 
 // A few verses taken up after the rest of their chapters.
 w("4.12", "siblings", DIES, "n:h:L3 unable; L3 touch hard");
-w("4.108", "self", "+ Eats fine food.", "Ve in 4; Ve seen Me or Ve in 4; Ve cradled | Ve Gopura");
-w("4.160", "wealth", "~ Vehicles or troops that do not stay.", "L4 in bad; L4 unable; L4 seen L9/L11");
+w("4.108", "character fortune", "+ Earns merit by good works.", "Ve in 4; Ve seen Me or Ve in 4; Ve cradled | Ve Gopura");
+w("4.160", "wealth", "~ Vehicles or troops that do not stay.", "L4 in bad; L4 combust; L4 seen L9/L11");
 w("5.2.15", "health", "illness- A hand is cut.", "Sa in 3 9; Ju in 3 9; Su in 8 12 or Mo in 7 8; Mo with Ma; Mo waning");
 w("5.2.30", "longevity", "death- Sudden death.", "Me fallen/foe/combust; Ju fallen/foe/combust; Ve fallen/foe/combust; Me/Ju/Ve with Su/Ma/Sa/Ra/Ke");
 w("5.2.36", "health", "illness- Giddiness and jaundice.", "Mo in 6; Mo with Ma");
-w("5.2.36", "health", "illness- Sharp pains and spreading sores.", "Ma in 6; Ma with Su");
+w("5.2.36", "health", "illness- Sharp pains and spreading sores.", "Mo in 6; Mo with Ma Su");
 
 export const RULES: BookRule[] = done();
 

@@ -7,7 +7,7 @@ import { context, dossier, type Person, type Style } from "./src/index.ts";
 import { names } from "./src/names.ts";
 import { press } from "./src/press.ts";
 import { PLANS, sheetData } from "./src/sheet.ts";
-const [out = "out.pdf", no = "0", parts = "full", lang = "en", style = "north", now = "2027-01-02", ground = ""] = process.argv.slice(2), here = new URL(".", import.meta.url);
+const [out = "out.pdf", no = "0", parts = "full", lang = "en", style = "north", now = "2027-01-02", ground = "", /* a letterhead: the colour of its cover, or art:<picture> */] = process.argv.slice(2), here = new URL(".", import.meta.url);
 export const PEOPLE: Person[] = [
   { name: "Asha Verma", year: 1990, month: 1, day: 1, hour: 6, minute: 30, place: "New Delhi, Delhi, India", lat: 28.6139, lon: 77.209, zone: "Asia/Kolkata" },
   { name: "Kiran Rao", year: 1985, month: 7, day: 21, hour: 14, minute: 20, place: "Mumbai, Maharashtra, India", lat: 19.076, lon: 72.8777, zone: "Asia/Kolkata" },
@@ -21,5 +21,5 @@ const x = await context(eph, PEOPLE[+no], { style: style as Style, parts: parts 
 const walk = (dir: string): string[] => readdirSync(new URL(dir, here), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(dir + e.name + "/") : [dir + e.name]));
 const files = Object.fromEntries(walk("typ/").map((f) => [f.slice(4), readFileSync(new URL(f, here), "utf8")])), fonts = readdirSync(new URL("fonts/", here)).filter((f) => f.endsWith(".ttf")).map((name) => ({ name, data: new Uint8Array(readFileSync(new URL("fonts/" + name, here))) }));
 const wasm = readFileSync(createRequire(import.meta.url).resolve("@myriaddreamin/typst-ts-web-compiler/pkg/typst_ts_web_compiler_bg.wasm"));
-const set = await press({ files, fonts, wasm }), t2 = performance.now(), pictures = ground ? { "logo.png": new Uint8Array(readFileSync(new URL("../../apps/web/public/icon-512.png", here))), ...(ground.startsWith("art:") ? { "art.jpg": new Uint8Array(readFileSync(ground.slice(4))) } : {}) } : {}, pdf = set(d, sheet ? "/sheet.typ" : undefined, "pdf", pictures);
+const set = await press({ files, fonts, wasm }), t2 = performance.now(), pictures = ground ? { "logo.png": new Uint8Array(readFileSync(process.env.LOGO ?? new URL("../../apps/web/public/icon-512.png", here))), ...(ground.startsWith("art:") ? { "art.jpg": new Uint8Array(readFileSync(ground.slice(4))) } : {}) } : {}, pdf = set(d, sheet ? "/sheet.typ" : undefined, "pdf", pictures);
 writeFileSync(out, pdf); console.log(`${out}: ${(pdf.length / 1024).toFixed(0)} KB; worked out ${(t1 - t0).toFixed(0)} ms, typesetter ready ${(t2 - t1).toFixed(0)} ms, set ${(performance.now() - t2).toFixed(0)} ms`);

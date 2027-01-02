@@ -7,17 +7,18 @@ import { screen } from "../../../../packages/report/src/screen.ts";
 import kit from "../../../../packages/report/typ/kit.typ?raw";
 import sheet from "../../../../packages/report/typ/sheet.typ?raw";
 import files from "../press.json";
+import { faces, facesOf } from "./type.ts";
 
 const get = async (f: string) => { const r = await fetch(f); if (!r.ok) throw new Error("A file the sheet needs did not load. Check your connection and try again."); return r; };
 const unpack = async (f: string) => new Uint8Array(await new Response((await get("/press/" + f)).body!.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
 const eph = new Ephemeris(async (f) => (await get("/eph/" + f)).arrayBuffer());
-const SCRIPT: Record<string, string> = { ta: "AnekTamil", te: "AnekTelugu", kn: "AnekKannada", ml: "AnekMalayalam", bn: "AnekBangla", as: "AnekBangla", gu: "AnekGujarati", pa: "AnekGurmukhi", or: "AnekOdia", ur: "NotoNaskhArabic" };
 type Set_ = Awaited<ReturnType<typeof press>>;
-let ready: { lang: string; set: Promise<Set_> } | null = null, draw: ReturnType<typeof screen> | null = null;
-const typesetter = (lang: string) => {
-  if (ready?.lang !== lang) {
-    const want = Object.entries(files.fonts).filter(([f]) => /^(Tiro|AnekLatin|AnekDevanagari)/.test(f) || (SCRIPT[lang] && f.startsWith(SCRIPT[lang])));
-    ready = { lang, set: Promise.all([unpack(files.engine), Promise.all(want.map(async ([name, f]) => ({ name, data: await unpack(f) })))]).then(([wasm, fonts]) => press({ files: { "kit.typ": kit, "sheet.typ": sheet }, fonts, wasm })) };
+let ready: { key: string; set: Promise<Set_> } | null = null, draw: ReturnType<typeof screen> | null = null;
+const typesetter = (lang: string, typed: string) => {
+  const need = faces(lang, typed), key = need.join();
+  if (ready?.key !== key) {
+    const want = facesOf(files.fonts, need);
+    ready = { key, set: Promise.all([unpack(files.engine), Promise.all(want.map(async ([name, f]) => ({ name, data: await unpack(f) })))]).then(([wasm, fonts]) => press({ files: { "kit.typ": kit, "sheet.typ": sheet }, fonts, wasm })) };
     ready.set.catch(() => (ready = null));
   }
   return ready.set;
@@ -33,7 +34,7 @@ const person = (a: Ask, who: Person) => {
 };
 onmessage = async ({ data: a }: MessageEvent<Ask>) => {
   try {
-    const set = typesetter(a.names.lang), people: Ctx[] = []; for (const who of a.people) people.push(await person(a, who));
+    const set = typesetter(a.names.lang, JSON.stringify([a.people, a.pick.from])), people: Ctx[] = []; for (const who of a.people) people.push(await person(a, who));
     if (a.want === "pdf") { const pdf = (await set)(await sheetData(people, a.plan), "/sheet.typ"); return tell({ n: a.n, pdf }, [pdf.buffer]); }
     draw ??= unpack(files.screen).then((w) => screen(w)); draw.catch(() => (draw = null));
     const d = await sheetData(people.slice(0, 1), { ...a.plan, pages: [a.plan.pages[a.page] ?? []] }, true), look = (await (await draw)((await set)(d, "/sheet.typ", "vector"), 0, a.wide)).transferToImageBitmap();
