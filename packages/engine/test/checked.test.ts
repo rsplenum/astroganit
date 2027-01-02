@@ -200,3 +200,15 @@ test("books held only as scans, drawn at random and laid beside the page: the se
   let one = 0; for (const c of births) { const k = new Kit(c); for (const r of at(J, "70.6")) { const g = r.lords![0]!, want = k.fallen(g) || k.inFoeSign(g) || (["Ma", "Me", "Ju", "Ve", "Sa"].includes(g) && k.retro(g)); expect([r.id, !!r.when(k)]).toEqual([r.id, want]); if (want) one++; } } expect(one).toBeGreaterThan(50);
   expect(at(M, "2.11.13").map((r) => r.says).join()).toMatch(/at odds with rulers, and dear to own kin/); expect(at(T, "3.1.124").map((r) => r.says).join()).toMatch(/Slow to trust/);
 });
+test("Phaladeepika read whole against its Sanskrit: the conditions that were wrong hold as the verses give them", () => {
+  const all = (at: string, says: RegExp) => PHALA.filter((r) => r.at === at && says.test(r.says)), fires = (c: Chart, at: string, says: RegExp) => all(at, says).some((r) => r.when(new Kit(c))), n = { heavy: 0, foes: 0, sad: 0 };
+  expect(PHALA.filter((r) => r.at === "4.18").map((r) => r.says).join()).toMatch(/play in water/i); expect(all("16.23", /happy/)).toEqual([]); expect(all("16.11", /at her death/).length).toBe(1);
+  for (const c of births) {
+    const k = new Kit(c), a = k.lord(1);
+    // 15.9: how heavily a bad house weighs goes by the strength of that house's own lord.
+    for (const [h, name] of [[6, /^Enemies, debts/], [8, /^Hindrance/], [12, /^Loss and expense/]] as [number, RegExp][]) { const at = all("15.9", name), heavy = at.filter((r) => /heavily/.test(r.says)), light = at.filter((r) => /lightly/.test(r.says)); expect([heavy.length, light.length]).toEqual([1, 1]); const here = k.h(a) === h, able = k.able(k.lord(h)); expect([!!heavy[0].when(k), !!light[0].when(k)]).toEqual([here && !able, here && able]); if (here) n.heavy++; }
+    if (fires(c, "16.18", /Enemies are destroyed/)) { expect(k.h("Su")).toBe(9); n.foes++; }
+    expect(fires(c, "16.4", /^Unhappy\.$/)).toBe(k.dusthana(a)); if (k.dusthana(a)) n.sad++;
+  }
+  expect(n.heavy).toBeGreaterThan(10); expect(n.sad).toBeGreaterThan(10);
+});

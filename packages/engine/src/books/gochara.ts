@@ -23,7 +23,7 @@ export interface TransitRule { at: string; planet: Graha; house: number; tone: T
 const over = (planet: Graha, lines: [at: string, text: string][]): TransitRule[] => lines.flatMap(([at, text], i) => tell(at, text).map(({ at: v, ...t }) => ({ at: v, planet, house: i + 1, ...t })));
 const NODE: [string, string][] = [
   ["26.24", "illness- health: The body wastes, or illness comes."], ["26.24", "- wealth: Money is lost."], ["26.24", "+ fortune mind: Comfort."], ["26.24", "- mind: Sorrow."], ["26.24", "- wealth: Money is lost."], ["26.24", "+ fortune mind: Comfort."],
-  ["26.24", "- mind: Comfort is lost."], ["26.24", "death- longevity: Danger to life."], ["26.24", "- fortune: Loss."], ["26.24", "+ gains: Gain."], ["26.24", "+ fortune: Good fortune."], ["26.24", "- wealth: Spending."],
+  ["26.24", "- fortune: Loss."], ["26.24", "death- longevity: Danger to life."], ["26.24", "- fortune: Loss."], ["26.24", "+ gains: Gain."], ["26.24", "+ fortune: Good fortune."], ["26.24", "- wealth: Spending."],
 ];
 /** What each planet brings as it passes each house from the birth Moon: 26.9 to 26.24. */
 export const TRANSITS: TransitRule[] = [
