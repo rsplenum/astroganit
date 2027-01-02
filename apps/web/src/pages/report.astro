@@ -20,8 +20,9 @@ const lists = Object.fromEntries(SET.map((l) => { const w = words(l); return [l,
     </div>
     <fieldset class="grid gap-5"><legend class="sr-only">How it should look</legend>
       <div><label class="label" for="name">Name on the cover</label><input id="name" class="field" autocomplete="name" maxlength="60" /></div>
-      <div role="radiogroup" aria-label="Length"><p class="label">Length</p><div class="grid gap-2"><label><input type="radio" name="size" value="full" checked /> Everything, for an astrologer</label><label><input type="radio" name="size" value="short" /> The chief pages, for the family</label><label><input type="radio" name="size" value="some" /> Only the parts I pick</label></div>
-        <div id="pick" class="pick" hidden>{PARTS.map((p) => <label><input type="checkbox" value={p.id} checked={p.short} /> {p.title}</label>)}</div></div>
+      <div role="radiogroup" aria-label="Length"><p class="label">Length</p><div class="grid gap-2"><label><input type="radio" name="size" value="full" checked /> Everything, for an astrologer</label><label><input type="radio" name="size" value="short" /> The chief pages, for the family</label><label><input type="radio" name="size" value="some" /> Only the parts I pick</label><label><input type="radio" name="size" value="two" /> Two people together, for a marriage</label></div>
+        <div id="pick" class="pick" hidden>{PARTS.map((p) => <label><input type="checkbox" value={p.id} checked={p.short} /> {p.title}</label>)}</div>
+        <div id="second" class="second" hidden><BirthForm id="you" legend="The second person" /><div><label class="label" for="name2">Name of the second person</label><input id="name2" class="field" autocomplete="off" maxlength="60" /></div><div role="radiogroup" aria-label="Who is the bride"><p class="label">The second person is the</p><div class="flex gap-x-6"><label><input type="radio" name="role" value="bride" checked /> Bride</label><label><input type="radio" name="role" value="groom" /> Groom</label></div></div></div></div>
       <div role="radiogroup" aria-label="Chart"><p class="label">Chart drawn as in the</p><div class="flex flex-wrap gap-x-6 gap-y-2"><label><input type="radio" name="style" value="north" checked /> North</label><label><input type="radio" name="style" value="south" /> South</label><label><input type="radio" name="style" value="east" /> East</label></div></div>
       <div><label class="label" for="names">Planets, signs and stars written in</label><select id="names" class="field">{SET.map((l) => <option value={l}>{LANGUAGES.find((x) => x.code === l)!.native}</option>)}</select></div>
       <details class="row plain"><summary><h3>For astrologers</h3></summary><div class="grid gap-4 pb-4"><div><label class="label" for="from">Your name</label><input id="from" class="field" maxlength="60" /></div><div><label class="label" for="from-lines">Your address or number</label><input id="from-lines" class="field" maxlength="120" /></div>
@@ -38,6 +39,6 @@ const lists = Object.fromEntries(SET.map((l) => { const w = words(l); return [l,
 </script>
 <style>
   .pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 0.35rem 1rem; margin-top: 0.8rem; padding-top: 0.8rem; border-top: 1px solid var(--line); }
-  .pick[hidden] { display: none; }
+  .pick[hidden], .second[hidden] { display: none; } .second { display: grid; gap: 1rem; margin-top: 1rem; padding: 1rem 0 0.4rem; border-top: 1.5px solid var(--line); border-bottom: 1.5px solid var(--line); }
   .bar { position: relative; padding: 0.7rem 0.9rem; background: linear-gradient(var(--mark), var(--mark)) no-repeat 0 0 / var(--at, 0%) 100%; border: 2px solid var(--ink); font-weight: 600; }
 </style>

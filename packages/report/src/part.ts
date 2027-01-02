@@ -11,8 +11,11 @@ export interface Names {
   verse: (s: string) => string;
 }
 export type Style = "north" | "south" | "east";
-export interface Choice { style: Style; /** "short" for a family, "full" for an astrologer, or the ids of the parts wanted. */ parts: "short" | "full" | string[]; /** Who it is from: an astrologer's own name and address. */ from?: { name: string; lines: string[] }; /** Rules that speak of death, illness or disgrace, left out unless asked for. */ grave?: boolean; invocation?: boolean; /** The day it is made. */ now: number }
+export interface Choice {
+  /** A second person: the report is then about the two together. `first` says which the first person is, for the tests that count from her star to his. */ with?: { who: Person; first: "groom" | "bride" };
+  style: Style; /** "short" for a family, "full" for an astrologer, or the ids of the parts wanted. */ parts: "short" | "full" | string[]; /** Who it is from: an astrologer's own name and address. */ from?: { name: string; lines: string[] }; /** Rules that speak of death, illness or disgrace, left out unless asked for. */ grave?: boolean; invocation?: boolean; /** The day it is made. */ now: number }
 export interface Ctx {
+  /** The second person, in a report for two. */ y?: Ctx;
   eph: Ephemeris; who: Person; c: Chart; s: Settings; day: DayFacts | null; p: Panchang | null; offset: number; L: Names; pick: Choice; note: string;
   /** One of the old books, verse by verse; null when the library does not hold it. */
   lib: (book: string) => Promise<Book | null>;
