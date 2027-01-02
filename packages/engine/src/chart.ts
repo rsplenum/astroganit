@@ -28,7 +28,7 @@ export interface Chart {
 }
 
 /** Orbs from the Sun within which a planet is lost in its light (Surya Siddhanta); second value when retrograde. */
-const COMBUST: Partial<Record<Graha, [number, number]>> = { Mo: [12, 12], Ma: [17, 17], Me: [14, 12], Ju: [11, 11], Ve: [10, 8], Sa: [15, 15] };
+export const COMBUST: Partial<Record<Graha, [number, number]>> = { Mo: [12, 12], Ma: [17, 17], Me: [14, 12], Ju: [11, 11], Ve: [10, 8], Sa: [15, 15] };
 const BODY = { Su: "sun", Mo: "moon", Ma: "mars", Me: "mercury", Ju: "jupiter", Ve: "venus", Sa: "saturn" } as const;
 
 /** Sidereal longitude of one graha at an instant (UT Julian day). */

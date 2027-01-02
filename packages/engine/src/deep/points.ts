@@ -251,7 +251,7 @@ export function conception(eph: Ephemeris, c: Chart, d: DayFacts | null, method:
   return out.sort((a, b) => a.missHours! - b.missHours!);
 }
 const SANTHANAM = 365.2587 / 360;
-/** The three parts of Parashara's sum (BPHS 4.25-30), in degrees. */
+/** The three parts of Parashara's sum (BPHS 4.25-30), in degrees. 4.27 can be read as from Saturn to Gulika or from the middle of the house Saturn stands in; Santhanam and most who use it take Saturn himself, as here. */
 export const nishekaDegrees = (asc: number, ninth: number, saturn: number, gulika: number, moon: number, unseen: boolean) => { const a = sep(saturn, gulika), b = norm360(ninth - asc), m = unseen ? degIn(moon) : 0; return { a, b, m, total: a + b + m, civilDays: (a + b + m) / SANTHANAM }; };
 
 // ---------------------------------------------------------------- signs burnt by the lunar day and the month
@@ -292,7 +292,7 @@ export function birthStar(eph: Ephemeris, c: Chart): BirthStar {
 
 // ---------------------------------------------------------------- degrees of danger and grace
 
-/** Mrityu bhaga, a degree of each sign, Aries first. For the ascendant four books give four lists; for the Moon two. The planets' list is the one printed in the notes to Jataka Parijata 1.57 and in Prasna Marga's third appendix; the two differ in Sun-Pisces (23, 22) and Mars-Taurus (28, 18), and ours follows the first, which was read from the scanned page. */
+/** Mrityu bhaga, a degree of each sign, Aries first. For the ascendant three lists are in use, and three for the Moon. Jataka Parijata 1.57 speaks of the Moon; later writers use its list for the ascendant too. For the Moon in Capricorn the printed Phaladeepikas count 25; the text in our library (13.10) has "shukanam", 15, where "sharanam" would give 25 and keep the metre. The planets' list is the one printed in the notes to Jataka Parijata 1.57 and in Prasna Marga's third appendix; the two differ in Sun-Pisces (23, 22) and Mars-Taurus (28, 18), and ours follows the first, which was read from the scanned page. */
 export const MRITYU_BHAGA = {
   lagna: { "prasna-marga": [1, 9, 22, 22, 25, 2, 4, 23, 18, 20, 24, 10], phaladeepika: [8, 9, 22, 22, 25, 14, 4, 23, 18, 20, 21, 10], "jataka-parijata": [8, 25, 22, 22, 21, 1, 4, 23, 18, 20, 20, 10] },
   moon: { phaladeepika: [26, 12, 13, 25, 24, 11, 26, 14, 13, 25, 5, 12], saravali: [8, 9, 22, 22, 5, 1, 4, 23, 18, 20, 21, 10], "jataka-parijata": [8, 25, 22, 22, 21, 1, 4, 23, 18, 20, 20, 10] },
@@ -407,7 +407,7 @@ const DEITY = W("Ashvins|Yama|Agni|Prajapati (Brahma)|Chandra (Soma)|Rudra|Aditi
 const SYMBOL = W("horse's face|womb|razor|cart|deer's head|gem|house|arrow|wheel|house|platform|bed|hand|pearl|coral|archway|heap of offerings|ear-ring|lion's tail|elephant's tusk|platform|three footprints|drum|circle|couch|twins|drum|triangle");
 const COUNT = [3, 3, 6, 5, 3, 1, 4, 3, 5, 5, 2, 2, 5, 1, 1, 4, 4, 3, 11, 2, 2, 3, 4, 100, 2, 2, 32, 3];
 const TREE = W("vasaka|phalsa (parushaka)|udumbara (cluster fig)|jambu|khadira (catechu)|bibhitaka (krishna)|bamboo|pippala|nagakesara|vata (banyan)|palasha|plaksha|arishta (soapnut)|bilva|arjuna|vikankata|bakula|devadaru (vishti)|sarja (sal)|vanjula (ashoka)|panasa (jackfruit)|arka|shami|kadamba|mango|neem|mahua|none named");
-const BODY = W("shanks|head|hips|shanks|eyes|hair|fingers|face|nails|nose|privity|privity|hands|forehead|teeth|arms|breast|neck|feet|thighs|thighs|ears|back|smile|sides|sides|belly|none named");
+const BODY = W("knees|head|hips|shanks|eyes|hair|fingers|face|nails|nose|privity|privity|hands|forehead|teeth|arms|breast|neck|feet|thighs|thighs|ears|back|smile|sides|sides|belly|none named");
 const FIXED = "fixed (dhruva)", MOVING = "moving (chara)", FIERCE = "fierce (ugra)", MIXED = "mixed (mishra)", SWIFT = "swift (kshipra)", SOFT = "gentle (mridu)", SHARP = "sharp (tikshna)";
 const NATURE = [SWIFT, FIERCE, MIXED, FIXED, SOFT, SHARP, MOVING, SWIFT, SHARP, FIERCE, FIERCE, FIXED, SWIFT, SOFT, MOVING, MIXED, SOFT, SHARP, SHARP, FIERCE, FIXED, MOVING, MOVING, MOVING, FIERCE, FIXED, SOFT, SWIFT];
 const FACE = [..."LDDULULUDDDULLLDLLDDUUUUDUL"].map((x) => ({ L: "level", D: "down", U: "up" })[x] as StarInfo["face"]);
@@ -419,7 +419,7 @@ const tattvaOf = (i: number) => (i < 5 ? "earth" : i < 11 ? "water" : i < 16 ? "
 /** Seven stars to a quarter, east first from Krittika, with Abhijit in the west (the saptashalaka wheel). */
 const directionOf = (i: number) => ["east", "south", "west", "north"][Math.floor(mod(ring28(i) - 2, 28) / 7)];
 const SOUND = W("चू:chu चे:che चो:cho ला:la|ली:li लू:lu ले:le लो:lo|अ:a ई:i उ:u ए:e|ओ:o वा:va वी:vi वू:vu|वे:ve वो:vo का:ka की:ki|कू:ku घ:gha ङ:nga छ:chha|के:ke को:ko हा:ha ही:hi|हू:hu हे:he हो:ho डा:da|डी:di डू:du डे:de डो:do|मा:ma मी:mi मू:mu मे:me|मो:mo टा:ta टी:ti टू:tu|टे:te टो:to पा:pa पी:pi|पू:pu ष:sha ण:na ठ:tha|पे:pe पो:po रा:ra री:ri|रू:ru रे:re रो:ro ता:ta|ती:ti तू:tu ते:te तो:to|ना:na नी:ni नू:nu ने:ne|नो:no या:ya यी:yi यू:yu|ये:ye यो:yo भा:bha भी:bhi|भू:bhu धा:dha फा:pha ढा:dha|भे:bhe भो:bho जा:ja जी:ji|खी:khi खू:khu खे:khe खो:kho|गा:ga गी:gi गू:gu गे:ge|गो:go सा:sa सी:si सू:su|से:se सो:so दा:da दी:di|दू:du थ:tha झ:jha ञ:na|दे:de दो:do चा:cha ची:chi|जू:ju जे:je जो:jo खा:kha");
-/** The stars as the books describe them. Deity, shape and number of stars: Muhurta Chintamani 2.1, 2.57-59. Nature and face: 2.2-9. People: Brihat Samhita 15.28-30. Body: Brihat Samhita 105, the star-man. Trees: Narada Samhita 6.64-70. Sounds: the shatapada wheel.
+/** The stars as the books describe them. Deity, shape and number of stars: Muhurta Chintamani 2.1, 2.58-60. Nature and face: 2.2-9. People: Brihat Samhita 15.28-30. Body: Brihat Samhita 104, the star-man. Trees: Narada Samhita 6.64-70. Sounds: the shatapada wheel.
  * Element and the three qualities are given by modern teachers; we have no verse for them. */
 export const STAR_TABLE: StarInfo[] = Array.from({ length: 28 }, (_, i) => {
   const a = i === 27, n = a ? { en: "Abhijit", dev: "अभिजित्" } : NAKSHATRAS[i];

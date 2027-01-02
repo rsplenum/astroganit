@@ -10,7 +10,7 @@
  * The timing numbers are returned as a star and a sign, nothing more: the books tie some of them to loss, and this module does not.
  */
 import { norm360 } from "../angle.ts";
-import { grahaLon, type Chart } from "../chart.ts";
+import { COMBUST, grahaLon, type Chart } from "../chart.ts";
 import type { Ephemeris } from "../ephemeris.ts";
 import { vargaSign } from "../vargas.ts";
 import { GRAHAS, houseFrom, LORDS, SEVEN, signOf, type Graha } from "../zodiac.ts";
@@ -174,19 +174,19 @@ export interface TransitPoint {
 }
 /** Where the seven stand at an instant, read against the birth rows. `pointed`: how many stand in a part that carries a point; four or more is counted good (Aiyar V.6-10). `score`: their own points out of 56. */
 export function transitPoints(eph: Ephemeris, c: Chart, set: BinduSet, jdUT: number, order: KakshyaOrder = "orbits"): { jdUT: number; planets: TransitPoint[]; pointed: number; favourable: boolean; score: number } {
+  const back = (id: Exclude<Giver, "As">) => ((grahaLon(eph, id, jdUT + 0.02, c.settings) - grahaLon(eph, id, jdUT - 0.02, c.settings) + 540) % 360) - 180 < 0;
   const sun = grahaLon(eph, "Su", jdUT, c.settings), moon = set.signs.Mo!;
   const planets = PLANETS.map((id): TransitPoint => {
     const lon = grahaLon(eph, id, jdUT, c.settings), sign = signOf(lon), row = set.rows[id], kakshya = kakshyaOf(lon, order), away = Math.abs(((lon - sun + 540) % 360) - 180);
     return {
       id, lon, sign, houseFromAscendant: houseFrom(sign, set.ascSign), houseFromMoon: houseFrom(sign, moon), points: row.points[sign], sarva: set.sarva[sign], kakshya, given: row.givers[sign].includes(kakshya.lord),
-      hindered: sign === FALL[id] || (id !== "Su" && away < LOST[id]),
+      hindered: sign === FALL[id] || (id !== "Su" && away < COMBUST[id]![back(id) ? 1 : 0]),
     };
   });
   const pointed = planets.filter((p) => p.given).length;
   return { jdUT, planets, pointed, favourable: pointed >= 4, score: sum(planets.map((p) => p.points)) };
 }
 const FALL: Record<Exclude<Giver, "As">, number> = { Su: 6, Mo: 7, Ma: 3, Me: 11, Ju: 9, Ve: 5, Sa: 0 };
-const LOST: Record<Exclude<Giver, "As">, number> = { Su: 0, Mo: 12, Ma: 17, Me: 12, Ju: 11, Ve: 8, Sa: 15 };
 
 /* ------------------------------------------------ the classical uses -------------------------------------------- */
 

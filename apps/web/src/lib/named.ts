@@ -1,9 +1,9 @@
 /** Times with a name of their own, such as Guru Pushya and Panchaka, as lists of a year for one town. The same code draws them when the site is built and in the reader's browser. */
 import { dayNames, NAKSHATRAS, panchang, TITHIS, type DayNameId, type DayNameKind, type Ephemeris } from "@astroganit/engine";
-import { clock, day, local, num, shift, span, weekday } from "../i18n/format.ts";
+import { clock, day, iso, local, num, shift, span, weekday } from "../i18n/format.ts";
 import { href, type Town } from "../i18n/languages.ts";
 import type { Words } from "../i18n/words.ts";
-import { esc, PAGES } from "./today.ts";
+import { esc, MARK, PAGES } from "./today.ts";
 
 export const LISTED = PAGES;
 export type Slug = keyof typeof LISTED;
@@ -45,6 +45,11 @@ export function listOf(slug: Slug, all: Hit[], t: Town, w: Words, now: number): 
   // A rare one has its months alone; twelve headings over four dates would hide them.
   return w.months.map((name, m) => { const here = l.filter((x) => x.date.month === m + 1); if (!here.length && l.length && l.length < 24) return "";
     return `<section class="month"><h2>${esc(name)} <span class="n">${num(here.length, w)}</span></h2>${here.length ? `<ol class="feasts good">${here.map((x) => `<li class="${x === next ? "next" : x.end < now ? "past" : ""}"><p class="dt"><b>${num(x.date.day, w)}</b><span class="wk">${esc(w.weekdaysShort[weekday(x.date)])}</span></p><div><p class="hrs">${when(x, t, w)}</p><p class="rs">${sky(x, w)}</p>${remark(x, w)}</div></li>`).join("")}</ol>` : `<p class="none">${w.lang === "en" ? "None this month" : "–"}</p>`}</section>`; }).join("");
+}
+/** One month of them: each name once, with every day it falls on. The ones that spoil a day stand last. */
+export async function ofMonth(eph: Ephemeris, t: Town, w: Words, year: number, month: number): Promise<string> {
+  if (!w.named) return ""; const all = (await hits(eph, t, { year, month, day: 1 }, new Date(Date.UTC(year, month, 0)).getUTCDate())).filter((x) => x.date.month === month && !(x.kind === "some" && /spoils/.test(x.note ?? "")));
+  return SLUGS.map((s) => { const l = all.filter((x) => x.id === LISTED[s]); return l.length ? `<li><a href="${href(w.lang, `named-times/${s}`)}"><span class="mark ${MARK[l[0].kind]}"></span>${esc(w.named![LISTED[s]])}</a><span>${[...new Map(l.map((x) => [x.date.day, x])).values()].map((x) => `<a href="${href(w.lang)}#${iso(x.date)}" title="${esc(when(x, t, w).replace(/<[^>]*>/g, ""))}">${num(x.date.day, w)}</a>`).join("")}</span></li>` : ""; }).join("");
 }
 /** The next two of each, for the page that lists them all. */
 export async function soon(eph: Ephemeris, t: Town, w: Words, from: Ymd, now: number): Promise<string> {

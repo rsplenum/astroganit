@@ -150,10 +150,12 @@ export function across(star: number, lines: 7 | 5 = 7): number {
 /** Muhurta Chintamani's gloss: the 1st quarter strikes the 4th, the 2nd the 3rd. */
 export const acrossPada = (pada: number) => 5 - pada;
 export interface LineHit { star: number; struckBy: { graha: Graha; harsh: boolean; pada: number; whole: boolean }[]; /** Left, held or about to be entered by a harsh planet: also avoided (NJS). */ shadow: { graha: Graha; why: "left" | "held" | "next" }[] }
+/** The quarter a planet holds, in Abhijit by Abhijit's own quarters. */
+export const pada28 = (lon: number) => (star28(lon) === 27 ? Math.min(4, 1 + Math.floor((lon - 276 - 40 / 60) / ((4 + 13 / 60 + 20 / 3600) / 4))) : nakOf(lon).pada);
 /** Who strikes a star along the lines. A harsh planet spoils the whole star, a kind one only the quarter it faces. */
 export function lineHits(star: number, sky: Movers, lines: 7 | 5 = 7): LineHit {
   const harsh = harshNow(sky), far = across(star, lines), at = (g: Graha) => star28(sky[g].lon);
-  return { star, struckBy: GRAHAS.filter((g) => at(g) === far).map((graha) => ({ graha, harsh: harsh.includes(graha), pada: acrossPada(nakOf(sky[graha].lon).pada), whole: harsh.includes(graha) })),
+  return { star, struckBy: GRAHAS.filter((g) => at(g) === far).map((graha) => ({ graha, harsh: harsh.includes(graha), pada: acrossPada(pada28(sky[graha].lon)), whole: harsh.includes(graha) })),
     shadow: harsh.filter((g) => g !== "Mo" && g !== "Me").flatMap((graha) => { const s = at(graha), dir = sky[graha].speed < 0 ? -1 : 1, why = s === star ? ("held" as const) : nth28(s, 1 + dir) === star ? ("next" as const) : nth28(s, 1 - dir) === star ? ("left" as const) : null; return why ? [{ graha, why }] : []; }) };
 }
 

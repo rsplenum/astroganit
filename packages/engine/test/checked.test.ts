@@ -16,6 +16,11 @@ import { SINES } from "../src/deep/siddhanta.ts";
 import { SIGN_SYSTEMS, signSubSpans } from "../src/deep/sign-periods.ts";
 import { planetRays, sphutaDrishti } from "../src/deep/strength.ts";
 import { mudda, solarChart } from "../src/deep/tajika.ts";
+import { transitPoints, binduSet } from "../src/deep/bindus.ts";
+import { houseSignificators, kpFrame, signifies } from "../src/deep/kp-deep.ts";
+import { STAR_TABLE } from "../src/deep/points.ts";
+import { link, readPair, TARAS } from "../src/deep/tajika.ts";
+import { lineHits } from "../src/deep/wheels.ts";
 import { Kit } from "../src/books/kit.ts";
 import { RULES as BPHS } from "../src/books/bphs-yogas.ts";
 const iso = (x: number) => new Date(x).toISOString().slice(5, 16), act = (id: string) => PURPOSES.find((p) => p.id === id)!, IST = "Asia/Kolkata";
@@ -96,4 +101,19 @@ test("yogas by their verses: numbers give way to shapes, and no yoga stands on a
     if (c.ascSign === 0) { const r = y.find((x) => x.id === "rajayoga"); n.aries++; expect(r?.because.some((b) => /^Lords of 10 and 9 /.test(b)) ?? false).toBe(false); }
   }
   for (const v of Object.values(n)) expect(v).toBeGreaterThan(3);
+});
+test("what is burnt, who a node speaks for, whose light is gathered: one rule in every place", async () => {
+  expect(STAR_TABLE[0].body).toBe("knees"); // Brihat Samhita 104.1
+  const at = async (ms: number, lat: number, lon: number, s = {}) => { const jd = jdFromMs(ms); await eph.cover(jd - 3, jd + 3); return makeChart(eph, ms, lat, lon, s); };
+  // Mercury direct, 13.76 degrees from the Sun: burnt on the chart, so hindered in its passage too.
+  const c = await at(Date.UTC(2020, 0, 31), 28.61, 77.21); expect(c.p.Me.combust).toBe(true); expect(transitPoints(eph, c, binduSet(c), c.jdUT).planets.find((x) => x.id === "Me")!.hindered).toBe(true);
+  let n = 0; for (const b of births.slice(0, 150)) for (const t of transitPoints(eph, b, binduSet(b), b.jdUT).planets) if (t.id !== "Su" && b.p[t.id as Graha].combust) { n++; expect(t.hindered, t.id).toBe(true); } expect(n).toBeGreaterThan(50);
+  // Ketu, looked at by the Moon, speaks for her: every house list must hold what he signifies.
+  const f = kpFrame(await at(Date.UTC(2011, 0, 30, 13, 5, 14), 13.08, 80.27, { ayanamsa: "kp" }))!; expect(houseSignificators(f)[0].order).toContain("Ke");
+  for (const k of [f, ...births.slice(0, 60).map((b) => kpFrame(b)!)]) { const houses = houseSignificators(k); for (const g of Object.keys(k.planets) as Graha[]) for (const s of signifies(k, g)) expect(houses[s.house - 1].order, `${g} ${s.house}`).toContain(g); }
+  // The Moon and Mars do not see each other, and both apply to Saturn: he gathers their light.
+  const y = await at(Date.UTC(2013, 6, 8, 22, 51, 35), 8.31, 42.32); expect(readPair(y, "Mo", "Ma").yogas.some((q) => q.id === "yamaya" && q.through === "Sa")).toBe(true);
+  let held = 0; for (const b of births.slice(0, 200)) for (const p of TARAS) for (const q of TARAS) { if (p >= q || link(b, p, q).aspect) continue; for (const t of TARAS) { const l = [link(b, p, t), link(b, q, t)]; if (t !== p && t !== q && l.every((z) => z.slow === t && z.state === "itthashala")) { held++; expect(readPair(b, p, q).yogas.some((z) => z.id === "yamaya" && z.through === t)).toBe(true); } } } expect(held).toBeGreaterThan(5);
+  // Abhijit has quarters of its own: Jupiter in its 2nd strikes the 3rd of Rohini.
+  const sky = Object.fromEntries(Object.entries(c.p).map(([g, p]) => [g, { lon: g === "Ju" ? 278 : p.lon, speed: p.speed }])) as never; expect(lineHits(3, sky).struckBy.find((z) => z.graha === "Ju")?.pada).toBe(3);
 });

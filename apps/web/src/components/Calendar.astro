@@ -11,6 +11,7 @@ import { words } from "../i18n/words.ts";
 import { townOf } from "../i18n/towns.ts";
 import { sheet } from "../lib/almanac.ts";
 import { keeps, monthGrid, monthList } from "../lib/month.ts";
+import { ofMonth } from "../lib/named.ts";
 import { eph } from "../lib/server.ts";
 interface Props { lang: string }
 const { lang } = Astro.props, W = words(lang), w = W.w, en = lang === "en", spot = townOf(lang), now = today(spot), names = keepsFeasts(lang) ? feasts(lang) : {}, own = home(lang), s = await sheet(eph, spot, now.year, now.month, W, names, keeps(own, spot.place));
@@ -25,6 +26,7 @@ const title = en ? `${s.name} ${s.year} Hindu calendar: tithi, nakshatra and fes
   <div class="wrap grid-box" id="m-grid" data-built={`${now.year}-${now.month}`} set:html={monthGrid(s, W, spot.lat < 0, iso(now))} />
   {en && <p class="wrap plain-note"><span class="wide-only">Each time is when the tithi or the star ends, by a 24-hour clock. A small +1 means after midnight. </span><span id="m-sighted" hidden={!s.days.some((d) => d.feasts.some((f) => f.note))}>A day marked ±1 waits on the new Moon being seen.</span></p>}
   <ol class="wrap month-list" id="m-list" set:html={monthList(s, W)} />
+  {W.named && <section class="wrap month-named">{en && <h2>Named times this month</h2>}<ul id="m-named" set:html={await ofMonth(eph, spot, W, now.year, now.month)} /></section>}
   <section class="print no-print"><div class="wrap">
     <div>
       <h2>{en ? "The year for your wall" : (w.calendar ?? w.panchang ?? "")} {!en && <span>{s.year}</span>}</h2>
@@ -55,6 +57,7 @@ const title = en ? `${s.name} ${s.year} Hindu calendar: tithi, nakshatra and fes
   .moon circle { fill: var(--night); stroke: var(--edge); stroke-width: 1; } .moon path { fill: #ffe9a8; } .month-grid .su-day .cap b { color: var(--care); } .month-grid .today { outline: 3px solid var(--mark); outline-offset: -3px; }
   .month-grid .ti, .month-grid .st { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 0.5rem; } .month-grid .ti { font-weight: 600; } .month-grid .st { color: var(--soft); } .month-grid .t { font-variant-numeric: tabular-nums; font-weight: 400; margin-inline-start: auto; } .month-grid sup { font-size: 0.7em; }
   .month-grid mark { background: var(--day); color: var(--day-ink); font-weight: 600; padding: 0.05rem 0.3rem; justify-self: start; } .month-grid em { font-style: normal; font-weight: 600; }
+  .month-named { margin-top: 2.5rem; } .month-named ul { list-style: none; margin-top: 0.8rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: 0 3rem; } .month-named li { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; padding: 0.45rem 0; border-bottom: 1px solid var(--line); } .month-named .mark { margin: 0; } .month-named li > a { flex: none; display: flex; gap: 0.6rem; align-items: baseline; font-weight: 600; color: inherit; } .month-named li > span { display: flex; flex-wrap: wrap; justify-content: end; } .month-named li > span a { color: inherit; text-decoration: none; min-width: 2rem; text-align: center; padding: 0.25rem; font-variant-numeric: tabular-nums; } .month-named li > span a:hover { background: color-mix(in srgb, var(--mark) 30%, transparent); }
   .month-list { display: none; list-style: none; margin-top: 1.25rem; } .month-list a { display: grid; grid-template-columns: 2rem 3.2rem 1fr; gap: 0.5rem; align-items: baseline; padding: 0.55rem 0; color: inherit; text-decoration: none; border-bottom: 1px solid var(--line); } .month-list b { font-size: 1.2rem; } .month-list .wk { color: var(--soft); }
   .print { margin-top: 3.5rem; background: var(--night); color: var(--night-ink); --ink: var(--night-ink); } .print .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 2rem 4rem; align-items: center; padding-block: 3rem; } .print p { margin-top: 0.7rem; } .print .go { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.4rem; } .print .go[hidden] { display: none; } .print .btn { background: var(--day); border-color: var(--day); color: var(--day-ink); gap: 0.4rem; } .print .btn-quiet { min-height: 3.1rem; } .print .btn-quiet svg { width: 1.35rem; height: 1.35rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .print img { width: 100%; height: auto; }
   .print.tables { margin-top: 0; background: none; color: inherit; --ink: inherit; } .print.tables .wrap { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } .print.tables .wrap > div { order: 2; }

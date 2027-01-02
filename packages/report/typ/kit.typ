@@ -40,7 +40,7 @@
 }
 /// Opens a part: the Sanskrit name in red, the English one beside it, and a line on how to read what follows.
 /// A part begins a new page. These follow on where the one before ends, if what is left of the page holds their title and this much more.
-#let flows = (fears: 105mm, combinations: 62mm, houses: 176mm)
+#let flows = (fears: 200mm, combinations: 62mm, houses: 176mm)
 #let part(sa, en, lead, id: none) = {
   let need = flows.at(if id == none { "" } else { id }, default: none)
   let head = {

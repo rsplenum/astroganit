@@ -79,7 +79,7 @@ export const avoid = (d: Day, w: Words) => hours([...d.p.avoid, ...(SOUTH.includ
 export const good = (d: Day, w: Words) => hours([...d.p.good, ...(SOUTH.includes(w.lang) ? d.p.amrita : [])], d, w, "good");
 /** The named times people look up by the year, by the address of their page. */
 export const PAGES = { "guru-pushya": "guru-pushya", "ravi-pushya": "ravi-pushya", "amrita-siddhi": "amrita", "sarvartha-siddhi": "sarvartha", "ravi-yoga": "ravi", dvipushkara: "dvipushkara", tripushkara: "tripushkara", bhadra: "bhadra", panchaka: "panchaka", "ganda-mula": "ganda-mula" } as const satisfies Record<string, DayNameId>;
-const MARK = { good: "good", hard: "poor", both: "two", some: "some" } as const;
+export const MARK = { good: "good", hard: "poor", both: "two", some: "some" } as const;
 /** The day's named times, good ones first. One that takes in another's hours is not said twice: Guru Pushya is that Thursday's Amrita Siddhi. */
 export function named(d: Day, w: Words): string {
   if (!w.named) return "";

@@ -124,12 +124,12 @@ export function nodeAgency(f: KpFrame, node: "Ra" | "Ke"): Agency {
   const together = others.filter((g) => f.planets[g].sign === sign), seenBy = others.filter((g) => f.planets[g].sign !== sign && sees(f, g, sign));
   return { node, together, seenBy, signLord, actsFor: [...new Set([...together, ...seenBy, signLord])] };
 }
-const agentsOf = (f: KpFrame, g: Graha) => (["Ra", "Ke"] as const).filter((n) => n !== g && (nodeAgency(f, n).together.includes(g) || nodeAgency(f, n).signLord === g));
+const agentsOf = (f: KpFrame, g: Graha) => (["Ra", "Ke"] as const).filter((n) => n !== g && nodeAgency(f, n).actsFor.includes(g));
 
 // ---------------------------------------------------------------- significators
 export interface HouseSignificators {
   house: number; /** A in the star of an occupant, B occupants, C in the star of the lord, D the lord, E with or aspecting any of these. */ grades: [Graha[], Graha[], Graha[], Graha[], Graha[]];
-  /** Nodes standing for a planet of grades A to D. */ agents: Graha[]; /** Everyone once, strongest first, a node ahead of the planet it stands for. */ order: Graha[];
+  /** Nodes standing for a planet of grades A to D. */ agents: Graha[]; /** Everyone once, strongest first, a node ahead of the planet it stands for; last, the planets in the star of such a node. Whoever `signifies` gives the house to is always here; a node that stands for a planet of grade A or C is here besides. */ order: Graha[];
 }
 /** Significators of each house in the book's order (KP II 14, 236-237, 274). */
 export function houseSignificators(f: KpFrame): HouseSignificators[] {
@@ -139,6 +139,7 @@ export function houseSignificators(f: KpFrame): HouseSignificators[] {
     const E = GRAHAS.filter((g) => !core.includes(g) && core.some((x) => P[x].sign === P[g].sign || sees(f, g, P[x].sign)));
     const agents = [...new Set(core.flatMap((g) => agentsOf(f, g)))], order = new Set<Graha>();
     for (const g of core) { for (const n of agentsOf(f, g)) order.add(n); order.add(g); }
+    for (const n of [...new Set([...B, lord].flatMap((g) => agentsOf(f, g)))]) for (const g of GRAHAS) if (P[g].starLord === n) order.add(g);
     return { house, grades: [A, B, C, [lord], E], agents, order: [...order] };
   });
 }

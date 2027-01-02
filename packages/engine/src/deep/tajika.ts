@@ -226,10 +226,10 @@ export function rankOf(c: Chart, g: Tara): { rank: Rank; why: string } {
   if ((EXALT[g][0] + 6) % 12 === s) return { rank: "low", why: "debilitated" };
   return tieBetween(c, g, lordAt(s)) === "enemy" ? { rank: "low", why: "in an enemy's sign" } : { rank: "plain", why: "with no dignity and no fall" };
 }
-export interface Power { strong: string[]; weak: string[]; /** One of the plain hindrances of Radda (ST 3.46). */ hindered: string | null }
+export interface Power { strong: string[]; weak: string[]; /** One of the plain hindrances of Radda (ST 3.46). The verse also names a planet "poor in light", and gives no measure for it, so it is not judged. */ hindered: string | null }
 const MALEFIC: Tara[] = ["Su", "Ma", "Sa"];
-/** Mean motion, degrees a day. */
-const MEAN: Record<Tara, number> = { Su: 0.9856, Mo: 13.1764, Ma: 0.524, Me: 1.3833, Ju: 0.0831, Ve: 1.2, Sa: 0.0335 };
+/** Mean motion, degrees a day; Mercury and Venus keep the Sun's, as in the siddhantas. */
+const MEAN: Record<Tara, number> = { Su: 0.9856, Mo: 13.1764, Ma: 0.524, Me: 0.9856, Ju: 0.0831, Ve: 0.9856, Sa: 0.0335 };
 /** Kuttha and Durapha: every ground on which a planet is strong (ST 3.51-54) or weak (ST 3.55-60). */
 export function kutthaDurapha(c: Chart, o: YogaOptions = {}): Record<Tara, Power> {
   const day = byDay(c), harm = (a: Graha, b: Tara) => aspectKind(c.signs[a], c.signs[b])?.endsWith("enemy") ?? false;
@@ -284,21 +284,22 @@ export function readPair(c: Chart, a: Tara, b: Tara, o: YogaOptions = {}, power 
       if (!ta || !tb) continue;
       const quicker = L(t, a).quick === t && L(t, b).quick === t, slower = L(t, a).slow === t && L(t, b).slow === t;
       if (quicker && d <= c.p[front].deg && near(a, orbOf(t, a, o.orb)) && near(b, orbOf(t, b, o.orb))) add("nakta", "helps", "ST 3.11-13", `${NAME[a]} and ${NAME[b]} do not see each other; ${at(c, t)}, quicker than both, sees both and carries the light of ${at(c, back)} to ${at(c, front)}`, { through: t, kind: d >= c.p[back].deg ? "carrying" : "about to carry" });
-      // The verses give no number for the third planet: each pair is held to the orb already in use for it, which is the slow planet's.
-      if (slower && near(a, orbOf(t, a, o.orb)) && near(b, orbOf(t, b, o.orb))) add("yamaya", "helps", "ST 3.14-16", `${NAME[a]} and ${NAME[b]} do not see each other; ${at(c, t)}, slower than both, sees both and gathers their light`, { through: t });
+      // The verses give no number for the third planet: each pair is held to the orb already in use for it, which is the quicker one's of the two, so that whoever applies to the slow planet is within its reach.
+      if (slower && near(a, orbOf(a, t, o.orb)) && near(b, orbOf(b, t, o.orb))) add("yamaya", "helps", "ST 3.14-16", `${NAME[a]} and ${NAME[b]} do not see each other; ${at(c, t)}, slower than both, sees both and gathers their light`, { through: t });
     }
   }
   if (applying) for (const t of ["Ma", "Sa"] as Tara[]) {
     if (t === a || t === b) continue;
     const k = aspectKind(c.signs[t], c.signs[q]), d = Math.abs(c.p[t].deg - c.p[q].deg);
-    if (k?.endsWith("enemy") && d <= DEEPTAMSHA[q]) { add("manau", "harms", "ST 3.17-18", `${at(c, t)} ${AS_HOUSES(c, t, q)}, ${dm(d)} ${c.p[t].deg > c.p[q].deg ? "ahead of" : "behind"} ${NAME[q]}, takes its light before it reaches ${NAME[s]}`, { through: t }); continue; }
-    if (c.signs[t] === c.signs[s] && Math.abs(c.p[t].deg - c.p[s].deg) <= DEEPTAMSHA[s]) add("manau", "harms", "ST 3.20-21", `${at(c, t)} stands in one sign with ${at(c, s)}, within its orb`, { through: t });
+    if (k?.endsWith("enemy") && d <= orbOf(q, t, o.orb)) { add("manau", "harms", "ST 3.17-18", `${at(c, t)} ${AS_HOUSES(c, t, q)}, ${dm(d)} ${c.p[t].deg > c.p[q].deg ? "ahead of" : "behind"} ${NAME[q]}, takes its light before it reaches ${NAME[s]}`, { through: t }); continue; }
+    if (c.signs[t] === c.signs[s] && Math.abs(c.p[t].deg - c.p[s].deg) <= orbOf(s, t, o.orb)) add("manau", "harms", "ST 3.20-21", `${at(c, t)} stands in one sign with ${at(c, s)}, within its orb`, { through: t });
   }
   if (moon && applying) {
     const to = [a, b].filter((g) => L("Mo", g).state === "itthashala"), m = rank("Mo"), unseen = !TARAS.some((g) => g !== "Mo" && aspectKind(c.signs[g], c.signs.Mo));
     if (to.length) {
       const ra = rank(a), rb = rank(b), order: Rank[] = ["best", "middling", "plain", "low"], worse = order[Math.max(order.indexOf(ra), order.indexOf(rb))];
-      add("kamboola", "helps", "ST 3.22-38", `${at(c, "Mo")}, ${rankOf(c, "Mo").why}, applies to ${to.map((g) => NAME[g]).join(" and ")}; ${NAME[a]} is ${rankOf(c, a).why}, ${NAME[b]} ${rankOf(c, b).why}`, { through: "Mo", kind: `${m}-${worse}` });
+      // The lowest of the sixteen, a low Moon with a low lord, destroys the matter in place of bringing it.
+      add("kamboola", m === "low" && worse === "low" ? "harms" : "helps", "ST 3.22-38", `${at(c, "Mo")}, ${rankOf(c, "Mo").why}, applies to ${to.map((g) => NAME[g]).join(" and ")}; ${NAME[a]} is ${rankOf(c, a).why}, ${NAME[b]} ${rankOf(c, b).why}`, { through: "Mo", kind: `${m}-${worse}` });
     } else if (m === "plain" && unseen) {
       const edge = c.p.Mo.deg >= 29 ? third.filter((g) => g !== "Mo" && c.signs[g] === (c.signs.Mo + 1) % 12 && rank(g) === "best" && 30 - c.p.Mo.deg + c.p[g].deg <= orbOf("Mo", g, o.orb))[0] : undefined;
       if (edge) add("gairi-kamboola", "helps", "ST 3.40-44", `The Moon, at the end of its sign and tied to none, enters the next sign to apply to ${at(c, edge)}, ${rankOf(c, edge).why}`, { through: edge });
@@ -323,7 +324,7 @@ export function readPair(c: Chart, a: Tara, b: Tara, o: YogaOptions = {}, power 
   }
   if (!applying) for (const g of [a, b]) if (c.p[g].deg >= 29) for (const t of TARAS) {
     const r = rankOf(c, t);
-    if (t !== a && t !== b && c.signs[t] === (c.signs[g] + 1) % 12 && r.rank === "best" && 30 - c.p[g].deg + c.p[t].deg <= DEEPTAMSHA[g]) add("tambira", "helps", "ST 3.50", `${NAME[g]}, at the end of its sign, passes its light to ${at(c, t)} in the next, ${r.why}`, { through: t });
+    if (t !== a && t !== b && c.signs[t] === (c.signs[g] + 1) % 12 && r.rank === "best" && 30 - c.p[g].deg + c.p[t].deg <= orbOf(g, t, o.orb)) add("tambira", "helps", "ST 3.50", `${NAME[g]}, at the end of its sign, passes its light to ${at(c, t)} in the next, ${r.why}`, { through: t });
   }
   const has = (id: YogaId) => yogas.some((y) => y.id === id), broken = has("manau") || has("radda"), through = yogas.some((y) => ["nakta", "yamaya", "dutthottha-davira", "tambira", "gairi-kamboola"].includes(y.id));
   const verdict = applying || l.state === "sign-end" ? (broken && !has("dutthottha-davira") ? "broken" : friendly || l.state === "sign-end" ? "yes" : "strained") : through ? "through" : l.state === "ishrafa" ? "past" : l.state === "coming" ? "strained" : "none";
