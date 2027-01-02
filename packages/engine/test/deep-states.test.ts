@@ -61,7 +61,7 @@ test("moods: where depth.ts differs from the verse", () => {
   charts.forEach((c, i) => { const old = E.avasthas(c); for (const g of E.SEVEN) {
     const p = c.p[g], now = ids(of(c, g).moods), want = same[p.dignity];
     if (want ? !now.includes(want) : p.dignity === "great-enemy" && !now.includes("duhkhita")) bad.push(`${i} ${g} ${p.dignity} ${now}`);
-    if (now.includes("kopa") !== p.combust) bad.push(`${i} ${g} kopa`);
+    if (now.includes("kopa") !== (g !== "Su" && p.sign === c.p.Su.sign)) bad.push(`${i} ${g} kopa`); // "joined with the Sun": the same sign, near or far
     if (!now.some((m) => old[g].mood.toLowerCase().startsWith(m === "kopa" ? "kop" : m))) differ.add(p.dignity);
   } });
   expect(bad).toEqual([]); expect([...differ].every((d) => d === "great-enemy" || d === "debilitated")).toBe(true); expect(differ.size).toBeGreaterThan(0);
@@ -70,7 +70,7 @@ test("moods of Parashara, one made-up sky for each", () => {
   expect(ids(of(sky(0, { Su: 10 }), "Su").moods)).toEqual(["dipta"]); expect(ids(of(sky(0, { Su: 145 }), "Su").moods)).toEqual(["svastha"]);
   // Jupiter in Aries: Mars is his friend by nature, and stands 3rd from him, so a great friend; Aries is a malefic's sign.
   expect(ids(of(sky(0, { Ju: 15 }), "Ju").moods)).toEqual(["mudita", "khala"]); expect(ids(of(sky(0, { Ju: 15, Ma: 16 }), "Ju").moods)).toEqual(["dina", "vikala", "khala"]);
-  const c = sky(0, { Ve: 100, Mo: 105 }); c.p.Ve.combust = true; expect(ids(of(c, "Ve").moods)).toContain("kopa");
+  expect(ids(of(sky(0, { Ve: 100, Su: 118 }), "Ve").moods)).toContain("kopa"); const c = sky(0, { Ve: 100, Su: 91, Mo: 105 }); c.p.Ve.combust = true; expect(ids(of(c, "Ve").moods)).toContain("kopa"); const d = sky(0, { Ve: 118, Su: 121 }); d.p.Ve.combust = true; expect(ids(of(d, "Ve").moods)).not.toContain("kopa");
   expect(ids(of(sky(0, { Sa: 5, Ma: 130 }), "Sa", { moods: "shambhu" }).moods)).toEqual(expect.arrayContaining(["bhita", "khala", "dina"]));
   expect(ids(of(sky(0, { Sa: 5, Ma: 130 }), "Sa", { moods: "saravali" }).moods)).toContain("bhita"); expect(ids(of(sky(0, { Sa: 5, Ma: 130 }), "Sa", { moods: "phaladeepika" }).moods)).toEqual(expect.arrayContaining(["duhkhita", "atibhita"]));
 });

@@ -37,7 +37,7 @@ export const MOODS: Record<MoodSchool, StateDef[]> = {
     def("duhkhita", "Duhkhita", "uneasy", "in an enemy's sign", "Its period brings many sorrows, life away from home, and fear of thieves, fire and rulers.", "BPHS 45.8-10 in Sharma's and the Khemaraj text (Santhanam's English has no line for it); Khemaraj 30.14"),
     def("vikala", "Vikala", "weakened", "joined by a malefic", "Its period brings a troubled mind, the death of friends, and losses by theft.", "BPHS 45.8-10; Khemaraj 30.15", true),
     def("khala", "Khala", "in rough company", "in the sign of a malefic", "Its period brings quarrels, separation, loss of a parent, of money and of land.", "BPHS 45.8-10; Khemaraj 30.16", true),
-    def("kopa", "Kopa", "scorched", "joined with the Sun and lost in his light", "Its period brings many wrongs, loss of learning, money and family, and eye trouble.", "BPHS 45.8-10; Khemaraj 30.17", true),
+    def("kopa", "Kopa", "scorched", "in one sign with the Sun", "Its period brings many wrongs, loss of learning, money and family, and eye trouble.", "BPHS 45.8-10; Khemaraj 30.17", true),
   ],
   shambhu: [
     def("dipta", "Dipta", "shining", "in its exaltation", "Bravery, wealth, charm, and victory over rivals.", "Shambhu Hora Prakasha 2.44, 46"),
@@ -100,7 +100,7 @@ export const SHAYANA_EFFECTS: Record<Graha, StateEffect[]> = Object.fromEntries(
 const SOUND: Record<string, number> = {};
 ["अआकछडधभव", "इईखजढनमश", "उऊऋगझतपयष", "एऐघटथफरस", "ओऔचठदबलह"].forEach((row, i) => { for (const ch of row) SOUND[ch] = i + 1; });
 // Plain Latin letters cannot tell the hard t, th, d, dh, n from the soft ones; the soft ones are far commoner at the start of a name.
-const LATIN: [string, number][] = [["ksh", 1], ["chh", 1], ["sh", 2], ["ch", 5], ["kh", 2], ["gh", 4], ["jh", 3], ["th", 4], ["dh", 1], ["ph", 4], ["bh", 1], ["gy", 2], ["jn", 2], ["ai", 4], ["au", 5], ["ee", 2], ["oo", 3], ["a", 1], ["ā", 1], ["i", 2], ["ī", 2], ["u", 3], ["ū", 3], ["e", 4], ["o", 5], ["k", 1], ["q", 1], ["c", 1], ["x", 1], ["g", 3], ["j", 2], ["z", 2], ["t", 3], ["ṭ", 4], ["d", 5], ["ḍ", 1], ["n", 2], ["p", 3], ["f", 4], ["b", 5], ["m", 2], ["y", 3], ["r", 4], ["l", 5], ["v", 1], ["w", 1], ["ś", 2], ["ṣ", 3], ["s", 4], ["h", 5]];
+const LATIN: [string, number][] = [["ksh", 1], ["chh", 1], ["sh", 2], ["ch", 5], ["kh", 2], ["gh", 4], ["jh", 3], ["th", 4], ["dh", 1], ["ph", 4], ["bh", 1], ["gy", 2], ["jn", 2], ["ai", 4], ["au", 5], ["ee", 2], ["oo", 3], ["a", 1], ["ā", 1], ["i", 2], ["ī", 2], ["u", 3], ["ū", 3], ["e", 4], ["o", 5], ["k", 1], ["q", 1], ["c", 1], ["x", 1], ["g", 3], ["j", 2], ["z", 2], ["t", 3], ["ṭh", 5], ["ḍh", 2], ["ṭ", 4], ["d", 5], ["ḍ", 1], ["n", 2], ["p", 3], ["f", 4], ["b", 5], ["m", 2], ["y", 3], ["r", 4], ["l", 5], ["v", 1], ["w", 1], ["ś", 2], ["ṣ", 3], ["s", 4], ["h", 5]];
 /** The name's number from a name in Devanagari or Latin letters; null when its first sound is not in the book's table. */
 export function nameNumber(name: string): number | null { const t = name.trim().toLowerCase(); return SOUND[t[0]] ?? LATIN.find(([k]) => t.startsWith(k))?.[1] ?? null; }
 
@@ -177,7 +177,7 @@ export function planetStates(c: Chart, o: StateOptions = {}): PlanetStates[] {
     const facts: Record<string, [boolean, string, "sign" | "company"]> = {
       exalted: [up, "exalted", "sign"], moola: [d === "moolatrikona", "in its moolatrikona", "sign"], own: [d === "own", "in its own sign", "sign"], home: [home, "in its own sign", "sign"], great: [!up && !home && t === 2, `${lord} is a great friend`, "sign"], friend: [!up && !home && t === 1, `${lord} is a friend`, "sign"],
       anyFriend: [!up && !home && t > 0, `${lord} is a friend`, "sign"], neutral: [!up && !home && t === 0, `${lord} is neutral`, "sign"], enemy: [!up && !home && t < 0, `${lord} is an enemy`, "sign"], fallen: [fallen, "in its sign of fall", "sign"],
-      badCompany: [bad.length > 0, "with " + list(bad), "company"], badSign: [!up && !home && ["Su", "Ma", "Sa"].includes(lord), `in a sign of ${lord}`, "sign"], combust: [c.p[g].combust, "lost in the Sun's light", "company"],
+      badCompany: [bad.length > 0, "with " + list(bad), "company"], badSign: [!up && !home && ["Su", "Ma", "Sa"].includes(lord), `in a sign of ${lord}`, "sign"], combust: [c.p[g].combust, "lost in the Sun's light", "company"], withSun: [withIt.includes("Su"), "with the Sun", "company"],
       goodParts: [kind > 3, `${kind} of 6 places belong to benefics`, "company"], badParts: [kind < 3, `${6 - kind} of 6 places belong to malefics`, "company"], bright: [bright, "clear of the Sun's light", "company"], beaten: [lost.includes(g), "beaten in a planetary war", "company"], pressed: [bad.length > 0 || lost.includes(g), lost.includes(g) ? "beaten in a planetary war" : "with " + list(bad), "company"],
     };
     const school = o.moods ?? "parashara", moods = MOODS[school].flatMap((m, k) => { const [ok, why, by] = facts[MOOD_TEST[school][k]]; return ok ? [{ ...m, why, by }] : []; });
@@ -199,7 +199,7 @@ export function planetStates(c: Chart, o: StateOptions = {}): PlanetStates[] {
 }
 /** The test behind each mood, in the order of MOODS. */
 const MOOD_TEST: Record<MoodSchool, string[]> = {
-  parashara: ["exalted", "home", "great", "friend", "neutral", "enemy", "badCompany", "badSign", "combust"],
+  parashara: ["exalted", "home", "great", "friend", "neutral", "enemy", "badCompany", "badSign", "withSun"],
   shambhu: ["exalted", "home", "anyFriend", "goodParts", "bright", "pressed", "enemy", "combust", "badSign", "fallen"],
   phaladeepika: ["exalted", "moola", "own", "anyFriend", "goodParts", "bright", "beaten", "badParts", "enemy", "fallen", "combust"],
   saravali: ["exalted", "home", "anyFriend", "goodParts", "bright", "beaten", "fallen", "combust", "badParts"],

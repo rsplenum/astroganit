@@ -76,7 +76,7 @@ const MOOD: Record<Dignity, string> = { exalted: "Dipta (shining)", moolatrikona
 export function avasthas(c: Chart) {
   return Object.fromEntries(SEVEN.map((g) => {
     const p = c.p[g], i = Math.min(4, Math.floor(p.deg / 6)), d = p.dignity, awake = ["exalted", "moolatrikona", "own"].includes(d) ? "Awake" : ["great-friend", "friend", "neutral"].includes(d) ? "Dreaming" : "Asleep";
-    return [g, { age: AGES[isOdd(p.sign) ? i : 4 - i], awake, mood: p.combust && g !== "Mo" ? "Kopita (scorched)" : MOOD[d] }];
+    return [g, { age: AGES[isOdd(p.sign) ? i : 4 - i], awake, mood: g !== "Su" && p.sign === c.p.Su.sign ? "Kopita (scorched)" : MOOD[d] }];
   })) as Record<Graha, { age: string; awake: string; mood: string }>;
 }
 

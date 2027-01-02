@@ -96,8 +96,9 @@ export interface Saham {
 function risingVighatis(c: Chart): number[] {
   const asc = (jd: number) => { const a = angles(jd, c.lat, c.lon); return norm360(a.asc - a.dpsi - c.ayan); }, out = Array.from({ length: 12 }, () => 0), step = 1 / 360;
   for (let k = 0, a = asc(c.jdUT); k < 359; k++) { // a sidereal day, in four-minute steps; a step that crosses an edge is shared in proportion
-    const b = asc(c.jdUT + (k + 1) * step), s = signOf(a), way = norm360(b - a), here = Math.min(1, (30 - degIn(a)) / way);
-    out[s] += here * 10; out[(s + 1) % 12] += (1 - here) * 10;
+    // Beyond the polar circle the signs rise backward for part of the day, or leap to the other side of the sky.
+    const b = asc(c.jdUT + (k + 1) * step), s = signOf(a), t = signOf(b), way = ((b - a + 540) % 360) - 180, here = s === t ? 1 : t === (s + 1) % 12 && way > 0 ? Math.min(1, (30 - degIn(a)) / way) : s === (t + 1) % 12 && way < 0 ? Math.min(1, degIn(a) / -way) : 0.5;
+    out[s] += here * 10; out[t] += (1 - here) * 10;
     a = b;
   }
   const sum = out.reduce((t, x) => t + x, 0);

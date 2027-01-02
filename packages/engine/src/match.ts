@@ -74,15 +74,16 @@ export function matchStars(a: StarPlace, b: StarPlace): StarMatch {
   add("Graha maitri", "friendship of mind", 5, gm, `Moon-sign lords ${la} and ${lb}`, undefined, [la, lb]);
   const ga = GANA_OF[a.nak], gb = GANA_OF[b.nak];
   add("Gana", "nature", 6, GANA[ga][gb], `${GANAS[ga]} and ${GANAS[gb]}`, GANA[ga][gb] < 5 && friendly ? "The Moon-sign lords are friends, which softens this." : undefined, [ga, gb]);
-  const d = houseFrom(a.sign, b.sign), bad = [2, 12, 5, 9, 6, 8].includes(d);
-  add("Bhakoot", "family life and prosperity", 7, bad ? 0 : 7, `Moon signs ${d} and ${houseFrom(b.sign, a.sign)} apart`, bad && friendly ? "The Moon-sign lords are the same or friends, a recognised exception." : undefined, [d, houseFrom(b.sign, a.sign)]);
-  const na = nadiOf(a.nak), nb = nadiOf(b.nak), same = na === nb;
+  const d = houseFrom(a.sign, b.sign), bad = [2, 12, 5, 9, 6, 8].includes(d), na = nadiOf(a.nak), nb = nadiOf(b.nak), same = na === nb;
+  // Muhurta Chintamani 6.32: one lord over both signs excuses it outright; friendship between two lords does so only when the nadi is clean.
+  const excused = bad && (la === lb || (friendly && !same));
+  add("Bhakoot", "family life and prosperity", 7, bad ? 0 : 7, `Moon signs ${d} and ${houseFrom(b.sign, a.sign)} apart`, excused ? (la === lb ? "One planet rules both Moon signs, a recognised exception." : "The Moon-sign lords are friends and the nadis differ, a recognised exception.") : undefined, [d, houseFrom(b.sign, a.sign)]);
   const relief = !same ? undefined : a.nak === b.nak && a.pada !== b.pada ? "Same star but different quarters, a recognised exception."
     : a.sign === b.sign && a.nak !== b.nak ? "Same Moon sign but different stars, a recognised exception." : undefined;
   add("Nadi", "constitution and children", 8, same ? 0 : 8, `${NADIS[na]} and ${NADIS[nb]}`, relief, [na, nb]);
   const total = kootas.reduce((s, k) => s + k.got, 0);
   if (same && !relief) flags.push("Nadi is the same and no exception applies.");
-  if (bad && !friendly) flags.push(`Bhakoot is ${d === 2 || d === 12 ? "2/12" : d === 5 || d === 9 ? "5/9" : "6/8"} and no exception applies.`);
+  if (bad && !excused) flags.push(`Bhakoot is ${d === 2 || d === 12 ? "2/12" : d === 5 || d === 9 ? "5/9" : "6/8"} and no exception applies.`);
   return { kootas, total, band: total < 18 ? "below the usual line" : total < 25 ? "passes" : total < 33 ? "good" : "very good", flags };
 }
 export function match(groom: Chart, bride: Chart): Match {

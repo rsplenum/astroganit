@@ -272,7 +272,7 @@ export function burntSigns(c: Chart, school: BurntSchool = "full", month?: numbe
 
 // ---------------------------------------------------------------- hours of the birth star
 
-/** Where the poisoned, sweet and hot ghatis of each star begin, in sixtieths of the Moon's stay. Both last four ghatis. Muhurta Chintamani 6.49-51; Prasna Marga's table agrees but for a few stars. */
+/** Where the poisoned, sweet and hot ghatis of each star begin, in sixtieths of the Moon's stay. Both last four ghatis. Muhurta Chintamani 6.49-51; Prasna Marga's table agrees but for a few stars. Mula begins at 20 here, as almanacs print it; Muhurta Chintamani has 56, and both are given. */
 export const VISHA = [50, 24, 30, 40, 14, 21, 30, 20, 32, 30, 20, 18, 21, 20, 14, 14, 10, 14, 20, 24, 20, 10, 10, 18, 16, 24, 30];
 export const AMRITA_GHATI = [42, 48, 54, 52, 38, 35, 54, 44, 56, 54, 44, 42, 45, 44, 38, 38, 34, 38, 44, 48, 44, 34, 34, 42, 40, 48, 54];
 /** Hot ghatis by triads of stars, in the order of the verse: Ashwini Rohini Punarvasu..., with their own spans. */
@@ -285,7 +285,8 @@ export function birthStar(eph: Ephemeris, c: Chart): BirthStar {
   const star = c.p.Mo.nak, at = (jd: number) => grahaLon(eph, "Mo", jd, c.settings), from = whenReaches(at, star * NAK, c.jdUT - 1.35, 13.1764), to = whenReaches(at, norm360((star + 1) * NAK), from + 0.5, 13.1764), len = to - from, sixtieth = ((c.jdUT - from) / len) * 60;
   const one = (id: StarSpan["id"], name: string, about: string, a: number, b: number, source: string): StarSpan => ({ id, name, about, fromGhati: a, toGhati: b, start: msFromJd(from + (len * a) / 60), end: msFromJd(from + (len * b) / 60), holds: sixtieth >= a && sixtieth < b, source });
   return { star, start: msFromJd(from), end: msFromJd(to), bhayata: (c.jdUT - from) * 60, bhabhoga: len * 60, spans: [
-    one("visha", "Visha ghati", "the poisoned part of the star (varjyam, tyajya)", VISHA[star], VISHA[star] + 4, "Muhurta Chintamani 6.49-51; Prasna Marga 3"),
+    one("visha", "Visha ghati", "the poisoned part of the star (varjyam, tyajya)", VISHA[star], VISHA[star] + 4, star === 18 ? "almanacs; Prasna Marga 3" : "Muhurta Chintamani 6.49-51; Prasna Marga 3"),
+    ...(star === 18 ? [one("visha", "Visha ghati", "the poisoned part of Mula by another book", 56, 60, "Muhurta Chintamani 6.51")] : []),
     one("amrita", "Amrita ghati", "the sweet part of the star", AMRITA_GHATI[star], AMRITA_GHATI[star] + 4, "almanac tradition; Prasna Marga 3"), one("ushna", "Ushna ghati", "the hot part of the star", ...USHNA_SPAN[USHNA_OF[star]], "Prasna Marga 3")] };
 }
 
@@ -337,7 +338,7 @@ export function edges(c: Chart, orb = 1): Edge[] {
   });
 }
 
-/** House in which each planet is as good as dead: Jataka Parijata 2. The verse leaves Ketu out; some now give him the fourth, and Mercury too. */
+/** House in which each planet is as good as dead: Jataka Parijata 17.34-36. The verse leaves Ketu out; some now give him the fourth, and Mercury too. */
 export const MARANA_HOUSE: Record<Graha, number | null> = { Su: 12, Mo: 8, Ma: 7, Me: 7, Ju: 3, Ve: 6, Sa: 1, Ra: 9, Ke: null };
 export function maranaSthana(c: Chart, o: { ketu?: 4 | null; mercury?: 7 | 4 } = {}): { graha: Graha; house: number; here: boolean }[] {
   return GRAHAS.flatMap((g) => { const house = g === "Ke" ? (o.ketu ?? null) : g === "Me" ? (o.mercury ?? 7) : MARANA_HOUSE[g]; return house === null ? [] : [{ graha: g, house, here: c.p[g].house === house }]; });
@@ -368,7 +369,7 @@ export function navaTara(c: Chart, from: "Mo" | "As" = "Mo"): NavaTara {
 export type StarSchool = "phaladeepika" | "rath";
 const SPECIAL: Record<StarSchool, { abhijit: boolean; source: string; list: [string, string, number, string][] }> = {
   // Jati, desha and abhisheka are the 26th to 28th, so the count must hold Abhijit.
-  phaladeepika: { abhijit: true, source: "Phaladeepika 26.44-50; Narada Samhita 24.11-12", list: [["janma", "Janma", 1, "self"], ["karma", "Karma", 10, "work"], ["sanghatika", "Sanghatika", 16, "company"], ["samudayika", "Samudayika", 18, "gatherings and stores"], ["adhana", "Adhana", 19, "conception, the family"], ["vinasha", "Vainashika", 23, "undoing"], ["manasa", "Manasa", 25, "the mind"], ["jati", "Jati", 26, "one's own people"], ["desha", "Desha", 27, "one's country"], ["abhisheka", "Abhisheka", 28, "crowning, authority"]] },
+  phaladeepika: { abhijit: true, source: "Phaladeepika 26.44-50 as V. Subrahmanya Sastri prints it (not in our library's copy); Narada Samhita 24.11-12", list: [["janma", "Janma", 1, "self"], ["karma", "Karma", 10, "work"], ["sanghatika", "Sanghatika", 16, "company"], ["samudayika", "Samudayika", 18, "gatherings and stores"], ["adhana", "Adhana", 19, "conception, the family"], ["vinasha", "Vainashika", 23, "undoing"], ["manasa", "Manasa", 25, "the mind"], ["jati", "Jati", 26, "one's own people"], ["desha", "Desha", 27, "one's country"], ["abhisheka", "Abhisheka", 28, "crowning, authority"]] },
   // Counted with 27: his worked charts put the coronation star of Purva Phalguni in Dhanishta, and that is the 13th only when Abhijit is passed over.
   rath: { abhijit: false, source: "Sanjay Rath; P. V. R. Narasimha Rao 26.4.2", list: [["janma", "Janma", 1, "self"], ["jati", "Jati", 4, "one's own people"], ["naidhana", "Naidhana", 7, "the end"], ["karma", "Karma", 10, "work"], ["desha", "Desha", 12, "one's country"], ["abhisheka", "Abhisheka", 13, "crowning, authority"], ["sanghatika", "Sanghatika", 16, "company"], ["samudayika", "Samudayika", 18, "gatherings"], ["adhana", "Adhana", 19, "conception, the family"], ["vinasha", "Vainashika", 22, "undoing"], ["manasa", "Manasa", 25, "the mind"]] },
 };
@@ -377,7 +378,7 @@ export interface SpecialStar { id: string; name: string; about: string; count: n
 export function specialStars(c: Chart, from: number = c.p.Mo.nak, school: StarSchool = "phaladeepika", abhijit = SPECIAL[school].abhijit): { school: StarSchool; abhijit: boolean; source: string; stars: SpecialStar[] } {
   return { school, abhijit, source: SPECIAL[school].source, stars: SPECIAL[school].list.map(([id, name, count, about]) => { const star = nthStar(from, count, abhijit); return { id, name, about, count, star, planets: GRAHAS.filter((g) => c.p[g].nak === star) }; }) };
 }
-/** Stars made harsh by the Sun, counted from his: Phaladeepika 26.41-43. */
+/** Stars made harsh by the Sun, counted from his: Phaladeepika 26.41-43 as V. Subrahmanya Sastri prints it; our library's copy of the chapter does not hold these verses. */
 export const sunStruckStars = (c: Chart): { name: string; count: number; star: number; planets: Graha[] }[] => ([["Vidyunmukha", 5], ["Shula", 8], ["Sannipata", 14], ["Ketu", 18], ["Ulka", 21], ["Kampa", 22], ["Vajraka", 23], ["Nirghata", 24]] as const).map(([name, count]) => { const star = nthStar(c.p.Su.nak, count); return { name, count, star, planets: GRAHAS.filter((g) => c.p[g].nak === star) }; });
 
 /** Stars each planet looks at, counted from its own. Given by Sanjay Rath and P. V. R. Narasimha Rao 26.5; the nodes are not named. */

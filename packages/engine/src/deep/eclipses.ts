@@ -191,7 +191,7 @@ function praharas(eph: Sky, jd: number, s: Spot): number[] | null {
 /** "Let no one eat for four yamas before the Sun is seized, nor for three before the Moon; children, the old and the sick excepted": the rule as the Nirnaya-sindhu and Dharma-sindhu give it and printed panchangs reckon it. */
 function sutakFor(eph: Sky, from: number, to: number, s: Spot, sun: boolean): Sutak {
   // A Moon that rises eclipsed comes up within minutes of sunset; almanacs then count from the night's first prahara.
-  const night = !sun && topocentric(eph, "sun", from, s).alt > -0.8333 ? (crossing(eph, "sun", from, s, "set", -0.8333) ?? from) + 1e-5 : from;
+  const dusk = !sun && topocentric(eph, "sun", from, s).alt > -0.8333 ? crossing(eph, "sun", from, s, "set", -0.8333) : null, night = dusk !== null && dusk - from < 0.25 ? dusk + 1e-5 : from; // near sunrise she is setting, and the count is from then
   const p = praharas(eph, night, s), n = sun ? 4 : 3, byHours = from - (sun ? 12 : 9) / 24;
   return { begins: p?.at(-1 - n) ?? byHours, ends: to, tenderBegins: p?.at(-2) ?? from - 3 / 24, byHours };
 }

@@ -2,31 +2,40 @@
 
 Written by `node tools/coverage.mjs` from the code. Do not edit by hand.
 
-**26,352 rules from 17 books, 58 period systems, 44 ayanamsas, 17 house systems, 42 workbench panes, a report of 32 parts.**
+**29,628 rules: 27,803 for a birth from 18 books, 58 period systems, 44 ayanamsas, 17 house systems, 45 workbench panes, a report of 33 parts.**
 
 ## Rules from the books
 Each rule names its chapter and verse. "Left out" counts rules on death, illness, ruin and slurs: written down, and shown only to an astrologer who switches them on.
 
 | Book | Author | Rules | Verses used | Left out of an ordinary reading |
 |---|---|---:|---:|---:|
-| Phaladeepika | Mantreswara | 5,092 | 526 | 1,459 |
-| Sarvartha Chintamani | Venkatesha | 3,828 | 1,462 | 1,581 |
-| Brihat Parashara Hora Shastra | Parashara | 3,166 | 1,425 | 1,325 |
-| Jatakabharana | Dhundhiraja | 2,162 | 1,376 | 685 |
-| Manasagari | Manasagara | 2,136 | 1,188 | 706 |
-| Saravali | Kalyana Varma | 1,976 | 1,385 | 570 |
-| Hora Sara | Prithuyashas | 1,532 | 658 | 690 |
+| Phaladeepika | Mantreswara | 5,088 | 524 | 1,604 |
+| Sarvartha Chintamani | Venkatesha | 3,828 | 1,462 | 1,622 |
+| Brihat Parashara Hora Shastra | Parashara | 3,164 | 1,424 | 1,366 |
+| Jatakabharana | Dhundhiraja | 2,162 | 1,376 | 694 |
+| Manasagari | Manasagara | 2,136 | 1,188 | 722 |
+| Saravali | Kalyana Varma | 1,946 | 1,371 | 614 |
+| Jataka Tattva | Mahadeva | 1,580 | 1,247 | 615 |
+| Hora Sara | Prithuyashas | 1,532 | 658 | 697 |
 | Bhavartha Ratnakara | Ramanuja | 1,061 | 310 | 544 |
 | Laghu Parashari | after Parashara | 969 | 35 | 139 |
-| Uttara Kalamrita | Kalidasa | 823 | 88 | 126 |
+| Uttara Kalamrita | Kalidasa | 823 | 88 | 127 |
 | Brihat Jataka | Varahamihira | 759 | 158 | 186 |
 | Bhrigu Sutras | after Bhrigu | 675 | 535 | 249 |
-| Jataka Parijata | Vaidyanatha | 573 | 338 | 335 |
-| Common practice | no single old book | 552 | 346 | 99 |
-| Jataka Tattva | Mahadeva | 437 | 270 | 148 |
-| Jaimini Sutras | Jaimini | 316 | 277 | 138 |
-| Chamatkara Chintamani | Narayana Bhatta | 251 | 108 | 77 |
+| Jataka Parijata | Vaidyanatha | 573 | 338 | 340 |
+| Common practice | no single old book | 552 | 346 | 106 |
+| Prashna Marga | of Kerala | 344 | 61 | 195 |
+| Jaimini Sutras | Jaimini | 316 | 277 | 139 |
+| Chamatkara Chintamani | Narayana Bhatta | 251 | 108 | 79 |
 | Laghu Jataka | Varahamihira | 44 | 19 | 15 |
+
+Besides these, read from other charts than the birth:
+
+| Book | Author | Chart | Rules | Left out of an ordinary reading |
+|---|---|---|---:|---:|
+| Tajika Neelakanthi | Neelakantha | the year | 904 | 196 |
+| Prashna Marga | a Kerala astrologer, 1649 | the question | 596 | 269 |
+| Daivajna Vallabha | Varahamihira | the question | 325 | 60 |
 
 ## The library
 | Book | Author | Chapters | Verses | Text |
@@ -88,6 +97,8 @@ Named: Rasi (D1), Hora (D2), Drekkana (D3), Chaturthamsa (D4), Saptamsa (D7), Na
 | `aloft` | The sky over the birthplace at that minute: height and direction of every planet and bright star, last rising and next setting |
 | `earth` | Where on earth each planet rose, set and stood overhead at that minute |
 | `sudarshana` | The Sudarshana wheel, with the house and month running at the moment asked for |
+| `starMen` | The nine men of stars: for each planet, the limb on which the birth star falls (Manasagari 4) |
+| `western` | The same birth by the Western craft: signs from the equinox, aspects, lots and midpoints |
 | `remedies` | What the books prescribe: each planet's worship, those placed ill, and the births that have a rite |
 | `worldYear` | The lunar year running at the moment asked for: its names, king, minister and council, over the birthplace |
 | `flags` | Tripataki, the wheel of three flags, for the year of life running at the moment asked for |
@@ -102,6 +113,7 @@ Named: Rasi (D1), Hora (D2), Drekkana (D3), Chaturthamsa (D4), Saptamsa (D7), Na
 | Part | What it says |
 |---|---|
 | The chart on one page | Everything an astrologer asks for first. The gold cell is the ascendant; red numbers are signs, counted from Aries. |
+| As a pandit writes it | Manasagari gives a form for opening a birth chart by hand, with “such and such” in every blank. Here it is, filled from this birth. |
 | The reading | Eight parts of life, each weighed on the evidence of this chart, for and against. The mark shows where it stands among all births. |
 | A life on one page | Years run down the page. Each column is a different way the old books divide a life; where several agree, look twice. |
 | Where the periods agree | Every period system divides a life by its own rule, from its own starting point. When many of them come to the same matter in the same months, an astrologer looks there first. |
@@ -151,6 +163,7 @@ Named: Rasi (D1), Hora (D2), Drekkana (D3), Chaturthamsa (D4), Saptamsa (D7), Na
 | Periods | 58 systems, opened level by level | Time |
 | Periods in the books | What three old books say of the period at the needle, its parts, and those ahead | Time |
 | Where the systems agree | Every system asked about marriage, work, home and the rest at once | Time |
+| What has happened | Dates from this life, and what was running on each of them | Time |
 | Annual chart | The Tajika year at the needle: its lord, Muntha, yogas, periods and points | Time |
 | Charts that come round | Birthdays by tithi and star, the Moon's month, Saturn's return, and the sky as each period opened | Time |
 | Sky at the needle | Where the planets stand against this birth, and what blocks them | Time |
@@ -170,6 +183,7 @@ Named: Rasi (D1), Hora (D2), Drekkana (D3), Chaturthamsa (D4), Saptamsa (D7), Na
 | The old wheels | Sarvatobhadra, the fort, the fires, and six more, with today's planets on them | Other schools |
 | Numbers | The birth date and the name by Cheiro's numbers, a modern scheme | Other schools |
 | Biorhythm | Three waves counted from birth. Not Jyotish, and shown to be empty | Other schools |
+| The Western wheel | Signs from the equinox, aspects by degree, progressions and midpoints. Not Jyotish | Other schools |
 | Surya Siddhanta | The sky as the old sums give it, beside the sky as it is | Other schools |
 | What the old books say | Each verse that holds for this birth, with the facts that make it hold | Reading |
 | What the books prescribe | Each planet's worship as Parashara gives it, and the births that have a rite | Reading |
@@ -178,6 +192,7 @@ Named: Rasi (D1), Hora (D2), Drekkana (D3), Chaturthamsa (D4), Saptamsa (D7), Na
 | Two people | North and South side by side, one chart on the other, both lives on one line | Finding |
 | A question | Asked now: what four schools say, each by its own book, side by side | Finding |
 | Ask the sky | When did this happen, and when will it again | Finding |
+| All your births | Every birth kept here in one table, and what they share that luck does not explain | Finding |
 | Make your own yoga | Write a rule, see whether it holds here, and in how many births | Finding |
 
 ## Not here

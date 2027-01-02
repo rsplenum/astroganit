@@ -36,8 +36,8 @@ const cut = (free: GoodSpan[], bad: { start: number; end: number }[]) => bad.red
 
 /**
  * Months kept free of weddings and house moves. Regions differ, and by more than a day: a northern almanac stops for the four months of Vishnu's sleep, while Kerala marries most in Chingam and Telugu families in Shravana, both inside them.
- *   north   Chaturmas, and the Sun in Sagittarius or Pisces (Kharmas)
- *   deccan  Telugu and Kannada: Ashadha, Bhadrapada and Pushya, and the Sun in Sagittarius
+ *   north   Chaturmas, and the Sun in Sagittarius or Pisces (Kharmas); for a house also lunar Chaitra (Muhurta Chintamani 13.4)
+ *   deccan  Telugu and Kannada: Ashadha, Bhadrapada and Pushya, and the Sun in Sagittarius; for a house also Chaitra
  *   tamil   Aadi, Purattasi and Margazhi; for a house also Aani, Maasi and Panguni
  *   kerala  Karkidakam, Kanni and Dhanu
  *   east    Bengal and Assam: Bhadra, Ashwin, Kartik, Poush and Chaitra of the Sun's calendar, and the wedding itself after dark. A Bengali almanac for 1426 (2019-20) gives 54 dates on this rule, all of their hours between sunset and sunrise, ten of them while Venus was hidden.
@@ -53,6 +53,7 @@ function season(eph: Ephemeris, p: Panchang, custom: Custom, home: boolean): { o
   if (p.month.extra) out.push({ id: "extra" });
   if (((home && HOUSE_SUNS[custom]) || SUNS[custom]).includes(sign)) out.push({ id: "sun", sun: sign });
   const hidden: Season[] = [...(sep(lon("Ju"), sun) < 11 ? [{ id: "jupiter" } as const] : []), ...(sep(lon("Ve"), sun) < 10 ? [{ id: "venus" } as const] : [])];
+  if (home && m === 0 && (custom === "north" || custom === "deccan")) out.push({ id: "month", month: 0 });
   if (custom === "deccan" && [3, 5, 9].includes(m)) out.push({ id: "month", month: m });
   if (custom === "north") {
     const t = p.tithi[0], bright = t.note === "Shukla", past11 = ["Ekadashi", "Dwadashi", "Trayodashi", "Chaturdashi", "Purnima"].includes(t.name);
@@ -104,14 +105,22 @@ export async function goodDays(eph: Ephemeris, purpose: Purpose, from: { year: n
     if (!star.some((s) => s.start < day.end)) against.push(`${p.nakshatra[0].name} is not one of its stars`);
     if (!tithi.some((s) => s.start < day.end)) against.push(`${p.tithi[0].name} is not one of its tithis`);
     let best = star.flatMap((s) => tithi.map((x) => ({ name: `${s.name}, on ${x.note} ${x.name}`, star: NAKSHATRAS.findIndex((k) => k.en === s.name), tithi: TITHI.indexOf(x.name) + (x.note === "Shukla" ? 0 : 15), start: Math.max(day.start, s.start, x.start), end: Math.min(day.end, s.end, x.end) }))).filter((s) => s.end > s.start);
+    const met = best.some((s) => s.end > s.start);
     best = cut(best, [...p.avoid, ...p.yoga.filter((y) => y.note), ...p.karana.filter((k) => k.note)]).filter((s) => s.end - s.start >= 24 * 60_000).sort((a, b) => a.start - b.start);
     if (best.length) why.push(...[...new Set(best.map((b) => b.name))].map((x) => `The Moon is in ${x}`));
-    else if (!against.length) against.push("Its good star and tithi are taken up by Bhadra, a hard yoga or Rahu Kalam");
+    else if (!against.length) against.push(met ? "Its good star and tithi are taken up by Bhadra, a hard yoga or Rahu Kalam" : "Its good star and its good tithi do not meet on this day");
     let personal: GoodDay["personal"] = null;
     if (who) {
-      const at = best[0] ?? day, jd = jdFromMs(at.start + 60_000), moon = grahaLon(eph, "Mo", jd), nak = Math.floor((moon * 27) / 360) % 27, tara = (nak - who.nak + 27) % 9, house = ((signOf(moon) - who.sign + 12) % 12) + 1;
-      const badTara = [2, 4, 6].includes(tara), badMoon = [4, 8, 12].includes(house);
-      personal = badTara || badMoon ? "against" : tara === 0 ? "neutral" : "supports";
+      const read = (ms: number) => { const moon = grahaLon(eph, "Mo", jdFromMs(ms)), nak = Math.floor((moon * 27) / 360) % 27, tara = (nak - who.nak + 27) % 9, house = ((signOf(moon) - who.sign + 12) % 12) + 1; return { nak, tara, house, sign: signOf(moon), bad: [2, 4, 6].includes(tara) || [4, 8, 12].includes(house) }; };
+      // The Moon may change sign inside a stretch, and a day may hold two stars, so each part is asked for itself and only the good ones are kept.
+      const parts = best.flatMap((s) => {
+        const a = read(s.start + 1000).sign; if (read(s.end - 1000).sign === a) return [s];
+        let x = s.start, y = s.end; while (y - x > 1000) { const m = (x + y) / 2; if (read(m).sign === a) x = m; else y = m; }
+        return [{ ...s, end: x }, { ...s, start: y }].filter((q) => q.end - q.start >= 24 * 60_000);
+      }), kept = parts.filter((s) => !read(s.start + 60_000).bad);
+      if (kept.length) best = kept;
+      const at = best[0] ?? day, { nak, tara, house, bad } = read(at.start + 60_000);
+      personal = bad ? "against" : tara === 0 ? "neutral" : "supports";
       (personal === "against" ? against : why).push(`From your birth star the day's star means ${nak === who.nak ? "your own star, neutral" : TARA[tara]}, and the Moon is ${house === 1 ? "in your own sign" : `${house}${house === 2 ? "nd" : house === 3 ? "rd" : "th"} from your Moon`}`);
     }
     // Kharmas bars weddings and moves above. For other beginnings customs differ, so it is said and left to the family.

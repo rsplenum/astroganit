@@ -3,6 +3,7 @@
 import { readdir, readFile, writeFile } from "node:fs/promises";
 const root = new URL("..", import.meta.url), at = (p) => new URL(p, root), load = (p) => import(at("packages/engine/src/" + p)), n = (x) => x.toLocaleString("en-IN");
 const [B, P, S, K, D, V, E, parts] = await Promise.all([load("books/index.ts"), load("deep/periods.ts"), load("deep/sign-periods.ts"), load("deep/sky-deep.ts"), load("deep/divisions.ts"), load("vargas.ts"), load("deep/everything.ts"), import(at("packages/report/src/parts/index.ts"))]);
+const [Y, Q, DV] = await Promise.all([load("books/tajika-year.ts"), load("books/prasna.ts"), load("books/dvallabha.ts").catch(() => null)]), asks = [["Prashna Marga", "a Kerala astrologer, 1649", Q.ASK_RULES], ...(DV?.ASK_RULES ? [["Daivajna Vallabha", "Varahamihira", DV.ASK_RULES]] : [])], other = Y.YEAR_RULES.length + asks.reduce((a, [, , l]) => a + l.length, 0);
 const rules = await B.everyRule(), per = new Map(); for (const r of rules) { const k = B.bookOf(r), c = per.get(k) ?? { rules: 0, grave: 0, verses: new Set() }; c.rules++; if (r.grave) c.grave++; c.verses.add(r.at); per.set(k, c); }
 const library = []; for (const f of (await readdir(at("library"))).filter((x) => x.endsWith(".json")).sort()) { const b = JSON.parse(await readFile(at("library/" + f), "utf8")); library.push([b.title, b.author ?? "", (b.chapters ?? []).length, (b.chapters ?? []).reduce((s, c) => s + (c.verses?.length ?? 0), 0), b.translator ? "Sanskrit and English" : "Sanskrit"]); }
 const panes = [...(await readFile(at("apps/web/src/bench/views/index.ts"), "utf8")).matchAll(/v\("([^"]+)", "([^"]+)", "([^"]+)"/g)].map((m) => m.slice(1));
@@ -12,12 +13,16 @@ const text = `# What is inside
 
 Written by \`node tools/coverage.mjs\` from the code. Do not edit by hand.
 
-**${n(rules.length)} rules from ${per.size - (per.has("custom") ? 1 : 0)} books, ${P.PLANET_SYSTEMS.length + S.SIGN_SYSTEMS.length} period systems, ${K.AYANAMSAS.length} ayanamsas, ${K.HOUSE_SYSTEMS.length} house systems, ${panes.length} workbench panes, a report of ${parts.PARTS.length} parts.**
+**${n(rules.length + other)} rules: ${n(rules.length)} for a birth from ${per.size - (per.has("custom") ? 1 : 0)} books, ${P.PLANET_SYSTEMS.length + S.SIGN_SYSTEMS.length} period systems, ${K.AYANAMSAS.length} ayanamsas, ${K.HOUSE_SYSTEMS.length} house systems, ${panes.length} workbench panes, a report of ${parts.PARTS.length} parts.**
 
 ## Rules from the books
 Each rule names its chapter and verse. "Left out" counts rules on death, illness, ruin and slurs: written down, and shown only to an astrologer who switches them on.
 
 ${table(["Book", "Author", "Rules", "Verses used", "Left out of an ordinary reading"], [...per].sort((a, b) => b[1].rules - a[1].rules).map(([k, c]) => [...B.BOOKS[k], c.rules, c.verses.size, c.grave]))}
+
+Besides these, read from other charts than the birth:
+
+${table(["Book", "Author", "Chart", "Rules", "Left out of an ordinary reading"], [["Tajika Neelakanthi", "Neelakantha", "the year", Y.YEAR_RULES.length, Y.YEAR_RULES.filter((r) => r.grave).length], ...asks.map(([t, a, l]) => [t, a, "the question", l.length, l.filter((r) => r.grave).length])])}
 
 ## The library
 ${table(["Book", "Author", "Chapters", "Verses", "Text"], library)}

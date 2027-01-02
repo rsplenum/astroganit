@@ -765,7 +765,7 @@ export async function find(eph: Ephemeris, act: Act | string, from: number, to: 
   if (!w.length) return [];
   const up = sky.rising(lat, lon), cuts = edges(c, w, rule, persons).sort((x, y) => x - y), out: Choice[] = [];
   let last: Choice | null = null;
-  const close = () => { if (last && last.end - last.start >= least * 60_000) out.push(last); last = null; };
+  const close = () => { if (last) out.push(last); last = null; };
   for (let i = 0, k = 0; i < w.length; i += 2) {
     const s = w[i], e = w[i + 1], rise = middling || !rule.sign ? cells(up, even(10 / 3), s, e) : both([s, e], where(up, even(30), (n) => rule.sign!.best.includes(n) || !rule.sign!.best.length, [s, e])).flatMap((_, j, L) => (j % 2 ? [] : cells(up, even(10 / 3), L[j], L[j + 1])));
     while (k > 0 && cuts[k - 1] > s) k--;
@@ -790,5 +790,8 @@ export async function find(eph: Ephemeris, act: Act | string, from: number, to: 
     }
   }
   close();
-  return out.sort(before).slice(0, most);
+  // `least` is asked of the whole good stretch, which may be in several pieces where the tithi, the star or the rising sign turns.
+  const whole = new Set<Choice>(); out.sort((p, q) => p.start - q.start);
+  for (let i = 0, j = 0; i < out.length; i = j) { for (j = i + 1; j < out.length && out[j].start - out[j - 1].end <= 2000; ) j++; if (out[j - 1].end - out[i].start >= least * 60_000) for (const p of out.slice(i, j)) whole.add(p); }
+  return [...whole].sort(before).slice(0, most);
 }
