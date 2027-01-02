@@ -22,6 +22,15 @@
     [== The sixtieths]
     chart-table((auto, auto, 1fr, auto), ("", "Sign", "Name of the part", "Holds for"), d.sixty, size: 8pt)
   })
+  pagebreak(weak: true)
   [== Eight charts outside the sixteen]
-  grid(columns: (1fr,) * 8, column-gutter: 2mm, ..d.more.map(k => card(k, D, 19.8mm)))
+  grid(columns: (1fr,) * 4, column-gutter: 4.5mm, row-gutter: 3.4mm, ..d.more.map(k => card(k, D, 37.5mm)))
+  v(2mm)
+  [== Where the schools cut differently]
+  block(below: 2mm)[Most books agree on how a sign is cut. For these six charts they do not. Red marks a planet that changes sign when another school's rule is used.]
+  let wide = (W - 9mm - 50mm) / 10
+  grid(columns: (9mm, 50mm) + (wide,) * 10, row-gutter: 0mm, inset: (y: 0.95mm), align: horizon,
+    [], [], ..d.cols.map(h => align(center, text(font: sans, size: 7.6pt, weight: 600, fill: kumkum, h))),
+    ..d.schools.map(g => (grid.hline(stroke: 0.5pt + neel), ..g.rows.enumerate().map(((i, r)) => (if i == 0 { text(font: sans, size: 8.6pt, weight: 700, g.head) } else { [] }, text(font: sans, size: 8pt, weight: if i == 0 { 600 } else { 400 }, r.n),
+      ..r.cells.map(((t, off)) => align(center, text(font: sans, size: 8pt, weight: if off { 700 } else { 400 }, fill: if off { kumkum } else if i == 0 { neel } else { soft }, t))))).flatten())).flatten(), grid.hline(stroke: 0.5pt + neel))
 }

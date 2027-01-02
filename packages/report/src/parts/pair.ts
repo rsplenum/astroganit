@@ -1,4 +1,5 @@
 /** A report for two people: the same engine, laid out as one book. The first person of the order is the one who made it; tests that count from her star to his are told who is who. */
+import { cut } from "../../../words/cut.ts";
 import { DAY_MS, GRAHAS, GRAHA_NAMES, match, norm360, NAK, vimshottari, type Chart, type Graha } from "@astroganit/engine";
 import * as C from "../../../engine/src/deep/couple.ts";
 import { drawing, type Ctx, type Part } from "../part.ts";
@@ -63,7 +64,7 @@ const point: Part = {
   async data(x) {
     const { m, w, M, W } = sides(x), one = (p: Ctx, q: Ctx, N: string, O: string) => ({ name: N, of: O, moon: x.L.rashi[q.c.p.Mo.sign], rows: C.pointers(p.c, q.c).map((r) => ({ says: cap(r.says), signs: Array.from({ length: 12 }, (_, s) => [r.signs.includes(s), s === r.sign]), names: r.signs.map((s) => x.L.rashi[s]).join(", "), hit: r.hit, n: r.signs.length, at: `${title(r.at.split(".")[0])} ${r.at.split(".").slice(1).join(".")}` })) });
     const verses: [string, string][] = []; for (const at of ["phala.10.11", "jparijata.14.32", "jparijata.14.33"]) { const [b, ...n] = at.split("."), v = await verseOf(x, { id: `${b}.x`, at: n.join(".") } as BookRule); if (v) verses.push([v, `${title(b)} ${n.join(".")}`]); }
-    return { two: [one(m, w, M, W), one(w, m, W, M)], short: x.L.rashi.map((r) => r.slice(0, 3)), verses };
+    return { two: [one(m, w, M, W), one(w, m, W, M)], short: x.L.rashi.map(cut), verses };
   },
 };
 const laid: Part = {

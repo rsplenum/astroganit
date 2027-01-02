@@ -1,4 +1,5 @@
 /** Ashtakavarga: points each sign receives, who gave them, what is left after both reductions, and where the slow planets will walk over them. */
+import { cut } from "../../../words/cut.ts";
 import { binduSet, binduUses, GIVERS, type Giver } from "../../../engine/src/deep/bindus.ts";
 import { stays } from "@astroganit/engine";
 import type { Part } from "../part.ts";
@@ -7,7 +8,7 @@ export const bindus: Part = {
   id: "bindus", title: "Points for every sign", sa: "अष्टकवर्गः",
   lead: "Seven planets and the ascendant each give points to signs at fixed distances from themselves. A planet passing through a sign with many points does well there; 28 is the middle for the whole.",
   async data(x) {
-    const { c, L } = x, set = binduSet(c), use = binduUses(set), name = (g: Giver) => (g === "As" ? L.w.lagna ?? "Asc" : L.graha[g]), signs = L.rashi.map((r) => [...r].slice(0, 3).join("")), best = [...set.sarva.keys()].sort((a, b) => set.sarva[b] - set.sarva[a]), h = (s: number) => ((s - c.ascSign + 12) % 12) + 1, now = x.pick.now, h1 = (n: number) => set.sarva[(c.ascSign + n - 1) % 12], grp = (id: string) => use.groups.find((g) => g.id === id)!, Y = 365.25 * 864e5;
+    const { c, L } = x, set = binduSet(c), use = binduUses(set), name = (g: Giver) => (g === "As" ? L.w.lagna ?? "Asc" : L.graha[g]), signs = L.rashi.map(cut), best = [...set.sarva.keys()].sort((a, b) => set.sarva[b] - set.sarva[a]), h = (s: number) => ((s - c.ascSign + 12) % 12) + 1, now = x.pick.now, h1 = (n: number) => set.sarva[(c.ascSign + n - 1) % 12], grp = (id: string) => use.groups.find((g) => g.id === id)!, Y = 365.25 * 864e5;
     await x.eph.cover(2440587.5 + (now - 3 * Y) / 864e5, 2440587.5 + (now + 31 * Y) / 864e5);
     const walk = (["Sa", "Ju"] as const).map((g) => ({ g, name: L.graha[g], stays: stays(x.eph, g, now, now + (g === "Sa" ? 30 : 12) * Y, x.s).filter((s) => s.end - s.start > 20 * 864e5).map((s) => ({ from: x.my(s.start), to: x.my(s.end), sign: L.rashi[s.sign], own: set.rows[g].points[s.sign], all: set.sarva[s.sign] })) }));
     return {
