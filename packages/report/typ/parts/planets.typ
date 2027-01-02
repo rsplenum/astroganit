@@ -1,7 +1,6 @@
 #import "../kit.typ": *
 #let shade = (exalted: patta, moolatrikona: rgb("#5f9f88"), own: rgb("#5f9f88"), "great-friend": rgb("#bfe0d3"), friend: rgb("#dff0e9"), neutral: white, enemy: rgb("#fbe0e5"), "great-enemy": rgb("#f3b5c0"), debilitated: kumkum)
 #let strip(cells) = { let w = (W - 7 * 0.8mm) / 8; grid(columns: (w,) * 8, gutter: 0.8mm, ..cells.map(((n, sign, dg)) => { let ink = if dg in ("exalted", "debilitated") { white } else { neel }; box(width: w, height: 5mm, fill: shade.at(dg), stroke: 0.35pt + line-c, inset: (x: 1.2mm), align(horizon, { set text(font: sans, fill: ink, size: 7.6pt); text(weight: 600, "D" + str(n)); h(1fr); sign })) })) }
-#let says(s, size: 9.2pt) = block(breakable: false, spacing: 2.3mm, grid(columns: (3.4mm, 1fr), box(width: 1.7mm, height: 1.7mm, baseline: -0.5mm, fill: if s.tone == "good" { patta } else if s.tone == "hard" { kumkum } else { white }, stroke: 0.6pt + if s.tone == "good" { patta } else if s.tone == "hard" { kumkum } else { neel }), { set par(leading: 0.5em); text(size: size, s.text); h(1.2mm); lab(s.where, size: 7pt); if s.because.len() > 0 { linebreak(); lab(s.because.join("; "), size: 7.2pt) }; if s.hold != "" { h(1mm); lab(s.hold, fill: kumkum, size: 7.2pt) } }))
 #let show-part(d, D) = {
   if d.rise != "" { d.rise; v(7mm) }
   spread(d.list.map(p => (

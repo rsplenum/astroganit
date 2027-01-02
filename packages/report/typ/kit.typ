@@ -36,8 +36,8 @@
   body
 }
 /// Opens a part: the Sanskrit name in red, the English one beside it, and a line on how to read what follows.
-/// A part begins a new page. These two follow on where the one before ends, if what is left of the page holds their title and this much more.
-#let flows = (combinations: 62mm, houses: 176mm)
+/// A part begins a new page. These follow on where the one before ends, if what is left of the page holds their title and this much more.
+#let flows = (fears: 105mm, combinations: 62mm, houses: 176mm)
 #let part(sa, en, lead, id: none) = {
   let need = flows.at(if id == none { "" } else { id }, default: none)
   let head = {
@@ -247,3 +247,7 @@
     }
   })
 }
+/// One statement of a book: for, against or neither; where it is written; the facts of this chart that make it hold.
+#let says(s, size: 9.2pt) = block(breakable: false, spacing: 2.3mm, grid(columns: (3.4mm, 1fr), box(width: 1.7mm, height: 1.7mm, baseline: -0.5mm, fill: if s.tone == "good" { patta } else if s.tone == "hard" { kumkum } else { white }, stroke: 0.6pt + if s.tone == "good" { patta } else if s.tone == "hard" { kumkum } else { neel }), { set par(leading: 0.5em); text(size: size, s.text); h(1.2mm); lab(s.where, size: 7pt); if s.at("how", default: "") != "" { lab([, #s.how], size: 7pt) }; if s.because.len() > 0 { linebreak(); lab(s.because.join("; "), size: 7.2pt) }; if s.hold != "" { h(1mm); lab(s.hold, fill: kumkum, size: 7.2pt) } }))
+/// How many statements speak for and how many against, as a bar and in figures.
+#let weigh(n, width: 34mm) = { let t = calc.max(1, n.at(0) + n.at(1)); box(width: width, height: 2mm, baseline: -0.2mm, { place(rect(width: width * n.at(0) / t, height: 2mm, fill: patta)); place(dx: width * n.at(0) / t, rect(width: width * n.at(1) / t, height: 2mm, fill: kumkum)) }); h(2mm); lab(size: 7.8pt)[#n.at(0) for, #n.at(1) against] }

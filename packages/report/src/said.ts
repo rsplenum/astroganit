@@ -26,6 +26,8 @@ async function hear(x: Ctx): Promise<Spoken> {
   return { lines, rise, left: all.length - use.length, shut: all.filter((q) => !use.includes(q)).map((q) => q.rule), rules: (await everyRule()).length, more };
 }
 export const title = (b: string) => (BOOKS as unknown as Record<string, readonly [string, string]>)[b]?.[0] ?? b;
+/** The matters of life, as the report names them. */
+export const MATTER: Record<string, string> = { self: "Body and bearing", character: "Character", mind: "Mind", learning: "Learning", wealth: "Money", family: "Family", siblings: "Brothers and sisters", home: "Home and land", mother: "Mother", father: "Father", children: "Children", rivals: "Rivals and debts", health: "Health", marriage: "Marriage", fortune: "Fortune", work: "Work", fame: "Name and honour", gains: "Gains and friends", travel: "Travel", release: "Faith and release", longevity: "Length of life" };
 /** Where a rule is written, for the margin: "Phaladeepika 6.17". */
 export const cite = (r: BookRule) => { const b = bookOf(r), m = /^(raman|practice)\.(.+)$/.exec(r.at); return m ? (m[1] === "raman" ? `Raman, Three Hundred Combinations, ${m[2]}` : "common practice") : `${title(b)} ${r.at}`; };
 /** The Sanskrit of a rule's verse, in the reader's letters, or null where the library does not hold that book. */

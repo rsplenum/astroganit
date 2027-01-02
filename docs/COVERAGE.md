@@ -2,17 +2,19 @@
 
 Written by `node tools/coverage.mjs` from the code. Do not edit by hand.
 
-**18,686 rules from 15 books, 58 period systems, 44 ayanamsas, 17 house systems, 42 workbench panes, a report of 32 parts.**
+**26,352 rules from 17 books, 58 period systems, 44 ayanamsas, 17 house systems, 42 workbench panes, a report of 32 parts.**
 
 ## Rules from the books
 Each rule names its chapter and verse. "Left out" counts rules on death, illness, ruin and slurs: written down, and shown only to an astrologer who switches them on.
 
 | Book | Author | Rules | Verses used | Left out of an ordinary reading |
 |---|---|---:|---:|---:|
+| Phaladeepika | Mantreswara | 5,092 | 526 | 1,459 |
 | Sarvartha Chintamani | Venkatesha | 3,828 | 1,462 | 1,581 |
 | Brihat Parashara Hora Shastra | Parashara | 3,166 | 1,425 | 1,325 |
+| Jatakabharana | Dhundhiraja | 2,162 | 1,376 | 685 |
+| Manasagari | Manasagara | 2,136 | 1,188 | 706 |
 | Saravali | Kalyana Varma | 1,976 | 1,385 | 570 |
-| Phaladeepika | Mantreswara | 1,724 | 329 | 493 |
 | Hora Sara | Prithuyashas | 1,532 | 658 | 690 |
 | Bhavartha Ratnakara | Ramanuja | 1,061 | 310 | 544 |
 | Laghu Parashari | after Parashara | 969 | 35 | 139 |
@@ -103,8 +105,8 @@ Named: Rasi (D1), Hora (D2), Drekkana (D3), Chaturthamsa (D4), Saptamsa (D7), Na
 | The reading | Eight parts of life, each weighed on the evidence of this chart, for and against. The mark shows where it stands among all births. |
 | A life on one page | Years run down the page. Each column is a different way the old books divide a life; where several agree, look twice. |
 | Where the periods agree | Every period system divides a life by its own rule, from its own starting point. When many of them come to the same matter in the same months, an astrologer looks there first. |
-| What the books say of your periods | Parashara, the Laghu Parashari and Phaladeepika tell what each planet gives when its period runs, by where it stands in the chart. These are the lines whose condition this chart meets. |
 | Good hours ahead | Ninety days, searched to the minute for this birth star, this Moon sign and this rising sign, by the rules of Kalaprakashika. |
+| What the books say of your periods | The old books tell what each planet gives when its period runs, by where it stands in the chart. These are the lines whose condition this chart meets. |
 | What people are warned of | Six names are used to frighten families and sell rites. Here is each rule as written, whether it holds in this chart, and how many births out of a hundred carry it. |
 | What the books prescribe | For a planet that stands ill, Parashara's answer is worship: its mantra, its food shared, a gift. He asks for it by one's means, with whatever is at hand. Nothing in this report is for sale. |
 | Where the books agree | Each square is one statement that holds in this chart. Green speaks well of the matter, red does not. A row that is one colour across many books is where the tradition speaks with one voice. |

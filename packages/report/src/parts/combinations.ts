@@ -1,5 +1,5 @@
 import type { Part } from "../part.ts";
-import { alike, cite, holds, howRare, spoken, title, verseOf, type Line } from "../said.ts";
+import { alike, cite, holds, howRare, MATTER, spoken, title, verseOf, type Line } from "../said.ts";
 
 const key = (n: string) => n.toLowerCase().replace(/[^a-z]/g, "").replace(/sh/g, "s").replace(/(.)\1/g, "$1").replace(/(yoga|dosha)$/, "");
 export const combinations: Part = {
@@ -15,7 +15,9 @@ export const combinations: Part = {
       out.push({ id: main.rule.id.replaceAll(".", "-"), name: main.rule.name, tone: main.rule.tone, rare: rare <= 1 && g.some((l) => l.rare !== null) ? rare : null, how: howRare(g.some((l) => l.rare !== null) ? rare : null), because: [...new Set(main.because)], hold: holds(main.hold, s.rise), verse, where: cite(main.rule),
         says: [...new Map(books.map((l) => [l.rule.says, l])).values()].map((l) => ({ text: l.rule.says, where: cite(l.rule), tone: l.rule.tone })), others: books.filter((l) => l !== main).map((l) => title(l.book)) });
     }
-    const quiet = alike(s.lines.filter((l) => l.rule.kind === "yoga" && !l.rule.name).sort((a, b) => (a.rare ?? 1) - (b.rare ?? 1))).map(({ line: l, also }) => ({ text: l.rule.says, tone: l.rule.tone, because: l.because.join("; "), where: [...new Set([l, ...also].map((q) => cite(q.rule)))].join("; "), how: howRare(l.rare) }));
-    return { list: out, quiet, left: s.left, rules: s.rules };
+    // Those without a name are laid out by the matter they speak of, the fullest matter first.
+    const unnamed = s.lines.filter((l) => l.rule.kind === "yoga" && !l.rule.name && (x.pick.grave || l.rule.topics[0] !== "longevity")), matters = Object.keys(MATTER).map((t) => ({ t, l: unnamed.filter((l) => l.rule.topics[0] === t) })).filter((m) => m.l.length).sort((a, b) => b.l.length - a.l.length);
+    const quiet = matters.map(({ t, l }) => ({ name: MATTER[t], n: [l.filter((q) => q.rule.tone === "good").length, l.filter((q) => q.rule.tone === "hard").length], said: alike([...l].sort((a, b) => (a.rare ?? 1) - (b.rare ?? 1))).map(({ line, also }) => ({ text: line.rule.says, tone: line.rule.tone, because: line.because, where: [...new Set([line, ...also].map((q) => cite(q.rule)))].join("; "), how: howRare(line.rare), hold: holds(line.hold, s.rise) })) }));
+    return { list: out, quiet, held: out.length + unnamed.length, left: s.left, rules: s.rules };
   },
 };

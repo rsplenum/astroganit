@@ -16,6 +16,7 @@ const LOAD: Record<string, () => Promise<{ RULES: BookRule[] }>> = {
   "saravali-yogas": () => import("./saravali-yogas.ts"),
   "saravali-signs": () => import("./saravali-signs.ts"),
   "phala": () => import("./phala.ts"),
+  "phala-periods": () => import("./phala-periods.ts"),
   "jparijata": () => import("./jparijata.ts"),
   "jaimini": () => import("./jaimini.ts"),
   "bhavartha": () => import("./bhavartha.ts"),

@@ -1,6 +1,6 @@
 #import "../kit.typ": *
 #let show-part(d, D) = {
-  [Of #d.rules rules drawn from the books, #(d.list.len() + d.quiet.len()) combinations hold here. #if d.left > 0 [#d.left statements about death, illness or disgrace are not printed. An astrologer may ask for them.]]
+  [Of #d.rules rules drawn from the books, #d.held combinations hold here. #if d.left > 0 [#d.left statements about death, illness or disgrace are not printed. An astrologer may ask for them.]]
   v(4mm)
   for y in d.list {
     block(breakable: false, above: 6.5mm, {
@@ -14,6 +14,8 @@
   }
   if d.quiet.len() > 0 {
     [== Combinations the books leave without a name]
-    chart-table((1fr, 62mm, 33mm), ("What follows", "Because", "Where, and how rare"), d.quiet.map(q => (tone(q.tone, text(weight: 400, q.text)), q.because, [#q.where #if q.how != "" { linebreak(); dim(q.how) }])), size: 8.2pt)
+    [By the matter each speaks of, the rarest first.]
+    v(5mm)
+    spread(d.quiet.map(m => (head: { text(font: sans, weight: 800, size: 11.5pt, m.name); h(3mm); weigh(m.n) }, units: m.said.map(says.with(size: 9pt)))), lead: 8mm, under: 2.6mm)
   }
 }

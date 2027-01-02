@@ -24,8 +24,10 @@
   block(breakable: false, width: 100%, { [== The roads of the planets, a year]
     block(below: 2mm, width: 150mm)[Dashed lines are the birth planets. A dot is a planet coming to one of them; a ring, two planets meeting; a small bar, a turning.]
     worded(shifted(d.roads.at(0)), 174mm, sign-of) })
-  block(breakable: false, width: 100%, { [== And twelve years, for the slow ones]; worded(shifted(d.roads.at(1)), 148mm, sign-of) })
+  // A year with many events leaves less room for the drawing above them.
+  let lines = calc.max(..d.months.map(c => c.map(m => m.list.len() + 1.7).sum(default: 0)))
+  block(breakable: false, width: 100%, { [== And twelve years, for the slow ones]; worded(shifted(d.roads.at(1)), calc.clamp(148 - (lines - 26) * 4.5, 104, 148) * 1mm, sign-of) })
   [== The year ahead]
   grid(columns: (1fr,) * 3, column-gutter: 6mm, ..d.months.map(c => for m in c { block(breakable: false, below: 3mm, { text(font: sans, weight: 700, size: 9pt, fill: kumkum, m.m); v(-1.6mm); grid(columns: (11mm, 1fr), row-gutter: 1.35mm, ..m.list.map(e => (lab(size: 7.8pt, e.d), fig(size: 8pt, weight: if e.k == "contact" { 600 } else { 400 }, e.t))).flatten()) }) }))
-  grid(columns: (1.9fr, 1fr), column-gutter: 7mm, { [== The next eclipses]; chart-table((auto, auto, auto, 1fr, auto, auto, auto), ("Date", "Of", "Sign", "Star", "Moon", "Asc.", "Near"), d.eclipses.slice(0, calc.min(8, d.eclipses.len())), size: 8pt) }, { [== Going backward]; chart-table((1fr, auto, auto), ("", "From", "To"), d.back.slice(0, calc.min(8, d.back.len())), size: 8pt) })
+  grid(columns: (1.9fr, 1fr), column-gutter: 7mm, { [== The next eclipses]; chart-table((auto, auto, auto, 1fr, auto, auto, auto), ("Date", "Of", "Sign", "Star", "Moon", "Asc.", "Near"), d.eclipses.slice(0, calc.min(7, d.eclipses.len())), size: 8pt) }, { [== Going backward]; chart-table((1fr, auto, auto), ("", "From", "To"), d.back.slice(0, calc.min(7, d.back.len())), size: 8pt) })
 }

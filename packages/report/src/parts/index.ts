@@ -38,8 +38,8 @@ export const PARTS: Part[] = [
   reading,
   life,
   timing,
-  told,
   hours,
+  told,
   fears,
   remedies,
   // What the old books say
