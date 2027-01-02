@@ -10,7 +10,7 @@ Around the parts:
 - `src/press.ts` is the typesetter (Typst as WebAssembly), the same in Node and in the browser. `make.ts` makes reports in Node for looking at; `apps/web/src/lib/press.worker.ts` makes them on the reader's device.
 - `flows(need)` in `kit.typ` lets a block follow on the last page only if that much room is left, so no part opens with a title alone at the foot of a page and none leaves a page nearly empty. Do not measure positions: the layout then never settles.
 - Fonts are cut per script in `fonts/`; the browser fetches only the one its language needs. Their licence is `fonts/OFL.txt`.
-- `typ/almanac.typ` is the wall calendar. Its figures come from `apps/web/src/lib/almanac.ts`, which also draws the month on the page.
+- `typ/almanac.typ` is the wall calendar, with figures from `apps/web/src/lib/almanac.ts`, which also draws the month on the page. `typ/tables.typ` is the year in tables (planets each morning, and when each sign rises), with figures from `tables.ts` beside it. They share the sky of the year, `typ/sky.typ`.
 - A whole sample report is made at each build (`apps/web/scripts/sample.mjs`). The pictures on the front page: `tools/book-pictures.mjs`.
 
 ## The look

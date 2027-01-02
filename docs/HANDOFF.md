@@ -3,7 +3,7 @@
 Short and current. History is in git; decisions are in [DECISIONS.md](DECISIONS.md); the plan in force is [PLATFORM.md](PLATFORM.md); everything the code holds is counted in [COVERAGE.md](COVERAGE.md).
 
 ## State, 2 January 2027
-- **The free site** in English and the 22 scheduled languages: the living day, a calendar by the month and the year as a PDF for the wall, festivals, birth chart, dosha check, matching, good days. 2,831 pages. Nothing is on a public address.
+- **The free site** in English and the 22 scheduled languages: the living day, a calendar by the month, the year as a PDF for the wall and another in tables for those who cast by hand, festivals, birth chart, dosha check, matching, good days. 2,831 pages. Nothing is on a public address.
 - **For astrologers, in English:** `/report` (a printed book of about 80 pages, made in the browser), `/workbench` (42 panes round one chart, with a time needle), `/library` (sixteen books, with the rules drawn from them), `/good-hour`, `/year`, `/evidence` (62 old sayings tested on real lives).
 - **The engine** answers from a terminal or as one file: [ENGINE.md](ENGINE.md).
 - It works without the internet once opened, and can be installed on a phone's home screen.
