@@ -1,6 +1,7 @@
 /** The old wheels as drawings. Every function gives back one SVG; text is set in the page's own letters, and nothing here works anything out. */
 import { GRAHAS, type Graha } from "@astroganit/engine";
 import { across, CHANNELS, channelOf, FROM_KRITTIKA, moonFire, SBC, sbcLine, sunFire, TORTOISE, type FortReading, type Movers, type SbcCell, type Strike, type WheelPlace } from "../../engine/src/deep/wheels.ts";
+import { JOINED, type Flags } from "../../engine/src/deep/tripataki.ts";
 import { star28 } from "../../engine/src/deep/transit.ts";
 const esc = (t: string) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 /** Each planet keeps one colour here, in the report and on the workbench. */
@@ -103,4 +104,19 @@ export function apart(s: string): { svg: string; w: number; h: number; words: Wo
     words.push({ x: +(mv?.[1] ?? get(a, "x")!), y: +(mv?.[2] ?? get(a, "y")!), size: +get(a, "font-size")!, anchor: get(a, "text-anchor") ?? "start", fill: get(a, "fill") ?? INK, bold: get(a, "font-weight") === "700", turn: turn ? +turn[1] : 0, t: t.replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)) }); return "";
   });
   return { svg, w: +w, h: +h, words };
+}
+
+/** Tripataki: three lines up and three across, joined at the corners, a sign at each of the twelve ends. The Moon's lines are drawn over the rest. */
+export function drawFlags(f: Flags, s: Omit<Said, "nak" | "birth">): string {
+  const W = 560, M = W / 2, r = 168, k = 84;
+  // From the top of the middle line, as the signs run: to the left, down, right and up.
+  const spot: [number, number][] = [[0, -r], [-k, -r], [-r, -k], [-r, 0], [-r, k], [-k, r], [0, r], [k, r], [r, k], [r, 0], [r, -k], [k, -r]].map(([x, y]) => [M + x, M + y]);
+  const moon = f.ends.indexOf(f.at.Mo), hit = (i: number) => f.strikes.filter((t) => f.ends.indexOf(f.at[t.graha]) === i);
+  const lines = JOINED.flatMap((l, i) => l.filter((j) => j > i).map((j) => [i, j])).map(([i, j]) => { const own = i === moon || j === moon, who = own ? hit(i === moon ? j : i) : [], c = who.length ? (who.some((t) => !t.kind) ? (who.some((t) => t.kind) ? SUN : BAD) : GOOD) : own ? INK : RULE; return { own, t: line(...spot[i], ...spot[j], c, who.length ? 4 : own ? 2.2 : 1.4) }; });
+  const poles = [11, 0, 1].map((i) => { const [x, y] = spot[i]; return `${line(x, y, x, y - 82, INK, 1.6)}<path d="M${x} ${y - 82}l26 8l-26 8z" fill="${i === 0 ? SUN : PAPER}" stroke="${INK}" stroke-width="1.4"/>`; }).join("");
+  const ends = spot.map(([x, y], i) => {
+    const gs = GRAHAS.filter((g) => f.at[g] === f.ends[i]), up = y < M - r + 1, down = y > M + r - 1, side = up ? 0 : down ? 0 : x < M ? -1 : 1, tx = x + side * 14, ty = up ? y - 8 : down ? y + 20 : y - 6, dx = (gs.length - 1) * 14.5;
+    return `<circle cx="${x}" cy="${y}" r="5" fill="${i === moon ? SUN : INK}" stroke="${INK}"/>${txt(up ? x + 7 : tx, up ? y - 12 : ty, s.rashi[f.ends[i]], 15, { weight: i === 0 ? 700 : 400, anchor: up ? "start" : side ? (side < 0 ? "end" : "start") : "middle" })}${discs(side ? x + side * (28 + dx) : up ? x + 22 + dx : x, up ? y - 42 : down ? y + 42 : y + 15, gs, s as Said, 14)}`;
+  }).join("");
+  return svg(W, W, [...lines].sort((a, b) => +a.own - +b.own).map((l) => l.t).join("") + poles + ends, "Tripataki, the wheel of three flags");
 }

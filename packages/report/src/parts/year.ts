@@ -1,7 +1,9 @@
 /** The running year of life from its own chart: lord of the year, Muntha, sixteen yogas, points, periods and months. */
 import { sahams } from "../../../engine/src/deep/sahams.ts";
-import { AS_TARAS, HOUSE, VERDICT, type TajikaYoga } from "./year-words.ts";
+import { AS_TARAS, FLAGS, HOUSE, VERDICT, type TajikaYoga } from "./year-words.ts";
 import { ascendantPeriod, tajikaYear } from "../../../engine/src/deep/tajika.ts";
+import { tripataki } from "../../../engine/src/deep/tripataki.ts";
+import { apart, drawFlags } from "../wheel-draw.ts";
 import { GRAHAS, type Graha } from "@astroganit/engine";
 import { drawing, type Part } from "../part.ts";
 
@@ -14,7 +16,9 @@ export const year: Part = {
     const points = sahams(k).filter((s) => x.pick.grave || (!s.grave && !["Jadya", "Paradara", "Santapa"].includes(s.name))), strong = AS_TARAS.map((q) => ({ n: L.graha[q], v: t.pancha[q].vishva, grade: t.pancha[q].grade, parts: [t.pancha[q].kshetra, t.pancha[q].uchcha, t.pancha[q].hadda, t.pancha[q].drekkana, t.pancha[q].navamsha].map((p) => x.n(p.points.toFixed(1))), joy: x.n(t.harsha[q].total), good: t.dwadasha[q].good, id: q })).sort((a, b) => b.v - a.v);
     const say = (w: TajikaYoga) => [w.name, w.tone === "helps" ? "helps" : w.tone === "harms" ? "harms" : "", w.evidence];
     const lot = t.lord, next = await Promise.all([1, 2, 3].map((i) => run(y.age + i)));
+    const f = tripataki(c, k.ascSign, y.age);
     return {
+      flags: { pic: apart(drawFlags(f, { rashi: L.rashi, short: L.tag })), moon: L.rashi[f.at.Mo], say: FLAGS[f.tone], who: f.strikes.map((q) => [L.graha[q.graha], q.kind, q.straight ? "the line across" : "a slanted line"]), with: f.with.map((q) => L.graha[q]).join(", ") },
       none: false, n: x.n(y.age + 1), from: `${x.date(y.start)}, ${x.time(y.start)}`, to: x.date(y.end), chart: drawing(k.ascSign, k.signs, k), birth: drawing(c.ascSign, c.signs, c),
       lord: L.graha[lot.lord], rule: lot.rule, lordHouse: k.p[lot.lord].house, lordOf: HOUSE[k.p[lot.lord].house - 1], lordStrength: x.n(t.pancha[lot.lord].vishva.toFixed(1)), grade: t.pancha[lot.lord].grade,
       muntha: { sign: L.rashi[y.muntha.sign], house: y.muntha.house, of: HOUSE[y.muntha.house - 1], lord: L.graha[y.muntha.lord], good: [9, 10, 11, 1, 2, 3, 5].includes(y.muntha.house) }, third: ascendantPeriod(k), asc: L.rashi[k.ascSign],

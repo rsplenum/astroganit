@@ -21,4 +21,12 @@
   block(below: 2.5mm, [Sahams: one sensitive degree for each matter, made from three places in the year's chart. The date is when the books expect it to bear.])
   let half = calc.ceil(d.sahams.len() / 2)
   grid(columns: (1fr, 1fr), column-gutter: 6mm, ..(d.sahams.slice(0, half), d.sahams.slice(half)).map(l => chart-table((1fr, auto, auto, auto, auto), ("Point", "Place", "House", "State", "Date"), l.map(s => ({ text(weight: 600, s.at(0)); linebreak(); lab(s.at(1), size: 7pt) }, s.at(2), s.at(3), if s.at(5) == "strong" { green(s.at(5)) } else if s.at(5) == "weak" { red(s.at(5)) } else { s.at(5) }, s.at(6))), size: 7.8pt, pad: 0.8mm)))
+  v(3mm); block(breakable: false, { [== The wheel of three flags]
+    grid(columns: (98mm, 1fr), column-gutter: 7mm, pic(d.flags.pic, 98mm), {
+      block(below: 3mm, [Three lines up, three across, joined at the corners. The year's rising sign, #d.asc, stands at the top of the middle line. The Moon moves from her birth sign by the year of life counted in nines, the others in fours, the nodes backward. Whoever shares a line with her touches the year.])
+      text(font: serif, size: 12pt, d.flags.say); v(1mm)
+      if d.flags.who.len() > 0 { chart-table((auto, auto, 1fr), ("Touches her", "", "By"), d.flags.who.map(w => (text(weight: 600, w.at(0)), if w.at(1) { green("gentle") } else { red("hard") }, w.at(2))), size: 8.3pt) }
+      if d.flags.with != "" [With her: #d.flags.with.]
+      lab[Tajika Muktavali, in the verses printed with Tajika Nilakanthi.]
+    }) })
 }
