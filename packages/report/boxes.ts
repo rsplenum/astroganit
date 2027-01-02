@@ -19,7 +19,7 @@ const bad: string[] = []; let n = 0;
 for (const [i, who] of PEOPLE.entries()) {
   if (i !== +mine) continue;
   const x = await context(eph, who, { style: (["north", "south", "east"] as const)[i], parts: "full", now: Date.UTC(2027, 0, 2), with: { who: PEOPLE[(i + 1) % 2], first: i ? "groom" : "bride" } }, names(["en", "hi", "ta"][i])), all = await sheetData([x], { pages });
-  for (const [j, page] of all.pages.entries()) { const b = pages[j][0], tag = `birth ${i}, ${b.id}${b.o ? " " + b.o : ""}`, d = page[0].d; n++; if (d.kind === "none" && i < 2) bad.push(`${tag}: ${d.why}`); try { set({ ...all, pages: [page] }, "/sheet.typ"); } catch (e) { bad.push(`${tag}: ${String((e as Error).message ?? e).slice(0, 240)}`); } }
+  for (const [j, page] of all.pages.entries()) { const b = pages[j][0], tag = `birth ${i}, ${b.id}${b.o ? " " + b.o : ""}`, d = page[0].d; n++; if (d.kind === "none" && (i < 2 || !/day of birth cannot|Placidus houses/.test(d.why))) bad.push(`${tag}: ${d.why}`); try { set({ ...all, pages: [page] }, "/sheet.typ"); } catch (e) { bad.push(`${tag}: ${String((e as Error).message ?? e).slice(0, 240)}`); } }
   for (const p of PLANS) { n++; try { set(await sheetData([x], p), "/sheet.typ"); } catch (e) { bad.push(`birth ${i}, sheet ${p.id}: ${String(e).slice(0, 240)}`); } }
   // No two boxes of a ready sheet may overlap or leave the paper.
   if (!i) for (const p of PLANS) for (const l of p.pages) for (const [k, a] of l.entries()) { if (a.x + a.w > 201 || a.y + a.h > 288) bad.push(`sheet ${p.id}: ${a.id} leaves the paper`); for (const b of l.slice(k + 1)) if (a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y) bad.push(`sheet ${p.id}: ${a.id} lies on ${b.id}`); }

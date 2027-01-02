@@ -50,7 +50,7 @@ async function context(k: Kept, now: number): Promise<Ctx> {
     eph, who: k, c, day: dayFacts(eph, c, t.offsetSeconds), offset: t.offsetSeconds, s, L: names(), style: T.style, now, maha: vimshottari(c), others: T.births.filter((o) => o.id !== k.id),
     cast: (ms, o) => makeChart(eph, ms, b.lat, b.lon, { ...c.settings, ...o }), open: (o) => context(o, now), show: (id) => void show(id),
     date: (ms) => { const d = at(ms); return `${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`; }, my: (ms) => { const d = at(ms); return `${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`; },
-    time: (ms) => { const d = at(ms), h = d.getUTCHours(); return `${h % 12 || 12}:${p2(d.getUTCMinutes())} ${h < 12 ? "am" : "pm"}`; }, deg: (x) => `${Math.floor(x)}°${p2(Math.floor((x % 1) * 60))}′`,
+    time: (ms) => { const d = at(Math.round(ms / 60000) * 60000), h = d.getUTCHours(); return `${h % 12 || 12}:${p2(d.getUTCMinutes())} ${h < 12 ? "am" : "pm"}`; }, deg: (x) => `${Math.floor(x)}°${p2(Math.floor((x % 1) * 60))}′`,
     once: (key, f) => { if (!shelf.has(key)) shelf.set(key, f()); return shelf.get(key) as never; }, go, note: (t) => { k.note = t.slice(0, 2000); keep(); }, events: (l) => { k.events = clean(l); keep(); rail(); }, sky: async (ms) => { await eph.cover(jdFromMs(ms) - 400, jdFromMs(ms) + 400); },
   };
 }
@@ -63,7 +63,7 @@ async function fill(el: HTMLElement, p: Pane, quiet = false) {
   const body = el.querySelector<HTMLElement>(".body")!, x = X, turn = String(++drawn); el.dataset.turn = turn;
   try {
     const v = await view(p.view); if (!quiet) { el.querySelector("h2")!.textContent = v.name; options(el, v, x, p); }
-    const html = await v.draw(x, p.o); if (el.dataset.turn !== turn) return;
+    const html = v.timed && x.who.birth.unknown ? `<p class="soft">This needs the time of birth. “Find the birth time” can look for it from what has happened.</p>` : await v.draw(x, p.o); if (el.dataset.turn !== turn) return;
     const top = body.querySelector(".scroll")?.scrollTop ?? 0;
     put(body, html); const s = body.querySelector(".scroll"); if (s && quiet) s.scrollTop = top;
     v.wire?.(body, x, p.o, (o) => { Object.assign(p.o, o); keep(); void fill(el, p); });

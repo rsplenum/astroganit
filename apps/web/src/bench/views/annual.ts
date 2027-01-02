@@ -11,7 +11,7 @@ import { words } from "./chart.ts";
 const KIND: [YearRule["kind"], string][] = [["lord", "The lord of the year"], ["muntha", "The Muntha"], ["house", "The houses"], ["yoga", "Planets tied together"], ["saham", "The points of the year"], ["period", "The period that runs"]];
 const YEAR = 365.2564 * 864e5, year = (x: Ctx, age: number) => x.once("yr" + age, () => tajikaYear(x.eph, x.c, age));
 export const VIEW: View = {
-  id: "annual", name: "Annual chart", about: "", group: "Time", size: "l", moves: true,
+  id: "annual", name: "Annual chart", about: "", group: "Time", size: "l", moves: true, timed: true,
   options: [{ id: "as", name: "Show", of: [["year", "The year"], ["verses", "What the verses say"], ["yogas", "Sixteen yogas"], ["periods", "Periods and months"], ["points", "Sahams"], ["flags", "The three flags"]] }, { id: "way", name: "Moved by", of: (_x, o) => (o.as === "flags" ? [["", "Fours, as the verse says"], ["sixes", "Sixes for Mars and the nodes"]] : []) }],
   async draw(x, o) {
     let age = Math.max(0, Math.floor((x.now - x.c.ms) / YEAR)), t = await year(x, age);

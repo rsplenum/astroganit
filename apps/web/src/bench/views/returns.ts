@@ -32,7 +32,7 @@ async function opening(x: Ctx, level: number): Promise<Round | string> {
 }
 const steps = (l: [string, number][], x: Ctx) => `<div class="steps">${l.map(([n, ms]) => `<button type="button" class="btn-quiet" data-go="${ms + 6e4}">${n}<small>${x.date(ms)}</small></button>`).join("")}</div>`;
 export const VIEW: View = {
-  id: "returns", name: "Charts that come round", about: "", group: "Time", size: "l", moves: true,
+  id: "returns", name: "Charts that come round", about: "", group: "Time", size: "l", moves: true, timed: true,
   options: [{ id: "as", name: "Chart", of: Object.entries(KINDS).map(([k, [n]]) => [k, n]) }],
   async draw(x, o) {
     const r = await (KINDS[o.as ?? ""] ?? KINDS[""])[1](x); if (typeof r === "string") return r;

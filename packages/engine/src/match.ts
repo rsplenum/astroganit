@@ -46,7 +46,7 @@ export type KootaId = "varna" | "vashya" | "tara" | "yoni" | "maitri" | "gana" |
 export interface Koota { id: KootaId; of: [number, number] | [Graha, Graha]; eased: boolean; name: string; about: string; got: number; max: number; why: string; relief?: string }
 export interface Match {
   kootas: Koota[]; total: number;
-  mangal: { a: Dosha; b: Dosha; balanced: boolean; /** False when a birth time is missing, so Mars from the ascendant is not known. */ settled: boolean };
+  mangal: { a: Dosha; b: Dosha; balanced: boolean; /** 0 when Mars weighs alike in both, 1 when nearly so, 2 when fully in one and not at all in the other: the one word every page gives. */ gap: number; /** False when a birth time is missing, so Mars from the ascendant is not known. */ settled: boolean };
   /** A plain reading of the score; the number alone never decides. */
   band: "below the usual line" | "passes" | "good" | "very good";
   flags: string[];
@@ -90,6 +90,10 @@ export function match(groom: Chart, bride: Chart): Match {
   const stars = matchStars(groom.p.Mo, bride.p.Mo);
   const ma = mangalDosha(groom), mb = mangalDosha(bride), weigh = (d: typeof ma) => ({ none: 0, cancelled: 0, mild: 1, full: 2 })[d.strength], gapM = Math.abs(weigh(ma) - weigh(mb)), balanced = gapM === 0, settled = !ma.open && !mb.open;
   if (settled && gapM === 2) stars.flags.push("Mars weighs fully in one chart and not at all in the other.");
-  return { ...stars, mangal: { a: ma, b: mb, balanced, settled } };
+  return { ...stars, mangal: { a: ma, b: mb, balanced, gap: gapM, settled } };
 }
 export type { Graha };
+
+/** Mars in both charts, said in one way wherever it is shown. */
+export const MARS_WORD = ["Balanced", "Nearly balanced", "Not balanced"] as const;
+export const MARS_SAYS = ["It weighs the same in both, which tradition accepts.", "The difference is small and is not usually held against a match.", "An astrologer would look at how strong it is before objecting."] as const;

@@ -8,6 +8,7 @@ import { ashtakavarga } from "../ashtakavarga.ts";
 import { aspects, grahaLon, type Chart, type Settings } from "../chart.ts";
 import type { Ephemeris } from "../ephemeris.ts";
 import { jdFromMs, msFromJd } from "../time.ts";
+import { GOCHAR, VEDHA_KIN } from "../transits.ts";
 import { vargaSign } from "../vargas.ts";
 import { dignity, GRAHAS, houseFrom, NAK, nakOf, SEVEN, signOf, type Dignity, type Graha } from "../zodiac.ts";
 import { BURN, cells, coverSpan, even, meetings, openSky, passes, stations, uneven, where, next, type Cell, type Sky } from "./search.ts";
@@ -29,21 +30,13 @@ export function housesFrom(c: Chart, at: Sides, points: Point[] = ["Mo", "As", "
 // ---------------------------------------------------------------- gochara
 
 type Pairs = [good: number, pierced: number][];
-const SUN: Pairs = [[3, 9], [6, 12], [10, 4], [11, 5]], HARD: Pairs = [[3, 12], [6, 9], [11, 5]];
-const COMMON = {
-  Su: SUN, Mo: [[1, 5], [3, 9], [6, 12], [7, 2], [10, 4], [11, 8]] as Pairs, Ma: HARD, Sa: HARD, Me: [[2, 5], [4, 3], [6, 9], [8, 1], [10, 8], [11, 12]] as Pairs,
-  Ju: [[2, 12], [5, 4], [7, 3], [9, 10], [11, 8]] as Pairs, Ve: [[1, 8], [2, 7], [3, 1], [4, 10], [5, 9], [8, 5], [9, 11], [11, 3], [12, 6]] as Pairs,
-};
+const PLAIN = Object.fromEntries(GRAHAS.map((g) => [g, Object.entries(GOCHAR[g]).map(([h, v]) => [Number(h), v])])) as Record<Graha, Pairs>;
 /**
- * Good houses from the birth Moon and the house from which another planet blocks each.
+ * Good houses from the birth Moon and the house from which another planet blocks each, from the one table in ../transits.ts.
  * PD 26.2-8 and MC 4.1-3 agree on the seven planets word for word (Venus: eleventh pierced from the third, twelfth from the sixth: "भानुरसे शिवाग्नौ").
- * They part on the nodes: PD 26.2 reads them like the Sun, MC 4.1 like Mars and Saturn, without the tenth.
+ * They part on the nodes: PD 26.2 finds them good where the Sun is, the tenth with the rest, and names nothing that blocks them; MC 4.1 reads them like Mars and Saturn, without the tenth.
  */
-export const GOCHARA: Record<"phaladeepika" | "muhurta-chintamani", Record<Graha, Pairs>> = {
-  phaladeepika: { ...COMMON, Ra: SUN, Ke: SUN }, "muhurta-chintamani": { ...COMMON, Ra: HARD, Ke: HARD },
-};
-/** Father and son do not block each other: the Sun and Saturn, the Moon and Mercury (PD 26.2-4, MC 4.4). */
-const KIN: Partial<Record<Graha, Graha>> = { Su: "Sa", Sa: "Su", Mo: "Me", Me: "Mo" };
+export const GOCHARA: Record<"phaladeepika" | "muhurta-chintamani", Record<Graha, Pairs>> = { phaladeepika: PLAIN, "muhurta-chintamani": { ...PLAIN, Ra: PLAIN.Ma, Ke: PLAIN.Ma } };
 /** What each house from the birth Moon brings, first to twelfth (PD 26.9-24, in our words). */
 export const GOCHARA_TEXT: Record<Graha, string[]> = {
   Su: ["tiredness, loss of money, temper, illness, a wearing journey", "loss of money, unhappiness, being misled", "a new post, money, health, rivals beaten", "illness, and the joys of home disturbed", "mental worry, poor health, awkwardness", "illness lifts, rivals fall away, worry ends", "a tiring journey, stomach trouble, a slight", "fear, illness, quarrel, displeasure from above, heat", "danger, a slight, distance from one's own people, low spirits", "a great undertaking completed", "a new post, honour, money, health", "sorrow, loss of money, quarrel with friends, fever"],
@@ -80,7 +73,7 @@ export interface GocharaOptions { book?: keyof typeof GOCHARA; /** Sign to count
 /** Each planet's house from the birth Moon, judged by the gochara table with both kinds of vedha. */
 export function gochara(c: Chart, at: Sides, o: GocharaOptions = {}): Gochara[] {
   const book = o.book ?? "phaladeepika", table = GOCHARA[book], from = o.from ?? c.signs.Mo, signs = Object.fromEntries(GRAHAS.map((g) => [g, signOf(at[g])])) as Record<Graha, number>;
-  const inHouse = (g: Graha, h: number, base = from) => GRAHAS.filter((x) => x !== g && x !== KIN[g] && houseFrom(signs[x], base) === h), bright = norm360(at.Mo - at.Su) < 180;
+  const inHouse = (g: Graha, h: number, base = from) => GRAHAS.filter((x) => x !== g && x !== VEDHA_KIN[g] && houseFrom(signs[x], base) === h), bright = norm360(at.Mo - at.Su) < 180;
   return GRAHAS.map((g) => {
     const house = houseFrom(signs[g], from), pairs: Pairs = g === "Mo" && bright && (o.brightMoon ?? book === "muhurta-chintamani") ? [...table.Mo, [2, 6], [5, 4], [9, 8]] : table[g];
     const good = pairs.find(([h]) => h === house), lift = good ? [] : pairs.filter(([, v]) => v === house);

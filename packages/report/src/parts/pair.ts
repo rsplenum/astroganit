@@ -1,6 +1,6 @@
 /** A report for two people: the same engine, laid out as one book. The first person of the order is the one who made it; tests that count from her star to his are told who is who. */
 import { cut } from "../../../words/cut.ts";
-import { DAY_MS, GRAHAS, GRAHA_NAMES, match, norm360, NAK, vimshottari, type Chart, type Graha } from "@astroganit/engine";
+import { DAY_MS, GRAHAS, GRAHA_NAMES, MARS_SAYS, MARS_WORD, match, norm360, NAK, vimshottari, type Chart, type Graha } from "@astroganit/engine";
 import * as C from "../../../engine/src/deep/couple.ts";
 import { drawing, type Ctx, type Part } from "../part.ts";
 import { cite, howRare, spoken, title, verseOf } from "../said.ts";
@@ -16,15 +16,15 @@ const glance: Part = {
   id: "pair-glance", title: "The two charts", sa: "द्वे जन्मकुण्डल्यौ",
   lead: "Both births, and what each way of comparing them finds. North and South count differently and often disagree; both are shown in full further on.",
   data(x) {
-    const { m, w, M, W } = sides(x), k = match(m.c, w.c), s = C.southern(m.c.p.Mo, w.c.p.Mo), a = C.loads(m.c), b = C.loads(w.c), hits = [...C.pointers(m.c, w.c), ...C.pointers(w.c, m.c)], sharp = hits.filter((h) => h.hit && h.chance <= 0.34).length, near = C.closeness(m.c, w.c, 3).slice(0, 5);
+    const { m, w, M, W } = sides(x), k = match(m.c, w.c), s = C.southern(m.c.p.Mo, w.c.p.Mo), a = C.loads(m.c), b = C.loads(w.c), hits = [...C.pointers(m.c, w.c), ...C.pointers(w.c, m.c)], sharp = hits.filter((h) => h.hit && h.chance <= 0.34).length, near = C.closeness(m.c, w.c, 3);
     const one = (p: Ctx, N: string) => ({ name: N, chart: drawing(p.c.ascSign, p.c.signs, p.c), born: [["Born", `${p.date(p.c.ms)}, ${p.time(p.c.ms)}`], ["Place", p.who.place.split(",").slice(0, 2).join(",")], [cap(x.L.w.lagna), x.L.rashi[p.c.ascSign]], ["Moon sign", x.L.rashi[p.c.p.Mo.sign]], ["Birth star", `${x.L.nak[p.c.p.Mo.nak]}, quarter ${x.n(p.c.p.Mo.pada)}`]] });
     return { two: [one(m, M), one(w, W)], rows: [
       ["North: thirty-six points", `${x.n(k.total)} of 36`, k.flags.length ? k.flags.join(" ") : "No standing objection.", k.total >= 18 && !k.flags.length],
       ["South: ten agreements", `${s.eased} of 10`, `${s.plain} outright${s.eased > s.plain ? `, ${s.eased - s.plain} by an exception` : ""}. The book asks for five, with the day star and the cord: ${s.passes ? "met" : "not met"}.`, s.passes],
-      ["Mars", k.mangal.balanced ? "Balanced" : "Not balanced", k.mangal.settled ? `${M}: ${k.mangal.a.strength}. ${W}: ${k.mangal.b.strength}.` : "Not settled without both times of birth.", k.mangal.balanced],
+      ["Mars", MARS_WORD[k.mangal.gap], k.mangal.settled ? `${M}: ${k.mangal.a.strength}. ${W}: ${k.mangal.b.strength}.` : "Not settled without both times of birth.", k.mangal.gap === 2 ? false : k.mangal.gap ? null : true],
       ["Hard planets", `${a.count} and ${b.count}`, Math.abs(a.count - b.count) <= 2 ? "Near enough to each other." : `${a.count > b.count ? M : W}'s chart carries more.`, Math.abs(a.count - b.count) <= 2],
       ["The charts point at each other", `${hits.filter((h) => h.hit).length} of ${hits.length}`, sharp ? `${sharp} by a rule that names four signs or fewer.` : "None by a rule that names four signs or fewer.", sharp > 0],
-      ["Closest places", near.length ? String(near.length) : "None", near.map((c) => `${M}'s ${g(x, c.of)} ${c.kind === "with" ? "with" : "opposite"} ${W}'s ${g(x, c.to)}`).join("; "), null]] };
+      ["Closest places", near.length ? String(near.length) : "None", near.slice(0, 5).map((c) => `${M}'s ${g(x, c.of)} ${c.kind === "with" ? "with" : "opposite"} ${W}'s ${g(x, c.to)}`).join("; ") + (near.length > 5 ? `; and ${near.length - 5} more` : ""), null]] };
   },
 };
 const north: Part = {
@@ -47,7 +47,7 @@ const south: Part = {
 const weigh: Part = {
   id: "pair-weigh", title: "Hard planets, weighed", sa: "दोषसाम्यम्",
   lead: "Kerala does not ask that a chart be free of hard planets. It asks that the two be alike, so that neither carries the other.",
-  data(x) { const { m, w, M, W } = sides(x), k = match(m.c, w.c), stop = (t: string) => t.replace(/([^.])$/, "$1."); return { mars: [[M, k.mangal.a] as const, [W, k.mangal.b] as const].map(([N, q]) => [N, cap(q.strength), [...q.because, ...q.relief].map(stop).join(" ")]), balanced: k.mangal.balanced, settled: k.mangal.settled, heads: C.HARD.map((q) => x.L.graha[q]), two: [[M, C.loads(m.c)], [W, C.loads(w.c)]].map(([N, l]) => { const q = l as ReturnType<typeof C.loads>; return { name: N, count: q.count, rows: (["As", "Mo", "Ve"] as const).filter((f) => f !== "As" || !q.open).map((f) => [cap(g(x, f)), ...C.HARD.map((p) => { const z = q.at.find((v) => v.from === f && v.graha === p); return z ? th(z.house) : ""; }), q.from[f]]) }; }) }; },
+  data(x) { const { m, w, M, W } = sides(x), k = match(m.c, w.c), stop = (t: string) => t.replace(/([^.])$/, "$1."); return { mars: [[M, k.mangal.a] as const, [W, k.mangal.b] as const].map(([N, q]) => [N, cap(q.strength), [...q.because, ...q.relief].map(stop).join(" ")]), word: MARS_WORD[k.mangal.gap], says: MARS_SAYS[k.mangal.gap], settled: k.mangal.settled, heads: C.HARD.map((q) => x.L.graha[q]), two: [[M, C.loads(m.c)], [W, C.loads(w.c)]].map(([N, l]) => { const q = l as ReturnType<typeof C.loads>; return { name: N, count: q.count, rows: (["As", "Mo", "Ve"] as const).filter((f) => f !== "As" || !q.open).map((f) => [cap(g(x, f)), ...C.HARD.map((p) => { const z = q.at.find((v) => v.from === f && v.graha === p); return z ? th(z.house) : ""; }), q.from[f]]) }; }) }; },
 };
 const say: Part = {
   id: "pair-say", title: "What each chart says of marriage", sa: "कलत्रभावः",

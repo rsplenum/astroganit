@@ -263,11 +263,11 @@ const BURNT: Record<BurntSchool, (number[] | null)[]> = {
   full: [[6, 9], [8, 11], [4, 9], [1, 10], [2, 5], [0, 4], [3, 8], [2, 5], [4, 7], [4, 7], [8, 11], [6, 9], [1, 4], [2, 5, 8, 11], null],
 };
 const MONTH_EMPTY = [10, 11, 1, 2, 0, 5, 7, 6, 8, 3, 9, 4], BURNT_TITHI = [6, 4, 8, 6, 10, 8, 12, 10, 2, 12, 4, 2];
-export interface Burnt { school: BurntSchool; tithi: number; /** Signs made empty by the lunar day, their lords, and what stands in them. Null when this list names none for the day. */ signs: number[] | null; lords: Graha[]; planets: Graha[]; houses: number[]; /** The sign emptied by the lunar month, if its number was given. */ monthSign: number | null; /** The lunar day burnt by the Sun's sign, and whether the birth was on it. */ burntTithi: { tithi: number; here: boolean }; source: string }
+export interface Burnt { school: BurntSchool; tithi: number; /** Signs made empty by the lunar day, their lords in the same order, and what stands in them. Null when this list names none for the day. */ signs: number[] | null; lords: Graha[]; planets: Graha[]; houses: number[]; /** The sign emptied by the lunar month, if its number was given. */ monthSign: number | null; /** The lunar day burnt by the Sun's sign, and whether the birth was on it. */ burntTithi: { tithi: number; here: boolean }; source: string }
 /** Dagdha and shunya signs. "full" (default) gives every lunar day, as the almanacs do; "muhurta-chintamani" keeps to 1.17, which names the odd days alone. `month` 0 is Chaitra, as in the panchang. */
 export function burntSigns(c: Chart, school: BurntSchool = "full", month?: number): Burnt {
   const t = Math.floor(norm360(c.p.Mo.lon - c.p.Su.lon) / 12), signs = BURNT[school][t % 15], planets = GRAHAS.filter((g) => signs?.includes(c.signs[g])), burnt = BURNT_TITHI[c.p.Su.sign];
-  return { school, tithi: t, signs, lords: [...new Set((signs ?? []).map((s) => LORDS[s]))], planets, houses: (signs ?? []).map((s) => houseFrom(s, c.ascSign)), monthSign: month === undefined ? null : MONTH_EMPTY[month], burntTithi: { tithi: burnt, here: (t % 15) + 1 === burnt }, source: school === "full" ? "almanac list after Vidya Madhaviya" : "Muhurta Chintamani 1.17; Narada Samhita 36.113-114" };
+  return { school, tithi: t, signs, lords: (signs ?? []).map((s) => LORDS[s]), planets, houses: (signs ?? []).map((s) => houseFrom(s, c.ascSign)), monthSign: month === undefined ? null : MONTH_EMPTY[month], burntTithi: { tithi: burnt, here: (t % 15) + 1 === burnt }, source: school === "full" ? "almanac list after Vidya Madhaviya" : "Muhurta Chintamani 1.17; Narada Samhita 36.113-114" };
 }
 
 // ---------------------------------------------------------------- hours of the birth star

@@ -17,11 +17,17 @@ import { SIGN_SYSTEMS, signSubSpans } from "../src/deep/sign-periods.ts";
 import { planetRays, sphutaDrishti } from "../src/deep/strength.ts";
 import { mudda, solarChart } from "../src/deep/tajika.ts";
 import { transitPoints, binduSet } from "../src/deep/bindus.ts";
+import { burntSigns } from "../src/deep/points.ts";
+import { planetStates } from "../src/deep/states.ts";
+import { gochara, saturnLife } from "../src/deep/transit.ts";
+import { avasthas, GRAHAS, sadeSatis, transits } from "../src/index.ts";
 import { houseSignificators, kpFrame, signifies } from "../src/deep/kp-deep.ts";
 import { STAR_TABLE } from "../src/deep/points.ts";
 import { link, readPair, TARAS } from "../src/deep/tajika.ts";
 import { lineHits } from "../src/deep/wheels.ts";
 import { Kit } from "../src/books/kit.ts";
+import { RULES as SARAVALI } from "../src/books/saravali-yogas.ts";
+import { RULES as PHALA } from "../src/books/phala.ts";
 import { RULES as BPHS } from "../src/books/bphs-yogas.ts";
 const iso = (x: number) => new Date(x).toISOString().slice(5, 16), act = (id: string) => PURPOSES.find((p) => p.id === id)!, IST = "Asia/Kolkata";
 test("a Moon that sets eclipsed is fasted for from the night before, not from the next sunset", async () => {
@@ -116,4 +122,34 @@ test("what is burnt, who a node speaks for, whose light is gathered: one rule in
   let held = 0; for (const b of births.slice(0, 200)) for (const p of TARAS) for (const q of TARAS) { if (p >= q || link(b, p, q).aspect) continue; for (const t of TARAS) { const l = [link(b, p, t), link(b, q, t)]; if (t !== p && t !== q && l.every((z) => z.slow === t && z.state === "itthashala")) { held++; expect(readPair(b, p, q).yogas.some((z) => z.id === "yamaya" && z.through === t)).toBe(true); } } } expect(held).toBeGreaterThan(5);
   // Abhijit has quarters of its own: Jupiter in its 2nd strikes the 3rd of Rohini.
   const sky = Object.fromEntries(Object.entries(c.p).map(([g, p]) => [g, { lon: g === "Ju" ? 278 : p.lon, speed: p.speed }])) as never; expect(lineHits(3, sky).struckBy.find((z) => z.graha === "Ju")?.pada).toBe(3);
+});
+test("one question, one answer: what the everyday page, the workbench and the report say of the same birth", async () => {
+  await eph.coverSlow(); for (let i = 0; i < 40; i++) { const jd = jdFromMs(Date.UTC(1948 + 2 * i, (i * 5) % 12, 1 + ((i * 7) % 28))); await eph.cover(jd - 3, jd + 3); } await eph.cover(jdFromMs(Date.UTC(2027, 0, 1)), jdFromMs(Date.UTC(2030, 0, 1)));
+  const births = Array.from({ length: 40 }, (_, i) => makeChart(eph, Date.UTC(1948 + 2 * i, (i * 5) % 12, 1 + ((i * 7) % 28), (i * 11) % 24, (i * 13) % 60), [28.6, 13.1, 51.5, 69.6][i % 4], [77.2, 80.3, -0.1, 19][i % 4])), bad: string[] = [], now = Date.UTC(2027, 0, 2);
+  let nodes = 0;
+  for (const [i, c] of births.entries()) {
+    for (const at of [now, now + 400 * 864e5, now + 900 * 864e5]) {
+      const a = transits(eph, c, at), b = gochara(c, Object.fromEntries(GRAHAS.map((g) => [g, grahaLon(eph, g, jdFromMs(at))])) as never);
+      for (const [k, t] of a.entries()) { const word = t.good ? "good" : t.blockedBy ? "blocked" : t.easedBy ? "relieved" : "bad"; if (word !== b[k].verdict) bad.push(`${i} ${t.graha} ${word} / ${b[k].verdict}`); if (t.graha === "Ra" && t.good) nodes++; }
+    }
+    // Saturn's seven and a half years are told whole, from the first stay to the last.
+    const end = c.ms + 90 * 365.25 * 864e5, short = sadeSatis(eph, c.signs.Mo, c.ms, end), long = (await saturnLife(eph, c, { from: c.ms, to: end })).filter((r) => r.kind === "sade-sati");
+    if (short.length !== long.length || short.some((r, k) => Math.abs(r.start - long[k].start) > 36e5 || Math.abs(r.end - long[k].end) > 36e5)) bad.push(`${i} sade sati ${short.length} / ${long.length}`);
+    const quick = avasthas(c), full = planetStates(c);
+    for (const g of SEVEN) { const name = quick[g].mood.split(" ")[0].replace("Kopita", "Kopa"), held = full.find((x) => x.id === g)!.moods.map((m) => m.name); if (!held.includes(name)) bad.push(`${i} ${g} ${name} / ${held}`); }
+    if (yogas(c).some((y) => y.id === "gajakesari") !== !!PHALA.find((r) => r.at === "6.16")!.when(new Kit(c))) bad.push(`${i} Gaja Kesari`);
+    const e = burntSigns(c); if (e.signs && (e.lords.length !== e.signs.length || e.signs.some((x, k) => LORDS[x] !== e.lords[k]))) bad.push(`${i} empty signs ${e.signs} ${e.lords}`);
+  }
+  expect(bad).toEqual([]); expect(nodes).toBeGreaterThan(0);
+});
+test("rules drawn at random and found wrong: they say what the verse says", () => {
+  const says = (l: typeof PHALA, at: string) => l.filter((r) => r.at === at).map((r) => r.says).join(" ");
+  expect(says(SARAVALI, "21.12")).not.toMatch(/long-lived/); // 21.39 pelavayushah: a frail life
+  expect(says(SARAVALI, "30.71")).toMatch(/by effort and by dispute/); expect(says(SARAVALI, "30.71")).not.toMatch(/garden/); // utthanavivadarjita
+  expect(says(PHALA, "9.14")).toMatch(/lord of land/i); // ratnagarbha is the earth
+  expect(says(PHALA, "11.7")).not.toMatch(/depends on her/); // ashritapati: she cleaves to him
+  // 10.37 wants a hard planet beside the eclipsed light, and the node does not count as one.
+  const r = SARAVALI.filter((q) => q.at === "10.37"); expect(r.length).toBe(2);
+  const sky = (sa: number) => ({ ...births[0], ascSign: 0, signs: { Su: 6, Mo: 0, Ma: 7, Me: 6, Ju: 4, Ve: 5, Sa: sa, Ra: 0, Ke: 6 }, p: Object.fromEntries(Object.entries({ Su: 190, Mo: 10, Ma: 215, Me: 200, Ju: 130, Ve: 160, Sa: sa * 30 + 20, Ra: 12, Ke: 192 }).map(([g, lon]) => [g, { ...births[0].p[g as Graha], lon, sign: Math.floor(lon / 30), deg: lon % 30, house: Math.floor(lon / 30) + 1 }])) }) as unknown as Chart;
+  expect(r.map((q) => !!q.when(new Kit(sky(0))))).toEqual([true, false]); expect(r.map((q) => !!q.when(new Kit(sky(3))))).toEqual([false, false]);
 });

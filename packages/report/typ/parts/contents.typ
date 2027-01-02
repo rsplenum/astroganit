@@ -8,4 +8,5 @@
     link(to, block(width: 100%, height: step, spacing: 0mm, stroke: (bottom: 0.3pt + line-c), align(horizon, grid(columns: (52mm, 1fr, 12mm), column-gutter: 4mm,
       text(font: serif, size: 11pt, fill: kumkum, p.sa), fig(size: 10.5pt, weight: 600, p.title), align(right, context fig(size: 10.5pt, str(counter(page).at(to).first())))))))
   }
+  if D.left != "" { v(4mm); text(size: 9.6pt, fill: soft, D.left) }
 })

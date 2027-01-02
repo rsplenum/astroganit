@@ -392,10 +392,12 @@ add("10.112", "longevity", D, "Dies in the year numbered by the degree the Moon 
 add("10.113", "longevity", D, "Dies in the year numbered by the degree the Moon holds.", fatal([5, 8, 11, 2]));
 add("10.11", "longevity", "hard death", "Born to a great family under the fiercest royal combinations, and in danger of early death.", (k) => hit(k, those(k, (g) => k.exalted(g) && k.kendra(g), "", SEVEN, 2), SEVEN.filter((g) => k.exalted(g) && k.kendra(g)), "exalted in angles"));
 
+/** 10.37 says "sakrure": Mars or Saturn must share the sign; the node and the other light that make the eclipse are not it. */
+const beside10 = (k: Kit, g: Graha) => bad(k).filter((x) => x !== "Su" && x !== "Mo" && k.sign(x) === k.sign(g));
 const ma: [string, string, (k: Kit) => Hit][] = [
   ["10.36", "The child dies with the mother.", (k) => { const g = some(k, bad(k), [7, 8]); return hit(k, filled(k, bad(k), [7, 8]) && g.some((x) => badOn(k, x).length) && !g.some((x) => fairOn(k, x).length), g); }],
-  ["10.37", "The child dies with the mother: the Moon is eclipsed and rises with a hard planet, Mars in the eighth.", (k) => hit(k, eclipse(k, "Mo") && k.h("Mo") === 1 && k.h("Ma") === 8, ["Mo", "Ma"], "the Moon eclipsed")],
-  ["10.37", "The child dies with the mother by a weapon: the Sun is eclipsed and rises with a hard planet, Mars in the eighth.", (k) => hit(k, eclipse(k, "Su") && k.h("Su") === 1 && k.h("Ma") === 8, ["Su", "Ma"], "the Sun eclipsed")],
+  ["10.37", "The child dies with the mother: the Moon is eclipsed and rises with a hard planet, Mars in the eighth.", (k) => hit(k, eclipse(k, "Mo") && k.h("Mo") === 1 && k.h("Ma") === 8 && beside10(k, "Mo").length > 0, ["Mo", "Ma", ...beside10(k, "Mo")], "the Moon eclipsed")],
+  ["10.37", "The child dies with the mother by a weapon: the Sun is eclipsed and rises with a hard planet, Mars in the eighth.", (k) => hit(k, eclipse(k, "Su") && k.h("Su") === 1 && k.h("Ma") === 8 && beside10(k, "Su").length > 0, ["Su", "Ma", ...beside10(k, "Su")], "the Sun eclipsed")],
   ["10.44", "The mother dies.", (k) => hit(k, trio(k).every((g) => k.sees(g, "Mo")) && !fairOn(k, "Mo").length, ["Mo", ...trio(k)])],
   ["10.50", "The child dies with the mother.", (k) => hit(k, every(k, trio(k), [7, 8, 9], "Mo"), ["Mo", ...trio(k)])],
   ["10.55", "The mother dies with the child.", (k) => hit(k, every(k, trio(k), [1, 6, 7, 8, 12]) && filled(k, trio(k), [1]), trio(k))],
@@ -738,8 +740,7 @@ add("20.29", "release", "mixed", "Takes initiation without fail.", (k) => { cons
 add("20.37", "release work", "good", "Uproots every ill result and becomes a ruler, initiated and good, at whose feet kings bow.", (k) => { const a = abbot(k), up = SEVEN.filter((g) => k.exalted(g) || (k.own(g) && k.kendra(g))); return hit(k, a && up.length >= 2, [...(a?.[1] ?? []), ...up], "a royal combination stands beside the one for renunciation"); });
 
 // ======== Chapter 21: Nabhasa, the patterns of the whole sky
-// Our library's text stops at 21.22, after the second result. The other results are read from verses 23 to 52 of the 1907 edition, and each
-// of those rules cites the library verse that defines its pattern.
+// Each of these rules cites the verse that defines its pattern; the results stand in 21.21 to 21.52.
 const within = (k: Kit, houses: number[]) => every(k, SEVEN, houses) && houses.every((h) => k.in(h, "As", SEVEN).length > 0);
 const SHAPES: [string, string, "ashraya" | "akriti" | "dala", string, string, string, string | null, (k: Kit) => boolean][] = [
   ["21.21", "Nau", "akriti", "wealth fame character", "mixed", "Lives by water, hopeful, widely famous, cheerful, miserly, strong, greedy and restless.", null, (k) => within(k, range(1, 7))],
@@ -748,7 +749,7 @@ const SHAPES: [string, string, "ashraya" | "akriti" | "dala", string, string, st
   ["21.11", "Karmuka", "akriti", "work fortune", "hard", "A keeper of prisons who loves the forest, luckless in the middle of life.", "Untruthful, a thief and a cheat.", (k) => within(k, [10, 11, 12, 1, 2, 3, 4])],
   ["21.12", "Yupa", "akriti", "character wealth release", "good", "Guards himself well, generous, rich and happy, given to vows, rule and truth, a person of distinction.", null, (k) => within(k, [1, 2, 3, 4])],
   ["21.12", "Shara", "akriti", "work character", "hard", "Makes arrows, guards prisoners, lives by the hunt and the forest, given to mean crafts.", "Violent and half mad.", (k) => within(k, [4, 5, 6, 7])],
-  ["21.12", "Shakti", "akriti", "wealth work rivals", "mixed", "Without money, unsuccessful, unhappy, low and lazy, yet long-lived, skilled in battle, steady and well liked.", null, (k) => within(k, [7, 8, 9, 10])],
+  ["21.12", "Shakti", "akriti", "wealth work rivals", "mixed", "Without money, unhappy, low and lazy, yet skilled in battle, steady and well liked.", "Weak of limb, with a frail life.", (k) => within(k, [7, 8, 9, 10])],
   ["21.12", "Danda", "akriti", "children marriage work", "hard", "Poor, cast out by his own people, unhappy, low and a servant.", "Loses children and wife.", (k) => within(k, [10, 11, 12, 1])],
   ["21.13", "Ardha Chandra", "akriti", "fortune work wealth", "good", "Fortunate, leads an army, handsome, dear to the ruler, strong, decked with gems and gold.", null, (k) => [2, 3, 5, 6, 8, 9, 11, 12].some((h) => within(k, range(h, h + 6).map((x) => mod(x - 1, 12) + 1)))],
   ["21.13", "Gada", "akriti", "wealth learning", "good", "Always after honour and money, a giver of sacrifices, skilled in science and song, rich in money, gold and gems.", null, (k) => [[1, 4], [4, 7], [7, 10], [10, 1]].some((p) => within(k, p))],
@@ -771,7 +772,7 @@ const SHAPES: [string, string, "ashraya" | "akriti" | "dala", string, string, st
 const shape = (k: Kit, kind?: string) => SHAPES.filter((x) => (!kind || x[2] === kind) && x[7](k));
 for (const [at, name, , topics, tone, says, graver, test] of SHAPES) {
   add(at, topics, tone, says, (k) => hit(k, test(k), SEVEN), { name });
-  if (graver) add(at, topics, `hard ${/Loses/.test(graver) ? "loss" : /Sick/.test(graver) ? "illness" : "conduct"}`, graver, (k) => hit(k, test(k), SEVEN), { name });
+  if (graver) add(at, topics, `hard ${/Loses/.test(graver) ? "loss" : /Sick|frail/.test(graver) ? "illness" : "conduct"}`, graver, (k) => hit(k, test(k), SEVEN), { name });
 }
 const COUNTS: [string, string, string, string, string | null][] = [
   ["Gola", "wealth learning", "hard", "Poor and lazy, without learning or honour, unclean, always unhappy and wretched.", null],
@@ -862,7 +863,7 @@ table(`
 30.68|Ve7|marriage fortune|good|Joy from a very beautiful wife, much good fortune, and a life without quarrel.
 30.69|Ve8|longevity wealth|good|Long-lived, of matchless comfort, rich, equal to a ruler, pleased anew at every moment.
 30.70|Ve9|fortune marriage wealth|good|Well grown, rich, generous, with wife, comfort and friends, devoted to gods, guests and teachers.
-30.71|Ve10|work fame wealth|good|Has gardens, wealth, comfort, love, honour, money and fame, very sensible and well known.
+30.71|Ve10|work fame wealth|good|Wins comfort, love, honour, money and fame by effort and by dispute, and is known for good sense.
 30.72|Ve11|gains|good|Good-looking servants, much income and freedom from every grief.
 30.73|Ve12|marriage character|mixed|Lazy, comfortable, stout, eats well, skilled in the service of the bed, ruled by women.|conduct|Fallen from his place.
 30.75|Sa2|wealth travel family|mixed|Distorted of face, enjoys wealth, without people, does justice; later goes abroad and there has people, vehicles and pleasures.

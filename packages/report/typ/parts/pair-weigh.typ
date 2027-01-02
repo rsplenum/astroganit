@@ -7,5 +7,5 @@
   v(6mm)
   [== Mars in each chart]
   chart-table((32mm, 24mm, 1fr), ("", "Weight", "Because"), d.mars.map(((a, b, c)) => (text(weight: 700, a), b, c)), size: 9pt)
-  v(1mm); lab(size: 8.5pt, [#if d.balanced [The two weigh alike, which is what the tradition asks.] else [The two do not weigh alike.] #if not d.settled [Without both times of birth this cannot be settled.]])
+  v(1mm); lab(size: 8.5pt, [#d.word. #d.says #if not d.settled [Without both times of birth this cannot be settled.]])
 }

@@ -13,7 +13,7 @@ export * from "./kp.ts";
 export * from "./panchang.ts";
 export { ANANDA, anandaOf, anandas, DAY_NAMES, DAY_RULES, dayNames, type Ananda, type DayName, type DayNameId, type DayNameKind } from "./daynames.ts";
 export { doshas, moola, gandanta, grahan, kaalSarp, mangalDosha, pitra, type Dosha } from "./doshas.ts";
-export { GANA_OF, match, matchStars, starPlace, YONI_OF, type StarMatch, type StarPlace, GANAS, NADIS, VARNAS, VASHYAS, YONIS, type Koota, type KootaId, type Match } from "./match.ts";
+export { GANA_OF, MARS_SAYS, MARS_WORD, match, matchStars, starPlace, YONI_OF, type StarMatch, type StarPlace, GANAS, NADIS, VARNAS, VASHYAS, YONIS, type Koota, type KootaId, type Match } from "./match.ts";
 export * from "./transits.ts";
 export { yearChart, type YearChart } from "./varshaphal.ts";
 export { lifted, RULES, yogas, type Yoga, type YogaGroup } from "./yogas.ts";

@@ -25,6 +25,7 @@ export const patrika: Part = {
   id: "patrika", title: "As a pandit writes it", sa: "जन्मपत्रिका", short: true,
   lead: "Manasagari gives a form for opening a birth chart by hand, with “such and such” in every blank. Here it is, filled from this birth.",
   async data(x: Ctx) {
+    if (x.sunless) return { none: true };
     const { c, L, n } = x, { limbs: l, p, karana } = dayLine(x), f = (s: string): Run => [s, 1], star = c.p.Mo.nak, info = STAR_TABLE[star], sound = info.syllables[c.p.Mo.pada - 1], lord = LORDS[c.p.Mo.sign], nav = Math.floor((c.asc * 9) / 30) % 12;
     // A ghati is 24 minutes, a pala 24 seconds. Ends of the limbs are told from sunrise, as an almanac does.
     const split = (ms: number) => { const v = Math.round(ms / 24e3); return [Math.floor(v / 60), v % 60] as const; }, sa = (ms: number) => { const [g, q] = split(ms); return `घटी ${dev(g)} पल ${dev(q)}`; }, en = (ms: number) => { const [g, q] = split(ms); return `${n(g)} ghati ${n(q)} pala`; };

@@ -1,7 +1,7 @@
 #import "../kit.typ": *
 // The form is the book's, in indigo; what this birth fills in is in red, as a scribe would change his pen.
 #let runs(list, strong: 400) = for r in list { if r.len() > 1 { text(fill: kumkum, weight: strong, r.at(0)) } else { r.at(0) } }
-#let show-part(d, D) = {
+#let show-part(d, D) = if d.at("none", default: false) [The book's form counts from sunrise, and the Sun did not cross the horizon at the birthplace that day.] else {
   {
     set text(font: serif, size: 13.2pt); set par(leading: 0.86em, spacing: 1.15em, justify: true)
     if d.bless != none { align(center, text(fill: kumkum, D.at("ganesha", default: "॥ श्रीगणेशाय नमः ॥"))); v(1mm) }

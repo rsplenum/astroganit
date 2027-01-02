@@ -3,7 +3,7 @@ import { binduSet, GIVERS, kakshyaTable, transitPoints } from "@astroganit/engin
 import { jdFromMs } from "@astroganit/engine";
 import { esc, type View } from "../view.ts";
 export const VIEW: View = {
-  id: "bindus", name: "Ashtakavarga", about: "", group: "Strength", size: "m", moves: true,
+  id: "bindus", name: "Ashtakavarga", about: "", group: "Strength", size: "m", moves: true, timed: true,
   options: [{ id: "as", name: "Show", of: [["points", "Points"], ["reduced", "After both reductions"], ["givers", "Who gave them"], ["parts", "Eight parts of each sign"]] }, { id: "who", name: "Planet", of: (x, o) => (o.as === "givers" || o.as === "parts" ? GIVERS.map((g) => [g, g === "As" ? "Ascendant" : x.L.graha[g]]) : []) }, { id: "table", name: "Table", of: [["varahamihira", "Varahamihira"], ["parashara", "Parashara"], ["prasnamarga", "Prasna Marga"]] }],
   draw(x, o) {
     const set = x.once("bav" + (o.table ?? ""), () => binduSet(x.c, { table: (o.table ?? "varahamihira") as never })), nm = (g: string) => esc(g === "As" ? "Asc" : x.L.graha[g as never]), here = transitPoints(x.eph, x.c, set, jdFromMs(x.now)).planets, head = `<thead><tr><th></th>${x.L.rashi.map((r, s) => `<th scope="col" class="${s === x.c.ascSign ? "asc" : ""}" title="${esc(r)}">${esc(cut(r))}</th>`).join("")}<th>Sum</th></tr></thead>`;

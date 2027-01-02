@@ -54,9 +54,8 @@ test("age and wakefulness agree with depth.ts for every planet of twelve births"
   charts.forEach((c, i) => { const old = E.avasthas(c); for (const g of E.SEVEN) { const x = of(c, g); if (!old[g].age.startsWith(x.age.name) || key[old[g].awake] !== x.waking.id) bad.push(`${i} ${g}`); } });
   expect(bad).toEqual([]);
 });
-test("moods: where depth.ts differs from the verse", () => {
-  // Exalted, own, great friend, friend, neutral and enemy agree. depth.ts also calls a great enemy's sign Vikala and the sign of fall Khala; BPHS 45.10 gives Vikala to a planet joined by a malefic
-  // and Khala to one in a malefic's sign, and has no word for either of those two cases beyond Duhkhita, the enemy's sign.
+test("moods: the everyday page and the workbench say the same, by the verse", () => {
+  // BPHS 45.7-9 has no word for the sign of fall: there a planet has the mood of a guest in its host's sign. Vikala is for one joined by a malefic and Khala for one in a malefic's sign.
   const same: Partial<Record<E.Dignity, string>> = { exalted: "dipta", moolatrikona: "svastha", own: "svastha", "great-friend": "mudita", friend: "shanta", neutral: "dina", enemy: "duhkhita" }, bad: string[] = [], differ = new Set<string>();
   charts.forEach((c, i) => { const old = E.avasthas(c); for (const g of E.SEVEN) {
     const p = c.p[g], now = ids(of(c, g).moods), want = same[p.dignity];
@@ -64,7 +63,7 @@ test("moods: where depth.ts differs from the verse", () => {
     if (now.includes("kopa") !== (g !== "Su" && p.sign === c.p.Su.sign)) bad.push(`${i} ${g} kopa`); // "joined with the Sun": the same sign, near or far
     if (!now.some((m) => old[g].mood.toLowerCase().startsWith(m === "kopa" ? "kop" : m))) differ.add(p.dignity);
   } });
-  expect(bad).toEqual([]); expect([...differ].every((d) => d === "great-enemy" || d === "debilitated")).toBe(true); expect(differ.size).toBeGreaterThan(0);
+  expect(bad).toEqual([]); expect([...differ]).toEqual([]);
 });
 test("moods of Parashara, one made-up sky for each", () => {
   expect(ids(of(sky(0, { Su: 10 }), "Su").moods)).toEqual(["dipta"]); expect(ids(of(sky(0, { Su: 145 }), "Su").moods)).toEqual(["svastha"]);

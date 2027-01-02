@@ -1,5 +1,5 @@
 #import "../kit.typ": *
-#let show-part(d, D) = {
+#let show-part(d, D) = if d.at("none", default: false) [Beyond the polar circles whole signs fail to rise for weeks, so these rules cannot be followed there. Make the report again with the town where the person lives now, if it lies nearer the equator.] else {
   let strip = 126mm
   block(width: 168mm)[Worked out for *#d.place*#if not d.home [, the place of birth]. Sunrise and the rising sign move with the town, so hours for another town are different. Each row shows the days that hold a good hour between six in the morning and nine at night, then the three that meet most of what the book asks.]
   v(3.5mm)

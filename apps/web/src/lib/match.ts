@@ -1,5 +1,5 @@
 /** Matching two births, or two birth stars. By the eight tests and 36 points in most of India; by the ten poruthams where Tamil and Malayalam are read. English shows both. */
-import { GRAHA_NAMES, match, matchStars, NAKSHATRAS, poruthams, SIGNS, starPlace, type Agreement, type Chart, type Dosha, type Koota, type StarPlace } from "@astroganit/engine";
+import { GRAHA_NAMES, MARS_SAYS, match, matchStars, NAKSHATRAS, poruthams, SIGNS, starPlace, type Agreement, type Chart, type Dosha, type Koota, type StarPlace } from "@astroganit/engine";
 import { clock, num } from "../i18n/format.ts";
 import type { Words } from "../i18n/words.ts";
 import { cast, clockAt, recall, save, toHash, wire, type Birth, type Cast } from "./birth.ts";
@@ -60,7 +60,7 @@ export function start() {
             ${couple(star(p.chart.p.Mo, !x.unknown), star(q.chart.p.Mo, !y.unknown))}${unsure ? `<p class="mt-3 font-semibold">${unsure}</p>` : ""}</div>
           ${split ? `<p class="mt-8 font-semibold">The eight tests, for the star the Moon held longest that day: ${m.total} of 36</p>` : ""}${eight(m.kootas)}
           <h2 class="mt-10">Mars in both charts</h2><p class="mt-1 text-soft">Mangal dosha: Mars in houses held to strain a marriage. Like is matched with like.</p>
-          <p class="mt-2">Groom: <strong>${marsEn(m.mangal.a)}</strong>. Bride: <strong>${marsEn(m.mangal.b)}</strong>. ${!m.mangal.settled ? "Mars counts most from the ascendant, and that needs a birth time. Do not settle this question without one." : m.mangal.balanced ? "It weighs the same in both, which tradition accepts." : m.flags.some((f) => /Mars/.test(f)) ? "An astrologer would look at how strong it is before objecting." : "The difference is small and is not usually held against a match."}</p>
+          <p class="mt-2">Groom: <strong>${marsEn(m.mangal.a)}</strong>. Bride: <strong>${marsEn(m.mangal.b)}</strong>. ${!m.mangal.settled ? "Mars counts most from the ascendant, and that needs a birth time. Do not settle this question without one." : MARS_SAYS[m.mangal.gap]}</p>
           ${southern(p.chart.p.Mo, q.chart.p.Mo)}
           <p class="mt-6 text-soft">The count looks only at the two Moons${eased.length ? ` and does not add points back for the ${eased.length === 1 ? "exception" : "exceptions"} above` : ""}. Elders and astrologers also weigh the seventh houses, the periods ahead, and the two people.</p>${x.unknown || y.unknown ? "" : `<p class="mt-5 flex flex-wrap gap-3"><a class="btn-quiet" href="/report#two">Both charts read together, as a PDF</a> <a class="btn-quiet" href="/sheet#two">Both on one page</a></p>`}`;
       } else {

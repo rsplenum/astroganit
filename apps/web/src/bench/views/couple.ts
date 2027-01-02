@@ -1,4 +1,4 @@
-import { DAY_MS, GRAHAS, match, vimshottari, type Chart, type Graha } from "@astroganit/engine";
+import { DAY_MS, GRAHAS, MARS_SAYS, MARS_WORD, match, vimshottari, type Chart, type Graha } from "@astroganit/engine";
 import * as C from "@astroganit/engine/deep/couple.ts";
 import { kundli } from "../../lib/draw.ts";
 import { drawing, esc, HUE, table, th, type Ctx, type Opts, type View } from "../view.ts";
@@ -43,14 +43,14 @@ export const VIEW: View = {
       const rows = await Promise.all(x.others.map(async (k) => { const z = await x.open(k), [p, q] = flip ? [z.c, x.c] : [x.c, z.c], mm = match(p, q), ss = C.southern(p.p.Mo, q.p.Mo); return { k, mm, ss, load: C.loads(z.c).count }; })); rows.sort((p, q) => q.mm.total + q.ss.eased * 2 - (p.mm.total + p.ss.eased * 2));
       return table(["", "Of 36", "Of 10", "Hard planets", "In the way"], rows.map((r) => ({ cells: [`<button type="button" class="go" data-with="${r.k.id}">${esc(r.k.name)}</button>`, `<b>${r.mm.total}</b>`, `${r.ss.eased}${r.ss.passes ? "" : ", fails the book's rule"}`, `${r.load} to ${C.loads(x.c).count}`, esc(r.mm.flags.join(" "))] }))) + `<p class="soft cap">Everyone kept on this device, highest first. A score is where a talk begins, and nobody should be chosen by it.</p>`;
     }
-    const hits = [...C.pointers(a, b), ...C.pointers(b, a)], sharp = hits.filter((h) => h.hit && h.chance <= 0.34).length, near = C.closeness(a, b, 3).slice(0, 4);
+    const hits = [...C.pointers(a, b), ...C.pointers(b, a)], sharp = hits.filter((h) => h.hit && h.chance <= 0.34).length, near = C.closeness(a, b, 3);
     return two + table(["", "", ""], [
       { cells: ["North, thirty-six points", `<b>${m.total} of 36</b>`, m.flags.length ? esc(m.flags.join(" ")) : "No standing objection."] },
       { cells: ["South, ten agreements", `<b>${s.eased} of 10</b>`, s.passes ? "Meets the book's rule." : "Does not meet the book's rule."] },
-      { cells: ["Mars", `<b>${m.mangal.balanced ? "Balanced" : "Not balanced"}</b>`, m.mangal.settled ? "" : "Not settled without a time of birth."] },
+      { cells: ["Mars", `<b>${MARS_WORD[m.mangal.gap]}</b>`, m.mangal.settled ? MARS_SAYS[m.mangal.gap] : "Not settled without a time of birth."] },
       { cells: ["Hard planets", `<b>${la.count} and ${lb.count}</b>`, "Out of fifteen places each."] },
       { cells: ["The charts point at each other", `<b>${hits.filter((h) => h.hit).length} of ${hits.length}</b>`, sharp ? `${sharp} by a rule that names four signs or fewer.` : "None by a rule that names four signs or fewer."] },
-      { cells: ["Closest places", near.length ? `<b>${near.length}</b>` : "<b>None</b>", near.map((c) => `${A}'s ${n(c.of)} ${c.kind === "with" ? "with" : "opposite"} ${B}'s ${n(c.to)}`).join("; ")] }]) + `<p class="soft cap">North and South count differently, and often disagree. Open either under “At a glance” to see every step.</p>`;
+      { cells: ["Closest places", near.length ? `<b>${near.length}</b>` : "<b>None</b>", near.slice(0, 4).map((c) => `${A}'s ${n(c.of)} ${c.kind === "with" ? "with" : "opposite"} ${B}'s ${n(c.to)}`).join("; ") + (near.length > 4 ? `; and ${near.length - 4} more` : "")] }]) + `<p class="soft cap">North and South count differently, and often disagree. Open either under “At a glance” to see every step.</p>`;
   },
   wire(el, x, o, set) {
     el.querySelectorAll<HTMLElement>("[data-go]").forEach((b) => b.addEventListener("click", () => x.go(Number(b.dataset.go))));

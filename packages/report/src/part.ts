@@ -16,7 +16,7 @@ export interface Choice {
   style: Style; /** "short" for a family, "full" for an astrologer, or the ids of the parts wanted. */ parts: "short" | "full" | string[]; /** Who it is from: an astrologer's own name and address. */ from?: { name: string; lines: string[] }; /** Rules that speak of death, illness or disgrace, left out unless asked for. */ grave?: boolean; invocation?: boolean; /** Where the person lives now, for good hours; the birthplace when it is not said. */ home?: { place: string; lat: number; lon: number; zone: string }; /** The day it is made. */ now: number }
 export interface Ctx {
   /** The second person, in a report for two. */ y?: Ctx;
-  eph: Ephemeris; who: Person; c: Chart; s: Settings; day: DayFacts | null; p: Panchang | null; offset: number; L: Names; pick: Choice; note: string;
+  eph: Ephemeris; who: Person; c: Chart; s: Settings; day: DayFacts | null; p: Panchang; /** Near the poles the Sun may not rise or set: the month, the year and the limbs then come from the same meridian at the equator, and nothing is counted from sunrise. */ sunless: boolean; offset: number; L: Names; pick: Choice; note: string;
   /** One of the old books, verse by verse; null when the library does not hold it. */
   lib: (book: string) => Promise<Book | null>;
   /** A chart for another moment or another setting, for checking how steady a result is. */

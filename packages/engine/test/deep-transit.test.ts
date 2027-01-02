@@ -75,7 +75,8 @@ test("the gochara table as the verses print it", () => {
   // MC 4.1-3 in its own number-words, read pair by pair; PD 26.3-8 quotes the same pairs from Narada.
   const MC: Partial<Record<Graha, string>> = { Su: "6-12 10-4 3-9 11-5", Ma: "6-9 11-5 3-12", Mo: "10-4 3-9 11-8 1-5 6-12 7-2", Me: "2-5 4-3 6-9 8-1 10-8 11-12", Ju: "5-4 2-12 9-10 7-3 11-8", Ve: "1-8 2-7 3-1 4-10 5-9 8-5 9-11 12-6 11-3" };
   for (const [g, v] of Object.entries(MC)) expect([...T.GOCHARA.phaladeepika[g as Graha]].map((p) => p.join("-")).sort(), g).toEqual(v!.split(" ").sort());
-  expect(T.GOCHARA.phaladeepika.Ra).toEqual(T.GOCHARA.phaladeepika.Su); expect(T.GOCHARA["muhurta-chintamani"].Ra).toEqual(T.GOCHARA.phaladeepika.Ma);
+  // PD 26.2: the nodes are good where the Sun is. What blocks them is from MC 4.1, and the tenth, which it does not know, is blocked by nothing.
+  expect(T.GOCHARA.phaladeepika.Ra.map(([h]) => h).sort()).toEqual(T.GOCHARA.phaladeepika.Su.map(([h]) => h).sort()); expect(T.GOCHARA.phaladeepika.Ra).toEqual([[3, 12], [6, 9], [10, -1], [11, 5]]); expect(T.GOCHARA["muhurta-chintamani"].Ra).toEqual(T.GOCHARA.phaladeepika.Ma);
   for (const t of Object.values(T.GOCHARA)) for (const p of Object.values(t)) expect(new Set(p.map(([h]) => h)).size).toBe(p.length);
 });
 test("vedha, its reverse, and the father-son pairs", () => {

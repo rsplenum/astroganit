@@ -14,6 +14,7 @@ const codes = await Promise.all([
   run("site build", "npm run build", root + "apps/web").then((c) => c || Promise.all([run("site types", "npx tsc --noEmit -p .", root + "apps/web"), run("server types", "npx wrangler types -c wrangler.paid.jsonc --env-interface CfEnv worker/types.d.ts >/dev/null && npx tsc -p worker", root + "apps/web"), run("ready for Cloudflare", "npx wrangler deploy --dry-run"), run("paid question, end to end", "node tools/ask.mjs")]).then((x) => x.some(Boolean) ? 1 : 0)),
 ]);
 // What is timed or heavy runs by itself, so that a busy machine is not taken for a broken page.
+codes.push(await run("the whole report under the midnight sun", "node packages/report/make.ts /tmp/midnight-sun.pdf 4 full"));
 codes.push(await run("every box of the sheet", "node packages/report/boxes.ts"));
 if (!codes[4]) codes.push(await run("pages in a browser", "node tools/pages.mjs"));
 process.exit(codes.some(Boolean) ? 1 : 0);

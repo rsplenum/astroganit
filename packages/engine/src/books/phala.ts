@@ -447,7 +447,7 @@ as("sign");
 as("period");
 /** What a planet's standing brings, told for the time of its own period (9.15 "in its own time"). */
 const standing = (at: string, topics: string, text: string, ok: (k: Kit, g: Graha) => boolean, how: string) => SEVEN.forEach((g) => put(at, topics, text, (k) => (ok(k, g) ? yes([g], `${k.put(g)}, ${how}`) : null), { lords: [g] }));
-standing("9.14", "work wealth fame", "+ Lord of treasures, praised by rulers, a store of honoured wealth, generous and outstanding in policy, fame, courage, giving, steadiness and skill.", (k, g) => k.exalted(g), "in its exaltation");
+standing("9.14", "work wealth fame", "+ A lord of land, praised by rulers, a store of honoured wealth, generous and outstanding in policy, fame, courage, giving, steadiness and skill.", (k, g) => k.exalted(g), "in its exaltation");
 standing("9.15", "home wealth work", "+ Gains a future through a patron, or power itself, a settled home, a new house and fertile land, people's respect, and all that was lost.", (k, g) => k.own(g), "in its own sign");
 standing("9.16", "family wealth marriage", "+ Friends bring work to success; new friendships, good children and partner, money, grain and luck, and everyone's goodwill.", pal, "in a friend's sign");
 standing("9.17", "rivals wealth home", "- Eats others' food and lives in others' houses, without means, always pressed by enemies; even a dear friend turns hostile. || conduct- Turns to mean ways.", foe, "in a foe's sign");
@@ -546,7 +546,7 @@ const PARTS: Graha[] = ["Ma", "Sa", "Ju", "Me", "Ve"];
   ["6", ["Me"], "conduct- deceitful|women- like a eunuch|women+ virtuous|+ rich in good qualities|women- full of longing"],
   ["7", ["Mo"], "women- does as she pleases|loss-[marriage] destroys her husband|+ of greatly honoured qualities|+ skilled in crafts|+ of good conduct"],
   ["7", ["Ju"], "+ rich in good qualities|women~ of little passion|+ of many good qualities|+ skilled in crafts|women+ very virtuous"],
-  ["7", ["Sa"], "- a servant|women- attached to another man|+ with a husband who depends on her|women- unfaithful|loss-[children wealth] without children or money"],
+  ["7", ["Sa"], "- a servant|women- attached to another man|+ devoted to her husband|women- unfaithful|loss-[children wealth] without children or money"],
   ["7", ["Su"], "women- a bad wife|women- of low conduct|+ the wife of a ruler|women- of a man's ways|women- attached to another man"]] as [string, Graha[], string][]).forEach(([v, [lord], text]) => text.split("|").forEach((line, i) => {
   const [, mark, what] = /^([^\s[]+(?:\[[^\]]*\])?) (.+)$/.exec(line)!;
   put(`11.${v}`, "character marriage", `${mark} For a woman: ${what}.`, (k) => { const x = reference(k, ["As", "Mo"]) as "As" | "Mo"; return k.host(x) === lord && LORDS[k.varga(30, x)] === PARTS[i] ? yes([PARTS[i]], `${x === "As" ? "The ascendant" : "The Moon"}, the stronger of the two, is in ${k.signName(k.sign(x))}, in the thirtieth part ruled by ${k.name(PARTS[i])}`) : null; });

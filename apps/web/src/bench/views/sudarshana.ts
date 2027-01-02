@@ -3,7 +3,7 @@ import { sudarshanaWheel, sudarshanaYears, type SudarshanaSpell } from "@astroga
 import { esc, table, type View } from "../view.ts";
 const FROM = { As: "ascendant", Mo: "Moon", Su: "Sun" };
 export const VIEW: View = {
-  id: "sudarshana", name: "Three wheels in one", about: "", group: "The chart", size: "l", moves: true,
+  id: "sudarshana", name: "Three wheels in one", about: "", group: "The chart", size: "l", moves: true, timed: true,
   draw(x) {
     if (x.now < x.c.ms) return `<p class="soft">Set the needle after the birth.</p>`;
     const w = sudarshanaWheel(x.c), y = sudarshanaYears(x.c, x.now, 1)[0], d = wheelSvg(w, { tag: x.L.short }, y.year.house), month = y.months.findIndex((m) => x.now < m.end), m = y.months[month < 0 ? 11 : month];

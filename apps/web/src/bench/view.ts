@@ -23,7 +23,7 @@ export interface Ctx {
 }
 export interface View {
   id: string; name: string; /** What it answers, in one plain line. */ about: string; group: string; size: "s" | "m" | "l";
-  /** Draw again when the needle moves. */ moves?: boolean; options?: Option[];
+  /** Draw again when the needle moves. */ moves?: boolean; /** Nothing here holds without the hour of birth, so it is not drawn. */ timed?: boolean; options?: Option[];
   draw: (x: Ctx, o: Opts) => string | Promise<string>; wire?: (el: HTMLElement, x: Ctx, o: Opts, set: (o: Opts) => void) => void;
 }
 export const th = (n: number) => `${n}${n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th"}`;

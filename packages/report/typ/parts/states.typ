@@ -6,11 +6,10 @@
     { text(weight: 600, r.wake.at(0)); linebreak(); lab([#r.wake.at(1), gives #r.wake.at(2)], size: 7.4pt) },
     for m in r.moods { par({ text(weight: 600, m.n); [, #m.s]; linebreak(); lab(m.why, size: 7.4pt) }) },
     for m in r.lajjita { par({ text(weight: 600, m.n); [, #m.s]; linebreak(); lab(m.why, size: 7.4pt) }) })), size: 8pt, pad: 0.55mm)
-  [== What these states do]
+  block(above: 5mm, below: 3mm, grid(columns: (auto, 1fr), align: (left + bottom, right + bottom), heading(level: 2, [What these states do]), if d.left > 0 { lab([#d.left lines on illness, loss or death are left out.]) }))
   let one((who, n, e)) = block(breakable: false, below: 1.9mm, { set par(leading: 0.5em); fig(weight: 700, size: 8.6pt, n); h(1.2mm); lab(who, size: 7.6pt); h(1.6mm); text(size: 8.9pt, e) })
   let half = calc.ceil(d.does.len() / 2)
   grid(columns: (1fr, 1fr), column-gutter: 7mm, d.does.slice(0, half).map(one).join(), d.does.slice(half).map(one).join())
   block(breakable: false, { [== The Moon inside #d.star]
   text(size: 9.2pt, [The star is cut into 60 doings, 12 states and 36 hours. The Moon stood in these.]); v(0.5mm); grid(columns: (1fr,) * 3, column-gutter: 6mm, ..d.moon.map(r => { lab(r.at(0), size: 7.6pt); linebreak(); text(size: 9.6pt, r.at(1)) })) })
-  if d.left > 0 { v(2mm); lab([#d.left lines in the books speak of illness, loss or death and are left out.]) }
 }
