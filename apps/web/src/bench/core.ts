@@ -124,7 +124,7 @@ async function show(id: string | null) {
   const k = T.births.find((b) => b.id === id) ?? null; T.open = k?.id ?? null; keep(); list();
   $("start").hidden = !!k; $("desk").hidden = !k; if (!k) return;
   X = await context(k, Date.now()); await X.sky(X.now).catch(() => {}); $("who").textContent = k.name; const b = k.birth;
-  $("line").textContent = `${X.date(X.c.ms)}, ${b.unknown ? "time not known" : X.time(X.c.ms)}, ${b.place}`; $<HTMLAnchorElement>("to-report").href = `/report#${toHash(b)}`; rail(); layout();
+  $("line").textContent = `${X.date(X.c.ms)}, ${b.unknown ? "time not known" : X.time(X.c.ms)}, ${b.place}`; $<HTMLAnchorElement>("to-report").href = `/report#${toHash(b)}`; $<HTMLAnchorElement>("to-sheet").href = `/sheet#${toHash(b)}`; rail(); layout();
 }
 function list() {
   const html = T.births.map((k) => `<li><button type="button" data-id="${esc(k.id)}" aria-current="${k.id === T.open}"><b>${esc(k.name)}</b><span>${esc(`${k.birth.day} ${MON[k.birth.month - 1]} ${k.birth.year}, ${k.birth.place.split(",")[0]}`)}</span></button><button type="button" class="off" data-off="${esc(k.id)}" aria-label="Remove ${esc(k.name)}">✕</button></li>`).join("") || `<li class="none">No births yet.</li>`;

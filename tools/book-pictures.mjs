@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 const sharp = createRequire(import.meta.url)("sharp"), out = new URL("../apps/web/public/book/", import.meta.url).pathname, report = new URL("../packages/report/", import.meta.url).pathname, dir = await mkdtemp(join(tmpdir(), "book-"));
 /** The part, and which of its pages. The cover comes with every report. */
-const PAGES = [["glance", 1], ["life", 1], ["sky", 1], ["ties", 1], ["divisions", 1], ["signperiods", 2], ["transits", 2], ["wheels", 1]];
+const PAGES = [["glance", 1], ["patrika", 1], ["life", 1], ["sky", 1], ["ties", 1], ["divisions", 1], ["signperiods", 2], ["transits", 2], ["wheels", 1]];
 await mkdir(out, { recursive: true }); let size = 0;
 for (const [id, page] of PAGES) {
   const pdf = join(dir, id + ".pdf"); execFileSync("node", ["make.ts", pdf, "0", id], { cwd: report });

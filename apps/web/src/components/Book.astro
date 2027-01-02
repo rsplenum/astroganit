@@ -2,12 +2,12 @@
 /** Pages of a sample report, as they print: on the front page with an invitation, and under the form on the report page. */
 import { PARTS } from "@astroganit/report";
 interface Props { invite?: boolean }
-const PAGES = [["cover", "The sky of the birth on the cover"], ["glance", "The chart on one page"], ["life", "A whole life on one page, by five counts at once"], ["ties", "The three-ring wheel of Parashara"], ["sky", "The sky over the birthplace at that minute"], ["divisions", "The sixteen divisional charts and eight more"], ["transits", "The roads of the planets for the year ahead"], ["signperiods", "The same life by every count of the signs"], ["wheels", "The old wheels of the star-lore of kings"]];
+const PAGES = [["cover", "The sky of the birth on the cover"], ["glance", "The chart on one page"], ["patrika", "The page a pandit writes by hand, in Sanskrit"], ["life", "A whole life on one page, by five counts at once"], ["ties", "The three-ring wheel of Parashara"], ["sky", "The sky over the birthplace at that minute"], ["divisions", "The sixteen divisional charts and eight more"], ["transits", "The roads of the planets for the year ahead"], ["signperiods", "The same life by every count of the signs"], ["wheels", "The old wheels of the star-lore of kings"]];
 ---
 <section class="book">
   <div class="wrap">
     <h2>{Astro.props.invite ? "Your birth chart, set as a book" : "What it looks like"}</h2>
-    <p>{Astro.props.invite ? `${PARTS.length} parts, from the chart on one page to every count of the periods and every combination with its verse. It is made on your own device, in about a minute, and is free.` : "Nine pages of a sample. Yours will hold your own birth."}</p>
+    <p>{Astro.props.invite ? `${PARTS.length} parts, from the chart on one page to every count of the periods and every combination with its verse. It is made on your own device, in about a minute, and is free.` : "Ten pages of a sample. Yours will hold your own birth."}</p>
     <p class="go">{Astro.props.invite && <a class="btn" href="/report">Make yours</a>}<a class="btn-quiet" href="/book/sample.pdf" target="_blank" rel="noopener">See a whole one (PDF, 4 MB)</a></p>
   </div>
   <ul tabindex="0" aria-label="Pages of a sample report">{PAGES.map(([id, say]) => <li><img src={`/book/${id}.webp`} width="600" height="849" loading="lazy" decoding="async" alt="" /><p>{say}</p></li>)}</ul>

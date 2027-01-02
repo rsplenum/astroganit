@@ -1,4 +1,4 @@
-/** Makes a report on this computer, for looking at and for the checks: node make.ts out.pdf [birth no.] [short|full|id,id] [lang] [north|south|east] [now] */
+/** Makes a report on this computer, for looking at and for the checks: node make.ts out.pdf [birth no.] [short|full|id,id|sheet:one] [lang] [north|south|east] [now] */
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -6,6 +6,7 @@ import { Ephemeris } from "@astroganit/engine";
 import { context, dossier, type Person, type Style } from "./src/index.ts";
 import { names } from "./src/names.ts";
 import { press } from "./src/press.ts";
+import { PLANS, sheetData } from "./src/sheet.ts";
 const [out = "out.pdf", no = "0", parts = "full", lang = "en", style = "north", now = "2027-01-02"] = process.argv.slice(2), here = new URL(".", import.meta.url);
 export const PEOPLE: Person[] = [
   { name: "Asha Verma", year: 1990, month: 1, day: 1, hour: 6, minute: 30, place: "New Delhi, Delhi, India", lat: 28.6139, lon: 77.209, zone: "Asia/Kolkata" },
@@ -14,9 +15,9 @@ export const PEOPLE: Person[] = [
   { name: "J. Carter", year: 1955, month: 2, day: 24, hour: 19, minute: 15, place: "San Francisco, California, United States", lat: 37.7749, lon: -122.4194, zone: "America/Los_Angeles" },
 ];
 const t0 = performance.now(), eph = new Ephemeris((f) => readFile(new URL("../engine/data/eph/" + f, here)));
-const x = await context(eph, PEOPLE[+no], { style: style as Style, parts: parts === "short" || parts === "full" ? parts : parts.split(","), ...(parts === "two" ? { with: { who: PEOPLE[(+no + 1) % 4], first: "bride" as const } } : {}), now: Date.parse(now) }, names(lang), {}, async (b) => JSON.parse(await readFile(new URL(`../../library/${b}.json`, here), "utf8"))), d = await dossier(x), t1 = performance.now();
+const x = await context(eph, PEOPLE[+no], { style: style as Style, parts: parts === "short" || parts === "full" ? parts : parts.split(","), ...(parts === "two" ? { with: { who: PEOPLE[(+no + 1) % 4], first: "bride" as const } } : {}), now: Date.parse(now) }, names(lang), {}, async (b) => JSON.parse(await readFile(new URL(`../../library/${b}.json`, here), "utf8"))), sheet = parts.startsWith("sheet:") ? PLANS.find((p) => p.id === parts.slice(6))! : null, d = sheet ? await sheetData([x], sheet) : await dossier(x), t1 = performance.now();
 const walk = (dir: string): string[] => readdirSync(new URL(dir, here), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(dir + e.name + "/") : [dir + e.name]));
 const files = Object.fromEntries(walk("typ/").map((f) => [f.slice(4), readFileSync(new URL(f, here), "utf8")])), fonts = readdirSync(new URL("fonts/", here)).filter((f) => f.endsWith(".ttf")).map((name) => ({ name, data: new Uint8Array(readFileSync(new URL("fonts/" + name, here))) }));
 const wasm = readFileSync(createRequire(import.meta.url).resolve("@myriaddreamin/typst-ts-web-compiler/pkg/typst_ts_web_compiler_bg.wasm"));
-const set = await press({ files, fonts, wasm }), t2 = performance.now(), pdf = set(d);
+const set = await press({ files, fonts, wasm }), t2 = performance.now(), pdf = set(d, sheet ? "/sheet.typ" : undefined);
 writeFileSync(out, pdf); console.log(`${out}: ${(pdf.length / 1024).toFixed(0)} KB; worked out ${(t1 - t0).toFixed(0)} ms, typesetter ready ${(t2 - t1).toFixed(0)} ms, set ${(performance.now() - t2).toFixed(0)} ms`);

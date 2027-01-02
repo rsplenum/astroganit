@@ -14,7 +14,7 @@ const lists = Object.fromEntries(SET.map((l) => { const w = words(l); return [l,
   <section class="wrap two items-start">
     <div>
       <h1 class="mb-3">The whole chart, set as a book</h1>
-      <p class="text-lg mb-6">Every chart, every way of counting periods, every combination with the verse it comes from. It is made here, on your device, and is free.</p>
+      <p class="text-lg mb-6">Every chart, every way of counting periods, every combination with the verse it comes from. It is made here, on your device, and is free. <a href="/sheet">Or lay out a sheet of your own</a>, for the consulting table.</p>
       <BirthForm id="me" button="Make the report" />
       <div id="bar" class="bar mt-5" role="status" hidden><span id="said"></span></div>
       <div id="done" class="mt-5" hidden><h2 class="text-2xl!">Your report is ready</h2><p id="size-said" class="mb-3"></p><p class="flex flex-wrap gap-3"><a id="open" class="btn" target="_blank" rel="noopener">Open</a><a id="keep" class="btn-quiet">Save</a><button id="share" type="button" class="btn-quiet" hidden>Share</button></p></div>

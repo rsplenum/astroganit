@@ -21,7 +21,7 @@ const AYAN = [["lahiri", "Lahiri"], ["trueChitra", "True Chitra"], ["raman", "Ra
     <div id="desk" hidden>
       <div class="bar1">
         <button id="change" type="button" class="whose"><b id="who"></b><span id="line"></span></button>
-        <div class="sets"><a id="to-report" class="btn-quiet tiny">Make the report</a>
+        <div class="sets"><a id="to-report" class="btn-quiet tiny">Make the report</a><a id="to-sheet" class="btn-quiet tiny">Design a sheet</a>
           <label><span class="sr-only">Chart drawn as in the</span><select id="style"><option value="north">North</option><option value="south">South</option><option value="east">East</option></select></label>
           <label><span class="sr-only">Names in</span><select id="lang" class="own"><option value="en">English</option>{SET.map((l) => <option value={l} lang={l}>{LANGUAGES.find((x) => x.code === l)!.native}</option>)}</select></label>
           <label><span class="sr-only">Ayanamsa</span><select id="ayan">{AYAN.map(([k, n]) => <option value={k}>{n}</option>)}</select></label>

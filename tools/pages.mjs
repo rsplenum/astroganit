@@ -255,6 +255,13 @@ await Promise.all([
     await page.goto(base + "/report"); await birth(page, "me", A); await page.check("[name=size][value=short]"); await page.click("button[type=submit]"); await page.locator("#done").waitFor({ timeout: 90_000 });
     ok("report: fewer than ten pages", +(await page.getAttribute("#done", "data-pages")) >= 10); ok("report: something was fetched from another site", asked.every((u) => u.startsWith(base) || /^(data|blob):/.test(u)));
   }),
+  // The sheet designer: the page is drawn, a box moves by the keys and comes back with Undo, a box is added, and the paper has the page.
+  person("sheet", desk, async (page, asked) => {
+    await page.goto(base + "/sheet#d=1985-08-15&t=06:45&p=Varanasi&la=25.317&lo=83.01&z=Asia/Kolkata"); await page.waitForSelector("#stage[data-ready]", { timeout: 60_000 }); await fits(page, "sheet");
+    const at = () => page.locator(".box").nth(3).getAttribute("aria-label"), had = await at(), drawn = () => page.evaluate(() => +document.querySelector("#stage").dataset.ready), n = await drawn(); await page.locator(".box").nth(3).focus(); await page.keyboard.press("ArrowDown"); ok("sheet: a box moves by the keys", (await at()) !== had); await page.click("#undo"); ok("sheet: Undo puts it back", (await at()) === had);
+    await page.click('#shelf [data-add="sarva"]'); await page.waitForFunction((n) => +document.querySelector("#stage").dataset.ready > n + 1, n, { timeout: 20_000 }); ok("sheet: nothing is said to be wrong", !/could not|did not|Error/i.test(await page.innerText("#said")));
+    await page.click("#make"); await page.waitForSelector("#done:not([hidden])", { timeout: 30_000 }); ok("sheet: nothing leaves the device", asked.every((u) => u.startsWith(base) || /^(data|blob):/.test(u)));
+  }),
   person("engine", desk, async (page) => { await page.goto(base + "/engine"); await birth(page, "me", A); await page.click("button[type=submit]"); await page.waitForFunction(() => document.querySelector("main").innerText.length > 2000, null, { timeout: 40_000 }); await fits(page, "engine"); }),
   person("workbench", desk, async (page) => { await page.goto(base + "/workbench#d=1985-08-15&t=06:45&p=Varanasi&la=25.317&lo=83.01&z=Asia/Kolkata"); await page.locator(".pane svg, main svg").first().waitFor({ timeout: 30_000 }); await page.waitForTimeout(1500); await fits(page, "workbench"); }),
   // The old sayings against real lives: the question on the page is answered, a changed question is answered anew, and the count of sayings that stood out is given.
