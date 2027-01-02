@@ -6,6 +6,7 @@ import { divisions } from "./divisions.ts";
 import { fears } from "./fears.ts";
 import { glance } from "./glance.ts";
 import { glossary } from "./glossary.ts";
+import { hours } from "./hours.ts";
 import { houses } from "./houses.ts";
 import { jaimini } from "./jaimini.ts";
 import { kp } from "./kp.ts";
@@ -37,6 +38,7 @@ export const PARTS: Part[] = [
   life,
   timing,
   told,
+  hours,
   fears,
   remedies,
   // What the old books say

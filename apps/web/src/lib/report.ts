@@ -1,7 +1,8 @@
 /** The page that makes the report. */
 import type { Graha } from "@astroganit/engine";
 import type { Words } from "../i18n/words.ts";
-import { fromHash, recall, save, toHash, when, wire, type Birth } from "./birth.ts";
+import { fromHash, recall, save, toHash, when, wire, wirePlace, type Birth, type Place } from "./birth.ts";
+import { myTown } from "./town.ts";
 import type { Ask, Told } from "./press.worker.ts";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -11,6 +12,9 @@ export function start() {
   if (pair) document.querySelector<HTMLInputElement>("[name=size][value=two]")!.checked = true;
   const picked = (n: string) => document.querySelector<HTMLInputElement>(`[name=${n}]:checked`)!.value, parts = () => { $("pick").hidden = picked("size") !== "some"; $("second").hidden = picked("size") !== "two"; };
   document.querySelectorAll("[name=size]").forEach((i) => i.addEventListener("change", parts)); parts();
+  // A town chosen on the panchang page is where this reader lives.
+  const nowhere = { place: "", lat: 0, lon: 0, zone: "UTC" }, lives = $<HTMLInputElement>("home-place"); let home: Place | null = myTown(nowhere); if (home === nowhere) home = null; else lives.value = home.place;
+  wirePlace("home", (p) => (home = p)); lives.addEventListener("input", () => (home = null));
   let worker: Worker | null = null, url = "";
   const say = (t: string, share = 0) => { said.textContent = t; bar.hidden = !t; bar.style.setProperty("--at", `${Math.round(share * 100)}%`); };
   form.addEventListener("submit", async (e) => {
@@ -24,7 +28,7 @@ export function start() {
     const lang = ($("names") as HTMLSelectElement).value, w = all[lang], name = $<HTMLInputElement>("name").value.trim().slice(0, 60), from = $<HTMLInputElement>("from").value.trim().slice(0, 60), lines = $<HTMLInputElement>("from-lines").value.trim().slice(0, 120);
     const person = (b: Birth, name: string) => ({ ...(name ? { name } : {}), year: b.year, month: b.month, day: b.day, hour: b.hour, minute: b.minute, later: b.later, place: b.place, lat: b.lat, lon: b.lon, zone: b.zone }), name2 = $<HTMLInputElement>("name2").value.trim().slice(0, 60);
     const ask: Ask = { who: person(b, name), settings: { ayanamsa: $<HTMLSelectElement>("ayan").value as "lahiri", node: $<HTMLSelectElement>("node").value as "mean" },
-      pick: { style: picked("style") as "north", parts: picked("size") === "some" ? some : two ? "full" : (picked("size") as "full"), ...(m ? { with: { who: person(m, name2), first: picked("role") === "bride" ? ("groom" as const) : ("bride" as const) } } : {}), now: Date.now(), grave: $<HTMLInputElement>("grave").checked, invocation: $<HTMLInputElement>("verse").checked, ...(from ? { from: { name: from, lines: lines ? [lines] : [] } } : {}) },
+      pick: { style: picked("style") as "north", parts: picked("size") === "some" ? some : two ? "full" : (picked("size") as "full"), ...(m ? { with: { who: person(m, name2), first: picked("role") === "bride" ? ("groom" as const) : ("bride" as const) } } : {}), now: Date.now(), ...(home ? { home: { place: home.place, lat: home.lat, lon: home.lon, zone: home.zone } } : {}), grave: $<HTMLInputElement>("grave").checked, invocation: $<HTMLInputElement>("verse").checked, ...(from ? { from: { name: from, lines: lines ? [lines] : [] } } : {}) },
       names: { lang, digits: null, graha: w.grahas, tag: w.short as Record<Graha, string>, rashi: w.rashis, nak: w.nakshatras, w: { lagna: "Ascendant" } } };
     const button = form.querySelector("button")!; button.disabled = true; done.hidden = true; say("Fetching the typesetter, once", 0.02);
     worker ??= new Worker(new URL("./press.worker.ts", import.meta.url), { type: "module" });
