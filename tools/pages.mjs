@@ -170,6 +170,14 @@ await Promise.all([
     }
     const ads = (await page.content()).includes("adsbygoogle"); ok(`${l}: an advertisement beside a birth`, !ads);
   })),
+  person("named times", phone, async (page) => {
+    await page.clock.setFixedTime(new Date("2026-04-23T07:00:00Z")); await page.goto(base + "/named-times"); await fits(page, "named times"); await page.waitForFunction(() => /2[0-9] April|23 April/.test(document.querySelector("#n-list .soon")?.textContent ?? ""));
+    ok("named times: three of each of the ten", (await page.locator("#n-list section").count()) === 10 && (await page.locator("#n-list .soon li").count()) === 30);
+    await page.click("#n-list a[href='/named-times/guru-pushya']"); await page.waitForFunction(() => document.getElementById("n-year")?.textContent === "2026" && /April/.test(document.getElementById("n-list").innerText)); const t = (await page.innerText("#n-list")).replace(/\s+/g, " ");
+    ok(`named times: Guru Pushya of 2026 is not as almanacs print it: ${t.slice(0, 300)}`, /April 1 23 Thu 8:5[678] pm/.test(t) && /21 Thu 5:2[678] am – 2:(49|50) am, 22 May/.test(t) && /18 Thu 5:2[234] – 11:3[123] am/.test(t)); await fits(page, "guru pushya"); await shot(page, "named-phone");
+    await page.click("#year-next"); await page.waitForFunction(() => document.getElementById("n-year").textContent === "2027"); ok("named times: the spoilt date is not marked", /The 9th tithi spoils it/.test(await page.innerText("#n-list")));
+    for (const l of ["hi", "te", "bn"]) { await page.goto(`${base}/${l}/named-times/panchaka`); await page.waitForSelector("#n-list li"); await fits(page, `${l} panchaka`); ok(`${l} named times: English or a stray value`, !/undefined|NaN|null|None this month/.test(await page.innerText("#main"))); }
+  }),
   person("muhurta", phone, async (page) => {
     await page.clock.setFixedTime(new Date("2027-01-01T07:00:00Z")); await page.goto(base + "/muhurta"); await fits(page, "muhurta"); await shot(page, "muhurta-phone");
     ok("muhurta: three days for each of the seven purposes", (await page.locator("#g-list section").count()) === 7 && (await page.locator("#g-list .soon li").count()) === 21); ok("muhurta: something is asked before the answer", (await page.locator("#main input:visible").count()) === 0);

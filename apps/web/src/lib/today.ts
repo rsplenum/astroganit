@@ -1,7 +1,7 @@
 /** The day as HTML, from the engine's panchang and one language's words. The same code runs when the site is built and again in the reader's browser for their own town. */
 import { anandas, DAY_NAMES, dayNames, GOWRI, limbsAt, jdFromMs, norm360, panchang, signDays, TITHIS, YOGAS_27, MONTHS, NAKSHATRAS, SIGNS, type Ananda, type DayName, type DayNameId, type Ephemeris, type Panchang, type SignDay, type Span } from "@astroganit/engine";
 import { clock, day, num, span, today, weekday, type Here } from "../i18n/format.ts";
-import { href, type Town } from "../i18n/languages.ts";
+import { has, href, type Town } from "../i18n/languages.ts";
 import { CHOGHADIYA, KARANAS_11, type Words } from "../i18n/words.ts";
 import { quarters, wheel, type Shape } from "./wheel.ts";
 
@@ -84,7 +84,7 @@ const MARK = { good: "good", hard: "poor", both: "two", some: "some" } as const;
 export function named(d: Day, w: Words): string {
   if (!w.named) return "";
   const rank = { good: 0, both: 1, some: 2, hard: 3 }, l = d.named.filter((x) => !(x.id === "amrita" && d.named.some((y) => y.id === "guru-pushya")) && !(x.id === "sarvartha" && d.named.some((y) => y.id === "ravi-pushya")));
-  return l.sort((a, b) => rank[a.kind] - rank[b.kind] || a.start - b.start).map((x) => `<li><span class="mark ${MARK[x.kind]}"></span><span class="grow">${((name, slug) => (slug ? `<a href="${href(w.lang, `named-times/${slug}`)}">${name}</a>` : name))(esc(w.named![x.id]), Object.entries(PAGES).find(([, id]) => id === x.id)?.[0])}${en(w, `<small>${esc(DAY_NAMES[x.id].says)}${x.note ? `; ${esc(x.note)}` : ""}</small>`)}</span><span class="when">${across(x, d, w)}</span></li>`).join("");
+  return l.sort((a, b) => rank[a.kind] - rank[b.kind] || a.start - b.start).map((x) => `<li><span class="mark ${MARK[x.kind]}"></span><span class="grow">${((name, slug) => (slug && has(w.lang, "named-times") ? `<a href="${href(w.lang, `named-times/${slug}`)}">${name}</a>` : name))(esc(w.named![x.id]), Object.entries(PAGES).find(([, id]) => id === x.id)?.[0])}${en(w, `<small>${esc(DAY_NAMES[x.id].says)}${x.note ? `; ${esc(x.note)}` : ""}</small>`)}</span><span class="when">${across(x, d, w)}</span></li>`).join("");
 }
 /** Which of the twenty-eight yogas from Ananda on the day has: for English readers, among the southern hours. */
 export const anandaLine = (d: Day, w: Words) => d.ananda.map((x) => `<li><span class="mark ${x.good ? "good" : "poor"}"></span><span class="grow">${esc(x.name)}<small>${x.good ? "one of the good ones" : x.free === null ? "hard throughout" : `hard until ${clock(x.free, d.town, w)}`}, ${x.i + 1} of 28</small></span><span class="when">${across(x, d, w)}</span></li>`).join("");
