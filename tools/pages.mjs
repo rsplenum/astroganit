@@ -6,9 +6,10 @@ import { readdir, readFile } from "node:fs/promises";
 import { extname, join } from "node:path";
 
 const root = new URL("../apps/web/dist/", import.meta.url).pathname, shots = process.env.SHOTS;
-const type = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".bin": "application/octet-stream", ".woff2": "font/woff2", ".woff": "font/woff" };
-// The headers every page gets in production, read from the file Cloudflare reads.
-const headers = Object.fromEntries((await readFile(join(root, "_headers"), "utf8")).split(/\n(?=\/)/)[0].split("\n").filter((l) => /^ {2}/.test(l)).map((l) => [l.slice(2, l.indexOf(":")), l.slice(l.indexOf(":") + 2)]));
+const type = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".bin": "application/octet-stream", ".woff2": "font/woff2", ".woff": "font/woff", ".wasm": "application/wasm" };
+// The headers each address gets in production, read from the file Cloudflare reads: every rule that fits adds its lines, and "! Name" takes one away.
+const rules = (await readFile(join(root, "_headers"), "utf8")).split("\n").filter((l) => l && !l.startsWith("#")).reduce((l, x) => (x.startsWith("/") ? l.push({ at: new RegExp("^" + x.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replaceAll("*", ".*") + "$"), set: [] }) : l.at(-1).set.push(x.trim()), l), []);
+const headersFor = (p) => { const h = {}; for (const r of rules) if (r.at.test(p)) for (const x of r.set) if (x.startsWith("! ")) delete h[x.slice(2)]; else h[x.slice(0, x.indexOf(":"))] = x.slice(x.indexOf(":") + 2); return h; };
 const moved = Object.fromEntries((await readFile(join(root, "_redirects"), "utf8")).split("\n").filter(Boolean).map((l) => l.split(/\s+/)));
 const server = createServer(async (q, r) => {
   const p = decodeURIComponent(new URL(q.url, "http://x").pathname); if (moved[p]) { r.writeHead(302, { location: moved[p] }); return r.end(); }
@@ -16,7 +17,7 @@ const server = createServer(async (q, r) => {
   const one = p.replace(/(\/index)?(\.html|\/)$/, "") || "/"; if (one !== p) { r.writeHead(307, { location: one }); return r.end(); }
   for (const f of [p === "/" ? "index.html" : p, p + ".html"]) {
     if (!extname(f)) continue;
-    try { const b = await readFile(join(root, f)); r.writeHead(200, { "content-type": type[extname(f)] ?? "text/plain", ...headers }); return r.end(b); } catch {}
+    try { const b = await readFile(join(root, f)); r.writeHead(200, { "content-type": type[extname(f)] ?? "text/plain", ...headersFor(p) }); return r.end(b); } catch {}
   }
   r.writeHead(404, { "content-type": "text/html" }); r.end(await readFile(join(root, "404.html")));
 });
@@ -59,7 +60,7 @@ const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile:
 
 // What a search engine and a phone's share sheet read: a title of its own, a picture, and a menu that reaches every page of its language.
 {
-  const titles = new Map(), pages = (await readdir(root, { recursive: true })).filter((f) => f.endsWith(".html") && !/^(desk|answer)/.test(f)), faults = [];
+  const titles = new Map(), pages = (await readdir(root, { recursive: true })).filter((f) => f.endsWith(".html") && !/^(desk|answer|embed)/.test(f)), faults = [];
   await Promise.all(pages.map(async (f) => {
     const h = await readFile(join(root, f), "utf8"), t = h.match(/<title>([^<]*)/)?.[1] ?? "", img = h.match(/og:image" content="https?:\/\/[^/]+\/([^"]+)"/)?.[1], lang = f.match(/^([a-z]{2,3})\.html$/)?.[1];
     if (!t || /^ \||undefined|null/.test(t)) faults.push(`${f}: title "${t}"`); if (titles.has(t)) faults.push(`${f}: same title as ${titles.get(t)}`); titles.set(t, f);
@@ -208,6 +209,28 @@ await Promise.all([
     await page.goto(base + "/te/festivals/diwali"); await page.click("#town-open"); await page.locator("#town-place").pressSequentially("విజయవాడ"); await page.locator("#town-list [role=option]").first().click(); await page.waitForFunction(() => document.getElementById("town-name").innerText === "విజయవాడ"); await page.goto(base + "/te"); await page.waitForFunction(() => document.getElementById("town-name").innerText === "విజయవాడ");
     ok("festivals: something was fetched from another site", asked.every((u) => u.startsWith(base) || /^(data|blob):/.test(u)));
   }),
+  person("good-hour", phone, async (page, asked) => {
+    await page.goto(base + "/good-hour"); ok("good-hour: 111 kinds of work", (await page.locator("#works li").count()) === 111); await page.fill("#pick", "door"); ok("good-hour: a search finds the door", (await page.locator("#works li:visible").count()) === 2); await fits(page, "good-hour");
+    await page.click("text=Hang the doors"); await page.locator("#h-list .date").first().waitFor({ timeout: 30_000 }); await page.locator("#h-list summary").first().click(); ok("good-hour: each hour gives its reasons", /Kalaprakashika|For it/.test(await page.textContent("#h-list details[open]")));
+    await page.click("#h-check button"); await page.locator("#h-said .said").waitFor(); await fits(page, "good-hour act"); ok("good-hour: something was fetched from another site", asked.every((u) => u.startsWith(base) || /^(data|blob):/.test(u))); await shot(page, "good-hour");
+  }),
+  person("on-your-site", desk, async (page) => {
+    await page.goto(base + "/on-your-site"); await page.selectOption("#lang", "ta"); await page.fill("#box-place", ""); await page.locator("#box-place").pressSequentially("madurai"); await page.locator("#box-list [role=option]").first().waitFor(); await page.keyboard.press("ArrowDown"); await page.keyboard.press("Enter");
+    await page.waitForFunction(() => /embed\/ta\?place=Madurai&amp;lat=9\.9/.test(document.getElementById("code").value)); ok("on-your-site: the box shows the town", await page.frameLocator("#try").locator("#d-town").innerText().then((t) => /Madurai|மதுரை/.test(t)));
+    // Another site, at another address, that holds the box and loads the engine.
+    const paste = await page.inputValue("#code"), far = createServer((q, r) => { r.writeHead(200, { "content-type": "text/html" }); r.end(`<!doctype html><title>x</title>${paste}<p id="out"></p><script type="module">import { open, everything } from "${base}/v1/astroganit.js"; const r = await everything(open(), { year: 1990, month: 4, day: 14, hour: 6, minute: 25, lat: 18.52, lon: 73.86, zone: "Asia/Kolkata" }, { only: ["chart", "books"] }); document.getElementById("out").textContent = r.chart.ascSign + " " + r.books.length;</script>`); });
+    await new Promise((y) => far.listen(0, "localhost", y)); await page.goto(`http://localhost:${far.address().port}/`);
+    await page.frameLocator("iframe").locator("#d-wheel svg").waitFor(); await page.waitForFunction(() => document.getElementById("out").textContent, null, { timeout: 30_000 }); ok("on-your-site: the engine answers on another site", /^0 \d{3,}$/.test(await page.textContent("#out"))); far.close();
+  }),
+  person("framed", desk, async (page) => { ok("no other page may be framed", (await page.goto(base + "/")).headers()["x-frame-options"] === "DENY"); ok("the box may be framed", !(await page.goto(base + "/embed/hi")).headers()["x-frame-options"]); }),
+  person("year", phone, async (page) => { await page.goto(base + "/year"); await fits(page, "year"); ok("year: names its king", /king/i.test(await page.textContent("main"))); }),
+  person("library", phone, async (page) => { await page.goto(base + "/library"); await fits(page, "library"); const n = await page.locator('main a[href^="/library/"]').count(); ok(`library: only ${n} books`, n >= 12); await page.locator('main a[href^="/library/"]').first().click(); await page.waitForLoadState(); await fits(page, "library book"); }),
+  person("report", desk, async (page, asked) => {
+    await page.goto(base + "/report"); await birth(page, "me", A); await page.check("[name=size][value=short]"); await page.click("button[type=submit]"); await page.locator("#done").waitFor({ timeout: 90_000 });
+    ok("report: fewer than ten pages", +(await page.getAttribute("#done", "data-pages")) >= 10); ok("report: something was fetched from another site", asked.every((u) => u.startsWith(base) || /^(data|blob):/.test(u)));
+  }),
+  person("engine", desk, async (page) => { await page.goto(base + "/engine"); await birth(page, "me", A); await page.click("button[type=submit]"); await page.waitForFunction(() => document.querySelector("main").innerText.length > 2000, null, { timeout: 40_000 }); await fits(page, "engine"); }),
+  person("workbench", desk, async (page) => { await page.goto(base + "/workbench#d=1985-08-15&t=06:45&p=Varanasi&la=25.317&lo=83.01&z=Asia/Kolkata"); await page.locator(".pane svg, main svg").first().waitFor({ timeout: 30_000 }); await page.waitForTimeout(1500); await fits(page, "workbench"); }),
   (async () => {
     // Every link on every built page, read from disk: a link must lead to a page that exists.
     const files = (await readdir(root, { recursive: true })).filter((f) => f.endsWith(".html")), have = new Set(files.map((f) => "/" + f.replace(/(^|\/)index\.html$|\.html$/, ""))), broken = new Map();

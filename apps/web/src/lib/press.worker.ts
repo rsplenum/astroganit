@@ -3,6 +3,8 @@ import { Ephemeris, type Settings } from "@astroganit/engine";
 import { context, dossier, type Choice, type Names, type Person } from "@astroganit/report";
 import { press } from "../../../../packages/report/src/press.ts";
 import files from "../press.json";
+/** The books whose verses the library holds; rules come from others too. */
+const HELD = new Set(Object.keys(import.meta.glob("../../../../library/*.json", { query: "?url" })).map((f) => f.split("/").pop()!.slice(0, -5)));
 
 const typ = Object.fromEntries(Object.entries(import.meta.glob<string>("../../../../packages/report/typ/**/*.typ", { eager: true, query: "?raw", import: "default" })).map(([k, v]) => [k.split("/typ/")[1], v]));
 const get = async (f: string) => { const r = await fetch(f); if (!r.ok) throw new Error("A file the report needs did not load. Check your connection and try again."); return r; };
@@ -26,7 +28,7 @@ onmessage = async ({ data: { who, pick, names, settings } }: MessageEvent<Ask>) 
   const t0 = performance.now();
   try {
     const { carry, SCRIPT: letters } = await import("../../../../packages/words/sanskrit.ts"), set = typesetter(names.lang);
-    const x = await context(eph, who, pick, { ...names, verse: (s) => (letters[names.lang] && letters[names.lang] !== "Deva" ? (carry(s, names.lang, false, true) ?? s) : s) }, settings, async (b) => (await get(`/library/text/${b}.json`)).json());
+    const x = await context(eph, who, pick, { ...names, verse: (s) => (letters[names.lang] && letters[names.lang] !== "Deva" ? (carry(s, names.lang, false, true) ?? s) : s) }, settings, async (b) => (HELD.has(b) ? (await get(`/library/text/${b}.json`)).json() : null));
     const d = await dossier(x, (step, done, of) => tell({ step, done, of }));
     tell({ step: "Setting the pages", done: 1, of: 1 });
     const pdf = (await set)(d);
