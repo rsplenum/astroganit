@@ -62,7 +62,8 @@ export async function partStarts(eph: Ephemeris, c: Chart, age: number, path: nu
 }
 
 /* ---------- lords of places ---------- */
-/** Hadda: five unequal parts of each sign with their lords (ST 1.33-38). Upper edge of each part in degrees. Nearly the old Egyptian terms; Gemini and Sagittarius differ. */
+/** Hadda: five unequal parts of each sign with their lords (ST 1.33-38). Upper edge of each part in degrees. Nearly the old Egyptian terms; Gemini and Sagittarius differ.
+ *  In Aquarius the editions part: Mercury then Venus here (Venkateshvara press, the old terms), Venus then Mercury in the Bombay print of 1888. */
 export const HADDA: [Tara, number][][] = [
   "Ju6 Ve12 Me20 Ma25 Sa30", "Ve8 Me14 Ju22 Sa27 Ma30", "Me6 Ve12 Ju17 Ma24 Sa30", "Ma7 Ve13 Me19 Ju26 Sa30", "Ju6 Ve11 Sa18 Me24 Ma30", "Me7 Ve17 Ju21 Ma28 Sa30",
   "Sa6 Me14 Ju21 Ve28 Ma30", "Ma7 Ve11 Me19 Ju24 Sa30", "Ju12 Ve17 Me21 Ma26 Sa30", "Me7 Ju14 Ve22 Sa26 Ma30", "Me7 Ve13 Ju20 Ma25 Sa30", "Ve12 Ju16 Me19 Ma28 Sa30",
@@ -146,7 +147,7 @@ const sees = (house: number) => ![2, 6, 8, 12].includes(house);
 export interface OfficeBearer { planet: Tara; offices: string[]; vishva: number; house: number; seesAscendant: boolean; /** Aspect value on the ascendant's sign, 0-60. */ aspect: number }
 export interface Lordship { lord: Tara; /** The planet chosen before the Moon's rule was applied. */ chosen: Tara; rule: string; verse: string; candidates: OfficeBearer[] }
 export interface LordOptions {
-  /** A Moon chosen as lord hands the year to the planet it applies to, or to the lord of its sign (VT 1.8). "keep" leaves it with the Moon, as PyJHora does. */
+  /** A Moon chosen as lord hands the year to the office-bearer it applies to, or to the lord of its sign (VT 1.8; both commentaries look only among the office-bearers). "keep" leaves it with the Moon, as PyJHora does. */
   moon?: "hand-over" | "keep";
   /** A dead tie goes to the lord of the Muntha (VT 1.7), or as "some say" there to the lord of the Sun's sign by day and the Moon's by night. */
   tie?: "muntha" | "light";
@@ -168,9 +169,9 @@ function chooseLord(c: Chart, offices: [string, Tara][], munthaLord: Tara, light
   else { const seen = best(strong, "aspect"); [chosen, rule, verse] = seen.length === 1 ? [seen[0].planet, "Two are level in strength; the one with the greater aspect on the ascendant", "VT 1.6"] : [tied, `Level in strength and in aspect, so ${tieName}`, "VT 1.7"]; }
   let lord = chosen;
   if (chosen === "Mo" && o.moon !== "keep") {
-    const to = TARAS.filter((g) => g !== "Mo").map((g) => link(c, "Mo", g)).filter((l) => l.state === "itthashala").sort((a, b) => a.gap - b.gap)[0];
+    const to = candidates.filter((x) => x.planet !== "Mo").map((x) => link(c, "Mo", x.planet)).filter((l) => l.state === "itthashala").sort((a, b) => a.gap - b.gap)[0];
     lord = to ? to.slow : lordAt(c.signs.Mo);
-    rule += to ? `; the Moon hands the office to ${NAME[lord]}, to which it applies` : lord === "Mo" ? "; the Moon is in its own sign and keeps the office" : `; the Moon applies to none, so the office goes to ${NAME[lord]}, lord of its sign`;
+    rule += to ? `; the Moon hands the office to ${NAME[lord]}, to which it applies` : lord === "Mo" ? "; the Moon is in its own sign and keeps the office" : `; the Moon applies to no other office-bearer, so the office goes to ${NAME[lord]}, lord of its sign`;
     verse += ", VT 1.8";
   }
   return { lord, chosen, rule, verse, candidates };
@@ -234,20 +235,22 @@ export function kutthaDurapha(c: Chart, o: YogaOptions = {}): Record<Tara, Power
   const day = byDay(c), harm = (a: Graha, b: Tara) => aspectKind(c.signs[a], c.signs[b])?.endsWith("enemy") ?? false;
   return Object.fromEntries(TARAS.map((g) => {
     const p = c.p[g], h = p.house, r = rankOf(c, g), male = MALE.includes(g), strong: string[] = [], weak: string[] = [], lead = norm360(p.lon - c.p.Su.lon), yes = (l: string[], on: boolean, t: string) => { if (on) l.push(t); };
+    // Debility and an enemy's sign weaken by themselves (ST 3.46 names them plainly): a hadda, drekkana or navamsha of its own does not take that away.
+    const fall = r.rank === "best" ? null : (EXALT[g][0] + 6) % 12 === p.sign ? "debilitated" : tieBetween(c, g, lordAt(p.sign)) === "enemy" ? "in an enemy's sign" : null;
     const others = TARAS.filter((x) => x !== g), withBad = others.filter((x) => MALEFIC.includes(x) && c.signs[x] === p.sign), low = (x: Tara) => (EXALT[x][0] + 6) % 12 === c.signs[x] || tieBetween(c, x, lordAt(c.signs[x])) === "enemy";
     yes(strong, h === 1, "in the ascendant"); yes(strong, [4, 7, 10].includes(h), "in an angle"); yes(strong, [2, 5, 11].includes(h), "next to an angle"); yes(strong, sees(h) && h !== 1, "sees the ascendant");
     yes(strong, r.rank === "best" || r.rank === "middling", r.why); yes(strong, p.speed > 0 && p.speed <= MEAN[g] * 1.02, "at its mean pace or slower, and direct"); yes(strong, g !== "Su" && !p.combust, "risen from the Sun's rays");
     yes(strong, others.some((x) => (x === "Ju" || x === "Ve") && c.signs[x] === p.sign), "with a benefic"); yes(strong, !withBad.length && !others.some((x) => MALEFIC.includes(x) && harm(x, g)), "free of malefic company and hostile aspect");
     yes(strong, ["Ve", "Mo", "Ma"].includes(g) && lead < 180 && !p.combust, "seen in the evening"); yes(strong, (g === "Ju" || g === "Sa") && lead > 270 && !p.combust, "rises after midnight"); yes(strong, male === day, male ? "male, by day" : "female, by night");
     yes(strong, modality(p.sign) === 1, "in a fixed sign"); yes(strong, male ? h >= 10 || h <= 3 : h >= 4 && h <= 9, male ? "male, between the 10th and the 3rd" : "female, between the 4th and the 9th"); yes(strong, male === isOdd(p.sign), male ? "male, in an odd sign" : "female, in an even sign");
-    yes(weak, [6, 8, 12].includes(h), `in the ${h}th`); yes(weak, r.rank === "low", r.why); yes(weak, g !== "Su" && p.combust, "burnt by the Sun"); yes(weak, g !== "Su" && g !== "Mo" && p.retro, "retrograde"); yes(weak, withBad.length > 0, `with ${withBad.map((x) => NAME[x]).join(" and ")}`);
+    yes(weak, [6, 8, 12].includes(h), `in the ${h}th`); yes(weak, fall !== null, fall ?? ""); yes(weak, g !== "Su" && p.combust, "burnt by the Sun"); yes(weak, g !== "Su" && g !== "Mo" && p.retro, "retrograde"); yes(weak, withBad.length > 0, `with ${withBad.map((x) => NAME[x]).join(" and ")}`);
     yes(weak, others.some((x) => MALEFIC.includes(x) && harm(x, g) && c.signs[x] !== p.sign), "under a malefic's hostile aspect"); yes(weak, !sees(h), "does not see the ascendant"); yes(weak, LORDS[(p.sign + 6) % 12] === g, "in the 7th from its own sign"); yes(weak, r.rank === "plain", "without any dignity");
     for (const x of others) { const l = link(c, g, x, o); yes(weak, l.state === "itthashala" && MALEFIC.includes(x) && low(x), `applies to ${NAME[x]}, a malefic in a low place`); yes(weak, l.state === "itthashala" && [6, 8, 12].includes(c.p[x].house), `applies to ${NAME[x]} in the ${c.p[x].house}th`); yes(weak, l.state === "ishrafa" && MALEFIC.includes(x), `parting from ${NAME[x]}`); }
     if (g === "Mo") {
       yes(weak, houseFrom(p.sign, c.signs.Su) === 12, "12th from the Sun"); yes(weak, (p.sign === 7 && p.deg < 15) || (p.sign === 6 && p.deg >= 15), "on the burning path (second half of Libra, first half of Scorpio)");
       yes(weak, !aspectKind(c.signs[lordAt(p.sign)], p.sign), "the lord of its sign does not see it"); yes(weak, !others.some((x) => aspectKind(c.signs[x], p.sign)), "seen by none"); yes(weak, p.deg >= 29, "at the end of a sign");
     }
-    const hindered = g !== "Su" && p.combust ? "burnt by the Sun" : g !== "Su" && g !== "Mo" && p.retro ? "retrograde" : r.rank === "low" ? r.why : null;
+    const hindered = g !== "Su" && p.combust ? "burnt by the Sun" : g !== "Su" && g !== "Mo" && p.retro ? "retrograde" : fall;
     return [g, { strong, weak, hindered }];
   })) as Record<Tara, Power>;
 }
@@ -304,8 +307,9 @@ export function readPair(c: Chart, a: Tara, b: Tara, o: YogaOptions = {}, power 
   if (applying) {
     const bad = [a, b].filter((g) => power[g].hindered);
     if (bad.length) {
-      const w = bad[0], other = w === a ? b : a, angle = (h: number) => [1, 4, 7, 10].includes(h), far = (h: number) => [3, 6, 9, 12].includes(h), hw = c.p[w].house, ho = c.p[other].house;
-      add("radda", "harms", "ST 3.46-47", `${bad.map((g) => `${NAME[g]} is ${power[g].hindered}`).join("; ")} and cannot hold the light${angle(hw) && far(ho) ? "; from an angle to a falling house: it begins well and then fails" : far(hw) && angle(ho) ? "; from a falling house to an angle: it fails at first and comes in the end" : ""}`);
+      // The turn of the story is told from the quick planet, the one that joins (ST 3.47), whichever of the two is the weak one.
+      const angle = (h: number) => [1, 4, 7, 10].includes(h), far = (h: number) => [3, 6, 9, 12].includes(h), from = c.p[q].house, to = c.p[s].house;
+      add("radda", "harms", "ST 3.46-47", `${bad.map((g) => `${NAME[g]} is ${power[g].hindered}`).join("; ")} and cannot hold the light${angle(from) && far(to) ? "; from an angle to a falling house: it begins well and then fails" : far(from) && angle(to) ? "; from a falling house to an angle: it fails at first and comes in the end" : ""}`);
     }
     if (["best", "middling"].includes(rank(s)) && rank(q) === "plain" && !power[q].hindered) add("duhphali-kuttha", "helps", "ST 3.48", `The slower, ${NAME[s]}, is ${rankOf(c, s).why}; the quicker, ${NAME[q]}, has no dignity but no hindrance either`);
   }

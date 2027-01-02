@@ -7,12 +7,14 @@ import { diff, mod, norm360 } from "../angle.ts";
 import { grahaLon, makeChart, type Chart, type Settings } from "../chart.ts";
 import { subPeriods, type Period } from "../dashas.ts";
 import type { Ephemeris } from "../ephemeris.ts";
-import { ayanamsa, riseSet, root, whenReaches } from "../sky.ts";
+import { ayanamsa, nutation, riseSet, root, whenReaches } from "../sky.ts";
 import { jdFromMs, msFromJd, ttFromUt } from "../time.ts";
 import { NAK, signOf, type Graha } from "../zodiac.ts";
 
 /* ---------- finding the moment ---------- */
 type Angle = (jd: number) => number;
+/** A tenth of a second, in days. An instant handed back is rounded to the millisecond, so an event asked for at its own first instant is looked for a hair later. */
+const HAIR = 1e-6;
 export interface Pass { at: number; /** Moving forward through the zodiac, or back. */ forward: boolean }
 
 /** Every time `angle` stands at `target` between two UT Julian days, forward or backward. `step` must be short enough for under 60 degrees of motion. */
@@ -94,7 +96,7 @@ const TURN: Record<PraveshaKind, { angle: (s: number, m: number) => number; rate
 const turnAngle = (eph: Ephemeris, kind: PraveshaKind, s: Settings): Angle => (jd) => TURN[kind].angle(grahaLon(eph, "Su", jd, s), grahaLon(eph, "Mo", jd, s));
 /** Lunar month (amanta) at an instant: named from the sign the Sun enters during it; a month with no entry is a leap month and takes the next one's name. */
 export async function lunarMonth(eph: Ephemeris, at: number, settings: Settings): Promise<{ index: number; leap: boolean; start: number; end: number }> {
-  const jd = jdFromMs(at);
+  const jd = jdFromMs(at) + HAIR;
   await eph.cover(jd - 35, jd + 35);
   const e = turnAngle(eph, "tithi", settings), from = whenReaches(e, 0, jd - norm360(e(jd)) / 11 - 1.5, 12.19), a = from > jd ? whenReaches(e, 0, from - 31, 12.19) : from;
   const b = whenReaches(e, 0, a + 27, 12.19), s0 = signOf(grahaLon(eph, "Su", a, settings)), s1 = signOf(grahaLon(eph, "Su", b, settings));
@@ -135,8 +137,8 @@ const PERIOD: Record<Graha, number> = { Su: 365.2564, Mo: 27.3217, Me: 365.2564,
 /** Returns of a planet to its birth place between two instants, its retrograde re-crossings grouped with the first. */
 export async function planetReturns(eph: Ephemeris, c: Chart, planet: Graha, from: number, to: number): Promise<PlanetReturn[]> {
   const a = Math.max(jdFromMs(from), c.jdUT + 1), b = jdFromMs(to), span = PERIOD[planet], lon: Angle = (jd) => grahaLon(eph, planet, jd, c.settings), gap = planet === "Mo" ? 5 : Math.min(320, span * 0.45);
-  // Look one round either side, so that a group cut by the window is still whole, and the end of the last return is known.
-  const lo = Math.max(c.jdUT + 1, a - gap), hi = b + span * 1.35 + 60;
+  // Look more than a whole round either side: the return running at `from` may have begun that long ago, and the end of the last one must be known.
+  const lo = Math.max(c.jdUT + 1, a - span * 1.35 - gap), hi = b + span * 1.35 + 60;
   await eph.cover(lo - 2, hi + 2);
   const groups: { jd: number; forward: boolean }[][] = [];
   for (const x of passes(lon, c.p[planet].lon, lo, hi, STEP[planet])) { const g = groups[groups.length - 1]; if (g && x.jd - g[0].jd < gap) g.push(x); else groups.push([x]); }
@@ -148,7 +150,7 @@ export async function planetReturns(eph: Ephemeris, c: Chart, planet: Graha, fro
 export async function lunarReturn(eph: Ephemeris, c: Chart, at: number, place: Place = c): Promise<Cast & { end: number }> {
   const jd = jdFromMs(at), lon: Angle = (t) => grahaLon(eph, "Mo", t, c.settings);
   await eph.cover(jd - 32, jd + 32);
-  const all = passes(lon, c.p.Mo.lon, jd - 30, jd + 30, 1).map((x) => x.jd), i = all.findLastIndex((x) => x <= jd + 1e-6);
+  const all = passes(lon, c.p.Mo.lon, jd - 30, jd + 30, 1).map((x) => x.jd), i = all.findLastIndex((x) => x <= jd + HAIR);
   return { ...(await cast(eph, all[i], place, c.settings)), end: msFromJd(all[i + 1]) };
 }
 
@@ -165,22 +167,23 @@ export async function progression(eph: Ephemeris, c: Chart, age: number, divisio
 export type Zodiac = "sidereal" | "tropical";
 export type SkyEventId = "aries-ingress" | "capricorn-ingress" | "solar-month" | "new-moon" | "full-moon" | "lunar-new-year" | "kartika-new-year";
 export interface SkyEvent { id: SkyEventId; name: string; /** Sign entered, or the Sun's sign at a new or full moon. */ sign: number; start: number; /** When the next of its kind begins: the span a period system is squeezed into. */ end: number; leap?: boolean }
-const sunAngle = (eph: Ephemeris, s: Settings, z: Zodiac): Angle => (jd) => { const x = grahaLon(eph, "Su", jd, s); return z === "sidereal" ? x : norm360(x + ayanamsa(s.ayanamsa, ttFromUt(jd))); };
+/** The Sun in either zodiac. The tropical one is counted from the true equinox of date, nutation and all, as almanacs give the equinoxes. */
+const sunAngle = (eph: Ephemeris, s: Settings, z: Zodiac): Angle => (jd) => { const x = grahaLon(eph, "Su", jd, s); if (z === "sidereal") return x; const tt = ttFromUt(jd); return norm360(x + ayanamsa(s.ayanamsa, tt) + nutation(tt).dpsi); };
 /** The Sun's entry into a sign that is running at an instant. Sidereal entries are the sankrantis India reads the year from; tropical ones are the equinoxes and solstices. */
 export async function solarIngress(eph: Ephemeris, at: number, settings: Settings, which: "aries" | "capricorn" | "month" = "aries", zodiac: Zodiac = "sidereal"): Promise<SkyEvent> {
   const jd = jdFromMs(at), sun = sunAngle(eph, settings, zodiac);
-  await eph.cover(jd - 370, jd + 370);
-  const now = sun(jd), target = which === "aries" ? 0 : which === "capricorn" ? 270 : Math.floor(now / 30) * 30, next = which === "month" ? norm360(target + 30) : target, back = norm360(now - target);
+  await eph.cover(jd - 378, jd + 370);
+  const now = sun(jd + HAIR), target = which === "aries" ? 0 : which === "capricorn" ? 270 : Math.floor(now / 30) * 30, next = which === "month" ? norm360(target + 30) : target, back = norm360(now - target);
   let start = whenReaches(sun, target, jd - back * 1.0147 - 6, 0.9856);
-  if (start > jd + 1e-6) start = whenReaches(sun, target, start - 369, 0.9856);
+  if (start > jd + HAIR) start = whenReaches(sun, target, start - 369, 0.9856);
   const end = whenReaches(sun, next, start + (which === "month" ? 27 : 360), 0.9856);
-  return { id: which === "month" ? "solar-month" : `${which}-ingress`, name: which === "month" ? "Solar month" : which === "aries" ? "Mesha sankranti" : "Makara sankranti", sign: target / 30, start: msFromJd(start), end: msFromJd(end) };
+  return { id: which === "month" ? "solar-month" : `${which}-ingress`, name: which === "month" ? "Solar month" : zodiac === "tropical" ? (which === "aries" ? "March equinox" : "December solstice") : which === "aries" ? "Mesha sankranti" : "Makara sankranti", sign: target / 30, start: msFromJd(start), end: msFromJd(end) };
 }
 /** The new or full moon last before an instant. */
 export async function moonPhase(eph: Ephemeris, at: number, settings: Settings, which: "new" | "full" = "new"): Promise<SkyEvent> {
   const jd = jdFromMs(at), e = turnAngle(eph, "tithi", settings), t = which === "new" ? 0 : 180;
   await eph.cover(jd - 36, jd + 36);
-  const all = passes(e, t, jd - 33, jd + 33, 1).map((x) => x.jd), i = all.findLastIndex((x) => x <= jd + 1e-6);
+  const all = passes(e, t, jd - 33, jd + 33, 1).map((x) => x.jd), i = all.findLastIndex((x) => x <= jd + HAIR);
   return { id: `${which}-moon`, name: which === "new" ? "New moon" : "Full moon", sign: signOf(grahaLon(eph, "Su", all[i], settings)), start: msFromJd(all[i]), end: msFromJd(all[i + 1]) };
 }
 /** The lunar new year running at an instant: the new moon that opens bright Chaitra (Kartika for the year of Gujarat and of traders' books).
@@ -190,7 +193,7 @@ export async function lunarNewYear(eph: Ephemeris, at: number, settings: Setting
   await eph.cover(jd - 440, jd + 440);
   const sun = (t: number) => signOf(grahaLon(eph, "Su", t, settings)), moons = passes(e, 0, jd - 436, jd + 436, 1).map((x) => x.jd);
   const opens = moons.slice(0, -1).flatMap((t, i) => (mod(sun(t) + 1, 12) === want && !(i && mod(sun(moons[i - 1]) + 1, 12) === want) ? [{ t, leap: sun(t) === sun(moons[i + 1]) }] : []));
-  const i = opens.findLastIndex((x) => x.t <= jd + 1e-6);
+  const i = opens.findLastIndex((x) => x.t <= jd + HAIR);
   return { id: from === "chaitra" ? "lunar-new-year" : "kartika-new-year", name: from === "chaitra" ? "Chaitra new year" : "Kartika new year", sign: sun(opens[i].t), start: msFromJd(opens[i].t), end: msFromJd(opens[i + 1].t), leap: opens[i].leap };
 }
 /** Every meeting (0) or facing (180), or any other angle, of two planets between two instants. */
