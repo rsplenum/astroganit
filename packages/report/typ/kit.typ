@@ -30,9 +30,9 @@
   grid(columns: (auto, 1fr, auto), column-gutter: 2.5mm, align: horizon, if from.logo { image("/logo.png", height: 8mm) }, words, align(right, { set par(leading: 0.35em); box(width: 78mm, text(size: 7pt, fill: soft, from.lines.map(l => box(l)).join("  "))) }))
 }
 /// Where he signs: the end of the last page.
-#let signed(from, made) = block(above: 16mm, breakable: false, width: 100%, grid(columns: (1fr, 62mm), column-gutter: 8mm, align: bottom,
+#let signed(from, made, plain: false) = block(above: 16mm, breakable: false, width: 100%, grid(columns: (1fr, 62mm), column-gutter: 8mm, align: bottom,
   { text(font: serif, size: 15pt, from.name); if from.title != "" { linebreak(); text(font: sans, size: 9pt, fill: soft, from.title) }; for l in from.lines { linebreak(); text(font: sans, size: 9pt, l) } },
-  { line(length: 100%, stroke: 0.6pt + neel); v(-2mm); text(font: sans, size: 8pt, fill: soft)[Signature, #made] }))
+  { line(length: 100%, stroke: 0.6pt + neel); v(-2mm); text(font: sans, size: 8pt, fill: soft, if plain { made } else [Signature, #made]) }))
 #let book(title: "", footer: "", lang: "en", from: none, body) = {
   set document(title: title, author: if from == none { "AstroGanit" } else { from.name })
   set page(paper: "a4", margin: (x: 18mm, top: 20mm, bottom: 20mm), background: rails, header-ascent: 4mm, header: if from != none { head-line(from) }, footer-descent: 7mm, footer: context {
@@ -54,11 +54,12 @@
 #let part(sa, en, lead, id: none) = {
   let need = flows.at(if id == none { "" } else { id }, default: none)
   let head = {
-    running.update(en)
+    running.update(if en == "" { sa } else { en })
     [#heading(level: 1, outlined: true, bookmarked: true, {
       set text(font: serif, weight: 400, size: 25pt)
-      block(below: 5.2mm, text(fill: kumkum, sa)); block(above: 0mm, below: 4.6mm, text(font: sans, weight: 800, size: 17pt, en))
+      block(below: if en == "" { 7mm } else { 5.2mm }, text(fill: kumkum, sa)); if en != "" { block(above: 0mm, below: 4.6mm, text(font: sans, weight: 800, size: 17pt, en)) }
     }) #if id != none { label("part-" + id) }]
+    if en == "" { v(4.5mm) }
     if lead != "" { block(width: 128mm, below: 7mm, text(size: 11pt, lead)) }
   }
   if need == none { pagebreak(weak: true); head } else { block(above: 14mm, breakable: false, width: 100%, { head; v(need) }); v(-need) }
@@ -87,11 +88,25 @@
     table.hline(stroke: 0.9pt + neel),
   )
 }
+
+// A table that measures its own words and sets its columns by them, smaller only if they would not fit: names run short in Hindi and long in Malayalam.
+// `rows` are words, not content; `on` are the rows that hold today; `paint(row, col, body)` may colour a cell; `first` is room kept before the first word.
+#let snug(head, rows, size: 8.5pt, on: (), mark: (), bold: (), red: (), pad: 1.25mm, first: 0mm, before: none) = layout(space => {
+  let n = head.len()
+  let wide(sz) = range(n).map(i => calc.max(measure(text(font: sans, size: sz - 0.6pt, weight: 600, head.at(i))).width, ..rows.enumerate().map(((k, r)) => measure(text(font: sans, size: sz, weight: if k in on { 700 } else if i in bold { 600 } else { 400 }, number-width: "tabular", r.at(i))).width)) + 2.4mm + if i == 0 { first } else { 0mm })
+  let sz = size; let w = wide(sz)
+  while w.sum() > space.width and sz > 5.4pt { sz -= 0.2pt; w = wide(sz) }
+  let more = calc.max(0pt, space.width - w.sum()) / n
+  chart-table(w.map(x => x + more), head, rows.enumerate().map(((k, r)) => r.enumerate().map(((i, c)) => { if i == 0 and before != none { before(k) }; text(weight: if k in on { 700 } else if i in bold { 600 } else { 400 }, fill: if k in on or i in red { kumkum } else { neel }, c) })), size: sz, pad: pad, mark: mark)
+})
+
+// One line of words, set smaller only if it would not fit.
+#let one-line(size, set-at) = layout(space => { let sz = size; while measure(set-at(sz)).width > space.width and sz > 5pt { sz -= 0.2pt }; set-at(sz) })
 /// Label and value pairs in a column.
 #let facts(list, cols: (26mm, 1fr), size: 9pt) = grid(columns: cols, row-gutter: 2mm, column-gutter: 2mm, ..list.map(((a, b)) => (lab(a, size: size - 1.2pt), fig(b, size: size))).flatten())
 /// A Sanskrit verse as the old books set it, with its place in red.
 #let verse(sa, where, size: 11pt) = block(breakable: false, above: 2.5mm, below: 2.5mm, {
-  text(font: serif, size: size, sa.split("\n").join(linebreak())); h(2mm); text(fill: kumkum, font: sans, size: 7.5pt, where)
+  text(font: serif, size: size, sa.split("\n").join(linebreak())); h(2mm); box(text(fill: kumkum, font: sans, size: 7.5pt, where))
 })
 /// Text with its reasons beside it in a narrow column.
 #let beside(main, side, w: 52mm) = grid(columns: (1fr, w), column-gutter: 7mm, main, { set text(font: sans, size: 8pt, fill: soft); set par(leading: 0.55em, spacing: 0.7em); side })
@@ -147,14 +162,28 @@
 #let e-num = ((200, 14), (26, 12), (16, 125), (66, 146), (16, 279), (26, 390), (200, 281), (374, 390), (383, 279), (334, 146), (383, 125), (374, 12))
 #let south-sizes = (17, 17, 16, 14, 13, 12, 10.5, 9.5, 9)
 /// `ch`: (asc, signs, deg?, retro?, extra?); `L`: names. `extra` is a dictionary from sign to a list of short marks (special points).
+// Names one under another in a corner triangle of the eastern chart, each on a line wide enough for it and clear of the sign's number (`num`).
+// `cell` and `num` are in four-hundredths of the chart, `u` is one of them on paper, `items` make a name at a given size.
+#let tuck(cell, num, items, most, u) = context {
+  let span(y) = { let xs = (); for i in range(3) { let (x1, y1) = cell.at(i); let (x2, y2) = cell.at(calc.rem(i + 1, 3)); if y1 != y2 and y >= calc.min(y1, y2) and y <= calc.max(y1, y2) { xs.push(x1 + (y - y1) * (x2 - x1) / (y2 - y1)) } }; if xs.len() < 2 { (999, -999) } else { (calc.min(..xs), calc.max(..xs)) } }
+  let room(y, h) = { let (a, b) = span(y - h / 2); let (c, d) = span(y + h / 2); let (lo, hi) = (calc.max(a, c), calc.min(b, d)); if hi > lo and calc.abs(y - num.at(1)) < h / 2 + 7 { if num.at(0) - 11 - lo > hi - num.at(0) - 11 { (lo, num.at(0) - 11) } else { (num.at(0) + 11, hi) } } else { (lo, hi) } }
+  let low = calc.min(..cell.map(p => p.at(1))); let high = calc.max(..cell.map(p => p.at(1))); let heart = cell.map(p => p.at(1)).sum() / 3; let sz = most; let k = items.len()
+  while true {
+    let ws = items.map(f => measure(f(sz)).width / u); let h = sz * 1.15; let step = sz * 1.1; let best = (-999, 0)
+    for i in range(34) { let y = low + i * 4; let free = calc.min(..ws.enumerate().map(((j, w)) => { let (lo, hi) = room(y + j * step, h); hi - lo - w - 5 })); let off = calc.abs(y + (k - 1) * step / 2 - heart); let good = if free < 0 { free } else { calc.min(free, 12) + (high - low - off) * 0.3 }; if good > best.at(0) { best = (good, y) } }
+    if best.at(0) >= 0 or sz <= 7 { for (j, f) in items.enumerate() { let y = best.at(1) + j * step; let (lo, hi) = room(y, h); at((lo + hi) / 2 * u, y * u, f(sz), w: 120 * u, h: 20 * u) }; break }
+    sz -= 0.5
+  }
+}
 #let kundli(ch, L, style: "north", size: 62mm, degrees: true, rubric: none) = {
   let u = size / 400; let most = if size < 46mm and not degrees { 25 } else { 19 }
   let here(s) = G.filter(g => ch.signs.at(g, default: -1) == s)
   let marks(s) = ch.at("extra", default: (:)).at(str(s), default: ())
   let deg = ch.at("deg", default: none)
-  let tag(g, sz) = { set text(font: sans, size: sz * u, weight: 600); L.tag.at(g); if degrees and deg != none and g in deg { text(weight: 400, size: 0.72em, baseline: -0.18em, str(deg.at(g))) }; if ch.at("retro", default: (:)).at(g, default: false) { text(fill: kumkum, size: 0.62em, baseline: -0.3em)[R] } }
+  let tag(g, sz) = { set text(font: sans, size: sz * u, weight: 600); L.tag.at(g); if degrees and deg != none and g in deg { text(weight: 400, size: 0.72em, baseline: -0.18em, str(deg.at(g))) }; if ch.at("retro", default: (:)).at(g, default: false) { text(fill: kumkum, size: 0.62em, baseline: -0.3em, L.at("back", default: "R")) } }
+  let big-marks = ch.at("big", default: false) // a chart of figures alone
   let put(list, ms, x, y, kind) = {
-    let items = list.map(g => (sz) => tag(g, sz)) + ms.map(m => (sz) => text(font: sans, size: sz * 0.72 * u, fill: soft, m))
+    let items = list.map(g => (sz) => tag(g, sz)) + ms.map(m => (sz) => if big-marks { text(font: sans, size: 27 * u, weight: 600, fill: neel, m) } else { text(font: sans, size: sz * 0.72 * u, fill: soft, m) })
     let k = items.len(); if k == 0 { return }
     let one = kind in ("left", "right"); let wide = kind in ("down", "up"); let two = not one and k > (if wide { 1 } else { 3 }); let rows = if two { calc.ceil(k / 2) } else { k }; let odd = two and calc.odd(k)
     let size = calc.min(most, if one { 186 / (1.08 * k + 7.0) } else if wide { if two { 190 / (2.16 * (rows - if odd { 1 } else { 0 }) + 7.6) } else { most } } else if two { 16 } else { most })
@@ -182,7 +211,7 @@
         let (r, c) = s-at.at(s); let list = here(s); let ms = marks(s); let k = list.len() + ms.len()
         at((c * 100 + 6) * u, (r * 100 + 11) * u, text(font: sans, size: if most > 19 { 15 * u } else { 10 * u }, fill: kumkum, if s == ch.asc { L.lagna } else { str(s + 1) }), w: 88 * u, h: 18 * u, to: left + horizon)
         let two = k > 3; let rows = if two { calc.ceil(k / 2) } else { k }; let small = most > 19; let step = calc.min(if small { 30 } else { 20 }, 76 / calc.max(1, rows)); let sz = if small { calc.min(if two { 23 } else { 28 }, step * 0.95) } else { south-sizes.at(calc.min(8, k)) }
-        for (i, g) in (list + ms).enumerate() { let row = if two { calc.floor(i / 2) } else { i }; at((c * 100 + 50 + (if two { if calc.odd(i) { 24 } else { -24 } } else { 0 })) * u, (r * 100 + 58 + (row - (rows - 1) / 2) * step) * u, if i < list.len() { tag(g, sz) } else { text(font: sans, size: sz * 0.72 * u, fill: soft, g) }, w: 100 * u, h: 20 * u) }
+        for (i, g) in (list + ms).enumerate() { let row = if two { calc.floor(i / 2) } else { i }; at((c * 100 + 50 + (if two { if calc.odd(i) { 24 } else { -24 } } else { 0 })) * u, (r * 100 + 58 + (row - (rows - 1) / 2) * step) * u, if i < list.len() { tag(g, sz) } else { text(font: sans, size: if big-marks { 27 * u } else { sz * 0.72 * u }, fill: if big-marks { neel } else { soft }, weight: if big-marks { 600 } else { 400 }, g) }, w: 100 * u, h: 20 * u) }
       }
     } else {
       let cell = (((133, 0), (267, 0), (267, 133), (133, 133)), ((0, 0), (133, 0), (133, 133)), ((0, 0), (133, 133), (0, 133)), ((0, 133), (133, 133), (133, 267), (0, 267)), ((0, 267), (133, 267), (0, 400)), ((133, 267), (133, 400), (0, 400)), ((133, 267), (267, 267), (267, 400), (133, 400)), ((267, 267), (400, 400), (267, 400)), ((267, 267), (400, 267), (400, 400)), ((267, 133), (400, 133), (400, 267), (267, 267)), ((267, 133), (400, 0), (400, 133)), ((267, 0), (400, 0), (267, 133)))
@@ -194,7 +223,8 @@
         let list = here(s); let ms = marks(s); let k = list.len() + ms.len(); let (x, y) = e-mid.at(s); let (a, b) = e-num.at(s); let corner = calc.rem(s, 3) != 0; let two = corner and k > 1 or k > 4; let rows = if two { calc.ceil(k / 2) } else { k }
         at(a * u, b * u, text(font: sans, size: if most > 19 { 14 * u } else { 10.5 * u }, fill: kumkum, str(s + 1)), w: 30 * u, h: 16 * u)
         let small = most > 19; let sz = if corner { calc.min(if small { 19 } else { 14 }, 64 / calc.max(1, rows)) } else { calc.min(if small { 25 } else { 17 }, 96 / calc.max(1, rows)) }; let step = sz * 1.1; let latin = L.at("lang", default: "en") == "en"; let gap = if corner { if small and latin { 16 } else { 21 } } else { 28 }
-        for (i, g) in (list + ms).enumerate() { let row = if two { calc.floor(i / 2) } else { i }; at((x + (if two { if calc.odd(i) { gap } else { -gap } } else { 0 })) * u, (y + (row - (rows - 1) / 2) * step) * u, if i < list.len() { tag(g, if two { calc.min(sz, if corner and small and latin { 15.5 } else if small and not corner { 18 } else { 12.5 }) } else { sz }) } else { text(font: sans, size: sz * 0.72 * u, fill: soft, g) }, w: 90 * u, h: 20 * u) }
+        if corner and not latin and not big-marks and k > 0 { tuck(cell.at(s), e-num.at(s), list.map(g => sz => tag(g, sz)) + ms.map(m => sz => text(font: sans, size: sz * 0.72 * u, fill: soft, m)), if small { 21 } else { 18 }, u) }
+        else { for (i, g) in (list + ms).enumerate() { let row = if two { calc.floor(i / 2) } else { i }; at((x + (if two { if calc.odd(i) { gap } else { -gap } } else { 0 })) * u, (y + (row - (rows - 1) / 2) * step) * u, if i < list.len() { tag(g, if two { calc.min(sz, if corner and small and latin { 15.5 } else if small and not corner { 18 } else { 12.5 }) } else { sz }) } else { text(font: sans, size: if big-marks { 27 * u } else { sz * 0.72 * u }, fill: if big-marks { neel } else { soft }, weight: if big-marks { 600 } else { 400 }, g) }, w: 90 * u, h: 20 * u) } }
       }
     }
   })

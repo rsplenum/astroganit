@@ -22,7 +22,7 @@ w("8.7", "longevity", SAFE, full, (k) => { const a = k.in(2, "Mo"), b = k.in(12,
 w("8.8", "longevity", SAFE, "Mo in 6 8", full, (k) => say(k.waxing && !k.day, "born at night in the bright half", "Mo"));
 w("8.9", "longevity", SAFE, "Ju in angle; Ju able");
 w("8.10", "longevity", SAFE, "Ju Mo Ve Me host Ju/Ve/Me; Ju Mo Ve Me navhost Ju/Ve/Me", (k) => say((["Ju", "Mo", "Ve", "Me"] as Graha[]).every((g) => ["Ju", "Ve", "Me"].includes(LORDS[k.varga(3, g)])), "each is in a third of a sign ruled by a gentle planet too", "Ju", "Mo", "Ve", "Me"));
-w("8.11", "longevity", SAFE, (k) => { const l = k.lord(1, "Mo"), g = [...new Set([...k.in(1, "As", soft7(k)), ...(k.h(l) === 1 ? [l] : [])])]; return say(g.length, `${k.names(g)} in the ascendant${g.includes(l) ? `; ${k.name(l)} rules the Moon's sign` : ""}`, ...g); });
+w("8.11", "longevity", SAFE, (k) => { const l = k.lord(1, "Mo"), g = [...new Set([...soft7(k), l])].filter((x) => k.kendra(x)); return say(g.length, `${k.names(g)} in an angle${g.includes(l) ? `; ${k.name(l)} rules the Moon's sign` : ""}`, ...g); });
 w("8.13", "longevity", SAFE, "Ra in 3 6 11; Ra seen soft");
 w("8.14", "longevity", SAFE, (k) => say(SEVEN.every((g) => [2, 4, 5, 6, 7, 10].includes(k.sign(g))), "all seven planets are in signs that rise head first", ...SEVEN));
 w("8.16", "longevity", SAFE, "Mo in 6 8", (k) => say(k.waxing !== k.day, k.day ? "born by day in the dark half" : "born at night in the bright half", "Mo"), (k) => { const g = k.seenBy("Mo"); return say(g.length, `${k.names(g)} ${g.length > 1 ? "look" : "looks"} at the Moon`, "Mo", ...g); });
@@ -45,7 +45,7 @@ OF.forEach(([t, what], i) => {
   w("12.17", t, `- A hard planet in the ${ORDINAL[h]} house wears down ${what}.`, seat(hard7));
 });
 as(null);
-w("12.19", "health", "illness- Trouble of one eye.", "Mo in 12");
+w("12.19", "health", "illness- Trouble of one eye.", "Su/Mo in 12");
 w("12.25", "work", "+ Rises to rule.", (k) => { const g = SEVEN.filter((x) => k.kendra(x) && k.able(x)); return say(g.length > 2, `strong and in angles: ${g.map((x) => k.put(x)).join("; ")}`, ...g); });
 
 export const RULES: BookRule[] = done();

@@ -61,7 +61,7 @@ const here = () => document.documentElement.lang;
 const scripts = (s: string) => { const w = WRITTEN.find(([r]) => r.test(s.trim())); return w ? [...new Set([...(w[2].includes(here()) ? [here()] : []), w[1]])] : []; };
 const own = async (lang: string) => (LISTED.includes(lang) ? ((await file("n-" + lang)) as unknown as Own | null) : null);
 /** A town's name in the page's language, or null where the list has none. */
-export async function nativeTown(t: { lat: number; lon: number }): Promise<string | null> { return (await own(here()))?.towns?.find((r) => r[3] === t.lat && r[4] === t.lon)?.[7] ?? null; }
+export async function nativeTown(t: { lat: number; lon: number }, lang = here()): Promise<string | null> { return (await own(lang))?.towns?.find((r) => r[3] === t.lat && r[4] === t.lon)?.[7] ?? null; }
 /** One file of towns, by its first two letters; null when it did not load. */
 async function file(f: string): Promise<Row[] | null> {
   if (!files.has(f)) files.set(f, fetch(`/geo/${f}.json`).then((r) => { if (r.ok) return r.json(); if (r.status === 404) return []; throw 0; }));

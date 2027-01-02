@@ -35,14 +35,17 @@ export function carry(s: string, lang: string, thing = false, verse = false): st
   if (to >= 0xc00 && !verse) t = t.replace(/ा(?=$|\s)/g, "").replace(/ी(?=$|\s)/g, "ि");
   if (thing && (to === 0xc00 || to === 0xd00)) t = t.replace(/(?<=[क-ह])$/, /ा$/.test(s) ? "" : "ं");
   // A nasal before its own stop is a dot in Gujarati, Telugu and Kannada print; Bengali, Odia and Malayalam keep the joined letter.
-  if (to === 0xa80 || to === 0xc00 || to === 0xc80) t = t.replace(/[ङञणनम]्(?=[क-भ])/g, "ं");
+  if (to === 0xa80 || to === 0xc00 || to === 0xc80) t = t.replace(/ङ्(?=[क-घ])|ञ्(?=[च-झ])|ण्(?=[ट-ढ])|न्(?=[त-ध])|म्(?=[प-भ])/g, "ं");
+  // Between vowels ḍ and ḍh are struck softly, and the East has letters for that: আষাঢ়, ଷୋଡ଼ଶ. They are written with a dot below, which every block has at the same place.
+  if (to === 0x980 || to === 0xb00) t = t.replace(/(?<=[क-हा-ृे-ौअ-औ])([डढ])(?!्[डढ])/g, "$1\u093c");
   // Bengali has one letter for b and v, and ends a word in a cut t.
   if (to === 0x980) t = t.replace(/व/g, "ब").replace(/(?<=[^्\s])य/g, "य़").replace(/त्(?=स|$|\s)/g, "\u09ce");
-  if (to === 0xb00) t = t.replace(/व/g, "ब");
+  // Odia keeps v when it leans on another letter, except after r: ସ୍ୱାତି, ପୂର୍ବ. Its l is ଳ, except at the head of a word or before another letter: ମଙ୍ଗଳ, ଶୁକ୍ଳ, but ଲଗ୍ନ, ଫାଲ୍ଗୁନ.
+  if (to === 0xb00) t = t.replace(/(?<=[क-यल-ह]्)व/g, "\u0b71").replace(/व/g, "ब").replace(/(?<![\s-]|^)ल(?!्)/g, "ळ");
   t = [...t.normalize("NFD")].map((c) => { const x = c.codePointAt(0)!; return x >= 0x900 && x < 0x980 && x !== 0x964 && x !== 0x965 ? String.fromCodePoint(x - 0x900 + to) : c; }).join("").normalize("NFC");
   // Odia writes y inside a word with a letter of its own. Malayalam closes r before a consonant.
-  if (to === 0xb00) t = t.replace(/ର୍ଯ/g, "ର୍ଯ୍ୟ").replace(/(?<=[^୍\s])ଯ/g, "ୟ");
-  if (to === 0xd00) t = t.replace(/ര്ത(?!്)/g, "ർത്ത").replace(/ര്(?=[ക-ഹ])(?!യ)/g, "ർ").replace(/ന്(?=$|\s)/g, "ൻ").replace(/ൌ/g, "ൗ");
+  if (to === 0xb00) t = t.replace(/ର୍ଯ/g, "ର୍ଯ୍ୟ").replace(/(?<=\S)ଯ(?!୍ୟ)/g, "ୟ");
+  if (to === 0xd00) t = t.replace(/ര്ത(?!്)/g, "ർത്ത").replace(/ര്(?=[ക-ഹ])(?!യ)/g, "ർ").replace(/ന്(?=$|\s)/g, "ൻ").replace(/ല്(?=[ക-മശ-ഹ])/g, "ൽ").replace(/ങ്(?=[ഗഘ])|മ്(?=[ബഭ])/g, "ം").replace(/ൌ/g, "ൗ");
   return lang === "as" ? t.replace(/র/g, "ৰ") : t;
 }
 /** The same word with what regions write differently taken out: length of vowels, breath, nasals, the last vowel. What still differs is a slip or a different word, and a person should look. */

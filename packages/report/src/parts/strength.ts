@@ -2,7 +2,7 @@
 import { bhavaBala, shadbalaLedger, TARAS, type StrengthLine } from "../../../engine/src/deep/strength.ts";
 import type { Part } from "../part.ts";
 
-const ROWS: [string, string, (q: StrengthLine) => number, boolean?][] = [
+export const ROWS: [string, string, (q: StrengthLine) => number, boolean?][] = [
   ["Near its exaltation", "uchcha", (q) => q.sthana.uchcha.value], ["Seven charts", "saptavargaja", (q) => q.sthana.saptavargaja.value], ["Odd or even sign", "ojayugma", (q) => q.sthana.ojayugma.value], ["Angle, next, last", "kendradi", (q) => q.sthana.kendradi.value], ["Third of the sign", "drekkana", (q) => q.sthana.drekkana.value], ["Place", "sthana", (q) => q.sthana.total, true],
   ["Direction", "dig", (q) => q.dig.value, true],
   ["Day or night", "natonnata", (q) => q.kala.natonnata.value], ["Half of the month", "paksha", (q) => q.kala.paksha.value], ["Third of the day", "tribhaga", (q) => q.kala.tribhaga.value], ["Lord of the year", "abda", (q) => q.kala.abda.value], ["Lord of the month", "masa", (q) => q.kala.masa.value], ["Lord of the day", "vara", (q) => q.kala.vara.value], ["Lord of the hour", "hora", (q) => q.kala.hora.value], ["North or south", "ayana", (q) => q.kala.ayana.value], ["War", "yuddha", (q) => q.kala.yuddha], ["Time", "kala", (q) => q.kala.total, true],

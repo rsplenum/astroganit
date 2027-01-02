@@ -31,7 +31,7 @@ const { b, c, i } = Astro.props as { b: Book; c: Chapter; i: number }, name = en
   <nav class="wrap turn" aria-label="Chapters">{near(-1) ? <a href={`/library/${b.id}/${near(-1).n}`}>Before: {english(b.id, i - 1) || near(-1).n}</a> : <span></span>}{near(1) && <a href={`/library/${b.id}/${near(1).n}`}>Next: {english(b.id, i + 1) || near(1).n}</a>}</nav>
   {b.translator
     ? <p class="wrap text-soft mt-6 max-w-none!">Sanskrit text put together by us from three printed editions. English: <a href={b.source}>{b.translator}</a>, out of copyright, with its printing slips mended.</p>
-    : <p class="wrap text-soft mt-6 max-w-none!">Sanskrit text: <a href={b.source}>Sanskrit Wikisource</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license">CC BY-SA 4.0</a>, divided and numbered by us under the same licence. English meanings: our own.</p>}
+    : <p class="wrap text-soft mt-6 max-w-none!">Sanskrit text: <a href={b.source}>Sanskrit Wikisource</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license">CC BY-SA 4.0</a>, divided and numbered by us, with its printing slips mended as we find them, under the same licence. English meanings: our own.</p>}
 </Base>
 <script>
   import { read } from "../../../lib/library.ts";

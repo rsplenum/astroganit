@@ -26,7 +26,7 @@ const tell = (m: Told, t: Transferable[] = []) => (postMessage as (m: Told, t: T
 onmessage = async ({ data: { who, pick, names, settings, pictures, look, n = 0 } }: MessageEvent<Ask>) => {
   const t0 = performance.now();
   try {
-    const { carry, SCRIPT: letters } = await import("../../../../packages/words/sanskrit.ts"), set = typesetter(names.lang, JSON.stringify([who, pick.with?.who, pick.from]));
+    const { carry, SCRIPT: letters } = await import("../../../../packages/words/sanskrit.ts"), set = typesetter(names.lang, JSON.stringify([who, pick.with?.who, pick.from, pick.words]));
     const x = await context(eph, who, pick, { ...names, verse: (s) => (letters[names.lang] && letters[names.lang] !== "Deva" ? (carry(s, names.lang, false, true) ?? s) : s) }, settings, async (b) => (HELD.has(b) ? (await get(`/library/text/${b}.json`)).json() : null));
     const d = await dossier(x, (step, done, of) => tell({ step, done, of }));
     if (look) { const v = (await set)(d, undefined, "vector", pictures); return tell({ look: v, n }, [v.buffer]); }

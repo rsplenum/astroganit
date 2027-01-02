@@ -206,7 +206,7 @@ const COUNT: [string, string, Topic[], Tone, string][] = [
   ["", "", [], "mixed", ""],
   ["16a", "Gola", ["wealth", "learning"], "hard", "Strong, poor, without learning or wisdom, unclean, always sad."],
   ["16b", "Yuga", ["character", "family"], "hard", "A heretic, poor, cast out by people, without children, mother or virtue."],
-  ["16c", "Shula", ["character", "work"], "mixed", "Sharp, lazy, poor, violent, an outcast, very brave, with a name won in battle."],
+  ["16c", "Shula", ["character", "work"], "mixed", "Sharp, lazy, poor, violent, left out by others, very brave, with a name won in battle."],
   ["16d", "Kedara", ["work", "wealth"], "good", "Of use to many, a farmer, truthful, happy, changeable, wealthy."],
   ["17a", "Pasha", ["work", "character"], "mixed", "Liable to imprisonment, skilled at work, deceitful, talks much, without manners, with many servants."],
   ["17b", "Dama", ["wealth", "fame"], "good", "Helps others, wealthy by fair means, great and well known, with many children and gems, steady and learned."],

@@ -17,6 +17,7 @@ for (const f of await readdir(new URL("lives/", dist))) add("lives", "/lives/" +
 add("lives", "/births.bin", (await readFile(new URL("births.bin", dist))).toString("base64"));
 const where = {};
 for (const f of await readdir(new URL("library/text/", dist))) { const t = await get("library/text/" + f); add(t.length > 4e5 ? "lib-" + f.slice(0, -5) : "lib", "/library/text/" + f, JSON.parse(t)); }
+for (const f of await readdir(new URL("words/", dist))) add("words", "/words/" + f, JSON.parse(await get("words/" + f)));
 add("lib-find", "/library/find.json", JSON.parse(await get("library/find.json")));
 for (const [k, v] of Object.entries(packs)) { for (const n of Object.keys(v)) where[n] = k; await put(k + ".json", JSON.stringify(v)); }
 await put("where.json", JSON.stringify(where));

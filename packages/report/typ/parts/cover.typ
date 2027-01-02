@@ -49,6 +49,6 @@
     }) }
     place(top + center, dy: 79mm + lower, wheel(c, 196mm - lower, sign: if F == none { 9.5pt } else { 8.2pt }, nak: if F == none { 6pt } else { 5.2pt }, graha: if F == none { 9.5pt } else { 8.4pt }, ink: ink, sign-ink: mark))
     if F == none { place(bottom + left, dx: 18mm, dy: -13mm, text(font: sans, size: 9pt, fill: ink)[AstroGanit]) }
-    place(bottom + right, dx: -18mm, dy: -13mm, text(font: sans, size: 9pt, fill: ink)[Made #D.made])
+    place(bottom + right, dx: -18mm, dy: -13mm, text(font: sans, size: 9pt, fill: ink, if D.at("patra", default: false) { D.made } else [Made #D.made]))
   })
 }

@@ -164,7 +164,7 @@ add("5.52", "character marriage", "good", "Gentle, shy of battle, fond of water,
 // ======== Chapter 6: planets that work for one another
 const placed = (k: Kit, g: Graha) => k.strong(g);
 add("6.5", "fame fortune", "good", "Born in a low family, rises to the front; born in a king's line, becomes king without doubt.", (k) => those(k, (g) => k.kendra(g) && placed(k, g), "strong in an angle", SEVEN, 2), { name: "Karaka" });
-add("6.2", "fame fortune", "good", "These planets make one another work: the family's low birth is no bar, and a prince becomes king.",
+add("6.2", "fame fortune", "good", "These planets make one another work: a humble family is no bar, and a prince becomes king.",
   (k) => hit(k, k.sign("As") === 3 && k.joined("Ju", "Mo") && k.h("Ju") === 1 && k.sign("Sa") === 6 && k.sign("Ma") === 0 && k.sign("Su") === 0, ["Ju", "Mo", "Sa", "Ma"], rising(k)), { name: "Karaka" });
 add("6.3", "fame work", "good", "The Sun works for the others above all when it stands in the tenth and is well placed: the person comes to the front.", (k) => hit(k, k.h("Su") === 10 && (k.strong("Su") || k.befriended("Su")), ["Su"]), { name: "Karaka" });
 add("6.4", "fame fortune", "good", "Planets in the first, fourth and tenth all work for one another: the person comes to the front.", (k) => hit(k, filled(k, SEVEN, [1, 4, 10]), some(k, SEVEN, [1, 4, 10])), { name: "Karaka" });
