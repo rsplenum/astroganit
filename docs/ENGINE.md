@@ -1,6 +1,26 @@
 # The engine: how it is built and how it is checked
 
-For anyone adding to `packages/engine`. Read this first, then the module you touch.
+What it holds is counted in [COVERAGE.md](COVERAGE.md). To use it, read the next section; to add to it, read the rest and then the module you touch.
+
+## Use it
+From a terminal, with Node 22 and nothing else:
+```
+node packages/engine/cli.ts 1990-04-14 06:25 18.52 73.86 Asia/Kolkata                        everything, as JSON
+node packages/engine/cli.ts 1990-04-14 06:25 18.52 73.86 +05:30 --only chart,periods --tidy  some of it, indented
+node packages/engine/cli.ts --sections                                                       what there is
+```
+Also `--at 2027-01-02` (periods and transits for that day), `--ayanamsa raman`, `--node true`, `--depth 4`.
+
+From code, on a server or in a page:
+```js
+import { Ephemeris } from "./packages/engine/src/index.ts";
+import { everything } from "./packages/engine/src/deep/everything.ts";
+const eph = new Ephemeris((file) => fetch("/eph/" + file).then((r) => r.arrayBuffer()));   // or read packages/engine/data/eph from disk
+const all = await everything(eph, { year: 1990, month: 4, day: 14, hour: 6, minute: 25, lat: 18.52, lon: 73.86, zone: "Asia/Kolkata" }, { only: ["chart", "periods"] });
+```
+The same as one plain JavaScript file, with no build step, is offered on the site's `/on-your-site` page, beside the box that shows the day on any website.
+
+Some pieces stand alone and are not part of one birth: `deep/elect.ts` and `deep/moment.ts` (good hours), `deep/search.ts` (ask the sky), `deep/rectify.ts` (find the birth time), `deep/couple.ts`, `deep/prashna.ts`, `deep/world-year.ts` and `deep/sankranti.ts`, `deep/holidays.ts` (Easter, and the Islamic months by the crescent), `deep/lives.ts` (the count on real lives).
 
 ## Layout
 - `src/*.ts` — the everyday engine the public site loads: sky, chart, panchang, festivals, matching, muhurta. Keep it small; do not import `deep/` or `books/` from it.

@@ -6,6 +6,13 @@
 
 Add the part to `src/parts/index.ts` in its printed place. Look at it: `cd packages/report && sh look.sh <folder> <birth 0-3> <id,id> <language> <north|south|east> <dpi>`.
 
+Around the parts:
+- `src/press.ts` is the typesetter (Typst as WebAssembly), the same in Node and in the browser. `make.ts` makes reports in Node for looking at; `apps/web/src/lib/press.worker.ts` makes them on the reader's device.
+- `flows(need)` in `kit.typ` lets a block follow on the last page only if that much room is left, so no part opens with a title alone at the foot of a page and none leaves a page nearly empty. Do not measure positions: the layout then never settles.
+- Fonts are cut per script in `fonts/`; the browser fetches only the one its language needs. Their licence is `fonts/OFL.txt`.
+- `typ/almanac.typ` is the wall calendar. Its figures come from `apps/web/src/lib/almanac.ts`, which also draws the month on the page.
+- A whole sample report is made at each build (`apps/web/scripts/sample.mjs`). The pictures on the front page: `tools/book-pictures.mjs`.
+
 ## The look
 One book, one voice. Use `kit.typ` and nothing else: its colours, its two typefaces, `part`, `chart-table`, `facts`, `beside`, `bar`, `heat`, `verse`, `timeline`, `kundli`, `titled`, `lab`, `fig`, `good`, `bad`. If a drawing is missing, write it in your own file with the kit's colours; if two parts need it, it goes in the kit.
 - White paper, indigo ink. Red is for what a scribe wrote in red: titles, table heads, verse numbers, sign numbers, and "against". Green is "for". Gold marks the one thing to look at. Nothing else is coloured, except planets in a timeline.

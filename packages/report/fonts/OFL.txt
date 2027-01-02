@@ -1,17 +1,18 @@
 The typefaces in this folder, each cut from its variable font to the weights the report uses.
 
-AnekBangla: ﻿Copyright 2021 The Anek Project Authors (https://github.com/EkType/Anek)
-AnekDevanagari: ﻿Copyright 2021 The Anek Project Authors (https://github.com/EkType/Anek)
-AnekGujarati: ﻿Copyright 2021 The Anek Project Authors (https://github.com/EkType/Anek)
-AnekGurmukhi: ﻿Copyright 2021 The Anek Project Authors (https://github.com/EkType/Anek)
-AnekKannada: ﻿Copyright 2021 The Anek Project Authors (https://github.com/EkType/Anek)
-AnekLatin: ﻿Copyright 2021 The Anek Project Authors (https://github.com/EkType/Anek)
-AnekMalayalam: ﻿Copyright 2021 The Anek Project Authors (https://github.com/EkType/Anek)
-AnekOdia: ﻿Copyright 2021 The Anek Project Authors (https://github.com/EkType/Anek)
-AnekTamil: 429: Too Many Requests
-AnekTelugu: ﻿Copyright 2021 The Anek Project Authors (https://github.com/EkType/Anek)
+AnekBangla: Copyright 2021 The Anek Project Authors (https://github.com/EkType/Anek)
+AnekDevanagari: Copyright 2021 The Anek Project Authors (https://github.com/EkType/Anek)
+AnekGujarati: Copyright 2021 The Anek Project Authors (https://github.com/EkType/Anek)
+AnekGurmukhi: Copyright 2021 The Anek Project Authors (https://github.com/EkType/Anek)
+AnekKannada: Copyright 2021 The Anek Project Authors (https://github.com/EkType/Anek)
+AnekLatin: Copyright 2021 The Anek Project Authors (https://github.com/EkType/Anek)
+AnekMalayalam: Copyright 2021 The Anek Project Authors (https://github.com/EkType/Anek)
+AnekOdia: Copyright 2021 The Anek Project Authors (https://github.com/EkType/Anek)
+AnekTamil: Copyright 2021 The Anek Project Authors (https://github.com/EkType/Anek)
+AnekTelugu: Copyright 2021 The Anek Project Authors (https://github.com/EkType/Anek)
 NotoNaskhArabic: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)
 NotoSansOlChiki: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/ol-chiki)
+TiroDevanagariSanskrit: Copyright 2020 The Indigo Project Authors (https://github.com/TiroTypeworks/Indigo)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

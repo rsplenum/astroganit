@@ -22,7 +22,7 @@ const title = en ? `${s.name} ${s.year} Hindu calendar: tithi, nakshatra and fes
   </div></section>
   <p class="wrap error mt-6" id="m-error" role="alert"></p>
   <div class="wrap grid-box" id="m-grid" data-built={`${now.year}-${now.month}`} set:html={monthGrid(s, W, spot.lat < 0, iso(now))} />
-  {en && <p class="wrap plain-note"><span class="wide-only">Each time is when the tithi or the star ends, by a 24-hour clock. A small +1 means after midnight. </span>A day marked ±1 waits on the new Moon being seen.</p>}
+  {en && <p class="wrap plain-note"><span class="wide-only">Each time is when the tithi or the star ends, by a 24-hour clock. A small +1 means after midnight. </span><span id="m-sighted" hidden={!s.days.some((d) => d.feasts.some((f) => f.note))}>A day marked ±1 waits on the new Moon being seen.</span></p>}
   <ol class="wrap month-list" id="m-list" set:html={monthList(s, W)} />
   <section class="print no-print"><div class="wrap">
     <div>

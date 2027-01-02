@@ -1,16 +1,17 @@
 # The platform
 
-1 January 2027. This replaces the paid-practice plan of 31 December. The owner's decision: free for everybody, paid for by advertisements, with a question to a real Jyotishi at about a tenth of the going rate. The website comes first and the Android app last.
+2 January 2027. This replaces the paid-practice plan of 31 December. The owner's decision: free for everybody, paid for by advertisements, with a question to a real Jyotishi at about a tenth of the going rate. The website comes first and the Android app last.
 
 ## The idea
 
-**India's almanac, exact, free, and in your own language.** A person opens it each morning to see the day. They come back for festivals, a chart, a match, a good date. When someone has frightened them with a dosha, they check it here for nothing. If they still want a person, they ask one, for ₹49.
+**India's almanac, exact, free, and in your own language.** A person opens it each morning to see the day. They print the year's calendar for the wall. They come back for festivals, a chart, a match, a good date. When someone has frightened them with a dosha, they check it here for nothing. If they still want a person, they ask one, for ₹49.
 
-Three things make it worth coming to:
+Four things make it worth coming to:
 
 1. **The day is drawn, not listed.** One wheel shows your own town's day: the good hours, Rahu Kalam, the Moon as it stands, and a hand that moves.
 2. **It calms.** 95 people in 100 have at least one feared dosha. We counted. No other site says so, because fear is what they sell.
 3. **23 languages without machine sentences.** Outside English the pages use only names, numbers and drawings. Most names come from Wikidata, CLDR and printed almanacs; the rest Claude chose, one almanac word at a time, and a native reader should check them. Sentences appear in a language when that reader has signed.
+4. **The whole craft, in the open.** An astrologer finds a workbench and a printed report that leave nothing out, with every line traced to its verse. Programs sold for this cost thousands of rupees and name no source. What is inside is counted in [COVERAGE.md](COVERAGE.md).
 
 ## How it earns
 

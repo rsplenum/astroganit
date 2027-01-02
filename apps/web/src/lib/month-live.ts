@@ -18,7 +18,7 @@ export function start() {
     const my = ++turn;
     try {
       const s = await sheet(eph, t, at.year, at.month, W, names, keeps(own, t.place)); if (my !== turn) return;
-      $("m-name").textContent = s.name; $("m-year").textContent = s.year; $("m-lunar").textContent = s.lunar; $("m-grid").innerHTML = monthGrid(s, W, t.lat < 0, iso(today(t))); $("m-list").innerHTML = monthList(s, W); $("m-error").textContent = ""; $("pdf-year").textContent = s.year;
+      $("m-name").textContent = s.name; $("m-year").textContent = s.year; $("m-lunar").textContent = s.lunar; $("m-grid").innerHTML = monthGrid(s, W, t.lat < 0, iso(today(t))); $("m-list").innerHTML = monthList(s, W); const sighted = document.getElementById("m-sighted"); if (sighted) sighted.hidden = !s.days.some((d) => d.feasts.some((f) => f.note)); $("m-error").textContent = ""; $("pdf-year").textContent = s.year;
     } catch (e) { if (my === turn) $("m-error").textContent = e instanceof Error ? e.message : String(e); }
   }
   const go = (by: number) => { const x = new Date(Date.UTC(at.year, at.month - 1 + by, 1)), to = asMonth(`${x.getUTCFullYear()}-${String(x.getUTCMonth() + 1).padStart(2, "0")}`); if (!to) return; if (to.year !== at.year) forget(); at = to; const h = here(), home = h.year === at.year && h.month === at.month; history.pushState(null, "", location.pathname + (home ? "" : `#${at.year}-${String(at.month).padStart(2, "0")}`)); void draw(); };
