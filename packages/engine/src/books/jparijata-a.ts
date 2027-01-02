@@ -559,7 +559,7 @@ const CH7: Draft[] = rows("yoga", [
   ["7.126", "conduct", "self character", "Full of desire, does wrong and lives on other people's money.", all(held(H(1), HARD), bare(H(1), SOFT)), "Ashubha"],
   ["7.127", "good", "self wealth", "Splendour, money and strength in plenty.", cradled(H(1)), "Shubha Kartari"],
   ["7.127", "loss", "self wealth character", "Given to wrong, living on alms, and dirty.", hemmed(H(1)), "Papa Kartari"],
-  ["7.129", "mixed", "fortune learning fame", "Fortunate, given to learning, generous, splendid and famous, head of a town; also ruled by desire.", all(each(FAIR, ...K4), bare(H(6), HARD), bare(H(8), HARD)), "Parvata"],
+  ["7.129", "mixed", "fortune learning fame", "Fortunate, given to learning, generous, splendid and famous, head of a town; also ruled by desire.", all(each(SOFT, ...K4), bare(H(6), HARD), bare(H(8), HARD)), "Parvata"],
   ["7.129", "mixed", "fortune learning fame", "Fortunate, given to learning, generous, splendid and famous, head of a town; also ruled by desire.", all(atFrom(L(1), L(12), ...K4), seen(L(1), pals(L(1))), seen(L(12), pals(L(12)))), "Parvata"],
   ["7.131", "mixed", "work character", "Vigorous and daring but foolish, with a full army, head of a few villages.", all(atFrom(L(4), L(9), ...K4), is(L(1), "able")), "Kahala"],
   ["7.131", "mixed", "work character", "Vigorous and daring but foolish, with a full army, head of a few villages.", all(is(L(4), "strong"), meets(L(10), L(4))), "Kahala"],

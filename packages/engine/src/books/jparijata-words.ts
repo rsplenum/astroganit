@@ -87,7 +87,7 @@ export const so = (test: (k: Kit) => boolean, say: string | ((k: Kit) => string)
 /** In one of these houses. */
 export const at = (w: Who, ...houses: number[]): Cond => atFrom("As", w, ...houses);
 export const atFrom = (from: Base, w: Who, ...houses: number[]): Cond => (k) => {
-  const { g } = who(k, w), b = base(k, from), h = k.h(g, b); if (!houses.includes(h)) return null;
+  const { g } = who(k, w), b = base(k, from), h = k.h(g, b); if (b === g || !houses.includes(h)) return null; // one planet can rule both houses, and it is not "from itself" anywhere
   return said(typeof from === "string" && from !== "As" ? [g, from as Graha] : [g], `${sub(k, w)} in ${k.signName(k.sign(g))}, ${from === "As" ? `house ${h}` : h === 1 ? `the same sign as ${baseName(k, from)}` : `the ${ORDINAL[h]} from ${baseName(k, from)}`}`);
 };
 /** In one of these signs. */

@@ -103,7 +103,7 @@ test("yogas by their verses: numbers give way to shapes, and no yoga stands on a
   for (const c of births) {
     const y = yogas(c), has = (id: string) => y.some((x) => x.id === id), h = (g: Graha) => c.p[g].house, k = new Kit(c), shapes = FORMS.filter((f) => f.when(k));
     if (shapes.length) { n.shape++; expect(y.filter((x) => COUNT.includes(x.id)).map((x) => x.id)).toEqual([]); }
-    if (has("kemadruma")) { n.kema++; for (const g of SEVEN) if (g !== "Mo") { expect(ANGLES).not.toContain(h(g)); if (g !== "Su") expect([1, 2, 12]).not.toContain(house(c.signs[g], c.signs.Mo)); } }
+    if (has("kemadruma")) { n.kema++; for (const g of SEVEN) if (g !== "Mo") { expect([1, 4, 7, 10]).not.toContain(house(c.signs[g], c.signs.Mo)); if (g !== "Su") expect([2, 12]).not.toContain(house(c.signs[g], c.signs.Mo)); } }
     if (c.ascSign === 0) { const r = y.find((x) => x.id === "rajayoga"); n.aries++; expect(r?.because.some((b) => /^Lords of 10 and 9 /.test(b)) ?? false).toBe(false); }
   }
   for (const v of Object.values(n)) expect(v).toBeGreaterThan(3);
@@ -153,3 +153,13 @@ test("rules drawn at random and found wrong: they say what the verse says", () =
   const sky = (sa: number) => ({ ...births[0], ascSign: 0, signs: { Su: 6, Mo: 0, Ma: 7, Me: 6, Ju: 4, Ve: 5, Sa: sa, Ra: 0, Ke: 6 }, p: Object.fromEntries(Object.entries({ Su: 190, Mo: 10, Ma: 215, Me: 200, Ju: 130, Ve: 160, Sa: sa * 30 + 20, Ra: 12, Ke: 192 }).map(([g, lon]) => [g, { ...births[0].p[g as Graha], lon, sign: Math.floor(lon / 30), deg: lon % 30, house: Math.floor(lon / 30) + 1 }])) }) as unknown as Chart;
   expect(r.map((q) => !!q.when(new Kit(sky(0))))).toEqual([true, false]); expect(r.map((q) => !!q.when(new Kit(sky(3))))).toEqual([false, false]);
 });
+test("a yoga on the everyday page follows the verse it names: the same answer as the book's own rule", async () => {
+  const { everyRule, bookOf } = await import("../src/books/index.ts"), all = await everyRule(), same: Record<string, [string, string, string]> = { gajakesari: ["phala", "6.16", "Gaja Kesari"], sunapha: ["phala", "6.6", "Sunapha"], anapha: ["phala", "6.6", "Anapha"],
+    kemadruma: ["phala", "6.7", "Kemadruma"], amala: ["phala", "6.12", "Amala"], lakshmi: ["phala", "6.24", "Lakshmi"], saraswati: ["phala", "6.27", "Saraswati"], shakata: ["phala", "6.17", "Shakata"], mahabhagya: ["phala", "6.15", "Mahabhagya"], shubhakartari: ["phala", "6.11", "Shubha Kartari"], papakartari: ["phala", "6.11", "Papa Kartari"],
+    parvata: ["jparijata", "7.129a", "Parvata"], kahala: ["jparijata", "7.131a", "Kahala"], vapi: ["bphs", "35.12b", "Vapi"] }, bad: string[] = [], held = new Map<string, number>();
+  const rules = Object.entries(same).map(([id, [book, at, name]]) => { const l = all.filter((r) => bookOf(r) === book && (r.at === at || r.id === `${book}.${at}`) && r.name === name); expect([id, l.length > 0]).toEqual([id, true]); return [id, l] as const; });
+  const from = Date.UTC(1950, 0, 1); await eph.cover(jdFromMs(from), jdFromMs(from + 1500 * 17.3 * 864e5));
+  for (let i = 0; i < 1500; i++) { const c = makeChart(eph, from + i * 17.3 * 864e5 + i * 3.7e6, 8 + (i % 27), 70 + (i % 23)), k = new Kit(c), y = new Set(yogas(c).map((x) => x.id)); for (const [id, l] of rules) { const book = l.some((r) => r.when(k)); if (book) held.set(id, (held.get(id) ?? 0) + 1); if (book !== y.has(id)) bad.push(`${i} ${id}`); } }
+  expect(bad).toEqual([]); for (const [id] of rules) expect([id, (held.get(id) ?? 0) > 4]).toEqual([id, true]);
+});
+
