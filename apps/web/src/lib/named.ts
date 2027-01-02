@@ -1,7 +1,7 @@
 /** Times with a name of their own, such as Guru Pushya and Panchaka, as lists of a year for one town. The same code draws them when the site is built and in the reader's browser. */
 import { dayNames, NAKSHATRAS, panchang, TITHIS, type DayNameId, type DayNameKind, type Ephemeris } from "@astroganit/engine";
 import { clock, day, iso, local, num, shift, span, weekday } from "../i18n/format.ts";
-import { href, type Town } from "../i18n/languages.ts";
+import { has, href, type Town } from "../i18n/languages.ts";
 import type { Words } from "../i18n/words.ts";
 import { esc, MARK, PAGES } from "./today.ts";
 
@@ -49,7 +49,8 @@ export function listOf(slug: Slug, all: Hit[], t: Town, w: Words, now: number): 
 /** One month of them: each name once, with every day it falls on. The ones that spoil a day stand last. */
 export async function ofMonth(eph: Ephemeris, t: Town, w: Words, year: number, month: number): Promise<string> {
   if (!w.named) return ""; const all = (await hits(eph, t, { year, month, day: 1 }, new Date(Date.UTC(year, month, 0)).getUTCDate())).filter((x) => x.date.month === month && !(x.kind === "some" && /spoils/.test(x.note ?? "")));
-  return SLUGS.map((s) => { const l = all.filter((x) => x.id === LISTED[s]); return l.length ? `<li><a href="${href(w.lang, `named-times/${s}`)}"><span class="mark ${MARK[l[0].kind]}"></span>${esc(w.named![LISTED[s]])}</a><span>${[...new Map(l.map((x) => [x.date.day, x])).values()].map((x) => `<a href="${href(w.lang)}#${iso(x.date)}" title="${esc(when(x, t, w).replace(/<[^>]*>/g, ""))}">${num(x.date.day, w)}</a>`).join("")}</span></li>` : ""; }).join("");
+  const page = has(w.lang, "named-times");
+  return SLUGS.map((s) => { const l = all.filter((x) => x.id === LISTED[s]); return l.length ? `<li><${page ? `a href="${href(w.lang, `named-times/${s}`)}"` : "b"}><span class="mark ${MARK[l[0].kind]}"></span>${esc(w.named![LISTED[s]])}</${page ? "a" : "b"}><span>${[...new Map(l.map((x) => [x.date.day, x])).values()].map((x) => `<a href="${href(w.lang)}#${iso(x.date)}" title="${esc(when(x, t, w).replace(/<[^>]*>/g, ""))}">${num(x.date.day, w)}</a>`).join("")}</span></li>` : ""; }).join("");
 }
 /** The next two of each, for the page that lists them all. */
 export async function soon(eph: Ephemeris, t: Town, w: Words, from: Ymd, now: number): Promise<string> {

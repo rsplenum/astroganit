@@ -14,7 +14,7 @@ Each rule names its chapter and verse. "Left out" counts rules on death, illness
 | Brihat Parashara Hora Shastra | Parashara | 3,164 | 1,424 | 1,366 |
 | Jatakabharana | Dhundhiraja | 2,162 | 1,376 | 694 |
 | Manasagari | Manasagara | 2,136 | 1,188 | 722 |
-| Saravali | Kalyana Varma | 1,946 | 1,371 | 614 |
+| Saravali | Kalyana Varma | 1,946 | 1,370 | 611 |
 | Jataka Tattva | Mahadeva | 1,580 | 1,247 | 615 |
 | Hora Sara | Prithuyashas | 1,532 | 658 | 697 |
 | Bhavartha Ratnakara | Ramanuja | 1,061 | 310 | 544 |

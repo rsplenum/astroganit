@@ -162,4 +162,14 @@ test("a yoga on the everyday page follows the verse it names: the same answer as
   for (let i = 0; i < 1500; i++) { const c = makeChart(eph, from + i * 17.3 * 864e5 + i * 3.7e6, 8 + (i % 27), 70 + (i % 23)), k = new Kit(c), y = new Set(yogas(c).map((x) => x.id)); for (const [id, l] of rules) { const book = l.some((r) => r.when(k)); if (book) held.set(id, (held.get(id) ?? 0) + 1); if (book !== y.has(id)) bad.push(`${i} ${id}`); } }
   expect(bad).toEqual([]); for (const [id] of rules) expect([id, (held.get(id) ?? 0) > 4]).toEqual([id, true]);
 });
-
+test("Saravali read whole against its Sanskrit: the conditions that were wrong hold as the verses give them", () => {
+  const all = (at: string) => SARAVALI.filter((r) => r.at === at), fires = (c: Chart, at: string) => all(at).some((r) => r.when(new Kit(c))), n = { half: 0, money: 0, blest: 0, work: 0 };
+  for (const c of births) {
+    const sunny = SEVEN.filter((g) => c.signs[g] >= 4 && c.signs[g] <= 9).length, [sun, moon] = all("3.10").map((r) => !!r.when(new Kit(c))); // 3.9: Leo to Capricorn are the Sun's, the other six the Moon's
+    expect([sun, moon]).toEqual([sunny >= 5, sunny <= 2]); if (sun || moon) n.half++;
+    if (fires(c, "34.70")) { n.money++; expect(new Kit(c).sees("Ma", new Kit(c).at(12))).toBe(true); } // bhumitanayena drishtah
+    if (fires(c, "12.2")) n.blest++; if (all("34.10").some((r) => r.tone === "good" && r.when(new Kit(c)))) { n.work++; expect(SEVEN.some((g) => new Kit(c).soft(g) && new Kit(c).sees(g, "As"))).toBe(true); }
+  }
+  expect(n.half).toBeGreaterThan(5); expect(n.money).toBeGreaterThan(0); expect(n.work).toBeGreaterThan(5); expect(n.blest / births.length).toBeLessThan(0.05); // "free of every misfortune" asks strong gentle planets and weak hard ones
+  const said = SARAVALI.map((r) => r.says).join("\n"); for (const wrong of [/hostile to good people/, /song and reading/, /skilled in science and song/, /gives orders to others/, /Ketu has risen/]) expect(said).not.toMatch(wrong);
+});

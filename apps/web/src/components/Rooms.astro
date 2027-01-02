@@ -3,6 +3,7 @@
 import { books, count } from "../lib/shelf.ts";
 import { VIEWS } from "../bench/views/index.ts";
 import { BOXES } from "@astroganit/report/sheet.ts";
+import { SLUGS } from "../lib/named.ts";
 import { ACTS } from "@astroganit/engine/deep/elect.ts";
 const n = (x: number) => x.toLocaleString("en-IN"), verses = n(books.reduce((s, b) => s + count(b), 0));
 const ROOMS = [
@@ -12,6 +13,8 @@ const ROOMS = [
   ["/good-hour", "A good hour", `${ACTS.length} kinds of work, from buying land to a first lesson, judged to the minute with the reasons.`],
   ["/year", "King of the year", "Which planet rules the year, who its ministers are, and what the old almanacs say of rain and harvest."],
   ["/evidence", "Do the sayings hold?", "Sixty-two old sayings, counted on the birthdays of 22.5 lakh real people. Ask one of your own."],
+  ["/named-times", "Named times", `When Guru Pushya, Amrita Siddhi, Panchak, Bhadra and ${SLUGS.length - 4} more next begin and end, for your own town.`],
+  ["/method", "How it is worked out", "Where every figure comes from, how near it comes to other programs, and how often our rules were found wrong."],
   ["/on-your-site", "For your website", "Today's panchang in a box, and the engine itself as a module. No key, no fee."],
 ];
 ---

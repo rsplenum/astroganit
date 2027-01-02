@@ -71,8 +71,8 @@ const planets = (key: string) => key.split(" ") as Graha[];
 const alone = (key: string) => (k: Kit) => hit(k, k.only(...planets(key)), planets(key));
 
 // ======== Chapters 3 to 5: signs, planets and their strength, where the definitions state results
-add("3.10", "character", "good", "Brave, fiery and daring: most of the planets stand in the Sun's half of their signs.", (k) => those(k, (g) => k.hora(g) === "Su", "in the Sun's hora", SEVEN, 5), { kind: "division" });
-add("3.10", "character fortune", "good", "Gentle, mild and blessed with good fortune: most of the planets stand in the Moon's half of their signs.", (k) => those(k, (g) => k.hora(g) === "Mo", "in the Moon's hora", SEVEN, 5), { kind: "division" });
+add("3.10", "character", "good", "Brave, fiery and daring: most of the planets stand in the Sun's half of the zodiac, Leo to Capricorn.", (k) => those(k, (g) => k.sign(g) >= 4 && k.sign(g) <= 9, "in the Sun's half", SEVEN, 5));
+add("3.10", "character fortune", "good", "Gentle, mild and blessed with good fortune: most of the planets stand in the Moon's half of the zodiac, Aquarius to Cancer.", (k) => those(k, (g) => k.sign(g) < 4 || k.sign(g) > 9, "in the Moon's half", SEVEN, 5));
 add("3.13", "family fame", "good", "Becomes the first person of the family.", (k) => hit(k, k.vargottama("As"), [], `${rising(k)}, in its own navamsa`), { kind: "division", name: "Vargottama" });
 /** The last navamsa of Cancer, Scorpio and Pisces and the first of the sign after each. */
 const gandanta = (k: Kit, x: X) => (k.stuff(x) === 3 && k.deg(x) >= 80 / 3) || (k.stuff(x) === 0 && k.deg(x) < 10 / 3);
@@ -165,7 +165,7 @@ add("5.52", "character marriage", "good", "Gentle, shy of battle, fond of water,
 const placed = (k: Kit, g: Graha) => k.strong(g);
 add("6.5", "fame fortune", "good", "Born in a low family, rises to the front; born in a king's line, becomes king without doubt.", (k) => those(k, (g) => k.kendra(g) && placed(k, g), "strong in an angle", SEVEN, 2), { name: "Karaka" });
 add("6.2", "fame fortune", "good", "These planets make one another work: the family's low birth is no bar, and a prince becomes king.",
-  (k) => hit(k, k.sign("As") === 3 && k.joined("Ju", "Mo") && k.h("Ju") === 1 && k.sign("Sa") === 6 && k.sign("Ma") === 0 && (k.sign("Su") === 0 || k.sign("Ve") === 1), ["Ju", "Mo", "Sa", "Ma"], rising(k)), { name: "Karaka" });
+  (k) => hit(k, k.sign("As") === 3 && k.joined("Ju", "Mo") && k.h("Ju") === 1 && k.sign("Sa") === 6 && k.sign("Ma") === 0 && k.sign("Su") === 0, ["Ju", "Mo", "Sa", "Ma"], rising(k)), { name: "Karaka" });
 add("6.3", "fame work", "good", "The Sun works for the others above all when it stands in the tenth and is well placed: the person comes to the front.", (k) => hit(k, k.h("Su") === 10 && (k.strong("Su") || k.befriended("Su")), ["Su"]), { name: "Karaka" });
 add("6.4", "fame fortune", "good", "Planets in the first, fourth and tenth all work for one another: the person comes to the front.", (k) => hit(k, filled(k, SEVEN, [1, 4, 10]), some(k, SEVEN, [1, 4, 10])), { name: "Karaka" });
 
@@ -235,7 +235,7 @@ const PLACE: [string, string, (k: Kit) => Hit][] = [
   ["9.6", "Born in or by water.", (k) => hit(k, WATER.includes(k.sign("As")) && (WATER.includes(k.sign("Mo")) || (full(k) && k.sees("Mo", "As"))), ["Mo"], rising(k))],
   ["9.6", "Born in or by water.", (k) => hit(k, WATER.includes(k.sign("Mo")) && [1, 4, 10].includes(k.h("Mo")), ["Mo"])],
   ["9.7", "Born in or by water.", (k) => hit(k, full(k) && k.sign("Mo") === 3 && k.in(1, "As", fair(k)).length, ["Mo", ...k.in(1, "As", fair(k))])],
-  ["9.7", "Born in or by water.", (k) => hit(k, WATER.includes(k.sign("As")) && k.h("Mo") === 7 && k.in(4, "As", fair(k)).length, ["Mo", ...k.in(4, "As", fair(k))], rising(k))],
+  ["9.7", "Born in or by water.", (k) => hit(k, WATER.includes(k.sign("As")) && (WATER.includes(k.sign("Mo")) || k.h("Mo") === 4) && k.in(4, "As", fair(k)).length, ["Mo", ...k.in(4, "As", fair(k))], rising(k))],
   ["9.8", "Born in a pit or low place.", (k) => hit(k, [3, 7].includes(k.sign("As")) && k.h("Sa") === 1 && k.sees("Mo", "As"), ["Sa", "Mo"], rising(k))],
   ["9.9", "Born in a pleasure garden.", (k) => hit(k, WATER.includes(k.sign("As")) && k.h("Sa") === 1 && k.sees("Me", "As"), ["Sa", "Me"], rising(k))],
   ["9.9", "Born in a temple.", (k) => hit(k, WATER.includes(k.sign("As")) && k.h("Sa") === 1 && k.sees("Su", "As"), ["Sa", "Su"], rising(k))],
@@ -268,7 +268,7 @@ add("9.31", "wealth fortune", "good", "Great wealth at the birth: gentle planets
 const OTHER: [string, string, (k: Kit) => Hit][] = [
   ["9.32", "Jupiter looks at neither the Moon nor the ascendant, and the Sun stands with the Moon", (k) => hit(k, !k.touch("Ju", "Mo") && !k.touch("Ju", "As") && k.joined("Su", "Mo"), ["Ju", "Mo", "Su"])],
   ["9.32", "the Moon is with the Sun and a hard planet, unseen by Jupiter", (k) => hit(k, k.joined("Su", "Mo") && !k.sees("Ju", "Mo") && (k.joined("Mo", "Ma") || k.joined("Mo", "Sa")), ["Su", "Mo", ...k.with("Mo", ["Ma", "Sa"])])],
-  ["9.33", "Jupiter, Moon and Sun are fallen and Saturn rises", (k) => hit(k, (["Ju", "Mo", "Su"] as Graha[]).filter((g) => k.fallen(g)).length >= 2 && k.h("Sa") === 1, [...(["Ju", "Mo", "Su"] as Graha[]).filter((g) => k.fallen(g)), "Sa"])],
+  ["9.33", "Jupiter, Moon and Sun are fallen and Saturn rises", (k) => hit(k, (["Ju", "Mo", "Su"] as Graha[]).every((g) => k.fallen(g)) && k.h("Sa") === 1, [...(["Ju", "Mo", "Su"] as Graha[]).filter((g) => k.fallen(g)), "Sa"])],
   ["9.33", "ascendant, Moon and Venus are all unseen by gentle planets", (k) => hit(k, !fairOn(k, "As").length && !fairOn(k, "Mo").length && !fairOn(k, "Ve").length && !k.in(1, "As", fair(k)).length, ["Mo", "Ve"])],
 ];
 for (const [at, why, when] of OTHER) add(at, "father", "hard birth", `Born of a man other than the mother's husband: ${why}.`, when);
@@ -276,11 +276,11 @@ const MOTHER: [string, string, string, (k: Kit) => Hit][] = [
   ["9.34", "hard", "The mother suffers.", (k) => { const g = some(k, bad(k), [4, 7]), w = k.with("Mo", bad(k)); return hit(k, filled(k, bad(k), [4, 7]) || w.length >= 2, [...g, ...w]); }],
   ["9.34", "hard death", "The mother dies: hard planets stand seventh from the Moon and Mars looks at them.", (k) => { const g = k.in(7, "Mo", bad(k)); return hit(k, g.some((x) => k.sees("Ma", x)) || (g.includes("Ma") && g.length >= 2), ["Mo", ...g, "Ma"]); }],
   ["9.35", "hard death", "The mother dies: the Sun is tenth from the Moon with a hard planet.", (k) => hit(k, k.h("Su", "Mo") === 10 && k.with("Su", bad(k)).length, ["Su", "Mo", ...k.with("Su", bad(k))])],
-  ["9.35", "hard death", "The mother dies: the Sun is fifth or ninth from Venus, with Saturn or seen by it.", (k) => hit(k, [5, 9].includes(k.h("Su", "Ve")) && k.touch("Sa", "Su"), ["Su", "Ve", "Sa"])],
+  ["9.35", "hard death", "The mother dies: the Sun is fifth from Venus, with Saturn or seen by it.", (k) => hit(k, k.h("Su", "Ve") === 5 && k.touch("Sa", "Su"), ["Su", "Ve", "Sa"])],
   ["9.36", "hard death", "The mother dies: born by night, with Saturn fifth or ninth from the Moon under a hard look.", (k) => hit(k, !k.day && [5, 9].includes(k.h("Sa", "Mo")) && badOn(k, "Sa").length, ["Sa", "Mo"], "born by night")],
   ["9.36", "hard death", "The mother dies: born by day, with Mars fifth or ninth from Venus under a hard look.", (k) => hit(k, k.day && [5, 9].includes(k.h("Ma", "Ve")) && badOn(k, "Ma").length, ["Ma", "Ve"], "born by day")],
-  ["9.37", "hard loss", "Parted from the mother: Mars and Saturn stand in a trine and the Moon is in the seventh.", (k) => hit(k, k.h("Mo") === 7 && every(k, ["Ma", "Sa"], TRIKONA) && !k.sees("Ju", "Mo"), ["Ma", "Sa", "Mo"])],
-  ["9.37", "mixed", "Parted from the mother, yet happy and long-lived, for Jupiter looks on.", (k) => hit(k, k.h("Mo") === 7 && every(k, ["Ma", "Sa"], TRIKONA) && k.sees("Ju", "Mo"), ["Ma", "Sa", "Mo", "Ju"])],
+  ["9.37", "hard loss", "Parted from the mother: Mars and Saturn stand together, and the Moon is in a trine or the seventh from them.", (k) => hit(k, k.joined("Ma", "Sa") && [5, 7, 9].includes(k.h("Mo", "Ma")) && !k.sees("Ju", "Mo"), ["Ma", "Sa", "Mo"])],
+  ["9.37", "mixed", "Parted from the mother, yet happy and long-lived, for Jupiter looks on.", (k) => hit(k, k.joined("Ma", "Sa") && [5, 7, 9].includes(k.h("Mo", "Ma")) && k.sees("Ju", "Mo"), ["Ma", "Sa", "Mo", "Ju"])],
   ["9.38", "hard death", "Left by the mother, the child dies: the Moon rises under a hard look with Mars in the seventh.", (k) => hit(k, k.h("Mo") === 1 && k.h("Ma") === 7 && badOn(k, "Mo").length >= 1, ["Mo", "Ma", ...badOn(k, "Mo")])],
   ["9.38", "hard death", "Left by the mother, the child dies: Mars and Saturn are both eleventh from the ascendant.", (k) => hit(k, every(k, ["Ma", "Sa"], [11]), ["Ma", "Sa"])],
   ["9.39", "mixed loss", "Left by the mother, the child is taken up by people like the gentle planet that looks on.", (k) => hit(k, ((k.h("Mo") === 1 && k.h("Ma") === 7) || every(k, ["Ma", "Sa"], [11])) && fairOn(k, "As").length + fairOn(k, k.at(11)).length, ["Ma", ...fairOn(k, "As"), ...fairOn(k, k.at(11))])],
@@ -288,7 +288,7 @@ const MOTHER: [string, string, string, (k: Kit) => Hit][] = [
   ["9.40", "hard loss", "Left by the mother: Mars in the seventh is seen by Saturn.", (k) => hit(k, k.h("Ma") === 7 && k.sees("Sa", "Ma"), ["Ma", "Sa"])],
   ["9.49", "hard death", "The mother dies: the thin Moon stands with hard planets.", (k) => hit(k, thin(k) && k.with("Mo", bad(k)).length && !fairOn(k, "Mo").length && !k.with("Mo", fair(k)).length, ["Mo", ...k.with("Mo", bad(k))])],
   ["9.49", "hard illness", "The mother falls sick: hard planets stand with the thin Moon and gentle and hard ones both look.", (k) => hit(k, thin(k) && k.with("Mo", bad(k)).length && fairOn(k, "Mo").length && badOn(k, "Mo").length, ["Mo", ...k.with("Mo", bad(k))])],
-  ["9.50", "good", "Exceedingly good for the mother: the Moon is exalted or in its own sign with Jupiter and Venus, or stands in the fifth, and Mercury looks.", (k) => hit(k, (k.exalted("Mo") || k.own("Mo") || k.h("Mo") === 5) && (k.with("Mo", ["Ju", "Ve"]).length || k.sees("Me", "Mo")) && !k.with("Mo", ["Ma", "Sa"]).length, ["Mo", ...k.with("Mo", ["Ju", "Ve"])])],
+  ["9.50", "good", "Exceedingly good for the mother: a bright Moon is exalted or in its own sign with Jupiter and Venus, or stands in the fifth, and Mercury looks.", (k) => hit(k, !thin(k) && (k.exalted("Mo") || k.own("Mo") || k.h("Mo") === 5) && (k.with("Mo", ["Ju", "Ve"]).length || k.sees("Me", "Mo")) && !k.with("Mo", ["Ma", "Sa"]).length, ["Mo", ...k.with("Mo", ["Ju", "Ve"])])],
 ];
 for (const [at, tone, says, when] of MOTHER) add(at, "mother", tone, says, when);
 add("9.49", "father", "hard death", "The father dies: the Sun stands with hard planets, unseen by gentle ones.", (k) => hit(k, k.with("Su", bad(k)).filter((g) => g !== "Me").length && !k.with("Su", fair(k)).length && !fairOn(k, "Su").length, ["Su", ...k.with("Su", bad(k))]));
@@ -316,13 +316,13 @@ const eclipse = (k: Kit, g: "Su" | "Mo") => { const node = Math.min(k.gap(g, "Ra
 const twilight = (k: Kit) => { const a = mod(k.lon("As") - k.lon("Su"), 360); return a < 12 || a > 348 || Math.abs(a - 180) < 12; };
 const early: [string, string, (k: Kit) => Hit][] = [
   ["10.4", "Dies within three years.", (k) => hit(k, k.h("Ju") === 8 && k.host("Ju") === "Ma" && (["Su", "Mo", "Ma", "Sa"] as Graha[]).every((g) => k.sees(g, "Ju")) && !k.sees("Ve", "Ju"), ["Ju", "Su", "Mo", "Ma", "Sa"])],
-  ["10.5", "Lives two years.", (k) => hit(k, k.retro("Sa") && k.host("Sa") === "Ma" && [1, 4, 6, 7, 8, 10].includes(k.h("Mo")) && k.sees("Ma", "Sa"), ["Sa", "Mo", "Ma"], "Saturn turning back")],
+  ["10.5", "Lives two years.", (k) => hit(k, k.retro("Sa") && k.host("Sa") === "Ma" && [1, 4, 6, 7, 8, 10].includes(k.h("Mo")) && k.able("Ma") && k.sees("Ma", "Sa"), ["Sa", "Mo", "Ma"], "Saturn turning back")],
   ["10.6", "Dies within nine years.", (k) => hit(k, k.joined("Sa", "Su", "Mo"), ["Sa", "Su", "Mo"])],
   ["10.7", "Dies within a month, whoever guards the child.", (k) => hit(k, every(k, trio(k), [8]) && ["Ma", "Ve"].includes(k.lord(8)), trio(k))],
   ["10.8", "Dies within a year, even one who has drunk nectar.", (k) => { const g = k.in(8, "As", bad(k)); return hit(k, g.length === 1 && k.lord(8) === "Ve" && badOn(k, g[0]).length, [...g, ...(g[0] ? badOn(k, g[0]) : [])]); }],
   ["10.9", "Dies within six years.", (k) => hit(k, [3, 4].includes(k.sign("Ve")) && k.dusthana("Ve") && k.sees("Ju", "Ve") && (thin(k) || k.sees("Mo", "Ve")), ["Ve", "Ju"])],
   ["10.10", "Dies in the fourth year.", (k) => hit(k, k.sign("Me") === 3 && [6, 8].includes(k.h("Me")) && k.sees("Mo", "Me"), ["Me", "Mo"])],
-  ["10.12", "Dies within two months: born under the star in which Ketu has risen.", (k) => hit(k, k.star("Ke") === k.star("Mo"), ["Ke", "Mo"], "both in one star")],
+  // 10.12 speaks of the star in which a comet (ketu) has risen, as 10.109 does. Comets are not reckoned here, so the verse gives no rule.
   ["10.13", "Dies at once.", (k) => hit(k, k.h("Su") === 10 && ["Ma", "Sa"].includes(k.host("Su")) && badOn(k, "Su").length >= 2, ["Su", ...badOn(k, "Su")])],
   ["10.14", "Dies within seven years: the third of the sign that rises is one drawn as a fetter, serpent, bird or noose, with a hard planet in it.", (k) => hit(k, DIRE.includes(k.sign("As") * 3 + k.third("As") - 1) && k.in(1, "As", bad(k)).length && !k.sees(thirdLord(k), "As"), k.in(1, "As", bad(k)), `${rising(k)}, third ${k.third("As")}`)],
   ["10.15", "Dies within ten years, or sixteen as some teachers say.", (k) => hit(k, k.kendra("Ra") && badOn(k, "Ra").length, ["Ra", ...badOn(k, "Ra")])],
@@ -344,7 +344,7 @@ const early: [string, string, (k: Kit) => Hit][] = [
   ["10.25", "Dies in the year counted by the sign that holds them.", (k) => { const g = [k.lord(1), k.host("Mo")]; return hit(k, g.every((x) => k.dusthana(x) && k.combust(x)), g, ...g.map((x) => signNo(k, x))); }],
   ["10.26", "Dies within a month.", (k) => those(k, (g) => k.h(g) === 7 && !fairOn(k, g).length && (beaten(k, g) || (k.with(g, bad(k)).some((x) => x !== "Su" && k.gap(x, g) < 5))), "beaten by a hard planet", [...new Set([k.lord(1), k.host("Mo"), "Mo" as Graha])])],
   ["10.27", "Dies in the ninth year.", (k) => hit(k, k.joined("Mo", "Ma", "Su") && [2, 5].includes(k.sign("Mo")) && !fairOn(k, "Mo").length, ["Mo", "Ma", "Su"], "in a sign of the Moon's own son, Mercury")],
-  ["10.28", "Dies in the fourth month.", (k) => hit(k, k.h(k.lord(1)) === 8 && but(trio(k), k.lord(1)).every((g) => k.sees(g, k.lord(1))), [k.lord(1), ...badOn(k, k.lord(1))])],
+  ["10.28", "Dies in the fourth month.", (k) => hit(k, k.h(k.lord(1)) === 8 && but(trio(k), k.lord(1)).every((g) => k.able(g) && k.sees(g, k.lord(1))), [k.lord(1), ...badOn(k, k.lord(1))])],
   ["10.29", "Dies in the year counted by the sign that holds the Sun.", (k) => hit(k, k.sign("Mo") === 4 && k.h("Su") === 8 && k.joined("Su", "Sa") && k.touch("Ve", "Su"), ["Mo", "Su", "Sa", "Ve"], signNo(k, "Su"))],
   ["10.30", "Is parted from life.", (k) => hit(k, [1, 6, 8, 12].includes(k.h("Mo")) && k.with("Mo", bad(k)).length && !fairOn(k, "Mo").length && !some(k, but(fair(k), "Mo"), KENDRA).length, ["Mo", ...k.with("Mo", bad(k))], "no gentle planet in an angle")],
   ["10.31", "Life is already spent, as if struck by the fist of the thunderbolt.", (k) => hit(k, k.sign("As") === 7 && every(k, bad(k), [10, 11, 12, 1, 2, 3]) && every(k, fair(k), [4, 5, 6, 7, 8, 9]), SEVEN, "Scorpio rising")],
@@ -358,7 +358,7 @@ const early: [string, string, (k: Kit) => Hit][] = [
   ["10.39", "Dies before long.", (k) => hit(k, k.with("Mo", ["Ma", "Sa"]).length && badOn(k, "Mo").length && !fairOn(k, "Mo").length, ["Mo", ...k.with("Mo", ["Ma", "Sa"]), ...badOn(k, "Mo")])],
   ["10.40", "Dies at once.", (k) => hit(k, thin(k) && k.h("Mo") === 12 && every(k, ["Ma", "Sa"], [1, 7, 8]) && !some(k, fair(k), KENDRA).length, ["Mo", "Ma", "Sa"], "no gentle planet in an angle")],
   ["10.41", "Dies at once.", (k) => hit(k, every(k, ["Mo", "Su", "Sa", "Ma"], [1, 8, 9, 12]) && !(["Mo", "Su", "Sa", "Ma"] as Graha[]).some((g) => k.sees("Ju", g)), ["Mo", "Su", "Sa", "Ma"])],
-  ["10.42", "Dies at once.", (k) => { const a = k.in(1, "As", ["Mo", "Su"]), g = some(k, ["Su", "Ma", "Sa"], [5, 8, 9]); return hit(k, a.length && g.length >= 2 && a.every((x) => noFair(k, x)) && g.every((x) => noFair(k, x)), [...a, ...g]); }],
+  ["10.42", "Dies at once.", (k) => { const a = k.in(1, "As", ["Mo", "Su"]), g = some(k, ["Su", "Ma", "Sa"], [5, 8, 9]).filter((x) => k.able(x)); return hit(k, a.length && g.length >= 2 && a.every((x) => noFair(k, x)) && g.every((x) => noFair(k, x)), [...a, ...g]); }],
   ["10.43", "Dies within nine years, even under Jupiter's eye.", (k) => hit(k, k.joined("Ve", "Su", "Sa"), ["Ve", "Su", "Sa"])],
   ["10.83", "Is born dead.", (k) => hit(k, k.kendra("Ma") && !k.kendra("Ju"), ["Ma", "Ju"])],
   ["10.84", "Dies as soon as born.", (k) => hit(k, k.h("Su") === 1 && !k.kendra("Ju") && k.in(8, "As", bad(k)).length, ["Su", "Ju", ...k.in(8, "As", bad(k))])],
@@ -374,14 +374,14 @@ const early: [string, string, (k: Kit) => Hit][] = [
   ["10.100", "Dies within five years.", (k) => hit(k, k.joined("Ma", "Ju", "Sa", "Mo"), ["Ma", "Ju", "Sa", "Mo"])],
   ["10.100", "Dies within five years.", (k) => hit(k, k.joined("Su", "Sa", "Ma", "Mo"), ["Su", "Sa", "Ma", "Mo"])],
   ["10.101", "Dies within eleven years, even in the lap of the gods.", (k) => hit(k, k.joined("Me", "Su") && badOn(k, "Me").length && !fairOn(k, "Me").length, ["Me", "Su", ...badOn(k, "Me")])],
-  ["10.102", "Dies within seven years.", (k) => hit(k, every(k, trio(k), [1]) && k.h("Mo") === 7 && !k.waxing && !k.sees("Ju", "Mo") && !k.sees("Ju", "As"), ["Su", "Ma", "Sa", "Mo"])],
+  ["10.102", "Dies within seven years.", (k) => hit(k, every(k, trio(k), [1]) && k.h("Mo") === 7 && [k.host("As"), k.host("Mo")].includes("Ve") && !k.waxing && !k.sees("Ju", "Mo") && !k.sees("Ju", "As"), ["Su", "Ma", "Sa", "Mo"])],
   ["10.103", "Dies in the fourth year; what need of sums?", (k) => hit(k, k.kendra("Mo") && k.combust("Mo") && (["Ma", "Sa"] as Graha[]).every((g) => k.touch(g, "Mo")), ["Mo", "Ma", "Sa"], "the Moon lost in the Sun's light")],
   ["10.104", "Dies within three years.", (k) => hit(k, k.h("Mo", k.lord(1)) === 8 && !k.waxing && (["Ma", "Sa"] as Graha[]).every((g) => k.sees(g, "Mo")) && !fairOn(k, "Mo").length, ["Mo", k.lord(1), "Ma", "Sa"])],
   ["10.105", "Dies within nine years.", (k) => { const l = k.lord(1); return hit(k, ["Su", "Ma", "Sa"].includes(l) && k.nav(l) === 3 && k.h(l, "Mo") === 12 && badOn(k, l).length, [l, "Mo", ...badOn(k, l)], `${k.name(l)} in the navamsa of Cancer`); }],
   ["10.106", "Is led to the house of death in five years.", (k) => hit(k, k.h("Ra") === 1 && every(k, but(fair(k), "Mo"), [7, 8, 9, 10, 11, 12]) && every(k, ["Ma", "Sa"], [1, 2, 3, 4, 5, 6]), ["Ra", ...fair(k), "Ma", "Sa"])],
   ["10.107", "Dies within twelve years.", (k) => hit(k, k.h("Ra") === 7 && k.sees("Mo", "Ra") && k.sees("Su", "Ra") && !fairOn(k, "Ra").some((g) => g !== "Mo"), ["Ra", "Mo", "Su"])],
   ["10.108", "Dies within seven years.", (k) => hit(k, k.h("Ra") === 1 && [10, 4, 7].includes(k.sign("As")) && badOn(k, "Ra").length, ["Ra", ...badOn(k, "Ra")], rising(k))],
-  ["10.110", "Dies within a few days.", (k) => hit(k, thin(k) && k.h("Mo", "Ra") === 7 && k.with("Ra", bad(k)).length, ["Mo", "Ra", ...k.with("Ra", bad(k))])],
+  ["10.110", "Dies within a few days.", (k) => hit(k, thin(k) && k.h("Mo", "Ra") === 7 && k.with("Mo", bad(k)).length, ["Mo", "Ra", ...k.with("Mo", bad(k))])],
 ];
 for (const [at, says, when] of early) add(at, "longevity", D, says, when);
 /** The Moon's fatal degree in each sign, Aries first; death falls in the year of that number. */
@@ -408,10 +408,10 @@ for (const [at, says, when] of ma) add(at, "mother longevity", D, says, when);
 add("10.36", "mother health", "hard illness", "The mother falls sick.", (k) => { const g = some(k, bad(k), [7, 8]); return hit(k, filled(k, bad(k), [7, 8]) && g.some((x) => badOn(k, x).length) && g.some((x) => fairOn(k, x).length), g, "a gentle planet looks"); });
 
 const pa: [string, string, (k: Kit) => Hit][] = [
-  ["10.45", "The father dies soon after the birth.", (k) => hit(k, k.day && (["Ma", "Sa"] as Graha[]).every((g) => k.sees(g, "Su")), ["Su", "Ma", "Sa"], "born by day")],
+  ["10.45", "The father dies, without doubt.", (k) => hit(k, k.day && (["Ma", "Sa"] as Graha[]).every((g) => k.sees(g, "Su")), ["Su", "Ma", "Sa"], "born by day")],
   ["10.46", "The father, and his father too, are already gone.", (k) => hit(k, k.joined("Su", "Ma", "Sa") && !k.with("Su", ["Me", "Ju", "Ve"]).length, ["Su", "Ma", "Sa"])],
-  ["10.47", "The father dies soon after the birth.", (k) => hit(k, k.day && k.hemmed("Su"), ["Su"], "born by day", "the Sun shut between hard planets")],
-  ["10.47", "The father dies soon after the birth.", (k) => hit(k, k.day && k.with("Su", ["Ma", "Sa"]).length, ["Su", ...k.with("Su", ["Ma", "Sa"])], "born by day")],
+  ["10.47", "The father dies, without doubt.", (k) => hit(k, k.day && k.hemmed("Su"), ["Su"], "born by day", "the Sun shut between hard planets")],
+  ["10.47", "The father dies, without doubt.", (k) => hit(k, k.day && k.with("Su", ["Ma", "Sa"]).length, ["Su", ...k.with("Su", ["Ma", "Sa"])], "born by day")],
   ["10.48", "The father dies at once.", (k) => hit(k, every(k, ["Ma", "Sa"], [8], "Su") && !fairOn(k, "Ma").length, ["Su", "Ma", "Sa"])],
   ["10.49", "The father has a short life and dies by poison, a weapon or water.", (k) => hit(k, k.mode("Su") === 0 && k.with("Su", ["Ma", "Sa"]).length, ["Su", ...k.with("Su", ["Ma", "Sa"])])],
   ["10.53", "The father is dead in another country.", (k) => hit(k, !k.day && k.joined("Ma", "Sa") && k.mode("Sa") === 0, ["Ma", "Sa"], "born by night")],
@@ -430,7 +430,7 @@ const senses: [string, string, (k: Kit) => Hit][] = [
   ["10.59", "The left eye is lost.", (k) => hit(k, k.h("Mo") === 12 && k.h("Su") !== 12 && some(k, bad(k), [6, 8]).length, ["Mo", ...some(k, bad(k), [6, 8])])],
   ["10.60", "Blind without doubt.", (k) => hit(k, k.h("Ra") === 1 && k.h("Su") === 7, ["Ra", "Su"])],
   ["10.61", "Blind.", (k) => hit(k, filled(k, ["Su", "Mo"], [2, 12]) && filled(k, bad(k), [6, 8]), ["Su", "Mo", ...some(k, bad(k), [6, 8])])],
-  ["10.62", "Blind.", (k) => hit(k, k.h("Mo") === 6 && k.h("Su") === 8 && [9, 12].includes(k.h("Sa")) && k.h("Ma") === 2, ["Mo", "Su", "Sa", "Ma"])],
+  ["10.62", "Blind.", (k) => hit(k, k.h("Mo") === 6 && k.h("Su") === 8 && k.h("Sa") === 9 && k.h("Ma") === 2, ["Mo", "Su", "Sa", "Ma"])],
   ["10.63", "Sight is lost through disorders of bile and phlegm.", (k) => hit(k, k.joined("Mo", "Ma", "Sa") && [6, 8].includes(k.h("Mo")), ["Mo", "Ma", "Sa"])],
   ["10.64", "The right eye goes at once, or later if a gentle planet looks.", (k) => hit(k, k.h("Mo") === 8 && k.with("Mo", ["Ma", "Sa"]).length, ["Mo", ...k.with("Mo", ["Ma", "Sa"])], noGood(k, "Mo") ? "no gentle planet looks" : "a gentle planet looks")],
   ["10.64", "The left eye goes at once, or later if a gentle planet looks.", (k) => hit(k, k.h("Mo") === 6 && k.with("Mo", ["Ma", "Sa"]).length, ["Mo", ...k.with("Mo", ["Ma", "Sa"])], noGood(k, "Mo") ? "no gentle planet looks" : "a gentle planet looks")],
@@ -479,8 +479,8 @@ const saves: [string, string, (k: Kit) => Hit][] = [
   ["11.16", CUT, (k) => hit(k, k.lord(1) !== "Mo" && [3, 4, 6, 10, 11].includes(k.h("Mo", k.lord(1))) && fairOn(k, "Mo").length, ["Mo", k.lord(1), ...fairOn(k, "Mo")])],
   ["11.17", CUT, (k) => { const l = k.host("Mo"); return hit(k, k.strong(l) && !k.combust(l) && fairOn(k, l).length, [l, ...fairOn(k, l)], `${k.name(l)}, host of the Moon, is at full strength`); }],
   ["11.18", "The Moon guards the child as a father would, even from the sixth or eighth.", (k) => hit(k, [6, 8].includes(k.h("Mo")) && k.waxing !== k.day && k.seenBy("Mo").length, ["Mo", ...k.seenBy("Mo")], `born by ${k.day ? "day in the dark half" : "night in the bright half"}`)],
-  ["12.1", CUTS, (k) => hit(k, k.h("Ju") === 1 && !k.combust("Ju"), ["Ju"])],
-  ["12.2", "Born free of every misfortune.", (k) => hit(k, FAIR_LORDS.includes(k.lord(1)) && fairOn(k, "As").length, fairOn(k, "As"), rising(k))],
+  ["12.1", CUTS, (k) => hit(k, k.h("Ju") === 1 && k.able("Ju"), ["Ju"])],
+  ["12.2", "Born free of every misfortune.", (k) => hit(k, FAIR_LORDS.includes(k.lord(1)) && fairOn(k, "As").length && fair(k).filter((g) => k.able(g)).length > 1 && !fair(k).some((g) => k.unable(g)) && !trio(k).some((g) => k.able(g)), fairOn(k, "As"), rising(k))],
   ["12.3", CUTS, (k) => { const g = trio(k); return hit(k, g.every((x) => FAIR_LORDS.includes(LORDS[k.nav(x)])) && g.filter((x) => fairOn(k, x).some((y) => FAIR_LORDS.includes(LORDS[k.nav(y)]))).length >= 2, [...g, ...g.flatMap((x) => fairOn(k, x))], "the hard planets in good divisions"); }],
   ["12.4", CUTS, (k) => hit(k, [3, 6, 11].includes(k.h("Ra")) && fairOn(k, "Ra").length, ["Ra", ...fairOn(k, "Ra")])],
   ["12.5", CUTS, (k) => hit(k, SEVEN.every((g) => HEADFIRST.includes(k.sign(g)) || k.sign(g) === 11), SEVEN, "all in signs that rise by the head")],
@@ -496,8 +496,8 @@ for (const [at, says, when] of saves) add(at, "longevity", "good death", says, w
 const beside = (k: Kit, h: number, from: Graha = "Mo") => k.in(h, from, BODIES);
 const moonName = (k: Kit) => (beside(k, 2).length ? (beside(k, 12).length ? "Durudhara" : "Sunapha") : beside(k, 12).length ? "Anapha" : null);
 const lunar = (name: string) => (k: Kit) => hit(k, moonName(k) === name, [...beside(k, 2), ...beside(k, 12)], "counted from the Moon");
-add("13.4", "learning fame work", "good", "Knows what the sciences mean, widely famous, graced with good qualities, calm, happy, a ruler or a minister, of large mind.", lunar("Sunapha"), { name: "Sunapha" });
-add("13.5", "fortune marriage fame", "good", "Enjoys food, drink, flowers, clothes and women; famous, of settled virtue, happy and content at heart, well dressed.", lunar("Anapha"), { name: "Anapha" });
+add("13.4", "wealth learning fame work", "good", "Prosperous, with wealth won by his own hands, very devout; knows what the sciences mean, widely famous, graced with good qualities, calm, happy, a ruler or a minister, of large mind.", lunar("Sunapha"), { name: "Sunapha" });
+add("13.5", "wealth fortune marriage fame", "good", "Speaks well, a master, rich, healthy and good-natured; enjoys food, drink, flowers, clothes and women; famous, of settled virtue, happy and content at heart, well dressed.", lunar("Anapha"), { name: "Anapha" });
 add("13.6", "fame wealth character", "good", "Known over the earth for speech, sense and valour; free, comfortable, with wealth and vehicles; generous, tired by feeding a large household, well behaved, a leader.", lunar("Durudhara"), { name: "Durudhara" });
 /** No planet but the Sun beside the Moon, with it, or in an angle from it. */
 const lonely = (k: Kit) => ![1, 2, 4, 7, 10, 12].some((h) => beside(k, h).length);
@@ -555,7 +555,7 @@ table(`
 table(`
 14.7|Ju|character mind|good|Steady, good and sensible, one whose speech has substance.
 14.7|Ve|character fame|good|Brave, famous, full of virtue and a maker of renown.
-14.8|Me|character self|good|Sweet of speech, with a bright body, and gives orders to others.
+14.8|Me|character self|good|Sweet of speech, with a bright body, and carries out the orders of others.
 14.8|Ma|rivals fame|good|Famous in battle, and true to his word.
 14.9|Sa|work character|hard|Has the nature of a trader.|conduct|Carries off other people's goods, hates teachers and is pitiless.`, sunSide(12), { name: "Vashi" });
 
@@ -575,10 +575,10 @@ table(`
 15.13|Ma Me|marriage wealth work|mixed|Unlucky with women, of small means, works in gold and iron, a builder, able with medicines.|conduct marriage|Keeps a bad woman or a widow.
 15.14|Ma Ju|learning work fame|good|Knows crafts, scripture and science; clever, eloquent, sensible, fond of weapons and a leader.
 15.15|Ma Ve|fame learning|mixed|Honoured, leads a group and knows mathematics.|conduct marriage|Takes other men's wives; a rogue given to dice, lies and fraud.
-15.16|Ma Sa|work character|hard|Skilled in metals and conjuring, fond of quarrel, in danger from weapons and poison.|conduct|A cheat, skilled in theft, without religion.
+15.16|Ma Sa|work character|hard|Skilled in metals and conjuring, fond of quarrel, one who deals in weapons and poison.|conduct|A cheat, skilled in theft, without religion.
 15.17|Me Ju|learning fortune|good|Knows dance, is wise, versed in song and science, sensible and sure to be happy.
 15.18|Me Ve|wealth learning|good|Exceedingly rich, wise in policy, of many crafts, knows scripture, speaks well, knows song, loves laughter, scents and garlands.
-15.19|Me Sa|wealth travel learning|mixed|In debt, mostly for show, a contriver, a good poet, restless, able and well spoken.
+15.19|Me Sa|wealth travel learning|mixed|In debt, full of show, a contriver, a good poet, restless, able and well spoken.
 15.20|Ju Ve|learning marriage character|good|Lives by learning and debate, keeps to right conduct, is taken as an authority, has an excellent wife and good sense.
 15.21|Ju Sa|character wealth work|good|Brave, wealthy, lord of a town, famous, head of guilds, assemblies, villages and bands.
 15.22|Ve Sa|work travel|mixed|Skilled at splitting wood, with the razor, in painting and stone; a wrestler, a wanderer, keeper of cattle.`, alone, { kind: "pair" });
@@ -625,9 +625,9 @@ add("16.37", "wealth fame work", "good", "Has wealth, splendour and fame, bears 
 add("16.38", "wealth fortune", "hard", "Most unlucky in the world, burning with want and sorrow, ill-looking and without manners: three hard planets stand together.", (k) => hit(k, k.joined("Su", "Ma", "Sa"), ["Su", "Ma", "Sa"]), { kind: "pair" });
 table(`
 17.1|Su Mo Ma Me|work health|hard|A writer, talkative, sick, skilled in tricks and contriving.|conduct|A thief.
-17.2|Su Mo Ma Ju|wealth work|good|Rich, blamed by women, brilliant, wise in policy, free from grief, able in work and skilful.
+17.2|Su Mo Ma Ju|wealth work|good|Rich, brilliant, wise in policy, free from grief, able in work and skilful.
 17.3|Su Mo Ma Ve|character wealth learning children|good|Noble in speech and living, happy, able, a gatherer of money, with learning, children and wife.
-17.4|Su Mo Ma Sa|self wealth|hard|Uneven and short of body, without money, lives by begging, foolish, known to all for it.
+17.4|Su Mo Ma Sa|self wealth|hard|Uneven and short of body, without money, lives by begging, foolish, an easy mark for all.
 17.5|Su Mo Me Ju|work wealth health|good|A goldsmith, with large eyes, or a craftsman, very rich, steady and healthy.
 17.6|Su Mo Me Ve|self work|mixed|Crippled or unsteady, fortunate, eloquent, short and approved by the ruler.
 17.7|Su Mo Me Sa|father mother wealth travel|hard|Parted from father and mother, without money or comfort, wandering, living on alms, untruthful.
@@ -658,7 +658,7 @@ table(`
 17.32|Ma Me Ju Sa|learning wealth|mixed|Brave, learned, eloquent, without money, true and clean, a debater who bears hardship, sensible.
 17.33|Ma Me Ve Sa|work self|mixed|A wrestler, fed by others, hard of limb, mad for battle, famous, and plays with dogs.
 17.34|Ma Ju Ve Sa|wealth character|mixed|Brilliant, rich, runs after women, fond of daring, restless, a gambler.
-17.35|Me Ju Ve Sa|mind marriage|mixed|Clever, full of faith, attached to women, with obedient servants.
+17.35|Me Ju Ve Sa|mind marriage|mixed|Clever, devoted to the rites for ancestors, attached to women, with obedient servants.
 18.1|Su Mo Ma Me Ju|marriage mind|hard|Unhappy, full of contriving, burning from separation from the wife.
 18.2|Su Mo Ma Me Ve|work|hard|Always doing others' work, robbed of strength by kin and friends.
 18.3|Su Mo Ma Me Sa|wealth marriage children|hard|Wretched, without any comfort, wife, children or money.|death longevity|Short-lived and thrown into bonds.
@@ -677,7 +677,7 @@ table(`
 18.16|Su Ma Ju Ve Sa|work learning|good|Most able with water engines, metals, mercury and elixirs, and known for it.
 18.17|Su Me Ju Ve Sa|learning character|good|Skilled in many sciences, helpful to friends, approved by teachers, devout and kind.
 18.18|Mo Ma Me Ju Ve|health wealth learning|good|Good, healthy, with learning, wealth, truth and happiness, kind to kin, with many friends.
-18.19|Mo Ma Me Ju Sa|health wealth|hard|Night-blind, poor, always begging others' food, wretched, a stain on his kin.
+18.19|Mo Ma Me Ju Sa|health wealth|hard|Dim of sight, poor, always begging others' food, wretched, a stain on his kin.
 18.20|Mo Ma Me Ve Sa|rivals character|mixed|Has many enemies and many friends, does good to others, uneven in character, very proud.
 18.21|Mo Me Ju Ve Sa|work fame|good|A king's minister, like a king, head of a multitude, honoured by all the world.
 18.22|Ma Me Ju Ve Sa|mind wealth|mixed|Good at heart, given to frenzy, very dear to rulers, free from grief, sleepy and poor.
@@ -695,11 +695,11 @@ add("19.8", "wealth mind", "hard", "Mostly poor, unhappy and foolish: five or si
 const MONKS: [string, string, string][] = [
   ["20.2", "Becomes an ascetic.", "Su Mo Ma Ju Ve, Su Mo Ma Me, Su Ma Me Ve Sa"],
   ["20.3", "Leaves home as a wandering monk.", "Su Mo Ma Me Ju, Su Mo Me Sa, Su Mo Ma Sa"],
-  ["20.4", "Born to live among those who do penance.", "Su Me Ju Sa, Ma Me Ju Sa"],
+  ["20.4", "Born to live among those who do penance.", "Su Me Ju Sa, Su Ma Me Ju"],
   ["20.5", "Becomes an ascetic.", "Su Ma Ve Sa, Su Ma Ju Sa, Mo Ma Ju Sa"],
   ["20.6", "Takes vows.", "Ma Me Ju Sa, Su Ma Me Ve Sa, Su Mo Ma Ve Sa"],
   ["20.7", "Becomes an ascetic who lives in forests and hills.", "Su Ma Ju Ve Sa, Mo Ma Me Ju Sa, Mo Ma Me Ve Sa"],
-  ["20.8", "Becomes a revered sage who never spoils his food.", "Su Mo Ma Me Ju, Su Mo Ma Me Ve"],
+  ["20.8", "Becomes a revered sage.", "Su Mo Ma Me Ju, Su Mo Ma Me Ve"],
   ["20.9", "Takes vows.", "Su Mo Ma Me Ju Ve, Su Mo Ma Me Ju Sa, Su Mo Ma Me Ve Sa"],
   ["20.10", "Becomes a sage of renown.", "Su Mo Ma Ju Ve Sa, Su Mo Ma Me Ve Sa"],
   ["20.11", "Goes forth as an ascetic.", "Su Ma Me Ju Ve Sa, Mo Ma Me Ju Ve Sa"],
@@ -709,7 +709,7 @@ const MONKS: [string, string, string][] = [
   ["20.15", "Born to live as a monk who eats fruit that time has ripened.", "Su Mo Me Ve, Ma Me Ve Sa, Mo Ju Ve Sa"],
   ["20.16", "Becomes an ascetic of hill and forest, honoured by all.", "Su Mo Ma Ve, Su Mo Ma Me, Su Ju Ve Sa, Mo Ma Ju Ve, Mo Ma Me Ve"],
   ["20.17", "Becomes a monk, unhappy and wretched.", "Mo Ma Ju Ve Sa, Mo Ma Me Ju Ve, Su Mo Ma Me Ju"],
-  ["20.18", "Wears matted hair and bark, when these planets are strong.", "Su Ma Me Ju Ve, Su Mo Ma Me Sa"],
+  ["20.18", "Wears matted hair and bark, when these planets are strong.", "Ma Me Ju Ve Sa, Su Mo Ma Me Sa"],
   ["20.19", "Takes an ascetic's shape without fail.", "Su Mo Ma Me Ju Ve, Su Mo Ma Ju Ve Sa"],
 ];
 for (const [at, says, sets] of MONKS) { const groups = sets.split(", ").map(planets); add(at, "release", says.includes("unhappy") ? "hard" : "mixed", says, (k) => { const g = groups.find((x) => k.only(...x)); return hit(k, g, g ?? []); }, { name: "Pravrajya" }); }
@@ -731,11 +731,11 @@ add("20.21", "release", "mixed", "Begs for initiation and does not get it: the l
 add("20.22", "release", "mixed", "Becomes an ascetic.", (k) => hit(k, LORDS[third(k, "Mo")] === "Sa" && k.sees("Ma", "Mo") && k.sees("Sa", "Mo"), ["Mo", "Ma", "Sa"], "the Moon in a drekkana of Saturn"), { name: "Pravrajya" });
 add("20.22", "release", "mixed", "Becomes an ascetic.", (k) => hit(k, LORDS[k.nav("Mo")] === "Ma" && k.sees("Sa", "Mo"), ["Mo", "Sa"], "the Moon in a navamsa of Mars"), { name: "Pravrajya" });
 add("20.23", "release", "mixed", "Takes initiation without fail, in the order of that planet.", (k) => { const l = k.host("Mo"), s = k.seenBy(l); return hit(k, l !== "Sa" && s.length === 1 && s[0] === "Sa", [l, "Sa"], `${k.name(l)}, host of the Moon, is seen by Saturn alone`); }, { name: "Pravrajya" });
-add("20.24", "release fortune", "hard", "Bereft of luck, takes to the monk's life.", (k) => { const l = k.host("Mo"); return hit(k, l !== "Sa" && k.kendra("Sa") && k.able("Sa") && k.sees(l, "Sa") && !k.combust(l), [l, "Sa"], `${k.name(l)}, host of the Moon, looks at a strong Saturn`); }, { name: "Pravrajya" });
+add("20.24", "release fortune", "hard", "Bereft of luck, takes to the monk's life.", (k) => { const l = k.host("Mo"); return hit(k, l !== "Sa" && k.kendra("Sa") && k.able("Sa") && k.sees(l, "Sa") && k.unable(l), [l, "Sa"], `${k.name(l)}, host of the Moon, is weak and looks at a strong Saturn`); }, { name: "Pravrajya" });
 add("20.25", "release", "hard", "Becomes an ascetic who knows sorrow.", (k) => those(k, (g) => [1, 10, 12].includes(k.h(g)) && (g === "Mo" ? thin(k) : k.unable(g)) && k.sees("Sa", g) && k.able("Sa"), "weak, and seen by a strong Saturn", ["Su", "Mo", "Ju"]), { name: "Pravrajya" });
-add("20.26", "release work", "good", "Becomes lord of the earth, and yet takes initiation, his own master.", (k) => { const up = but(SEVEN, "Sa", "Mo").filter((g) => k.exalted(g)); return hit(k, FAIR_LORDS.includes(LORDS[k.nav("Mo")]) && !thin(k) && k.able("Sa") && k.sees("Sa", "Mo") && up.length >= 1, ["Mo", "Sa", ...up], `the Moon in the navamsa of ${k.signName(k.nav("Mo"))}`); });
+add("20.26", "release work", "good", "Becomes lord of the earth, and yet takes initiation, his own master.", (k) => { const up = but(SEVEN, "Sa", "Mo").filter((g) => k.exalted(g) && k.sees("Sa", g)); return hit(k, FAIR_LORDS.includes(LORDS[k.nav("Mo")]) && !thin(k) && k.able("Sa") && k.sees("Sa", "Mo") && up.length >= 1, ["Mo", "Sa", ...up], `the Moon in the navamsa of ${k.signName(k.nav("Mo"))}`); });
 add("20.27", "release wealth", "hard", "Lives like a hermit, unhappy and burning with grief, without money or people, finding food and drink with trouble.", (k) => { const l = k.lord(1); return hit(k, l !== "Mo" && k.unable(l) && !thin(k) && k.waxing && k.sees("Mo", l), [l, "Mo"], `${k.name(l)}, lord of the ascendant, is without strength`, "the Moon is bright and growing"); });
-add("20.28", "release", "mixed", "Takes initiation.", (k) => hit(k, FAIR_LORDS.includes(LORDS[k.nav("Sa")]) && k.nav("Mo") === 10 && k.sees("Sa", "Mo"), ["Sa", "Mo"], `the Moon in the navamsa of Aquarius, Saturn in that of ${k.signName(k.nav("Sa"))}`), { name: "Pravrajya" });
+add("20.28", "release", "mixed", "Takes initiation.", (k) => { const also = but(SEVEN, "Sa", "Mo").filter((g) => k.nav(g) === 10 && k.sees("Sa", g)); return hit(k, also.length && FAIR_LORDS.includes(LORDS[k.nav("Sa")]) && k.nav("Mo") === 10 && k.sees("Sa", "Mo"), ["Sa", "Mo", ...also], `the Moon and ${k.names(also)} in the navamsa of Aquarius, Saturn in that of ${k.signName(k.nav("Sa"))}`); }, { name: "Pravrajya" });
 add("20.29", "release", "mixed", "Takes initiation without fail.", (k) => { const l = k.host("Mo"), rest = but(SEVEN, l); return hit(k, k.joined(...rest) && k.h(l, rest[0]) === 7, SEVEN, `${k.name(l)}, host of the Moon, faces all the rest in one sign`); }, { name: "Pravrajya" });
 add("20.37", "release work", "good", "Uproots every ill result and becomes a ruler, initiated and good, at whose feet kings bow.", (k) => { const a = abbot(k), up = SEVEN.filter((g) => k.exalted(g) || (k.own(g) && k.kendra(g))); return hit(k, a && up.length >= 2, [...(a?.[1] ?? []), ...up], "a royal combination stands beside the one for renunciation"); });
 
@@ -748,19 +748,19 @@ const SHAPES: [string, string, "ashraya" | "akriti" | "dala", string, string, st
   ["21.11", "Chatra", "akriti", "family work fortune", "good", "The shelter of his people, kind, generous, dear to the ruler, of fine mind, happy in the first and last parts of life, a white umbrella over him.", null, (k) => within(k, [7, 8, 9, 10, 11, 12, 1])],
   ["21.11", "Karmuka", "akriti", "work fortune", "hard", "A keeper of prisons who loves the forest, luckless in the middle of life.", "Untruthful, a thief and a cheat.", (k) => within(k, [10, 11, 12, 1, 2, 3, 4])],
   ["21.12", "Yupa", "akriti", "character wealth release", "good", "Guards himself well, generous, rich and happy, given to vows, rule and truth, a person of distinction.", null, (k) => within(k, [1, 2, 3, 4])],
-  ["21.12", "Shara", "akriti", "work character", "hard", "Makes arrows, guards prisoners, lives by the hunt and the forest, given to mean crafts.", "Violent and half mad.", (k) => within(k, [4, 5, 6, 7])],
+  ["21.12", "Shara", "akriti", "work character", "hard", "Makes arrows, binds robbers, lives by the hunt and the forest, given to mean crafts.", "Violent and half mad.", (k) => within(k, [4, 5, 6, 7])],
   ["21.12", "Shakti", "akriti", "wealth work rivals", "mixed", "Without money, unhappy, low and lazy, yet skilled in battle, steady and well liked.", "Weak of limb, with a frail life.", (k) => within(k, [7, 8, 9, 10])],
   ["21.12", "Danda", "akriti", "children marriage work", "hard", "Poor, cast out by his own people, unhappy, low and a servant.", "Loses children and wife.", (k) => within(k, [10, 11, 12, 1])],
   ["21.13", "Ardha Chandra", "akriti", "fortune work wealth", "good", "Fortunate, leads an army, handsome, dear to the ruler, strong, decked with gems and gold.", null, (k) => [2, 3, 5, 6, 8, 9, 11, 12].some((h) => within(k, range(h, h + 6).map((x) => mod(x - 1, 12) + 1)))],
-  ["21.13", "Gada", "akriti", "wealth learning", "good", "Always after honour and money, a giver of sacrifices, skilled in science and song, rich in money, gold and gems.", null, (k) => [[1, 4], [4, 7], [7, 10], [10, 1]].some((p) => within(k, p))],
-  ["21.14", "Vajra", "akriti", "fortune rivals health", "mixed", "Happy in the first and last parts of life, brave, well liked, healthy, without luck in the middle and at odds with his own people.", null, (k) => every(k, fair(k), [1, 7]) && filled(k, fair(k), [1, 7]) && every(k, bad(k), [4, 10]) && filled(k, bad(k), [4, 10])],
+  ["21.13", "Gada", "akriti", "wealth learning", "good", "Always after honour and money, a giver of sacrifices, skilled in science and yoga, rich in money, gold and gems.", null, (k) => [[1, 4], [4, 7], [7, 10], [10, 1]].some((p) => within(k, p))],
+  ["21.14", "Vajra", "akriti", "fortune rivals health", "mixed", "Happy in the first and last parts of life, brave, well liked, healthy, but without luck and at odds with his own people.", null, (k) => every(k, fair(k), [1, 7]) && filled(k, fair(k), [1, 7]) && every(k, bad(k), [4, 10]) && filled(k, bad(k), [4, 10])],
   ["21.14", "Yava", "akriti", "fortune wealth release", "good", "Keeps vows, rules and good rites, happy and rich in the middle of life, generous, with lasting wealth.", null, (k) => every(k, bad(k), [1, 7]) && filled(k, bad(k), [1, 7]) && every(k, fair(k), [4, 10]) && filled(k, fair(k), [4, 10])],
-  ["21.14", "Padma", "akriti", "fame work self", "good", "A ruler of wide fame and many virtues, long-lived, handsome, doing good and shining deeds.", null, (k) => within(k, KENDRA)],
+  ["21.14", "Padma", "akriti", "fame work self", "good", "A ruler of wide and fair fame and many virtues, long-lived and handsome.", null, (k) => within(k, KENDRA)],
   ["21.14", "Vapi", "akriti", "wealth self", "good", "Clever at gathering treasure, with lasting wealth and happiness, good-looking, glad in all that pleases the eye.", null, (k) => every(k, SEVEN, PANAPHARA) || every(k, SEVEN, APOKLIMA)],
   ["21.15", "Shakata", "akriti", "health marriage work", "hard", "Foolish, lives by carts, poor, without friends or people of his own.", "Sick, with a bad wife.", (k) => within(k, [1, 7])],
   ["21.15", "Vihaga", "akriti", "travel work", "hard", "Fond of wandering, low, a messenger, bold and always fond of quarrel.", "Lives by the pleasures of love.", (k) => within(k, [4, 10])],
   ["21.15", "Hala", "akriti", "work wealth family", "hard", "Eats much, poor, a farmer, unhappy and anxious, left by kin and friends, a servant.", null, (k) => [[2, 6, 10], [3, 7, 11], [4, 8, 12]].some((p) => within(k, p))],
-  ["21.15", "Shringataka", "akriti", "marriage work wealth", "good", "Fond of love-quarrels and battle, happy, dear to the ruler, with a lovely wife, rich, and no friend to young women.", null, (k) => within(k, TRIKONA)],
+  ["21.15", "Shringataka", "akriti", "marriage work wealth", "good", "Fond of quarrel, battle and bold acts, happy, dear to the ruler, with a lovely wife, rich, and disliked by young women.", null, (k) => within(k, TRIKONA)],
   ["21.16", "Chakra", "akriti", "work fame", "good", "A king whose feet shine with the crown jewels of all the rulers who bow to him.", null, (k) => within(k, [1, 3, 5, 7, 9, 11])],
   ["21.16", "Samudra", "akriti", "wealth work children", "good", "A ruler with much wealth and many jewels, full of pleasures, dear to the people, steady of mind and noble.", null, (k) => within(k, [2, 4, 6, 8, 10, 12])],
   ["21.18", "Rajju", "ashraya", "travel wealth self", "mixed", "Fond of travel, good-looking, earns in foreign countries, cruel and hard by nature.", null, (k) => SEVEN.every((g) => k.mode(g) === 0)],
@@ -781,7 +781,7 @@ const COUNTS: [string, string, string, string, string | null][] = [
   ["Kedara", "work wealth character", "good", "Useful to many, a farmer, truthful, happy, changeable and well off.", null],
   ["Pasha", "work wealth character", "mixed", "Busy in work, a contriver, talks much, with many servants.", "Comes to bonds and is without character."],
   ["Damini", "wealth children learning", "good", "Helpful, owner of herds, rich though simple, with many children and jewels, steady and learned.", null],
-  ["Vina", "learning fortune work", "good", "Has friends, speaks well, devoted to science, fond of song and reading, happy, with many servants.", null],
+  ["Vina", "learning fortune work", "good", "Has friends, speaks well, devoted to science, fond of song and instruments, happy, with many servants.", null],
 ];
 const signsHeld = (k: Kit) => new Set(SEVEN.map((g) => k.sign(g))).size;
 COUNTS.forEach(([name, topics, tone, says, graver], i) => {
@@ -1226,7 +1226,7 @@ table(`
 34.7|Sa|self mind marriage|hard|Worn by loads, roads and sickness, angry, joined to an older woman, without comfort, unclean and foolish.`, (key) => (k) => hit(k, k.sees(key as Graha, "As"), [key as Graha], rising(k)), { kind: "look" });
 add("34.8", "self wealth work", "good", "Every comfort, money and mostly the ruler's love: the lord of the rising sign looks at it, and even a hard planet does good so.", (k) => { const l = k.lord(1); return hit(k, k.sees(l, "As"), [l], rising(k)); }, { kind: "look" });
 add("34.9", "self", "hard", "Bare of every gift but what the rising sign gives by itself: no planet looks at it.", (k) => hit(k, !k.seenBy("As").length, [], rising(k)), { kind: "look" });
-add("34.10", "self wealth", "good", "Mostly brings comfort and money: two or more planets look at the rising sign, a gentle one among them.", (k) => { const g = k.seenBy("As"); return hit(k, g.length > 1 && fairOn(k, "As").length, g); }, { kind: "look" });
+add("34.10", "self wealth", "good", "Mostly brings comfort and money: two or more planets look at the rising sign, or even one if it is gentle; hard ones alone do not serve.", (k) => { const g = k.seenBy("As"); return hit(k, fairOn(k, "As").length, g); }, { kind: "look" });
 add("34.10", "self", "hard", "Not what the wise wish for: only hard planets look at the rising sign.", (k) => { const g = k.seenBy("As"); return hit(k, g.length && !fairOn(k, "As").length, g); }, { kind: "look" });
 add("34.11", "self work", "good", "Becomes a ruler: every planet looks at the rising sign.", (k) => hit(k, k.seenBy("As").length + k.in(1, "As", SEVEN).filter((g) => g === k.lord(1)).length === 7 && k.seenBy("As").length >= 6, k.seenBy("As")), { kind: "look" });
 add("34.12", "self work", "good", "Birth of a ruler free from care: three gentle planets rise.", (k) => { const g = k.in(1, "As", fair(k)); return hit(k, g.length >= 3, g); }, { kind: "house" });
@@ -1338,7 +1338,7 @@ share("Gives next to nothing: a planet in the eleventh is lost in the Sun's ligh
 // loss: the twelfth
 add("34.69", "wealth", "hard", "The ruler takes his money: the Sun or the thin Moon holds the twelfth.", (k) => { const g = k.in(12, "As", thin(k) ? ["Su", "Mo"] : ["Su"]); return hit(k, g.length, g); }, { kind: "house" });
 add("34.69", "wealth", "hard loss", "Loss of many kinds: Mars in the twelfth is seen by Mercury.", (k) => hit(k, k.h("Ma") === 12 && k.sees("Me", "Ma"), ["Ma", "Me"]));
-add("34.70", "wealth", "good", "Money is fostered: Jupiter, the Moon or Venus holds the twelfth, and Mars does not look.", (k) => { const g = k.in(12, "As", ["Ju", "Ve", ...(thin(k) ? [] : ["Mo" as Graha])]); return hit(k, g.length && !k.sees("Ma", k.at(12)), g); }, { kind: "house" });
+add("34.70", "wealth", "good", "Money is fostered: Jupiter, the Moon or Venus holds the twelfth, and Mars looks at it.", (k) => { const g = k.in(12, "As", ["Ju", "Ve", ...(thin(k) ? [] : ["Mo" as Graha])]); return hit(k, g.length && k.sees("Ma", k.at(12)), g); }, { kind: "house" });
 // other matters
 add("34.71", "work", "mixed", "A craftsman, even if born in a royal house: Mercury's third rises and the Moon looks from an angle.", (k) => hit(k, LORDS[third(k, "As")] === "Me" && k.kendra("Mo") && k.sees("Mo", "As"), ["Mo"], `rising third: ${k.signName(third(k, "As"))}`), { kind: "division" });
 add("34.72", "mother", "hard birth", "The mother is a servant, even in a great house: Venus, fallen and in Saturn's navamsa, is in the twelfth, and Saturn looks at the Sun and Moon in the seventh.", (k) => hit(k, k.h("Ve") === 12 && k.fallen("Ve") && LORDS[k.nav("Ve")] === "Sa" && every(k, ["Su", "Mo"], [7]) && k.sees("Sa", "Su"), ["Ve", "Su", "Mo", "Sa"]));

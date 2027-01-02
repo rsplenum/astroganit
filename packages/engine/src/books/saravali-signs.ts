@@ -312,7 +312,7 @@ const MOON: Block[] = [
   ] },
   { ch: 23, g: "Mo", signs: [AQUARIUS], rows: [
     [72, "", "-", "self wealth", "High-nosed, dry in body, broad in hands, feet, face and waist, large-headed; has craft and learning, but is unhappy and poor."],
-    [72, "", "-", "character", "Given to drink, hostile to good people, without principle, deceitful, lazy and badly behaved.", "conduct"],
+    [72, "", "-", "character", "Given to drink, disliked by good people, without principle, deceitful, lazy and badly behaved.", "conduct"],
     [72, "", "-", "children", "Fathers another man's child.", "birth"],
     [73, "Su", "~", "work character", "Brave, of kingly looks, righteous and a farmer, but very unclean."],
     [74, "Ma", "-", "family wealth work", "Very truthful, but loses mother, elders and money, lazy, uneven, and busy with other people's work.", "loss"],
@@ -455,7 +455,7 @@ const MARS: Block[] = [
   { ch: 25, g: "Ma", signs: [AQUARIUS], rows: [
     [21, "", "-", "character wealth", "Without modesty or courage, old in looks, and loses money through envy, spite and lies."],
     [21, "", "-", "longevity", "Meets a bad end at death.", "death"],
-    [22, "", "-", "wealth self", "Hairy, badly dressed and unlucky, loses money at gambling, earns a living with pain, and likes drink."],
+    [22, "", "-", "wealth self", "Hairy, badly dressed and unlucky, gets money by gambling and the like, earns a living with pain, and likes drink."],
     [22, "", "-", "health", "Is ill-formed.", "illness"],
   ] },
   { ch: 25, g: "Ma", signs: [PISCES], rows: [
@@ -560,7 +560,7 @@ const MERCURY: Block[] = [
     [14, "", "~", "character fame", "Well regarded and devout, but skilled at feigned attentions, deceitful, and quick both to anger and to forgive."],
   ] },
   { ch: 26, g: "Me", signs: [SCORPIO], rows: [
-    [15, "", "-", "character", "Beset by toil, grief and harm, foolish, greedy and hostile to good people, without principle or shame.", "conduct"],
+    [15, "", "-", "character", "Beset by toil, grief and harm, foolish, greedy and disliked by good people, without principle or shame.", "conduct"],
     [15, "", "-", "marriage", "Keeps company with wicked women.", "women"],
     [16, "", "-", "character wealth", "Harsh in punishment, fraudulent, held back in hateful works, in debt, with a taste for low things, and takes what is not his.", "conduct"],
   ] },
@@ -844,7 +844,7 @@ const VENUS: Block[] = [
     [38, "Mo", "+", "self wealth", "Dark-eyed, with fine hair, beds, seats and vehicles, delicate, and well liked."],
     [39, "Ma", "~", "marriage wealth", "Devoted to love and very well liked, but loses money over a woman."],
     [40, "Me", "+", "learning wealth fame", "Wise, sweet, rich, with vehicles and attendants, well liked, head of a group or master of wealth."],
-    [41, "Ju", "+", "learning work", "Very happy, a maker of likenesses, knowing, and a teacher, yet humble of heart."],
+    [41, "Ju", "+", "learning work", "Very happy, a maker of likenesses, knowing, and a teacher, yet often cast down."],
     [42, "Sa", "-", "fame mind", "Very unhappy, humiliated, restless, disliked and foolish."],
   ] },
   { ch: 28, g: "Ve", signs: [CANCER], rows: [
@@ -922,7 +922,7 @@ const SATURN: Block[] = [
     [14, "", "-", "marriage", "Keeps actresses and women of bad ways.", "women"],
   ] },
   { ch: 29, g: "Sa", signs: [SCORPIO], rows: [
-    [15, "", "-", "character wealth", "Given to hatred, uneven, hurt by poison and weapons, violently angry, greedy, proud, rich, and able to take what is not his."],
+    [15, "", "-", "character wealth", "Given to hatred, uneven, one who deals in poison and weapons, violently angry, greedy, proud, rich, and able to take what is not his."],
     [16, "", "-", "wealth health", "Shut out from festive music, cruel in acts, with many sorrows, and troubled by loss, expense and disease.", "illness"],
   ] },
   { ch: 29, g: "Sa", signs: [SAGITTARIUS], rows: [
