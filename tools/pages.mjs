@@ -249,6 +249,11 @@ await Promise.all([
     await page.goto(base + "/dosha"); await page.waitForTimeout(600); ok("offline, a page never opened says so and lists the rest", /No internet/.test(await page.locator("h1").textContent()) && await page.locator("#here a").count() >= 2);
     await page.context().setOffline(false);
   }, /ERR_INTERNET_DISCONNECTED|Failed to load resource/),
+  person("book", phone, async (page) => {
+    // The front page shows real pages of the report and offers a whole one.
+    await page.goto(base + "/"); const strip = page.locator(".book ul"); await strip.scrollIntoViewIfNeeded(); await strip.evaluate((e) => e.querySelectorAll("img").forEach((i) => (i.loading = "eager"))); await page.waitForFunction(() => [...document.querySelectorAll(".book img")].every((i) => i.complete && i.naturalWidth), null, { timeout: 15_000 });
+    const pdf = await page.evaluate(async () => { const r = await fetch(document.querySelector('.book a[href$=".pdf"]').getAttribute("href")), b = new Uint8Array(await r.arrayBuffer()); return [r.ok, b.length, String.fromCharCode(...b.slice(0, 4))]; }); ok(`sample report: ${pdf}`, pdf[0] && pdf[1] > 1e6 && pdf[2] === "%PDF"); ok("rooms on the front page", (await page.locator(".rooms a").count()) === 6); await fits(page, "front page");
+  }),
   // Every pane of the workbench, on a desk and on a phone: nothing may stick out of its box or lie over its neighbour.
   ...[["bench-desk", desk], ["bench-phone", phone]].map(([name, screen]) => person(name, screen, async (page) => {
     const ids = [...(await readFile(new URL("../apps/web/src/bench/views/index.ts", import.meta.url), "utf8")).matchAll(/^  ([a-z]+): v\(/gm)].map((m) => m[1]), found = [];

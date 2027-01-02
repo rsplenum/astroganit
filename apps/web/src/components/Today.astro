@@ -1,4 +1,6 @@
 ---
+import Book from "./Book.astro";
+import Rooms from "./Rooms.astro";
 import Ad from "./Ad.astro";
 import Town from "./Town.astro";
 import Base from "../layouts/Base.astro";
@@ -59,6 +61,8 @@ const title = en ? "Today's panchang for your town, free | AstroGanit" : `${w.pa
     <details class="more-hours"><summary>{w.hora ?? "Hora"}{en && ": each hour belongs to a planet, in turn"}</summary><div class="two hours"><ul id="d-hora-1" set:html={h["d-hora-1"]} /><ul id="d-hora-2" set:html={h["d-hora-2"]} /></div></details>
     {en && <details class="more-hours"><summary>The southern almanac: Gowri, durmuhurta, varjyam</summary><ul class="hours" id="d-south" set:html={h["d-south"]} /><div class="two hours"><ul id="d-gowri-1" set:html={h["d-gowri-1"]} /><ul id="d-gowri-2" set:html={h["d-gowri-2"]} /></div></details>}
   </section>
+
+  {en && <><Book invite /><Rooms /></>}
 
   <script type="application/json" id="words" set:html={JSON.stringify({ W, town: spot, names, own: home(lang) }).replace(/</g, "\\u003c")} />
 </Base>

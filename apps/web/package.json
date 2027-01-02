@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "prepare-data": "node scripts/copy-data.mjs && node scripts/fonts.mjs && node scripts/press.mjs && node scripts/module.mjs",
+    "prepare-data": "node scripts/copy-data.mjs && node scripts/fonts.mjs && node scripts/press.mjs && node scripts/module.mjs && node scripts/sample.mjs",
     "dev": "npm run prepare-data && astro dev",
     "build": "npm run prepare-data && astro build",
     "preview": "astro preview"

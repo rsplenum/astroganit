@@ -10,11 +10,14 @@
  * Years, months, seasons, tithis, weekdays, yogas and karanas are read from the almanac given with the chart. The Sun's northward course is his stay from Capricorn to Gemini.
  * The print is an extended text: a leap month (4.13) is left out, because the almanac given here does not tell one.
  */
+import { vargaSign } from "../vargas.ts";
+import { eyes } from "./saravali-signs.ts";
 import { cond, say, type Found, type Part } from "./facts.ts";
 import { EXALT, GRAHAS, KENDRA, LORDS, mod, ORDINAL, SEVEN, TRIKONA, yes, type From, type Graha, type Kit } from "./kit.ts";
 import { scribe, th, type When } from "./phala.ts";
 import type { BookRule, Kind } from "./rule.ts";
 
+const NAMES: Record<Graha, string> = { Su: "Sun", Mo: "Moon", Ma: "Mars", Me: "Mercury", Ju: "Jupiter", Ve: "Venus", Sa: "Saturn", Ra: "Rahu", Ke: "Ketu" };
 const b = scribe("jbharana"), FIVE: Graha[] = ["Ma", "Me", "Ju", "Ve", "Sa"], FOUL: Graha[] = ["Su", "Ma", "Sa"], KIND: Graha[] = ["Me", "Ju", "Ve"];
 /** One line, one verse: "topics: text", or "12 topics: text" when the count jumps. */
 const table = (ch: string, kind: Kind, rows: string, when: (i: number) => When, first = 1) => {
@@ -321,5 +324,200 @@ character fame: ~ Ruled by desire, done with good work, fond of song and dance, 
 travel character: - Moves about many countries in many ways, is without energy, restless, thin, and untruthful.
 work: - Works the land, has little sense of duty, and does service for others.`,
   (i) => born((k) => figure(k) === i, (k) => `the Moon's star, ${STARS[k.star("Mo")]}, is ${mod(k.star("Mo") - k.star("Su"), 27) + 1} from the Sun's, ${STARS[k.star("Su")]}: the ${FIGURE[i][1]} of the figure`, "Su", "Mo"));
+// ================================================================ words for the conditions that follow
+const when = (c: Part[]): When => { const t = cond(...c); return (k) => { const r = t(k); return r && (r.by.length ? r : yes([k.lord(1)], ...r.because)); }; };
+const sort = (c: Part[]): Kind => { const t = c.length === 1 && typeof c[0] === "string" && !/[;|]/.test(c[0]) ? c[0] : ""; return /^L\d+ in [^f]*$/.test(t) ? "lord" : /^\w\w in [^f]*$/.test(t) ? "house" : /^\w\w sign /.test(t) ? "sign" : "yoga"; };
+const w = (at: string, topics: string, text: string, ...c: Part[]) => { b.as(sort(c)); b.put(at, topics, text, when(c)); };
+const named = (name: string, at: string, topics: string, text: string, ...c: Part[]) => { b.as("yoga"); b.put(at, topics, text, when(c), { name }); };
+const put = (k: Kit, g: Graha[]) => g.map((x) => k.put(x)).join("; ");
+/** All of these in such houses. */
+const allIn = (g: Graha[], h: number[], from: From = "As") => (k: Kit): Found => say(g.every((x) => h.includes(k.h(x, from))), put(k, g) + (from === "As" ? "" : `, counted from ${k.name(from as Graha)}`), ...g);
+/** At least so many hard (or gentle) planets in a house. */
+const hards = (h: number, n = 1, from: From = "As") => (k: Kit): Found => { const g = k.in(h, from, k.hards); return say(g.length >= n, put(k, g), ...g); };
+const softs = (h: number, n = 1, from: From = "As") => (k: Kit): Found => { const g = k.in(h, from, k.softs); return say(g.length >= n, put(k, g), ...g); };
+const house = (k: Kit, h: number) => `house ${h} is ${k.signName(k.at(h))}`;
+/** The sign of a house is ruled by one of these. */
+const ruled = (h: number, by: Graha[]) => (k: Kit): Found => say(by.includes(k.lord(h)), `${house(k, h)}, a sign of ${k.name(k.lord(h))}`, k.lord(h));
+/** The middle of a house lies as far into its sign as the ascendant does; the parts of the sign are read there. */
+const cusp = (k: Kit, n: number, h: number) => LORDS[vargaSign(n, mod(k.c.ascSign + h - 1, 12) * 30 + k.deg("As"))];
+/** A house touched by a planet and in one of its six parts: its sign, half, third, ninth, twelfth or thirtieth. */
+const mine = (h: number, g: Graha) => (k: Kit): Found => say([1, 2, 3, 9, 12, 30].some((n) => cusp(k, n, h) === g) && k.touch(g, k.at(h)), `${house(k, h)}, in a part of ${k.name(g)}'s, and ${k.name(g)} ${k.h(g) === h ? "stands in it" : "looks at it"}`, g);
+const waning = (k: Kit): Found => say(!k.waxing, "the Moon is waning", "Mo"), waxing = (k: Kit): Found => say(k.waxing, "the Moon is waxing", "Mo"), full = (k: Kit): Found => say(k.light > 0.93, "the Moon is full or nearly so", "Mo");
+/** Who looks at a house or a planet: the full sight alone. */
+const seers = (k: Kit, h: number) => k.seenBy(k.at(h));
+const either = (...sets: string[]): Part => { const all = sets.map((s) => when([s])); return (k) => { for (const t of all) { const r = t(k); if (r) return { text: r.because.join("; "), by: r.by }; } return null; }; };
+
+// ================================================================ 17. the first house
+w("17.3", "self rivals", "+ Playful, strong, a ruler in the family, free of fear, and a destroyer of enemies. || death+ Lives long.", (k) => say(seers(k, 1).length === 7, `all seven planets look at the ascendant: ${put(k, SEVEN)}`, ...SEVEN));
+w("17.4", "work character", "+ A ruler, and a modest one.", softs(1, 3));
+w("17.4", "wealth mind", "- Full of pain, poverty and grief, and a great eater.", hards(1, 3));
+named("Lagnadhi", "17.5", "work health marriage", "+ A minister, a commander or a lord of land, married more than once, free of illness and fear, handsome, with friends, of good conduct and always cheerful. || death+ Lives long.", allIn(KIND, [6, 7, 8]), "Me Ju Ve untouch Su Ma Sa Ra Ke");
+// 17.7 to 17.14. The build follows the lord of the navamsa that rises; the figures of the planets are those of verses 7 to 13.
+const BUILD: [Graha, string][] = [["Su", "brave, deep and clever, good-looking, dark and ruddy, thin-haired, well rounded, honey-eyed, strong in bone, of bile, and not tall"], ["Mo", "fine of speech, clear of mind, well built, full-blooded, with dark curled hair and lotus eyes, of phlegm and wind, and very fair"], ["Ma", "strong in marrow, red and fair, very generous, fierce, brave, of bile, tawny-eyed, youthful, proud and short"],
+  ["Me", "dark, veined, skilled in the arts, curious, soft of speech, mixed in humours, of middling looks, with coppery eyes"], ["Ju", "short, golden, strong in fat, of good voice and large mind, able, tawny-eyed, phlegmatic and stout"], ["Ve", "dark as a rain cloud, of phlegm and wind, with petal eyes and curled dark hair, long straight arms, passionate, and of a proud walk"], ["Sa", "dark, veined, lazy, with rough hair, thin and tall, with large teeth and nails, tawny eyes, and much wind"]];
+for (const [g, text] of BUILD) { b.as("division"); b.put("17.14", "self", `~ In build like ${g === "Su" || g === "Mo" ? "the " : ""}${NAMES[g]}: ${text}.`, (k) => (LORDS[k.nav("As")] === g ? yes([g], `the navamsa that rises is ${k.signName(k.nav("As"))}, of ${k.name(g)}`) : null)); }
+([["+ Of a clear and good temper (sattva).", ["Su", "Mo", "Ju"]], ["~ Of a passionate temper (rajas).", ["Me", "Ve"]], ["- Of a dark temper (tamas).", ["Ma", "Sa"]]] as [string, Graha[]][]).forEach(([t, g]) => { b.as("division"); b.put("17.15", "character", t, (k) => { const l = LORDS[k.varga(30, "Su")]; return g.includes(l) ? yes(["Su", l], `the Sun is in the thirtieth part of ${k.name(l)}`) : null; }); });
+// 17.16 to 17.20. The body laid over the houses by the third of the sign that rises: houses 2 to 6 the right side, 12 to 8 the left.
+const BODY = [["head", "eye", "ear", "side of the nose", "cheek", "jaw", "mouth"], ["neck", "shoulder", "upper arm", "side", "side of the heart", "side of the belly", "navel"], ["lower belly", "side of the loins", "groin", "thigh", "knee", "shin", "feet"]];
+for (let t = 0; t < 3; t++) for (let h = 1; h <= 12; h++) {
+  const part = h === 1 ? BODY[t][0] : h === 7 ? BODY[t][6] : `${h < 7 ? "right" : "left"} ${BODY[t][h < 7 ? h - 1 : 13 - h]}`, on = (soft: boolean): When => (k) => { const g = k.in(h, "As", soft ? k.softs : k.hards); return k.third("As") === t + 1 && g.length ? yes(g, `the ${ORDINAL[t + 1]} third of ${k.signName(k.sign("As"))} rises`, ...g.map((x) => k.put(x))) : null; };
+  b.as("house"); b.put("17.18", "self", `illness- A wound or scar on the ${part}.`, on(false)); b.put("17.18", "self", `~ A mole or birthmark on the ${part}.`, on(true));
+}
+(["Su|wood or a four-footed animal", "Mo|a horned or a water animal", "Ma|poison, fire or a weapon", "Me|earth or a person", "Sa|stone or a disorder of wind"]).forEach((x) => { const [g, by] = x.split("|"); w("17.19", "self", `illness- A wound or scar made by ${by}.`, `${g} in 6; ${g} hard`); });
+w("17.20", "self", "illness- A wound or scar.", hards(6));
+w("17.20", "self", "~ A mole or birthmark, and no wound.", softs(6), (k) => say(!hards(6)(k), "no hard planet stands in the 6th"));
+w("17.20", "self", "illness- A wound or scar is certain on the limb where three planets stand with Mercury.", (k) => { const g = k.with("Me", SEVEN); return say(g.length >= 3, `${k.put("Me")}, with ${k.names(g)}`, "Me", ...g); });
+w("17.21", "father wealth", "~ Never lives on the father's money; rises high by own strength.", "Mo sign Ar; Sa sign Aq; Su sign Sg; Ve sign Cp");
+w("17.22", "wealth family", "- Very poor, and a terror to the family.", hards(1), hards(4), hards(7), hards(10), hards(2));
+w("17.23", "character mind", "+ Austere, master of the senses, and shining with a kingly mind.", "Ju in 1 5; Mo in 10");
+w("17.25", "character", "conduct- Given to stealing, with the power to do great harm to others' hands and feet.", "Me Ma Sa in 6");
+w("17.26", "rivals", "loss- Loses a hand or foot to the harsh punishment of theft.", "Sa sign Cn; Ma sign Cp");
+w("17.27", "longevity", "death- Dies by a thunderbolt. || conduct- Of bad acts.", "Su Ma Sa sign Ge Sg Aq Pi");
+w("17.28", "travel mind", "+ Visits many holy places, and is of good mind.", (k) => { const g = k.in(8, "As", k.softs).filter((x) => k.seenBy(x).some((y) => k.soft(y))); return say(g.length, `${put(k, g)}, seen by ${k.names([...new Set(g.flatMap((x) => k.seenBy(x).filter((y) => k.soft(y))))])}`, ...g); });
+w("17.29", "character", "conduct- Does low work, even if born in a good family.", (k) => say(LORDS[k.varga(3, "As")] === "Me", "the third that rises is Mercury's", "Me"), "Mo in 7");
+w("17.30", "self", "illness- Of defective body.", "Su Sa in 2; Mo in 10; Ma in 7");
+w("17.31", "health", "illness- Troubled by asthma, wasting, disease of the spleen and growths.", (k) => say(k.hemmed("Mo"), `${k.put("Mo")}, between hard planets`, "Mo"), "Sa in 7");
+w("17.32", "wealth", "- Without wealth.", "Su with Mo", (k) => say(k.nav("Mo") === 4 && k.nav("Su") === 3, "each is in the other's ninth part", "Su", "Mo"));
+w("17.33", "health", "illness- The eyes lose their light through excess of wind.", "Su Mo Ma Sa in 2 6 8 12");
+w("17.34", "health", "illness- Loses hearing.", "Su Ma Sa in 3 5 11; Su Ma Sa unseen Mo Me Ju Ve");
+w("17.34", "health", "illness- Hurt to the ears.", hards(7, 2), "H7 unseen soft; H7 lone soft");
+w("17.35", "health", "illness- Disease of the ears.", "Ve in 2 12 | Ma in 2 12");
+w("17.35", "health", "illness- A defect of sight.", "Mo in 2 12");
+
+// ================================================================ 18. the second house
+w("18.2", "wealth", "- Without money.", "H2 touch Su Ma Sa");
+w("18.2", "wealth", "- Without money beyond any doubt.", "H2 touch Su Ma Sa Mo", waning);
+w("18.3", "wealth", "+ Very great wealth.", "Su in 2; Su unseen Sa");
+w("18.3", "wealth gains", "+ Money comes from many sides.", softs(2));
+w("18.4", "wealth", "+ Wealth.", "Ju in 2; Ju seen soft");
+w("18.4", "wealth", "- Loses money.", "Me in 2; Me seen Mo");
+w("18.5", "wealth", "- Loses money gathered before, and new money is held back.", "Mo in 2; Mo seen Me", waning);
+w("18.6", "wealth", "+ Money comes in.", "Ve in 2", (k) => { const e = eyes(k, "Me", "Ve"); return say(e, e ?? "", "Me"); });
+w("18.6", "wealth", "+ Gains very great wealth.", "Ve in 2; Ve touch soft");
+
+// ================================================================ 19. the third house
+w("19.2", "siblings", "loss- Without brothers and sisters.", ruled(3, FOUL), "H3 touch Su Ma Sa");
+w("19.2", "siblings", "+ Has brothers and sisters.", ruled(3, KIND), "H3 touch soft; H3 untouch hard");
+w("19.3", "siblings", "loss- Elder brothers and sisters are lost.", "Su in 3");
+w("19.3", "siblings", "loss- Younger brothers and sisters are lost.", "Sa in 3");
+w("19.3", "siblings", "loss- Both elder and younger brothers and sisters are lost.", "Ma in 3");
+w("19.5", "siblings", "loss- Brothers and sisters are born and lost.", "Sa in 3; Sa seen Ma");
+w("19.5", "siblings", "+ Lasting good to younger brothers and sisters.", "Sa in 3; Sa seen Ju Ve");
+w("19.6", "siblings", "illness- Brothers and sisters are sickly.", (k) => say(cusp(k, 1, 3) === "Mo" || cusp(k, 9, 3) === "Mo", `${house(k, 3)}, in a part of the Moon's`, "Mo"), "H3 seen Ma");
+w("19.7", "siblings", "loss- The lives of brothers and sisters are in doubt; one may live long and equal a ruler.", "Su in 9; Su own");
+w("19.8", "siblings", "loss- Loses brothers and sisters.", "Mo seen Su Ma Sa; Mo unseen soft");
+
+// ================================================================ 20. the fourth house
+w("20.1", "home wealth", "+ Plenty of friends, villages, cattle and fields.", "H4 touch soft; H4 untouch hard");
+w("20.2", "family", "loss- The family wastes away.", "Ju in 1; Sa in 2", hards(7));
+w("20.3", "fame", "- Loses honour.", "Mo seen Su Ma Sa; Mo unseen soft");
+w("20.3", "family", "loss- The family is ruined.", hards(12), hards(7), hards(1));
+w("20.4", "mother", "death- The mother does not live.", "Ju in 1; Sa in 2; Ra in 7");
+
+// ================================================================ 21. the fifth house
+w("21.3", "children", "+ Has children.", "H5 touch soft; H5 untouch hard");
+w("21.3", "children", "loss- Without children.", "H5 touch hard; H5 untouch soft");
+w("21.4", "children", "+ Gains children.", "H5 seen L5; H5 seen soft");
+w("21.4", "children", "loss- Gains no children.", "H5 seen hard; H5 untouch L5; H5 unseen soft");
+w("21.6", "children", "+ Children come early.", "Mo Ma Ve sign Ge Vi Pi");
+w("21.6", "children", "loss- No children, early or late.", "Mo Ma Ve sign Sg");
+w("21.7", "children", "~ As many children as there are planets that look at the fifth house.", (k) => { const g = seers(k, 5); return say(g.length, `${k.names(g)} look${g.length > 1 ? "" : "s"} at the fifth house: ${g.length}`, ...g); });
+w("21.10", "children", "loss- Without children.", ruled(5, FOUL), "H5 with hard; H5 unseen soft");
+w("21.11", "children", "loss- Without children.", "Ve in 7; Mo in 10", hards(4));
+w("21.12", "children", "+ Many children.", (k) => { const l = cusp(k, 9, 5); return say((l === "Ve" || l === "Mo") && k.sees(l, k.at(5)), `the fifth house is in a ninth part of ${k.name(l)}'s, and ${k.name(l)} looks at it`, l); });
+w("21.14", "children", "~ Adopts a child.", "Sa in 5; Sa own; Sa seen Mo");
+w("21.14", "children", "~ Takes in a child bought for money.", "Sa in 5; Sa own; Sa seen Me");
+w("21.15", "children", "loss- No child lives.", (k) => { const l = k.lord(5), g = [5, 6, 12].map((h) => k.in(h, l, k.hards)); return say(g.every((x) => x.length), `${k.putLord(5)}; in the 5th, 6th and 12th from it ${put(k, g.flat())}`, l, ...g.flat()); });
+w("21.18", "children", "loss- As many losses before birth as there are hard planets looking at the fifth house.", "H5 seen hard; H5 unseen soft");
+w("21.19", "children", "loss- Each child that is born is lost.", "Ma in 5; Ma unseen Ju Ve");
+w("21.19", "children", "loss- Only the first child is lost.", "Ma in 5; Ma seen Ju/Ve");
+
+// ================================================================ 22, 23. the sixth and seventh houses
+w("22.2", "rivals health", "+ Enemies and illness are destroyed.", "H6 touch hard; H6 untouch soft");
+w("22.2", "rivals", "- Enemies arise. || illness- Illness arises.", "H6 touch soft; H6 untouch hard");
+w("23.2", "marriage", "+ Marries without delay.", (k) => { const n = [9, 12, 3].find((n) => [1, 7].every((h) => ["Mo", "Me", "Ju", "Ve"].includes(cusp(k, n, h)))); return say(n, `in the ${{ 9: "ninth", 12: "twelfth", 3: "third" }[n ?? 3]} parts the first and seventh houses belong to ${k.name(cusp(k, n ?? 3, 1))} and ${k.name(cusp(k, n ?? 3, 7))}`, cusp(k, n ?? 3, 1), cusp(k, n ?? 3, 7)); });
+w("23.3", "marriage", "+ Is sure to marry.", ruled(7, ["Mo", ...KIND]), "H7 with soft; H7 seen soft");
+w("23.3", "marriage", "loss- Does not marry.", ruled(7, FOUL), "H7 with hard; H7 seen hard; H7 untouch soft");
+w("23.3", "marriage", "- When marriage is near there is only talk.", "H7 touch soft; H7 touch hard", ruled(7, FOUL));
+w("23.4", "marriage children", "~ One marriage and one child.", "Su Mo in 6 12");
+w("23.5", "children", "loss- A marriage without children.", "Ve in 7; Sa in 1; H7 unseen soft", ruled(7, FOUL), (k) => say(k.sign("As") % 4 === 3 ? k.deg("As") > 27 : k.sign("As") % 4 === 0 && k.deg("As") < 3, `the ascendant is at ${k.deg("As").toFixed(1)} degrees of ${k.signName(k.sign("As"))}, at the knot of two signs`));
+w("23.6", "marriage children", "loss- Without spouse and children.", hards(12), hards(7), "Mo in 5");
+w("23.8", "marriage", "loss- Without a spouse.", "Me Ve in 7; H7 unseen soft");
+w("23.8", "marriage", "~ Marries late in life.", "Me Ve in 7; H7 seen soft");
+w("23.9", "marriage", "~ As many marriages as there are of Venus, the Moon, Jupiter and Mercury in the seventh house or looking at it.", (k) => { const g = (["Ve", "Mo", "Ju", "Me"] as Graha[]).filter((x) => k.touch(x, k.at(7))); return say(g.length, `${put(k, g)}: ${g.length}`, ...g); });
+w("23.10", "marriage", "+ One marriage.", "Su Me in 7", (k) => say(["Ma", "Su"].includes(cusp(k, 9, 7)), `the seventh house is in a ninth part of ${k.name(cusp(k, 9, 7))}'s`, cusp(k, 9, 7)));
+w("23.11", "marriage", "~ Married many times.", mine(7, "Ve"), "H7 seen Ve; H7 unseen Su Ma Sa");
+w("23.11", "marriage", "~ Married many times.", (k) => { const n = [1, 2, 3, 9, 12, 30].filter((n) => ["Mo", "Me", "Ju"].includes(cusp(k, n, 7))); return say(n.length >= 3, `${house(k, 7)}, in gentle parts in ${n.length} of the six divisions`, cusp(k, n[0] ?? 1, 7)); }, "H7 seen Ve; H7 unseen Su Ma Sa");
+w("23.12", "marriage", "loss- Without a spouse.", "Ma in 7; Ma unseen Sa");
+w("23.12", "marriage", "death- Marries, and the spouse dies.", "Ma in 7; Ma seen Sa; Ma unseen soft");
+w("23.13", "marriage", "loss- Does not marry, or the spouse dies before long.", "Ra in 7", (k) => { const g = seers(k, 7).filter((x) => k.hard(x)); return say(g.length >= 2, `${k.names(g)} look at the seventh house`, ...g); });
+w("23.14", "marriage", "death- The spouse does not live.", "Ma in 6; Ra in 7; Sa in 8");
+
+// ================================================================ 24, 25. the eighth and ninth houses
+w("24.2", "longevity", "death- Brings death.", "Su in 8; Su seen Sa; Su unseen soft");
+w("25.3", "fortune home", "+ Fortune rises in the homeland.", "H9 touch L9");
+w("25.3", "fortune travel", "+ Fortune rises in another country.", "H9 untouch L9; H9 touch soft; H9 untouch hard");
+w("25.3", "fortune", "+ Always fortunate.", "L9 exalted");
+w("25.3", "fortune", "- Fortune comes with much sorrow.", "L9 weak; H9 touch hard");
+w("25.4", "fortune", "+ Fortunate.", "L9 in 1 4 5 7 9 10; L9 able");
+w("25.5", "fortune wealth", "+ Fortunate, fond of pleasure, and of great wealth.", (k) => { const g = SEVEN.filter((x) => [1, 3, 5].includes(k.h(x)) && k.sees(x, k.at(9)) && k.mighty(x)); return say(g.length, `${put(k, g)}, strong and looking at the ninth house`, ...g); });
+w("25.6", "fortune family", "+ Very fortunate, and the ornament of the family, like a swan on its lake.", (k) => { const g = k.in(9, "As", SEVEN).filter((x) => k.own(x) && k.seenBy(x).some((y) => k.soft(y))); return say(g.length, `${put(k, g)}, at home and seen by a gentle planet`, ...g); });
+w("25.7", "work fame", "+ A minister or a ruler, by the standing of the family, above all when gentle planets look on.", "Su Ma Mo in 9");
+named("Lakshmi", "25.8", "fortune wealth", "+ Rises to wealth and plenty.", (k) => { const g = k.in(9, "As", SEVEN).filter((x) => k.exalted(x)); return say(g.length, `${put(k, g)}, exalted`, ...g); });
+w("25.8", "fortune work", "+ A ruler, moving at ease among elephants.", (k) => { const g = k.in(9, "As", SEVEN).filter((x) => k.exalted(x) && k.seenBy(x).some((y) => k.soft(y))); return say(g.length, `${put(k, g)}, exalted and seen by a gentle planet`, ...g); });
+
+// ================================================================ 26. the tenth house
+const tenth = (g: Graha) => (k: Kit): Found => { const f = (["As", "Mo"] as const).filter((x) => k.h(g, x) === 10 && g !== x); return say(f.length, `${k.put(g)}, tenth from ${f.map((x) => (x === "As" ? "the ascendant" : "the Moon")).join(" and ")}`, g); };
+w("26.3", "work", "+ Lives by many arts, by fine speech, by every kind of effort, and by daring.", "Mo in 10");
+([["Su", "+ Earns by many undertakings; if the Sun is strong, a ruler, well built, and glad at heart."], ["Ma", "~ Daring, lives by harsh work like a hunter's, clings to pleasures, and at times lives far away."], ["Me", "+ Earns money, leads many people, practises crafts, is bold, and lives by learned work."], ["Ju", "+ Money comes from many sides, by varied work, with honour from a ruler."],
+  ["Ve", "+ Lives by many sciences and arts, is ready to give, modest, earns by work, and has honour from leaders and a noble nature."], ["Sa", "- Lives by low work, is thin, worried and afraid of quarrels, short of grain and money, unsteady from great anxiety, and not of clean ways."]] as [Graha, string][]).forEach(([g, t], i) => w(`26.${5 + i}`, "work wealth", t, tenth(g)));
+([["Su", "the father", "father"], ["Mo", "the mother", "mother"], ["Ma", "an enemy", "rivals"], ["Me", "a friend", "gains"], ["Ju", "a brother", "siblings"], ["Ve", "the spouse", "marriage"], ["Sa", "servants", "gains"]] as [Graha, string, string][]).forEach(([g, from, t]) => w("26.11", `wealth work${t === "gains" ? "" : ` ${t}`}`, `+ Money comes from ${from}.`, tenth(g)));
+// 26.12 to 26.15. The lord of the tenth is counted from the strongest of the ascendant, the Moon and the Sun; the ninth part it holds names the work.
+([["Su", 12, "medicines, wool, grass, gold and gems"], ["Mo", 13, "a spouse, things of water, farming and the like"], ["Ma", 13, "fire, daring, metals and weapons"], ["Me", 13, "poetry and the arts"], ["Ju", 14, "the learned, and right and holy duties"], ["Ve", 14, "cattle, silver and gems"], ["Sa", 14, "low kinds of work"]] as [Graha, number, string][]).forEach(([g, v, by]) => w(`26.${v}`, "work wealth", `~ Lives by ${by}.`, (k) => {
+  const s = k.strongest([k.lord(1), "Mo", "Su"]), from: From = s === k.lord(1) ? "As" : s, l = k.lord(10, from);
+  return say(LORDS[k.nav(l)] === g, `${k.putLord(10, from)}, in the ninth part of ${k.signName(k.nav(l))}, a sign of ${k.name(g)}`, l, g);
+}));
+w("26.16", "wealth work", "+ Wealth is won by own strength.", "Su high");
+w("26.17", "wealth home", "+ Great comfort of land and money.", (k) => { const g = [1, 2, 11].flatMap((h) => k.in(h, "As", k.softs)).filter((x) => k.mighty(x)); return say([1, 2, 11].every((h) => g.some((x) => k.h(x) === h)) || g.length >= 3, `${put(k, g)}, strong`, ...g); });
+
+// ================================================================ 27, 28. the eleventh and twelfth houses
+([["Su", "+ Much money from a ruler, a family of thieves, a quarrel, or cattle."], ["Mo", "+ Growing wealth in waters, in the other sex, in elephants and horses."], ["Ma", "+ Gains fine ornaments, gems and gold; has unusual journeys, much daring, and skill in many arts."], ["Me", "+ Comfort from poetry, crafts and writing; stores goods by method and bold effort; friendship with merchants."],
+  ["Ju", "+ Wealthy in gold, through holy rites and good people, sheltered by a ruler, and very kind."], ["Ve", "+ Gains silver, pearls and much wealth through entertainers and through travel."], ["Sa", "+ Gains in dark stones, iron, cattle and elephants, with standing among villages and towns."]] as [Graha, string][]).forEach(([g, t], i) => w(`27.${2 + i}`, "gains wealth", t, mine(11, g), ...(g === "Mo" ? [waxing] : [])));
+w("27.3", "gains wealth", "- Loses waters, cattle and horses.", mine(11, "Mo"), waning);
+w("27.9", "gains wealth", "+ Gains in many ways.", "H11 touch soft", (k) => say([1, 9].some((n) => ["Mo", ...KIND].includes(cusp(k, n, 11))), `${house(k, 11)}, in a gentle planet's part`, k.lord(11)));
+w("27.9", "gains wealth", "+ Gains in every way.", (k) => say(SEVEN.every((g) => k.touch(g, k.at(11))), `every planet stands in the eleventh house or looks at it: ${put(k, SEVEN)}`, ...SEVEN));
+w("28.2", "wealth", "- A ruler takes the money.", "Mo in 12; H12 touch Ma", waning);
+w("28.2", "wealth", "- A ruler takes the money.", "Su in 12; H12 touch Ma");
+w("28.3", "wealth", "+ Gathers and keeps wealth.", "Mo Me Ju Ve in 12", (k) => say(k.waxing, "the Moon is waxing", "Mo"));
+w("28.3", "wealth", "- Loses money.", "Sa in 12; Sa touch Ma");
+
+// ================================================================ 29. hard combinations that touch the houses
+const reached = (h: number, from: From) => (k: Kit): Found => { const s = k.at(h, from), g = SEVEN.filter((x) => k.touch(x, s) && (x === LORDS[s] || k.soft(x))); return say(g.length, `${k.names(g)} touch${g.length > 1 ? "" : "es"} ${k.signName(s)}, house ${h} from ${from === "As" ? "the ascendant" : "the Moon"}`, ...g); };
+w("29.1", "marriage", "+ Is sure to have a spouse.", reached(7, "As"), reached(7, "Mo"));
+w("29.1", "children", "+ Is sure to have children.", reached(5, "As"), reached(5, "Mo"));
+w("29.1", "marriage", "death- The spouse dies.", "Su in 1; Sa in 7");
+w("29.1", "children", "loss- Harm to the children.", "Ma in 5");
+w("29.2", "marriage", "death- The spouse dies by a noose, by fire or the like.", (k) => say(k.hemmed("Ve"), `${k.put("Ve")}, between hard planets`, "Ve"), hards(4), hards(8), "Ve unseen soft");
+w("29.3", "marriage health", "illness- Husband and wife are both blind in one eye.", "Su Mo in 6 12", (k) => say(!k.joined("Su", "Mo"), "they stand apart", "Su", "Mo"));
+w("29.3", "marriage", "loss- The spouse is frail or lost.", "Su Ve in 5 7 9; Su with Ve");
+w("29.4", "children", "loss- A marriage without children.", "Ve in 7; Sa in 1; H5 untouch soft", (k) => say(k.deg("Ve") < 3 + 1 / 3 || k.deg("Ve") > 26 + 2 / 3, `Venus is at ${k.deg("Ve").toFixed(1)} degrees, near the edge of its sign`, "Ve"));
+w("29.5", "marriage children", "loss- Without spouse and children.", hards(1), hards(7), hards(12), "Mo in 5", waning);
+w("29.6", "marriage children", "loss- Without spouse and children.", allIn(["Ma", "Ve", "Sa"], [7], "Mo"));
+w("29.7", "marriage", "conduct- Unfaithful in marriage.", "Ve in 7; H7 host Ma/Sa; H7 seen Ma/Sa");
+w("29.8", "health", "illness- Wasting disease.", (k) => say((k.nav("Mo") === 4 && k.nav("Su") === 3) || (k.joined("Su", "Mo") && [3, 4].includes(k.sign("Su"))), `${put(k, ["Su", "Mo"])}; in the ninth-part chart they are in ${k.signName(k.nav("Su"))} and ${k.signName(k.nav("Mo"))}`, "Su", "Mo"));
+w("29.9", "health", "illness- Blind, by the humour of the strongest of the four.", "Su Mo Ma Sa in 2 6 8 12");
+w("29.10", "health", "illness- Has leprosy or a like disease of the skin.", (k) => { const h = [5, 9].find((x) => [1, 3, 7, 9].includes(k.at(x)) && SEVEN.filter((g) => k.hard(g) && k.touch(g, k.at(x))).length >= 2), g = h ? SEVEN.filter((x) => k.hard(x) && k.touch(x, k.at(h))) : []; return say(h, `${h ? house(k, h) : ""}, held or seen by ${k.names(g)}`, ...g); });
+w("29.11", "health", "illness- Loses hearing.", "Su Mo Sa in 3 5 9 11; Su Mo Sa untouch Me Ju Ve");
+w("29.11", "health", "illness- Hurt to the teeth.", "Su Mo Sa in 7; H7 untouch Me Ju Ve");
+w("29.12", "mind", "illness- Troubled as if by a spirit.", "Mo in 1; Mo with Ra/Ke", hards(5), hards(9));
+w("29.12", "health", "illness- Hurt to the eyes.", "Mo in 1; Mo with Ra/Ke");
+w("29.13", "health", "illness- Always of excess wind.", "Ju in 1; Sa in 7");
+w("29.13", "character", "- Carried away by pride.", "Ju in 1; Ma in 7");
+w("29.14", "health", "illness- Troubled by disorder of wind.", "Ma in 5 7 9; Sa in 1");
+w("29.14", "health", "illness- Troubled by excess of wind.", "Mo Sa in 12", waning);
+w("29.15", "children", "loss- The line ends.", "Mo in 10; Ve in 7", hards(4));
+w("29.15", "work", "~ A craftsman.", "Sa in angle; Me seen Sa");
+w("29.15", "character", "conduct- Low in ways.", "Su Mo in 7; H7 seen Sa");
+
 /* END */
 export const RULES: BookRule[] = b.done();

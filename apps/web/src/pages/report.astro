@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import Book from "../components/Book.astro";
 import BirthForm from "../components/BirthForm.astro";
 import { LANGUAGES } from "../i18n/languages.ts";
 import { words } from "../i18n/words.ts";
@@ -32,6 +33,7 @@ const lists = Object.fromEntries(SET.map((l) => { const w = words(l); return [l,
         <label><input type="checkbox" id="verse" checked /> Open with the old verse for a birth chart</label><label><input type="checkbox" id="grave" /> Print what the books say of death, illness and disgrace. Left out otherwise, and counted.</label></div></details>
     </fieldset>
   </section>
+  <Book />
   <script type="application/json" id="words" set:html={JSON.stringify(lists).replace(/</g, "\\u003c")} />
 </Base>
 <script>
