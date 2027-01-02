@@ -16,6 +16,9 @@
   if d.near.len() > 0 { [== Stars beside the planets]; chart-table((34mm, 1fr, 22mm, 48mm), ("", "Star", "Along the zodiac", ""), d.near.map(r => (strong(r.at(0)), ..r.slice(1)))) }
   [== Eclipses nearest the birth]
   chart-table((28mm, 26mm, 20mm, 22mm, 1fr, 34mm), ("", "Date", "From birth", "Kind", "Place", "Within 3° of"), d.ecl.map(r => (strong(r.at(0)), ..r.slice(1))))
+  block(breakable: false, width: 100%, { [== The same minute over the earth]
+    block(width: 150mm)[Born at this instant anywhere else, the signs and the star would be the same; only the houses would move. Each pale band is where one sign was rising. A full line is where a planet was rising, an upright one where it stood overhead, a dashed one where it was setting.]
+    worded(d.earth, 174mm, t => if t.k == "road" { text(font: sans, size: 5pt, weight: 700, fill: white, t.t) } else { text(font: sans, size: 6.2pt, fill: kumkum, t.t) }) })
   [== The same sky by other measures]
   block(width: 130mm)[The ayanamsa is where the zodiac is taken to begin. Schools differ by up to two degrees. What each would change is in red.]
   let m((t, moved)) = if moved { bad(t) } else { t }

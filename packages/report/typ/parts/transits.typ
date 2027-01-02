@@ -19,6 +19,12 @@
   layout(s => { let w = s.width - 9mm; block(width: s.width, height: 12 * 4.4mm + 5mm, { for y in range(0, 21, step: 2) { place(dx: 9mm + y / 20 * w, dy: 4mm, line(angle: 90deg, length: 12 * 4.4mm, stroke: 0.3pt + line-c)); if y < 20 { place(dx: 9.5mm + y / 20 * w, lab(size: 7pt, str(d.year + y))) } }; for h in range(12) { place(dy: 4.4mm + h * 4.4mm, fig(size: 8pt, weight: 600, str(h + 1))); place(dx: 9mm, dy: 4mm + (h + 1) * 4.4mm, line(length: w, stroke: 0.25pt + line-c)) }
     for t in d.two { place(dx: 9mm + calc.max(0, t.a) * w, dy: 4.5mm + (t.h - 1) * 4.4mm, rect(width: (calc.min(1, t.z) - calc.max(0, t.a)) * w, height: 3.5mm, fill: if t.both { haldi } else { rgb("#a9d8c5") })) } }) })
   lab([Gold: one of the two stands in the house. Green: both look at it.]) })
+  let sign-of(t) = if t.k == "road" { text(font: sans, size: 5.4pt, weight: 700, fill: white, t.t) } else if t.k == "sign" { box(width: 15mm, align(right, text(font: sans, size: 6.2pt, t.t))) } else if t.k == "birth" { text(font: sans, size: 6.4pt, weight: 700, t.t) } else { text(font: sans, size: 6.4pt, t.t) }
+  let shifted(r) = { let q = r; q.words = r.words.map(w => if w.k == "sign" { w.x = w.x - 52; w } else { w }); q }
+  block(breakable: false, width: 100%, { [== The roads of the planets, a year]
+    block(below: 2mm, width: 150mm)[Dashed lines are the birth planets. A dot is a planet coming to one of them; a ring, two planets meeting; a small bar, a turning.]
+    worded(shifted(d.roads.at(0)), 174mm, sign-of) })
+  block(breakable: false, width: 100%, { [== And twelve years, for the slow ones]; worded(shifted(d.roads.at(1)), 174mm, sign-of) })
   [== The year ahead]
   grid(columns: (1fr,) * 3, column-gutter: 6mm, ..d.months.map(c => for m in c { block(breakable: false, below: 3mm, { text(font: sans, weight: 700, size: 9pt, fill: kumkum, m.m); v(-1.6mm); grid(columns: (11mm, 1fr), row-gutter: 1.35mm, ..m.list.map(e => (lab(size: 7.8pt, e.d), fig(size: 8pt, weight: if e.k == "contact" { 600 } else { 400 }, e.t))).flatten()) }) }))
   grid(columns: (1.9fr, 1fr), column-gutter: 7mm, { [== The next eclipses]; chart-table((auto, auto, auto, 1fr, auto, auto, auto), ("Date", "Of", "Sign", "Star", "Moon", "Asc.", "Near"), d.eclipses, size: 8pt) }, { [== Going backward]; chart-table((1fr, auto, auto), ("", "From", "To"), d.back, size: 8pt) })

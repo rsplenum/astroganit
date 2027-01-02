@@ -1,6 +1,7 @@
 /** The moving sky against this birth: today, Saturn's hard stretches through life, the two slow planets together, and the year ahead day by day. */
 import { eclipses } from "../../../engine/src/deep/eclipses.ts";
 import { doubleTransit, eclipseHits, events, retrogrades, saturnLife, stays, transitAt } from "../../../engine/src/deep/transit.ts";
+import { roads, roadsSvg } from "../../../engine/src/deep/paths.ts";
 import type { Graha } from "@astroganit/engine";
 import type { Part } from "../part.ts";
 
@@ -22,8 +23,9 @@ export const transits: Part = {
       return `${n} on the birth ${e.point === "As" ? "ascendant" : e.point === "Mc" ? "midheaven" : L.graha[e.point as Graha]}`; };
     const list = ev.filter((e) => e.kind !== "contact" || ["Ju", "Sa", "Ra", "Ma"].includes(e.graha)).map((e) => ({ d: x.date(e.ms).split(" ").slice(0, 2).join(" "), m: x.my(e.ms), t: moment(e), k: e.kind })), months = [...new Set(list.map((e) => e.m))].map((m) => ({ m, list: list.filter((e) => e.m === m) })), third = (list.length + months.length * 1.6) / 3;
     const year: (typeof months)[] = [[], [], []]; let tall = 0; for (const m of months) { year[Math.min(2, Math.floor((tall + m.list.length / 2) / third))].push(m); tall += m.list.length + 1.6; }
+    const when = (ms: number, year: boolean) => (year ? String(new Date(ms).getUTCFullYear()) : x.my(ms).split(" ")[0]), road = async (n: number) => roadsSvg(await roads(eph, c, now, now + n * Y), c, { rashi: L.rashi, tag: L.tag, when });
     return {
-      left: today.rows.filter((r) => !x.pick.grave && (r.grave || BODY.test(r.text))).length, on: x.date(now), sky: { asc: c.ascSign, signs: Object.fromEntries(today.rows.map((r) => [r.graha, r.sign])), retro: Object.fromEntries(today.rows.map((r) => [r.graha, r.retro])), deg: Object.fromEntries(today.rows.map((r) => [r.graha, Math.floor(r.lon % 30)])) },
+      roads: [await road(1), await road(12)], left: today.rows.filter((r) => !x.pick.grave && (r.grave || BODY.test(r.text))).length, on: x.date(now), sky: { asc: c.ascSign, signs: Object.fromEntries(today.rows.map((r) => [r.graha, r.sign])), retro: Object.fromEntries(today.rows.map((r) => [r.graha, r.retro])), deg: Object.fromEntries(today.rows.map((r) => [r.graha, Math.floor(r.lon % 30)])) },
       rows: today.rows.map((r) => ({ n: L.graha[r.graha], at: `${L.rashi[r.sign]} ${x.deg(r.lon % 30, false)}`, nak: L.nak[r.star], moon: r.from.moon, asc: r.from.asc, v: VERDICT[r.verdict][0], tone: VERDICT[r.verdict][1], by: r.by.map((g) => L.graha[g]).join(", "), pts: r.points === null ? "" : x.n(r.points), sarva: x.n(r.sarva), metal: r.murti, tara: r.tara.name === "Vadha" ? "Naidhana" : r.tara.name, good: r.tara.good, text: !x.pick.grave && (r.grave || BODY.test(r.text)) ? "" : r.text, until: x.my(r.leaves) })),
       saturn: sat.map((s) => ({ kind: KIND[s.kind], id: s.kind, round: s.round, a: x.age(s.start), z: x.age(s.end), from: x.my(s.start), to: x.my(s.end), on: now >= s.start && now < s.end, parts: s.passes.map((p) => [p.part, L.rashi[p.sign], `${x.my(p.start)} to ${x.my(p.end)}`, p.murti ?? "", x.n(p.points)]) })), now: x.age(now),
       two: two.map((t) => ({ h: t.house, a: (t.start - now) / (20 * Y), z: (t.end - now) / (20 * Y), sign: L.rashi[t.sign], from: x.my(t.start), to: x.my(t.end), both: t.jupiter === "sits" || t.saturn === "sits" })), year: new Date(now).getUTCFullYear(),

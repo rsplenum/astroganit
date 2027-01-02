@@ -1,6 +1,7 @@
 /** The sky itself at the minute of birth: two domes, risings and settings, stars beside planets, eclipses near, and what other measures of the same sky would change. */
 import { GRAHAS, jdFromMs, msFromJd, nakOf, signOf, type Graha } from "@astroganit/engine";
 import { half } from "../../../engine/src/deep/dome-draw.ts";
+import { earthLines, earthSvg } from "../../../engine/src/deep/earth.ts";
 import { dome, wind } from "../../../engine/src/deep/dome.ts";
 import { aroundBirth } from "../../../engine/src/deep/eclipses.ts";
 import { against } from "../../../engine/src/deep/siddhanta.ts";
@@ -20,6 +21,6 @@ export const sky: Part = {
     const rows = AY.map(([k, n]) => { const q = x.cast(c.ms, { ayanamsa: k }), m = nakOf(q.p.Mo.lon), moved = GRAHAS.filter((g) => q.signs[g] !== c.signs[g]); return { n, own: k === own, ay: x.deg(q.ayan, false), asc: [L.rashi[q.ascSign], q.ascSign !== c.ascSign], moon: [L.rashi[q.signs.Mo], q.signs.Mo !== c.signs.Mo], star: [`${L.nak[m.index]} ${m.pada}`, m.index !== c.p.Mo.nak || m.pada !== c.p.Mo.pada], moved: moved.map((g) => L.graha[g]).join(", ") }; });
     const ss = against(c).map((a) => [L.graha[a.graha], `${L.rashi[a.signSs]} ${x.deg(a.ss % 30, false)}`, `${L.rashi[a.signSky]} ${x.deg(a.sky % 30, false)}`, `${a.off < 0 ? "-" : "+"}${Math.abs(a.off).toFixed(1)}°`, a.sameSign ? (a.sameStar ? "the same" : "another star") : "another sign"]);
     return { above: half(d, true, L), below: half(d, false, L), said: [light, high ? `${L.graha[high.graha]} stood highest, at ${Math.round(high.alt)}° in the ${wind(high.az)}.` : "No planet was up.", `${["None", "One", "Two", "Three", "Four", "Five", "Six", "All"][ups.length]} of the seven planets ${ups.length === 1 ? "was" : "were"} above the ground.`].join(" "),
-      rows: d.planets.filter((p) => p.graha !== "Ra" && p.graha !== "Ke").map((p) => [L.graha[p.graha], p.alt >= 0 ? `${Math.round(p.alt)}° up` : `${Math.round(-p.alt)}° under`, wind(p.az), clock(p.rose), clock(p.sets), p.alt < 0 ? "under the earth" : d.sun > -4 && p.graha !== "Su" && p.graha !== "Mo" ? "up, hidden by daylight" : p.graha !== "Su" && c.p[p.graha].combust ? "up, lost near the Sun" : "in sight"]), near, ecl, ay: rows, ss, place: x.who.place.split(",")[0] };
+      rows: d.planets.filter((p) => p.graha !== "Ra" && p.graha !== "Ke").map((p) => [L.graha[p.graha], p.alt >= 0 ? `${Math.round(p.alt)}° up` : `${Math.round(-p.alt)}° under`, wind(p.az), clock(p.rose), clock(p.sets), p.alt < 0 ? "under the earth" : d.sun > -4 && p.graha !== "Su" && p.graha !== "Mo" ? "up, hidden by daylight" : p.graha !== "Su" && c.p[p.graha].combust ? "up, lost near the Sun" : "in sight"]), near, ecl, ay: rows, ss, earth: earthSvg(earthLines(eph, c), c, L), place: x.who.place.split(",")[0] };
   },
 };

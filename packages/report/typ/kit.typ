@@ -190,3 +190,8 @@
     if now > 0 and now < 100 { place(dx: now / 100 * s.width, line(angle: 90deg, length: h, stroke: 1pt + kumkum)) }
   }))))
 #let age-scale(from, every: 10) = grid(columns: (33mm, 1fr), column-gutter: 3mm, [], grid(columns: (1fr,) * 10, ..range(10).map(i => lab(size: 7pt, str(from + i * 10)))))
+/// A drawing whose words come apart from it: `d` has svg, words and box (x, y, width, height), `look` turns a word into text.
+#let worded(d, width, look, w: 30mm, h: 8mm) = {
+  let (x0, y0, bw, bh) = d.box; let u = width / bw
+  box(width: width, height: u * bh, { place(image(bytes(d.svg), format: "svg", width: width)); for t in d.words { at((t.x - x0) * u, (t.y - y0) * u, look(t), w: w, h: h) } })
+}
